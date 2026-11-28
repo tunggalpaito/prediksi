@@ -3,9 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#050508">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:large">
@@ -242,7 +239,7 @@
 
   @media (min-width: 640px) { .hero-brand-display { font-size: 1.8rem; } }
 
-  /* STICKY RUNNING TICKER (PEMBERITAHUAN PENTING TETAP TAMPIL SAAT SCROLL) */
+  /* STICKY RUNNING TICKER */
   .sticky-notice-ticker {
     background: linear-gradient(90deg, rgba(28, 10, 19, 0.98) 0%, rgba(46, 15, 29, 0.98) 50%, rgba(28, 10, 19, 0.98) 100%);
     border-top: 1px solid rgba(251, 191, 36, 0.35);
@@ -293,7 +290,7 @@
     50% { opacity: 0.45; transform: scale(0.88); }
   }
 
-  /* Quick Jump & Filter Tabs dengan Indikator Scroll */
+  /* Quick Jump & Filter Tabs */
   .scroll-fade-wrap {
     position: relative;
   }
@@ -484,7 +481,7 @@
     margin: 0 auto !important;
   }
 
-    /* Badge Geser Selaras Warna Biru Emoji ⬅️ */
+  /* Badge Geser */
   .swipe-hint-blue {
     display: inline-flex;
     align-items: center;
@@ -863,7 +860,7 @@
     </div>
   </div>
 
-  <!-- TEKS BERJALAN STICKY: TETAP TAMPIL SAAT DI-SCROLL TANPA PERLU KLIK -->
+  <!-- TEKS BERJALAN STICKY -->
   <div id="sticky-notice-bar" class="sticky-notice-ticker w-full" role="region" aria-label="Informasi Penting Pengunjung">
     <div class="container-mobile px-3 py-1.5 flex items-center gap-2 text-xs-custom">
       <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/45 text-amber-300 font-cyber font-extrabold uppercase shrink-0">
@@ -873,13 +870,13 @@
       <div data-action="open-notice" class="ticker-marquee-viewport cursor-pointer" title="Ketuk untuk membaca detail">
         <div class="ticker-marquee-track text-warm-bright font-semibold">
           <span>
-            <strong class="text-amber-300">𓃿</strong> Jika dibawa ke halaman iklan luar, tekan <strong class="text-amber-300">KEMBALI</strong> lalu <strong class="text-amber-300">KLIK CEPAT 2X</strong>  (terobos saja sampai halaman prediksi terbuka)
+            <strong class="text-amber-300">𓃿</strong> Jika dibawa ke halaman iklan luar, tekan <strong class="text-amber-300">KEMBALI</strong> lalu <strong class="text-amber-300">KLIK CEPAT 2X</strong> (terobos saja sampai halaman prediksi terbuka)
           </span>
           <span>
-            <strong class="text-rose-300">WebSite Kita </strong> Tunggal Paito tidak bekerja sama dengan BO manapun &bull; Iklan yang muncul murni dari jaringan iklan otomatis.
+            <strong class="text-rose-300">Layanan Gratis</strong> Alat bantu racik angka gratis 24 jam &bull; Dukungan operasional server berasal dari sponsor resmi &amp; jaringan iklan otomatis.
           </span>
           <span>
-            <strong class="text-emerald-300">SALAM HOKI SATU HATI </strong>  Teruslah berjuang, kita sama-sama sebagai musuh bandar!
+            <strong class="text-emerald-300">SALAM HOKI SATU HATI</strong> Teruslah berjuang, kita sama-sama sebagai musuh bandar!
           </span>
         </div>
       </div>
@@ -894,7 +891,6 @@
 <!-- HEADER: HERO SELAMAT DATANG + LOMPAT CEPAT + IKLAN 320 -->
 <header class="relative z-10 w-full container-mobile px-4 pt-3 space-y-3">
 
-  <!-- HERO SELAMAT DATANG (SEKARANG DI ATAS!) -->
   <div class="hero-pro-card rounded-3xl p-4 relative overflow-hidden space-y-2.5">
     <div class="flex items-center justify-between pb-2 border-b border-rose-500/20 gap-2">
       <div class="inline-flex items-center gap-2 text-emerald-300 text-xs-custom font-bold">
@@ -933,12 +929,22 @@
     </div>
   </div>
 
-  <!-- SLOT IKLAN 1: Banner 320x50 -->
+  <!-- SLOT IKLAN 1: Banner 320x50 Terisolasi Sandbox -->
   <div id="top-small-ad" class="bento-card rounded-2xl p-2 ad-container-wrap">
-    <div id="slot-banner-320" class="ad-slot-box"></div>
+    <div id="slot-banner-320" class="ad-slot-box">
+      <iframe
+        src="/prediksi/ads/banner-320.html"
+        width="320"
+        height="50"
+        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+        loading="lazy"
+        title="Sponsor Banner 320"
+        style="border:0; overflow:hidden; max-width:100%;">
+      </iframe>
+    </div>
   </div>
 
-  <!-- Banner AdBlock (Muncul Otomatis Jika Iklan Diblokir) -->
+  <!-- Banner AdBlock (Muncul Otomatis Jika Skrip Iklan Diblokir) -->
   <div id="adblock-friendly-banner" class="hidden rounded-2xl bg-[#1a0a11]/95 border border-amber-500/45 p-3.5">
     <div class="flex items-start gap-2.5">
       <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 border border-amber-500/40 mt-0.5">
@@ -957,7 +963,7 @@
   </div>
 </header>
 
-<!-- KONTEN UTAMA: PASARAN + IN-FEED ADS + PERLENGKAPAN SEJAJAR + TOKO -->
+<!-- KONTEN UTAMA -->
 <main class="relative z-10 w-full container-mobile px-4 py-4 flex-grow space-y-4">
 
   <!-- SECTION PASARAN -->
@@ -986,12 +992,10 @@
     <div id="markets-feed-container" class="space-y-4"></div>
   </section>
 
-  <!-- PERLENGKAPAN: TATA LETAK GRID 2 KOLOM SEJAJAR & SERAGAM -->
+  <!-- PERLENGKAPAN -->
   <section class="bento-card rounded-3xl p-4 space-y-3" aria-label="Alat Racik & Aplikasi">
-    
-        <h2 class="section-heading font-cyber font-extrabold text-rose-300 uppercase tracking-wide">PERLENGKAPAN</h2>
+    <h2 class="section-heading font-cyber font-extrabold text-rose-300 uppercase tracking-wide">PERLENGKAPAN</h2>
 
-    <!-- Grid 10 Item Sejajar (5 Baris x 2 Kolom Simetris) -->
     <div class="grid grid-cols-2 gap-2.5">
       <a href="https://tunggalpaito.online/live-draw/" class="tap-responsive tool-card-item">
         <div class="tool-card-icon"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i></div>
@@ -1099,7 +1103,7 @@
   </section>
 
   <!-- TOKO SHOPEE AFILIASI -->
-    <section class="bento-card rounded-3xl p-4" aria-label="Rekomendasi Pembawa Hoki">
+  <section class="bento-card rounded-3xl p-4" aria-label="Rekomendasi Pembawa Hoki">
     <div class="flex items-center justify-between mb-2.5 gap-2">
       <h2 class="section-heading font-cyber font-extrabold uppercase tracking-wider text-rose-200">Toko</h2>
       <span class="swipe-hint-blue text-xs-custom font-extrabold shrink-0"> 🛒 GESER </span>
@@ -1221,12 +1225,12 @@
     </a>
   </section>
 
-  <!-- PROMO VIP BAWAH -->
-  <section class="w-full" aria-label="Promo Tambahan">
+  <!-- SPONSOR UTAMA BAWAH (Mengarah ke Redirector Internal /go/) -->
+  <section class="w-full" aria-label="Sponsor Utama">
     <div id="fire-promo-box-bottom" class="bento-card rounded-3xl p-2.5">
-      <a id="fire-promo-link-bottom" href="https://indo200-live.com/register?r=2oajlu" target="_blank" rel="noopener noreferrer nofollow" class="vip-promo-banner" aria-label="Klik di sini untuk daftar">
+      <a id="fire-promo-link-bottom" href="https://tunggalpaito.online/prediksi/go/" target="_blank" rel="noopener noreferrer nofollow" class="vip-promo-banner" aria-label="Klik di sini untuk menuju sponsor resmi">
         <div class="min-w-0 flex-1">
-          <div class="text-xs-custom font-bold text-rose-200 uppercase tracking-wider mb-0.5">Rekomendasi VIP</div>
+          <div class="text-xs-custom font-bold text-rose-200 uppercase tracking-wider mb-0.5">Sponsor Resmi</div>
           <div class="vip-ticker-wrap">
             <span class="vip-sentence vip-s1">TEMPAT BERMAIN BBFS 8D</span>
             <span class="vip-sentence vip-s2">TERSEDIA PASARAN POOLS &amp; LOTTO</span>
@@ -1239,7 +1243,7 @@
   </section>
 </main>
 
-<!-- MODAL PEMBERITAHUAN PENTING (Detail Lengkap Jika Teks Berjalan Diklik) -->
+<!-- MODAL PEMBERITAHUAN PENTING -->
 <div id="important-notice-popup" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="important-notice-title" class="fixed inset-0 z-[2147483640] bg-black/85 flex items-center justify-center p-4 hidden">
   <div class="bg-gradient-to-br from-[#160a10] via-[#0b060a] to-[#050508] border border-amber-400/45 rounded-3xl w-full max-w-md p-5 relative animate-popup text-left">
     <button type="button" data-action="close-modal" data-target="important-notice-popup" aria-label="Tutup pemberitahuan penting" class="tap-responsive absolute top-3.5 right-3.5 bg-[#1d0e16] hover:bg-rose-600 text-warm-body hover:text-rose-100/90 w-8 h-8 rounded-full flex items-center justify-center border border-rose-500/40 cursor-pointer">
@@ -1251,20 +1255,20 @@
         Pemberitahuan Penting
       </h3>
       <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/35 text-xs-custom text-rose-200 font-semibold">
-        Independen &bull; Cara Atasi Pengalihan Iklan
+        Info Layanan &bull; Cara Atasi Pengalihan Iklan
       </span>
     </div>
 
     <div class="text-sm-custom text-warm-body space-y-3 mb-5 max-h-[60vh] overflow-y-auto pr-1 leading-relaxed">
       <div class="bg-rose-500/15 border border-rose-500/35 rounded-2xl p-3.5">
         <p class="font-medium text-warm-bright">
-          Jika ada iklan Bandar Online (BO) yang muncul, itu murni dari layanan penyedia jaringan iklan pihak ketiga dan <strong class="text-rose-300">BUKAN dari kita</strong>. Tunggal Paito tidak pernah bekerja sama, merekomendasikan, atau menjadi bagian dari pihak BO manapun.
+          Seluruh fitur analisa, paito warna, dan live draw di <strong class="text-rose-300">Tunggal Paito</strong> disediakan gratis 24 jam. Biaya operasional server didukung oleh <strong class="text-amber-300">Sponsor Resmi</strong> yang tercantum di halaman ini serta jaringan iklan otomatis.
         </p>
       </div>
 
       <div class="bg-amber-500/15 border border-amber-400/40 rounded-2xl p-3.5">
         <p class="font-medium text-warm-bright">
-          Jika dibawa ke halaman iklan luar tekan <strong class="text-amber-300">kembali kemudian coba lagi tekan cepat 2x</strong> jika masih kembali lagi klik lagi sampai terbuka halaman prediksi kita terobos saja itu hanya pengalihan sesaat.
+          Jika dibawa ke halaman iklan luar saat mengetuk menu, tekan <strong class="text-amber-300">kembali kemudian coba lagi tekan cepat 2x</strong> sampai halaman prediksi terbuka—itu hanya pengalihan iklan sesaat.
         </p>
       </div>
 
@@ -1451,21 +1455,11 @@
 (function() {
   "use strict";
 
-  const CACHE_BUILD_VERSION = "tp_prediksi_2026_11_28_pro_v56";
-  const STORAGE_CLICKED_BO_KEY = "tp_clicked_bo_links_v1";
-
-  const FIREBASE_FULL_CONFIG = window.TP_FIREBASE_CONFIG || {
-    apiKey: "AIzaSyCUaQixhT9BARrtqM6roT73FbDihy8WLAA",
-    authDomain: "komentar-web-f9e2e.firebaseapp.com",
-    databaseURL: window.TP_FIREBASE_DB_URL || "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "komentar-web-f9e2e"
-  };
-
-  const FIREBASE_BO_PATH = "live/bo-rekomendasi";
+  const CACHE_BUILD_VERSION = "tp_prediksi_2026_11_29_pro_v57";
+  const FIREBASE_DB_URL = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app";
   const FIREBASE_WA_PATH = "live/wa";
-  const DEFAULT_BO_LINK = "https://indo200-live.com/register?r=2oajlu";
+  const REDIRECT_INTERNAL_URL = "https://tunggalpaito.online/prediksi/go/";
   const DEFAULT_WA_NUMBER = "6288970383950";
-  const PROMO_LINK_IDS = ["fire-promo-link-mid", "fire-promo-link-bottom"];
 
   /* =====================================================================
      1. DATA-DRIVEN MARKETS
@@ -1669,9 +1663,9 @@
         adBlock.className = "in-feed-ad-unit space-y-3";
         adBlock.innerHTML =
           '<div id="fire-promo-box-mid" class="bento-card rounded-3xl p-2.5">' +
-            '<a id="fire-promo-link-mid" href="' + DEFAULT_BO_LINK + '" target="_blank" rel="noopener noreferrer nofollow" class="vip-promo-banner" aria-label="Klik di sini untuk daftar">' +
+            '<a id="fire-promo-link-mid" href="' + REDIRECT_INTERNAL_URL + '" target="_blank" rel="noopener noreferrer nofollow" class="vip-promo-banner" aria-label="Klik di sini untuk menuju sponsor resmi">' +
               '<div class="min-w-0 flex-1">' +
-                '<div class="text-xs-custom font-bold text-rose-200 uppercase tracking-wider mb-0.5">Rekomendasi VIP</div>' +
+                '<div class="text-xs-custom font-bold text-rose-200 uppercase tracking-wider mb-0.5">Sponsor Resmi</div>' +
                 '<div class="vip-ticker-wrap">' +
                   '<span class="vip-sentence vip-s1">TEMPAT BERMAIN BBFS 8D</span>' +
                   '<span class="vip-sentence vip-s2">TERSEDIA PASARAN POOLS &amp; LOTTO</span>' +
@@ -1682,7 +1676,9 @@
             '</a>' +
           '</div>' +
           '<div class="bento-card rounded-2xl p-2.5 ad-container-wrap">' +
-            '<div id="slot-banner-468" class="ad-slot-box"></div>' +
+            '<div id="slot-banner-468" class="ad-slot-box">' +
+              '<iframe src="/prediksi/ads/banner-468.html" width="468" height="60" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" loading="lazy" title="Sponsor Banner 468" style="border:0; overflow:hidden; max-width:100%;"></iframe>' +
+            '</div>' +
           '</div>';
         frag.appendChild(adBlock);
       } else if (m.inFeedAdAfter === "native-ad") {
@@ -1702,13 +1698,8 @@
   renderMarketsFeed();
 
   /* =====================================================================
-     2. FIREBASE REALTIME SYNC (BO ROTATION & WHATSAPP NUMBER)
+     2. WHATSAPP SYNC VIA FIREBASE REST (RINGAN TANPA SDK BERAT)
      ===================================================================== */
-  let boLinksList = [DEFAULT_BO_LINK];
-  let currentActiveBoLink = DEFAULT_BO_LINK;
-  let currentActiveWaNumber = DEFAULT_WA_NUMBER;
-  let sdkRealtimeActive = false;
-
   function isSafeHttpUrl(rawUrl) {
     if (!rawUrl || typeof rawUrl !== "string") return false;
     try {
@@ -1735,208 +1726,28 @@
     if (typeof rawVal === "string" || typeof rawVal === "number") rawStr = String(rawVal);
     else if (rawVal && typeof rawVal === "object") rawStr = String(rawVal.wa || rawVal.number || rawVal.nomor || rawVal.phone || "");
 
-    const normalized = normalizeWaDigits(rawStr) || DEFAULT_WA_NUMBER;
-    currentActiveWaNumber = normalized;
+    const activeWa = normalizeWaDigits(rawStr) || DEFAULT_WA_NUMBER;
 
     document.querySelectorAll('a[href*="wa.me/"], a[href*="api.whatsapp.com"]').forEach(function(anchor) {
       const href = anchor.getAttribute("href") || "";
       if (href.includes("wa.me/")) {
-        anchor.setAttribute("href", href.replace(/(https?:\/\/wa\.me\/)\d+/i, "$1" + currentActiveWaNumber));
+        anchor.setAttribute("href", href.replace(/(https?:\/\/wa\.me\/)\d+/i, "$1" + activeWa));
       } else if (href.includes("api.whatsapp.com")) {
-        anchor.setAttribute("href", href.replace(/([?&]phone=)\d+/i, "$1" + currentActiveWaNumber));
+        anchor.setAttribute("href", href.replace(/([?&]phone=)\d+/i, "$1" + activeWa));
       }
     });
   }
 
-  function readClickedBoLinks() {
-    try {
-      const parsed = JSON.parse(window.localStorage.getItem(STORAGE_CLICKED_BO_KEY) || "[]");
-      return Array.isArray(parsed) ? parsed.filter(isSafeHttpUrl).map(function(u) { return u.trim(); }) : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveClickedBoLink(url) {
-    if (!isSafeHttpUrl(url)) return;
-    const clean = url.trim();
-    const list = readClickedBoLinks();
-    if (!list.includes(clean)) {
-      list.push(clean);
-      try { window.localStorage.setItem(STORAGE_CLICKED_BO_KEY, JSON.stringify(list)); } catch (e) {}
-    }
-  }
-
-  function extractUrlsFromFirebaseValue(val) {
-    const found = [];
-    const seen = new Set();
-    function pushUrl(candidate) {
-      if (typeof candidate === "string") {
-        const cleaned = candidate.trim();
-        if (isSafeHttpUrl(cleaned) && !seen.has(cleaned)) { seen.add(cleaned); found.push(cleaned); }
-      } else if (candidate && typeof candidate === "object") {
-        pushUrl(candidate.url || candidate.link || candidate.href);
-      }
-    }
-    if (Array.isArray(val)) val.forEach(pushUrl);
-    else if (val && typeof val === "object") {
-      Object.keys(val).forEach(function(k) {
-        if (Array.isArray(val[k])) val[k].forEach(pushUrl);
-        else pushUrl(val[k]);
-      });
-    } else if (typeof val === "string") val.split(/[\n,]+/).forEach(pushUrl);
-    return found;
-  }
-
-  function pickNextUnclickedBoLink(excludeCurrent) {
-    if (!boLinksList.length) return DEFAULT_BO_LINK;
-    if (boLinksList.length === 1) return isSafeHttpUrl(boLinksList[0]) ? boLinksList[0].trim() : DEFAULT_BO_LINK;
-
-    const clickedSet = new Set(readClickedBoLinks());
-    let unclicked = boLinksList.filter(function(u) { return !clickedSet.has(u.trim()); });
-    if (!unclicked.length) {
-      try { window.localStorage.removeItem(STORAGE_CLICKED_BO_KEY); } catch (e) {}
-      unclicked = boLinksList.slice();
-    }
-
-    let candidates = unclicked;
-    if (excludeCurrent && unclicked.length > 1) {
-      const withoutCurrent = unclicked.filter(function(u) { return u.trim() !== excludeCurrent.trim(); });
-      if (withoutCurrent.length) candidates = withoutCurrent;
-    }
-    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-    return isSafeHttpUrl(chosen) ? chosen.trim() : DEFAULT_BO_LINK;
-  }
-
-  function getActiveBoLink() {
-    if (!isSafeHttpUrl(currentActiveBoLink) || !boLinksList.includes(currentActiveBoLink.trim())) {
-      currentActiveBoLink = pickNextUnclickedBoLink("");
-    }
-    return currentActiveBoLink;
-  }
-
-  function applyCurrentBoLinkToPromo() {
-    const activeHref = getActiveBoLink();
-    PROMO_LINK_IDS.forEach(function(id) {
-      const anchor = document.getElementById(id);
-      if (anchor) anchor.setAttribute("href", activeHref);
-    });
-  }
-
-  function updateBoLinksFromData(rawData) {
-    const extracted = extractUrlsFromFirebaseValue(rawData);
-    boLinksList = extracted.length ? extracted : [DEFAULT_BO_LINK];
-    currentActiveBoLink = pickNextUnclickedBoLink("");
-    applyCurrentBoLinkToPromo();
-  }
-
-  function initFirebaseSyncListeners() {
-    PROMO_LINK_IDS.forEach(function(id) {
-      const promoAnchor = document.getElementById(id);
-      if (!promoAnchor) return;
-      promoAnchor.addEventListener("pointerdown", applyCurrentBoLinkToPromo, { passive: true });
-      promoAnchor.addEventListener("click", function() {
-        const clickedHref = promoAnchor.getAttribute("href") || getActiveBoLink();
-        saveClickedBoLink(clickedHref);
-        currentActiveBoLink = pickNextUnclickedBoLink(clickedHref);
-        applyCurrentBoLinkToPromo();
-      });
-    });
-
-    const dbUrl = String(FIREBASE_FULL_CONFIG.databaseURL || "").trim().replace(/\/+$/, "");
-    if (!dbUrl || !isSafeHttpUrl(dbUrl)) return;
-
-    const restBoUrl = dbUrl + "/" + FIREBASE_BO_PATH + ".json";
-    const restWaUrl = dbUrl + "/" + FIREBASE_WA_PATH + ".json";
-
-    function fetchRestSyncData() {
-      if (sdkRealtimeActive || typeof fetch !== "function") return;
-      const ts = "?t=" + Date.now();
-      fetch(restBoUrl + ts, { cache: "no-store" })
-        .then(function(res) { return res.ok ? res.json() : null; })
-        .then(function(data) { if (data !== null) updateBoLinksFromData(data); })
-        .catch(function() {});
-      fetch(restWaUrl + ts, { cache: "no-store" })
-        .then(function(res) { return res.ok ? res.json() : null; })
-        .then(function(data) { if (data !== null) applyWaNumberToAllLinks(data); })
-        .catch(function() {});
-    }
-
-    function attachSdkRealtime(dbApp) {
-      try {
-        if (dbApp && typeof dbApp.ref === "function") {
-          sdkRealtimeActive = true;
-          dbApp.ref(FIREBASE_BO_PATH).on("value", function(snap) {
-            updateBoLinksFromData(snap && typeof snap.val === "function" ? snap.val() : null);
-          });
-          dbApp.ref(FIREBASE_WA_PATH).on("value", function(snap) {
-            applyWaNumberToAllLinks(snap && typeof snap.val === "function" ? snap.val() : null);
-          });
-          return true;
-        }
-      } catch (e) { sdkRealtimeActive = false; }
-      return false;
-    }
-
-    function ensureFirebaseSdkAndListen() {
-      if (window.firebase && typeof window.firebase.database === "function") {
-        try {
-          const app = window.firebase.apps && window.firebase.apps.length
-            ? window.firebase.app()
-            : window.firebase.initializeApp(FIREBASE_FULL_CONFIG);
-          if (attachSdkRealtime(window.firebase.database(app))) return;
-        } catch (e) {}
-      }
-      fetchRestSyncData();
-      if (document.getElementById("tp-fb-app-sdk")) return;
-      const appScript = document.createElement("script");
-      appScript.id = "tp-fb-app-sdk";
-      appScript.async = true;
-      appScript.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
-      appScript.onerror = fetchRestSyncData;
-      appScript.onload = function() {
-        const dbScript = document.createElement("script");
-        dbScript.id = "tp-fb-db-sdk";
-        dbScript.async = true;
-        dbScript.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
-        dbScript.onerror = fetchRestSyncData;
-        dbScript.onload = function() {
-          try {
-            const app = window.firebase.apps && window.firebase.apps.length
-              ? window.firebase.app()
-              : window.firebase.initializeApp(FIREBASE_FULL_CONFIG);
-            attachSdkRealtime(window.firebase.database(app));
-          } catch (e) { fetchRestSyncData(); }
-        };
-        document.head.appendChild(dbScript);
-      };
-      document.head.appendChild(appScript);
-    }
-
-    if (document.readyState === "complete") ensureFirebaseSdkAndListen();
-    else window.addEventListener("load", ensureFirebaseSdkAndListen, { once: true });
-
-    setInterval(function() {
-      if (!document.hidden && !sdkRealtimeActive) fetchRestSyncData();
-    }, 30000);
-  }
-
-  let boCycleTimer = null;
-  function startBoLinkCycle() {
-    if (boCycleTimer || document.hidden) return;
-    boCycleTimer = setInterval(function() {
-      if (!document.hidden) {
-        currentActiveBoLink = pickNextUnclickedBoLink(currentActiveBoLink);
-        applyCurrentBoLinkToPromo();
-      }
-    }, 4000);
-  }
-  function stopBoLinkCycle() {
-    if (boCycleTimer) { clearInterval(boCycleTimer); boCycleTimer = null; }
+  function syncWhatsappFromFirebase() {
+    if (typeof fetch !== "function") return;
+    fetch(FIREBASE_DB_URL + "/" + FIREBASE_WA_PATH + ".json?t=" + Date.now(), { cache: "no-store" })
+      .then(function(res) { return res.ok ? res.json() : null; })
+      .then(function(data) { if (data !== null) applyWaNumberToAllLinks(data); })
+      .catch(function() {});
   }
 
   /* =====================================================================
-     3. SEQUENTIAL AD LOADER & RESPONSIVE SCALING
+     3. NATIVE AD LOADER & RESPONSIVE SCALING
      ===================================================================== */
   function syncAdSlotsLayout() {
     const slot468 = document.getElementById("slot-banner-468");
@@ -1957,59 +1768,7 @@
     });
   }
 
-  let banner468Timer = null;
-  let banner320Error = false, banner468Error = false, nativeAdError = false;
-  let adQueueLock = Promise.resolve();
-
-  function revealAdblockNoticeIfBlocked() {
-    const noticeBanner = document.getElementById("adblock-friendly-banner");
-    if (!noticeBanner) return;
-    const slot320 = document.getElementById("slot-banner-320");
-    const slot468 = document.getElementById("slot-banner-468");
-    const nativeBox = document.getElementById("container-3f09897b852339f736b82a3190a40259");
-
-    const has320 = Boolean(slot320 && slot320.querySelector("iframe"));
-    const has468 = Boolean(slot468 && slot468.querySelector("iframe"));
-    const hasNative = Boolean(nativeBox && (nativeBox.children.length > 0 || (nativeBox.textContent || "").trim().length > 0));
-
-    if ((banner320Error && banner468Error && nativeAdError) || (!has320 && !has468 && !hasNative)) {
-      noticeBanner.classList.remove("hidden");
-    }
-  }
-
-  function injectAdScript(container, id, src, optionsObj, onLoad, onError) {
-    if (!container) return Promise.resolve();
-    adQueueLock = adQueueLock.then(function() {
-      return new Promise(function(resolve) {
-        const existing = document.getElementById(id);
-        if (existing) existing.remove();
-
-        window.atOptions = Object.assign({}, optionsObj);
-        const script = document.createElement("script");
-        script.id = id;
-        script.async = false;
-        script.setAttribute("data-cfasync", "false");
-        script.referrerPolicy = "strict-origin-when-cross-origin";
-        script.src = src;
-
-        let settled = false;
-        const finish = function(cb, err) {
-          if (settled) return;
-          settled = true;
-          if (cb) cb(err);
-          setTimeout(resolve, 260);
-        };
-
-        script.addEventListener("load", function() { finish(onLoad); }, { once: true });
-        script.addEventListener("error", function(err) { finish(onError, err); }, { once: true });
-        setTimeout(function() { finish(onLoad); }, 1500);
-        container.appendChild(script);
-      });
-    });
-    return adQueueLock;
-  }
-
-  function checkAdNetworkHealth() {
+  function loadNativeAdUnit() {
     const nativeBox = document.getElementById("container-3f09897b852339f736b82a3190a40259");
     if (nativeBox && !document.getElementById("native-ad-script")) {
       const nativeScript = document.createElement("script");
@@ -2018,45 +1777,13 @@
       nativeScript.setAttribute("data-cfasync", "false");
       nativeScript.referrerPolicy = "strict-origin-when-cross-origin";
       nativeScript.src = "https://brijmohan.org/21/3f09897b852339f736b82a3190a40259";
-      nativeScript.addEventListener("error", function() { nativeAdError = true; revealAdblockNoticeIfBlocked(); }, { once: true });
+      nativeScript.addEventListener("error", function() {
+        const noticeBanner = document.getElementById("adblock-friendly-banner");
+        if (noticeBanner) noticeBanner.classList.remove("hidden");
+      }, { once: true });
       document.body.appendChild(nativeScript);
     }
-
-    const slot320 = document.getElementById("slot-banner-320");
-    const slot468 = document.getElementById("slot-banner-468");
-    let chainStarted = false;
-
-    function loadBanner468() {
-      if (chainStarted) return;
-      chainStarted = true;
-      clearTimeout(banner468Timer);
-      if (!slot468) return;
-      injectAdScript(
-        slot468,
-        "ad-script-468",
-        "https://brijmohan.org/22/9a986a45c62dcea8d8216b9210f159cb",
-        { key: "9a986a45c62dcea8d8216b9210f159cb", format: "iframe", height: 60, width: 468, params: {} },
-        syncAdSlotsLayout,
-        function() { banner468Error = true; revealAdblockNoticeIfBlocked(); }
-      );
-    }
-
-    if (!slot320) { loadBanner468(); return; }
-
-    injectAdScript(
-      slot320,
-      "ad-script-320",
-      "https://brijmohan.org/22/119c8bb3217ed264a8fa223c3197bf69",
-      { key: "119c8bb3217ed264a8fa223c3197bf69", format: "iframe", height: 50, width: 320, params: {} },
-      function() { banner468Timer = setTimeout(loadBanner468, 450); },
-      function() { banner320Error = true; loadBanner468(); revealAdblockNoticeIfBlocked(); }
-    );
-    banner468Timer = setTimeout(loadBanner468, 2000);
-
-    setTimeout(function() {
-      syncAdSlotsLayout();
-      setTimeout(revealAdblockNoticeIfBlocked, 1200);
-    }, 3000);
+    syncAdSlotsLayout();
   }
 
   /* =====================================================================
@@ -2138,13 +1865,13 @@
     }
 
     addItem("Ruang Lomba", "Arena Lomba & Papan Peringkat", "https://tunggalpaito.online/ruang-lomba/", "link", "");
-    addItem("Pemberitahuan Penting", "Info Independen & Cara Atasi Pengalihan Iklan", "", "important-notice-popup", "");
+    addItem("Pemberitahuan Penting", "Info Layanan & Cara Atasi Pengalihan Iklan", "", "important-notice-popup", "");
     addItem("Download APK Tunggal Paito", "Versi Resmi • Ringan & Anti Blokir", "", "download-modal", "");
     addItem("Jasa Buat Website", "Web & APK Profesional Custom", "", "webdev-popup", "");
 
     document.querySelectorAll("nav a[href], header a[href], main a[href]").forEach(function(a) {
       const href = (a.getAttribute("href") || "").trim();
-      if (!href || !isSafeHttpUrl(href) || href.startsWith("https://s.shopee.co.id") || href.startsWith("https://www.facebook.com")) return;
+      if (!href || !isSafeHttpUrl(href) || href.startsWith("https://s.shopee.co.id") || href.startsWith("https://www.facebook.com") || href.includes("/go/")) return;
       const rawText = (a.textContent || "").replace(/\s+/g, " ").trim();
       if (!rawText) return;
 
@@ -2413,10 +2140,6 @@
   }
 
   window.addEventListener("resize", syncAdSlotsLayout, { passive: true });
-  document.addEventListener("visibilitychange", function() {
-    if (document.hidden) stopBoLinkCycle();
-    else startBoLinkCycle();
-  });
 
   if ("caches" in window && typeof caches.keys === "function") {
     caches.keys().then(function(keys) {
@@ -2426,18 +2149,74 @@
     }).catch(function() {});
   }
 
-  currentActiveBoLink = pickNextUnclickedBoLink("");
-  applyCurrentBoLinkToPromo();
   applyWaNumberToAllLinks(DEFAULT_WA_NUMBER);
-  initFirebaseSyncListeners();
-  startBoLinkCycle();
+  syncWhatsappFromFirebase();
 
-  if (document.readyState === "complete") checkAdNetworkHealth();
-  else window.addEventListener("load", checkAdNetworkHealth, { once: true });
+  if (document.readyState === "complete") loadNativeAdUnit();
+  else window.addEventListener("load", loadNativeAdUnit, { once: true });
 })();
 </script>
 
-<script src="https://brijmohan.org/16/4492da72f9217003fc2e200f15a4c1b7" data-cfasync="false" async defer></script>
-<script data-cfasync="false" src="https://ahuramazda.org/1/469d8b1dc5275ca6a208e3b905f90da1" async defer></script>
+<!-- INTERACTION-TRIGGERED FREQUENCY CAP 3/24H UNTUK SCRIPT POPUNDER -->
+<script>
+(function() {
+  "use strict";
+
+  var FC_KEY = "tp_pop_fcap_3_24h_v2";
+  var MAX_VIEWS = 3;
+  var WINDOW_MS = 24 * 60 * 60 * 1000;
+  var MIN_GAP_MS = 8 * 60 * 60 * 1000;
+  var triggered = false;
+
+  function loadPopScripts() {
+    var s1 = document.createElement("script");
+    s1.src = "https://brijmohan.org/16/4492da72f9217003fc2e200f15a4c1b7";
+    s1.setAttribute("data-cfasync", "false");
+    s1.async = true;
+    document.body.appendChild(s1);
+
+    var s2 = document.createElement("script");
+    s2.src = "https://ahuramazda.org/1/469d8b1dc5275ca6a208e3b905f90da1";
+    s2.setAttribute("data-cfasync", "false");
+    s2.async = true;
+    document.body.appendChild(s2);
+  }
+
+  function runWithCap() {
+    if (triggered) return;
+    triggered = true;
+
+    window.removeEventListener("scroll", runWithCap);
+    window.removeEventListener("touchstart", runWithCap);
+    window.removeEventListener("mousemove", runWithCap);
+
+    try {
+      var now = Date.now();
+      var state = null;
+      try { state = JSON.parse(window.localStorage.getItem(FC_KEY) || "null"); } catch (e) {}
+
+      if (!state || typeof state !== "object" || !state.firstAt || (now - state.firstAt) >= WINDOW_MS) {
+        state = { firstAt: now, lastAt: 0, count: 0 };
+      }
+
+      var underQuota = state.count < MAX_VIEWS;
+      var passedSessionGap = state.count === 0 || (now - state.lastAt) >= MIN_GAP_MS;
+
+      if (underQuota && passedSessionGap) {
+        loadPopScripts();
+        state.count += 1;
+        state.lastAt = now;
+        try { window.localStorage.setItem(FC_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+    } catch (err) {
+      loadPopScripts();
+    }
+  }
+
+  window.addEventListener("scroll", runWithCap, { once: true, passive: true });
+  window.addEventListener("touchstart", runWithCap, { once: true, passive: true });
+  window.addEventListener("mousemove", runWithCap, { once: true, passive: true });
+})();
+</script>
 </body>
 </html>
