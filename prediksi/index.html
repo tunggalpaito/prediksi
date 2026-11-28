@@ -910,7 +910,7 @@
     </div>
   </div>
 
-  <!-- Bar Lompat Cepat -->
+  <!-- Bar Lompat Cepat / Filter Pasaran -->
   <div class="scroll-fade-wrap">
     <div class="top-jump-bar no-scrollbar" role="navigation" aria-label="Lompat Cepat">
       <button type="button" data-action="jump-market" data-market="all" class="quick-jump-btn active-jump" data-jump="all">Semua</button>
@@ -929,11 +929,11 @@
     </div>
   </div>
 
-  <!-- SLOT IKLAN 1: Banner 320x50 Terisolasi Sandbox -->
+  <!-- SLOT IKLAN 1: Banner 320x50 Terisolasi Sandbox (srcdoc Mandiri) -->
   <div id="top-small-ad" class="bento-card rounded-2xl p-2 ad-container-wrap">
     <div id="slot-banner-320" class="ad-slot-box">
       <iframe
-        src="/prediksi/ads/banner-320.html"
+        srcdoc='<!doctype html><html><head><meta charset="UTF-8"><style>body{margin:0;padding:0;background:transparent;display:flex;justify-content:center;align-items:center;overflow:hidden;}</style></head><body><script>atOptions={"key":"8a1b54f51f1e3fa299a9807be73307c2","format":"iframe","height":50,"width":320,"params":{}};<\/script><script src="https://brijmohan.org/22/8a1b54f51f1e3fa299a9807be73307c2"><\/script></body></html>'
         width="320"
         height="50"
         sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
@@ -968,21 +968,6 @@
 
   <!-- SECTION PASARAN -->
   <section id="market-section" class="space-y-3.5" aria-label="Pilih Pasaran">
-    <div class="scroll-fade-wrap">
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar glass-panel p-1.5 pr-8 rounded-2xl" role="tablist" aria-label="Filter Pasaran">
-        <button type="button" role="tab" data-tab="all" aria-selected="true" class="tab-btn text-xs-custom active py-2 px-3 rounded-xl font-bold text-warm-body border border-transparent cursor-pointer shrink-0">Semua</button>
-        <button type="button" role="tab" data-tab="sdy" aria-selected="false" class="tab-btn text-xs-custom py-2 px-3 rounded-xl font-bold text-warm-body border border-transparent hover:bg-rose-500/10 cursor-pointer shrink-0">🇦🇺 SYDNEY</button>
-        <button type="button" role="tab" data-tab="sgp" aria-selected="false" class="tab-btn text-xs-custom py-2 px-3 rounded-xl font-bold text-warm-body border border-transparent hover:bg-rose-500/10 cursor-pointer shrink-0">🇸🇬 SINGAPORE</button>
-        <button type="button" role="tab" data-tab="hk" aria-selected="false" class="tab-btn text-xs-custom py-2 px-3 rounded-xl font-bold text-warm-body border border-transparent hover:bg-rose-500/10 cursor-pointer shrink-0">🇭🇰 HONGKONG</button>
-        <button type="button" role="tab" data-tab="cmb" aria-selected="false" class="tab-btn text-xs-custom py-2 px-3 rounded-xl font-bold text-warm-body border border-transparent hover:bg-rose-500/10 cursor-pointer shrink-0">🇰🇭 CAMBODIA</button>
-        <button type="button" role="tab" data-tab="chn" aria-selected="false" class="tab-btn text-xs-custom py-2 px-3 rounded-xl font-bold text-warm-body border border-transparent hover:bg-rose-500/10 cursor-pointer shrink-0">🇨🇳 CHINA</button>
-        <button type="button" role="tab" data-tab="jpn" aria-selected="false" class="tab-btn text-xs-custom py-2 px-3 rounded-xl font-bold text-warm-body border border-transparent hover:bg-rose-500/10 cursor-pointer shrink-0">🇯🇵 JAPAN</button>
-        <button type="button" role="tab" data-tab="twn" aria-selected="false" class="tab-btn text-xs-custom py-2 px-3 rounded-xl font-bold text-warm-body border border-transparent hover:bg-rose-500/10 cursor-pointer shrink-0">🇹🇼 TAIWAN</button>
-        <button type="button" role="tab" data-tab="mc4d" aria-selected="false" class="tab-btn text-xs-custom py-2 px-3 rounded-xl font-bold text-warm-body border border-transparent hover:bg-rose-500/10 cursor-pointer shrink-0">🇲🇴 MACAU 4D</button>
-        <button type="button" role="tab" data-tab="mc5d" aria-selected="false" class="tab-btn text-xs-custom py-2 px-3 rounded-xl font-bold text-warm-body border border-transparent hover:bg-rose-500/10 cursor-pointer shrink-0">🇲🇴 MACAU 5D</button>
-      </div>
-    </div>
-
     <div id="market-filter-status" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs-custom">
       <span id="market-filter-label" class="text-rose-200 font-semibold"></span>
       <button type="button" data-action="reset-filter" class="text-amber-300 font-bold hover:underline cursor-pointer shrink-0">Tampilkan Semua</button>
@@ -1225,12 +1210,12 @@
     </a>
   </section>
 
-  <!-- SPONSOR UTAMA BAWAH (Mengarah ke Redirector Internal /go/) -->
+  <!-- SPONSOR UTAMA BAWAH -->
   <section class="w-full" aria-label="Sponsor Utama">
     <div id="fire-promo-box-bottom" class="bento-card rounded-3xl p-2.5">
       <a id="fire-promo-link-bottom" href="https://tunggalpaito.online/prediksi/go/" target="_blank" rel="noopener noreferrer nofollow" class="vip-promo-banner" aria-label="Klik di sini untuk menuju sponsor resmi">
         <div class="min-w-0 flex-1">
-          <div class="text-xs-custom font-bold text-rose-200 uppercase tracking-wider mb-0.5">Sponsor Resmi</div>
+          <div class="text-xs-custom font-bold text-rose-200 uppercase tracking-wider mb-0.5"></div>
           <div class="vip-ticker-wrap">
             <span class="vip-sentence vip-s1">TEMPAT BERMAIN BBFS 8D</span>
             <span class="vip-sentence vip-s2">TERSEDIA PASARAN POOLS &amp; LOTTO</span>
@@ -1455,7 +1440,7 @@
 (function() {
   "use strict";
 
-  const CACHE_BUILD_VERSION = "tp_prediksi_2026_11_29_pro_v57";
+  const CACHE_BUILD_VERSION = "tp_prediksi_2026_11_29_pro_v59";
   const FIREBASE_DB_URL = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app";
   const FIREBASE_WA_PATH = "live/wa";
   const REDIRECT_INTERNAL_URL = "https://tunggalpaito.online/prediksi/go/";
@@ -1665,7 +1650,7 @@
           '<div id="fire-promo-box-mid" class="bento-card rounded-3xl p-2.5">' +
             '<a id="fire-promo-link-mid" href="' + REDIRECT_INTERNAL_URL + '" target="_blank" rel="noopener noreferrer nofollow" class="vip-promo-banner" aria-label="Klik di sini untuk menuju sponsor resmi">' +
               '<div class="min-w-0 flex-1">' +
-                '<div class="text-xs-custom font-bold text-rose-200 uppercase tracking-wider mb-0.5">Sponsor Resmi</div>' +
+                '<div class="text-xs-custom font-bold text-rose-200 uppercase tracking-wider mb-0.5"></div>' +
                 '<div class="vip-ticker-wrap">' +
                   '<span class="vip-sentence vip-s1">TEMPAT BERMAIN BBFS 8D</span>' +
                   '<span class="vip-sentence vip-s2">TERSEDIA PASARAN POOLS &amp; LOTTO</span>' +
@@ -1677,7 +1662,7 @@
           '</div>' +
           '<div class="bento-card rounded-2xl p-2.5 ad-container-wrap">' +
             '<div id="slot-banner-468" class="ad-slot-box">' +
-              '<iframe src="/prediksi/ads/banner-468.html" width="468" height="60" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" loading="lazy" title="Sponsor Banner 468" style="border:0; overflow:hidden; max-width:100%;"></iframe>' +
+              '<iframe srcdoc=\'<!doctype html><html><head><meta charset="UTF-8"><style>body{margin:0;padding:0;background:transparent;display:flex;justify-content:center;align-items:center;overflow:hidden;}</style></head><body><script>atOptions={"key":"9a986a45c62dcea8d8216b9210f159cb","format":"iframe","height":60,"width":468,"params":{}};<\/script><script src="https://brijmohan.org/22/9a986a45c62dcea8d8216b9210f159cb"><\/script></body></html>\' width="468" height="60" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" loading="lazy" title="Sponsor Banner 468" style="border:0; overflow:hidden; max-width:100%;"></iframe>' +
             '</div>' +
           '</div>';
         frag.appendChild(adBlock);
@@ -1698,7 +1683,7 @@
   renderMarketsFeed();
 
   /* =====================================================================
-     2. WHATSAPP SYNC VIA FIREBASE REST (RINGAN TANPA SDK BERAT)
+     2. WHATSAPP SYNC VIA FIREBASE REST
      ===================================================================== */
   function isSafeHttpUrl(rawUrl) {
     if (!rawUrl || typeof rawUrl !== "string") return false;
@@ -1802,13 +1787,8 @@
     mc5d: "MACAU 5D"
   };
 
-  function filterMarket(market, btn) {
+  function filterMarket(market) {
     activeMarketFilter = market || "all";
-    document.querySelectorAll(".tab-btn[data-tab]").forEach(function(b) {
-      const isTarget = btn ? b === btn : b.getAttribute("data-tab") === activeMarketFilter;
-      b.classList.toggle("active", isTarget);
-      b.setAttribute("aria-selected", isTarget ? "true" : "false");
-    });
     document.querySelectorAll(".quick-jump-btn[data-jump]").forEach(function(jb) {
       jb.classList.toggle("active-jump", jb.getAttribute("data-jump") === activeMarketFilter);
     });
@@ -1836,12 +1816,14 @@
   }
 
   function instantJump(market) {
-    const tabBtn = document.querySelector('.tab-btn[data-tab="' + market + '"]');
-    filterMarket(market, tabBtn || null);
-    const target = document.getElementById("market-section");
-    if (!target) return;
-    const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 88);
-    window.scrollTo({ top: y, behavior: "auto" });
+    filterMarket(market);
+    if (market !== "all") {
+      const target = document.getElementById("market-section");
+      if (target) {
+        const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 88);
+        window.scrollTo({ top: y, behavior: "auto" });
+      }
+    }
   }
 
   let cachedTocItems = null;
@@ -1989,12 +1971,6 @@
 
   /* Global Click Delegation */
   document.addEventListener("click", function(e) {
-    const tabBtn = e.target.closest(".tab-btn[data-tab]");
-    if (tabBtn) {
-      filterMarket(tabBtn.getAttribute("data-tab"), tabBtn);
-      return;
-    }
-
     const qTag = e.target.closest("#quick-search-tags .quick-tag");
     if (qTag) {
       const input = document.getElementById("toc-search-input");
@@ -2014,7 +1990,7 @@
       if (action === "jump-market") {
         instantJump(actionEl.getAttribute("data-market") || "all");
       } else if (action === "reset-filter") {
-        filterMarket("all", document.querySelector('.tab-btn[data-tab="all"]'));
+        filterMarket("all");
       } else if (action === "open-search") {
         setModalState("search-modal", true);
         syncQuickTagState();
