@@ -610,7 +610,6 @@ h2.section-title {
   width: 100%;
 }
 
-/* TREK CAMBODIA: Angka biasa sejajar simetris (tabular-nums) + Background khas Kamboja (Biru Kerajaan & Merah Rubi) */
 .result-row {
   display: flex;
   justify-content: center;
@@ -637,7 +636,7 @@ h2.section-title {
   font-family: inherit;
   font-variant-numeric: inherit;
   font-feature-settings: inherit;
-  color: #fde047; /* Warna Angka Kiri: Kuning Emas Kamboja */
+  color: #fde047;
   white-space: nowrap;
 }
 
@@ -656,7 +655,7 @@ h2.section-title {
   font-family: inherit;
   font-variant-numeric: inherit;
   font-feature-settings: inherit;
-  color: #ff5c77; /* Warna Angka Kanan: Merah Terang Kamboja */
+  color: #ff5c77;
   white-space: nowrap;
 }
 
@@ -902,8 +901,9 @@ h2.section-title {
   import { getDatabase, ref, get, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
   const CACHE_KEY = "tp_cambodia_bbfs8d_cache_v3";
+  const LOCKED_PREDS_KEY = "tp_cambodia_locked_bbfs8d_v1";
   const CACHE_TTL_MS = 60 * 1000;
-  const CACHE_BUILD_VERSION = "v47_cambodia_30trek_bbfs_sejajar_warna";
+  const CACHE_BUILD_VERSION = "v48_cambodia_30trek_mandiri_terkunci_nilai_berikutnya";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
   const yearEl = document.getElementById("auto-year");
@@ -1014,6 +1014,55 @@ h2.section-title {
     return uniqueBbfs.slice(0, 8).join("");
   }
 
+  function readLockedPredictions() {
+    try {
+      const raw = window.localStorage.getItem(LOCKED_PREDS_KEY);
+      const parsed = JSON.parse(raw || "{}");
+      return (parsed && typeof parsed === "object") ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function writeLockedPredictions(mapObj) {
+    try {
+      window.localStorage.setItem(LOCKED_PREDS_KEY, JSON.stringify(mapObj));
+    } catch (_) {}
+  }
+
+  function resolveLockedBbfsSeries(orderedEntries) {
+    const lockedMap = readLockedPredictions();
+    let mutated = false;
+
+    const resolved = orderedEntries.map(entry => {
+      const lockKey = `${entry.drawKey}|${entry.target4D}`;
+      let bbfsStr = lockedMap[lockKey];
+      if (typeof bbfsStr !== "string" || !/^\d{8}$/.test(bbfsStr)) {
+        bbfsStr = buildBbfsFrom4D(entry.target4D);
+        lockedMap[lockKey] = bbfsStr;
+        mutated = true;
+      }
+      return {
+        drawKey: entry.drawKey,
+        target4D: entry.target4D,
+        bbfsStr
+      };
+    });
+
+    if (mutated) {
+      const keys = Object.keys(lockedMap);
+      if (keys.length > 200) {
+        const trimmed = {};
+        keys.slice(-200).forEach(k => { trimmed[k] = lockedMap[k]; });
+        writeLockedPredictions(trimmed);
+      } else {
+        writeLockedPredictions(lockedMap);
+      }
+    }
+
+    return resolved;
+  }
+
   function renderRowsSafe(container, parsedData) {
     container.textContent = "";
     const fragment = document.createDocumentFragment();
@@ -1027,11 +1076,11 @@ h2.section-title {
       if (i < parsedData.length - 1) {
         const nextResult = parsedData[i + 1].target4D;
         const currentBbfs = current.bbfsStr;
-        const kepalaBawah = nextResult[2];
-        const ekorBawah = nextResult[3];
+        const kepalaBerikutnya = nextResult[2];
+        const ekorBerikutnya = nextResult[3];
 
-        const kepalaMasuk = currentBbfs.includes(kepalaBawah);
-        const ekorMasuk = currentBbfs.includes(ekorBawah);
+        const kepalaMasuk = currentBbfs.includes(kepalaBerikutnya);
+        const ekorMasuk = currentBbfs.includes(ekorBerikutnya);
 
         if (kepalaMasuk && ekorMasuk) {
           totalMasuk++;
@@ -1117,31 +1166,32 @@ h2.section-title {
 
     activeDownloadDateStr = formatLocalISODate(targetDisplayDate);
 
-    const allFourDigitArrays = [];
+    const newestFirstEntries = [];
     for (let i = dateKeys.length - 1; i >= 0; i--) {
-      const rawVal = extractVal(rawData[dateKeys[i]]);
+      const dKey = dateKeys[i];
+      const rawVal = extractVal(rawData[dKey]);
       if (!rawVal) continue;
       const parts = rawVal.split(",").map(item => item.trim()).filter(item => item.length >= 4);
       for (let j = parts.length - 1; j >= 0; j--) {
         const cleanNum = parts[j].split(":")[0].trim();
         if (/^\d{4}$/.test(cleanNum)) {
-          allFourDigitArrays.push(cleanNum);
+          newestFirstEntries.push({
+            drawKey: `${dKey}#${j}`,
+            target4D: cleanNum
+          });
         }
       }
     }
 
-    if (allFourDigitArrays.length === 0) {
+    if (newestFirstEntries.length === 0) {
       setStatusMessage(container, "Format angka 4 digit tidak ditemukan.");
       return false;
     }
 
-    const last30Entries = allFourDigitArrays.slice(0, 30).reverse();
-    const parsedData = last30Entries.map(resNum => ({
-      target4D: resNum,
-      bbfsStr: buildBbfsFrom4D(resNum)
-    }));
+    const allLockedSeries = resolveLockedBbfsSeries(newestFirstEntries.slice().reverse());
+    const last30LockedData = allLockedSeries.slice(-30);
 
-    renderRowsSafe(container, parsedData);
+    renderRowsSafe(container, last30LockedData);
     return true;
   }
 
@@ -1236,7 +1286,6 @@ h2.section-title {
       const originalNodes = Array.from(btn.childNodes).map(n => n.cloneNode(true));
       const redirectUrl = (btn.dataset.redirectUrl || DOWNLOAD_AD_URL).trim();
 
-      // Buka slot iklan berbarengan saat tombol diklik agar tidak terblokir browser
       if (redirectUrl && /^https?:\/\//i.test(redirectUrl)) {
         openPostDownloadAd(redirectUrl);
       }
