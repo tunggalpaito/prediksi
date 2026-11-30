@@ -122,7 +122,7 @@
     overflow-x: clip;
     overscroll-behavior-y: contain;
     touch-action: manipulation;
-    text-rendering: optimizeLegibility;
+    text-rendering: optimizeSpeed;
     position: relative;
   }
 
@@ -188,10 +188,129 @@
     background: linear-gradient(145deg, rgba(30, 12, 20, 0.96) 0%, rgba(12, 6, 9, 0.99) 100%);
     border: 1px solid rgba(255, 77, 121, 0.3);
     box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.78);
-    transition: border-color 0.16s ease, background-color 0.16s ease;
+    transition: border-color 0.1s ease, background-color 0.1s ease;
   }
 
   .bento-card:hover { border-color: rgba(255, 130, 160, 0.6); }
+
+  /* Bingkai TOGEL JITU */
+  .jitu-hub-frame {
+    position: relative;
+    border-radius: 1.5rem;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(255, 30, 86, 0.24) 0%, transparent 62%),
+      radial-gradient(circle at 85% 100%, rgba(251, 191, 36, 0.14) 0%, transparent 55%),
+      linear-gradient(155deg, rgba(38, 14, 25, 0.98) 0%, rgba(15, 6, 11, 0.99) 60%, rgba(8, 4, 7, 1) 100%);
+    border: 1px solid rgba(255, 77, 121, 0.5);
+    box-shadow:
+      0 14px 30px -12px rgba(255, 30, 86, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+
+  .jitu-hub-frame::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ff4d79, #fbbf24, #ff4d79, transparent);
+    opacity: 0.95;
+    pointer-events: none;
+  }
+
+  .jitu-title-display {
+    font-family: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
+    font-weight: 900;
+    font-size: 1.24rem;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: inline-block;
+    background: linear-gradient(95deg, #ff4d79 0%, #ff1e56 46%, #fbbf24 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(255, 30, 86, 0.28));
+  }
+
+  @media (min-width: 640px) {
+    .jitu-title-display { font-size: 1.42rem; }
+  }
+
+  .jitu-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .jitu-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  @media (min-width: 640px) {
+    .jitu-grid-3, .jitu-grid-4 { gap: 0.55rem; }
+  }
+
+  .jitu-pill-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 2.35rem;
+    padding: 0.45rem 0.35rem;
+    border-radius: 0.8rem;
+    font-family: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.64rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    background: linear-gradient(95deg, #ff7597 0%, #fda4af 52%, #fcd34d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    background-color: rgba(16, 7, 12, 0.96);
+    border: 1px solid rgba(255, 77, 121, 0.36);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    transition: transform 0.08s ease, border-color 0.1s ease, background 0.1s ease, box-shadow 0.1s ease, color 0.1s ease;
+  }
+
+  @media (min-width: 420px) {
+    .jitu-pill-btn {
+      font-size: 0.7rem;
+      padding: 0.5rem 0.45rem;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .jitu-pill-btn {
+      font-size: 0.76rem;
+      padding: 0.58rem 0.6rem;
+    }
+  }
+
+  .jitu-pill-btn:hover {
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: #fef08a;
+    background: linear-gradient(135deg, rgba(255, 30, 86, 0.34) 0%, rgba(159, 18, 57, 0.46) 100%);
+    border-color: rgba(251, 191, 36, 0.7);
+  }
+
+  .jitu-pill-btn.is-active,
+  .jitu-pill-btn:active {
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    background: linear-gradient(135deg, #ff1e56 0%, #9f1239 100%);
+    border-color: rgba(251, 191, 36, 0.9);
+    color: #fef08a;
+    box-shadow: 0 6px 18px -4px rgba(255, 30, 86, 0.65);
+    transform: translateY(-1px);
+  }
 
   .hero-pro-card {
     background: linear-gradient(155deg, rgba(38, 14, 26, 0.98) 0%, rgba(18, 8, 14, 0.99) 62%, rgba(10, 5, 8, 1) 100%);
@@ -204,14 +323,13 @@
     color: #ffffff;
     box-shadow: 0 6px 18px rgba(255, 30, 86, 0.35);
     border: 1px solid rgba(255, 130, 160, 0.45);
-    transition: filter 0.14s ease, border-color 0.16s ease;
+    transition: filter 0.08s ease, border-color 0.1s ease;
   }
 
   .cyber-btn-red:hover { filter: brightness(1.08); }
-  .tap-responsive { transition: filter 0.12s ease, border-color 0.16s ease, background-color 0.16s ease; }
+  .tap-responsive { transition: filter 0.08s ease, border-color 0.1s ease, background-color 0.1s ease; }
   .tap-responsive:active { filter: brightness(1.08); }
 
-  /* Brand & Typography */
   .brand-title-elegant {
     font-family: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
     font-weight: 800;
@@ -242,7 +360,6 @@
 
   @media (min-width: 640px) { .hero-brand-display { font-size: 1.8rem; } }
 
-  /* STICKY RUNNING TICKER (PEMBERITAHUAN PENTING TETAP TAMPIL SAAT SCROLL) */
   .sticky-notice-ticker {
     background: linear-gradient(90deg, rgba(28, 10, 19, 0.98) 0%, rgba(46, 15, 29, 0.98) 50%, rgba(28, 10, 19, 0.98) 100%);
     border-top: 1px solid rgba(251, 191, 36, 0.35);
@@ -278,7 +395,6 @@
     100% { transform: translate3d(-100%, 0, 0); }
   }
 
-  /* Live Status Pulse */
   .live-dot {
     width: 8px;
     height: 8px;
@@ -293,10 +409,7 @@
     50% { opacity: 0.45; transform: scale(0.88); }
   }
 
-  /* Quick Jump dengan Indikator Scroll */
-  .scroll-fade-wrap {
-    position: relative;
-  }
+  .scroll-fade-wrap { position: relative; }
 
   .scroll-fade-wrap::after {
     content: "";
@@ -334,7 +447,7 @@
     border: 1px solid rgba(255, 77, 121, 0.34);
     cursor: pointer;
     white-space: nowrap;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.1s ease, border-color 0.1s ease;
   }
 
   .quick-jump-btn:hover,
@@ -344,7 +457,6 @@
     border-color: rgba(255, 130, 160, 0.65);
   }
 
-  /* Kartu Perlengkapan Rapi & Sejajar */
   .tool-card-item {
     background: linear-gradient(155deg, rgba(19, 8, 14, 0.96) 0%, rgba(11, 5, 9, 0.98) 100%);
     border: 1px solid rgba(255, 77, 121, 0.26);
@@ -354,7 +466,7 @@
     align-items: center;
     gap: 0.7rem;
     min-height: 62px;
-    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+    transition: border-color 0.1s ease, background-color 0.1s ease, transform 0.08s ease;
   }
 
   .tool-card-item:hover {
@@ -376,7 +488,6 @@
     font-size: 0.98rem;
   }
 
-  /* Modern VIP Promo Banner */
   .vip-promo-banner {
     width: 100%;
     min-height: 62px;
@@ -450,7 +561,6 @@
     34%, 100% { opacity: 0; transform: translateY(-8px); }
   }
 
-  /* Ad Slot Styling */
   .ad-container-wrap {
     display: flex;
     flex-direction: column;
@@ -484,7 +594,6 @@
     margin: 0 auto !important;
   }
 
-  /* Badge Geser Selaras Warna Biru Emoji ⬅️ */
   .swipe-hint-blue {
     display: inline-flex;
     align-items: center;
@@ -503,7 +612,6 @@
     50% { transform: translateX(-4px); }
   }
 
-  /* Carousel Toko */
   .hoki-carousel {
     display: flex;
     gap: 0.7rem;
@@ -536,9 +644,8 @@
     justify-content: center;
   }
 
-  .guide-thumb { height: 6.25rem; width: 100%; display: block; transition: object-position 0.2s ease; }
+  .guide-thumb { height: 6.25rem; width: 100%; display: block; transition: object-position 0.15s ease; }
 
-  /* Floating Ads & Scroll Top */
   #ads-popup {
     position: fixed;
     bottom: 64px;
@@ -559,17 +666,17 @@
     opacity: 0;
     pointer-events: none;
     transform: translate3d(0, 8px, 0);
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    transition: opacity 0.12s ease, transform 0.12s ease;
   }
 
   #scroll-top-btn.visible { opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0); }
 
   @keyframes popupScale {
-    0% { opacity: 0; transform: scale(0.96); }
+    0% { opacity: 0; transform: scale(0.97); }
     100% { opacity: 1; transform: scale(1); }
   }
 
-  .animate-popup { animation: popupScale 0.16s ease-out forwards; }
+  .animate-popup { animation: popupScale 0.1s ease-out forwards; }
 
   .quick-tag.active-tag {
     background-color: rgba(255, 30, 86, 0.26);
@@ -586,7 +693,7 @@
     background: linear-gradient(90deg, #ff4d79, #ff1e56, #fbbf24);
     z-index: 100000;
     opacity: 0;
-    transition: width 0.2s ease, opacity 0.15s ease;
+    transition: width 0.12s ease, opacity 0.1s ease;
     pointer-events: none;
   }
 
@@ -854,7 +961,7 @@
     </div>
   </div>
 
-  <!-- TEKS BERJALAN STICKY: TETAP TAMPIL SAAT DI-SCROLL TANPA PERLU KLIK -->
+  <!-- TEKS BERJALAN STICKY -->
   <div id="sticky-notice-bar" class="sticky-notice-ticker w-full" role="region" aria-label="Informasi Penting Pengunjung">
     <div class="container-mobile px-3 py-1.5 flex items-center gap-2 text-xs-custom">
       <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/45 text-amber-300 font-cyber font-extrabold uppercase shrink-0">
@@ -864,13 +971,13 @@
       <div data-action="open-notice" class="ticker-marquee-viewport cursor-pointer" title="Ketuk untuk membaca detail">
         <div class="ticker-marquee-track text-warm-bright font-semibold">
           <span>
-            <strong class="text-amber-300">𓃿</strong> Jika dibawa ke halaman iklan luar, tekan <strong class="text-amber-300">KEMBALI</strong> lalu <strong class="text-amber-300">KLIK CEPAT 2X</strong>  (terobos saja sampai halaman prediksi terbuka)
+            <strong class="text-amber-300">𓃿</strong> Jika dibawa ke halaman iklan luar, tekan <strong class="text-amber-300">KEMBALI</strong> lalu <strong class="text-amber-300">KLIK CEPAT 2X</strong> (terobos saja sampai halaman prediksi terbuka)
           </span>
           <span>
             <strong class="text-rose-300">WebSite Kita </strong> Tunggal Paito tidak bekerja sama dengan BO manapun &bull; Iklan yang muncul murni dari jaringan iklan otomatis.
           </span>
           <span>
-            <strong class="text-emerald-300">SALAM HOKI SATU HATI </strong>  Teruslah berjuang, kita sama-sama sebagai musuh bandar!
+            <strong class="text-emerald-300">SALAM HOKI SATU HATI </strong> Teruslah berjuang, kita sama-sama sebagai musuh bandar!
           </span>
         </div>
       </div>
@@ -885,7 +992,7 @@
 <!-- HEADER: HERO SELAMAT DATANG + LOMPAT CEPAT + IKLAN 320 -->
 <header class="relative z-10 w-full container-mobile px-4 pt-3 space-y-3">
 
-  <!-- HERO SELAMAT DATANG (SEKARANG DI ATAS!) -->
+  <!-- HERO SELAMAT DATANG -->
   <div class="hero-pro-card rounded-3xl p-4 relative overflow-hidden space-y-2.5">
     <div class="flex items-center justify-between pb-2 border-b border-rose-500/20 gap-2">
       <div class="inline-flex items-center gap-2 text-emerald-300 text-xs-custom font-bold">
@@ -929,7 +1036,7 @@
     <div id="slot-banner-320" class="ad-slot-box"></div>
   </div>
 
-  <!-- Banner AdBlock (Muncul Otomatis Jika Iklan Diblokir) -->
+  <!-- Banner AdBlock -->
   <div id="adblock-friendly-banner" class="hidden rounded-2xl bg-[#1a0a11]/95 border border-amber-500/45 p-3.5">
     <div class="flex items-start gap-2.5">
       <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 border border-amber-500/40 mt-0.5">
@@ -947,8 +1054,64 @@
     </div>
   </div>
 </header>
-<!-- KONTEN UTAMA: PASARAN + IN-FEED ADS + PERLENGKAPAN SEJAJAR + TOKO -->
+
+<!-- KONTEN UTAMA -->
 <main class="relative z-10 w-full container-mobile px-4 py-4 flex-grow space-y-4">
+
+  <!-- BINGKAI TOGEL JITU (SUSUNAN 3, 4, 4 - NYALA HANYA SAAT DIKLIK) -->
+  <section id="jitu-pasaran-frame" class="jitu-hub-frame p-3.5 sm:p-4 text-center space-y-2.5" aria-label="TOGEL JITU">
+    <h2 class="section-heading text-center">
+      <span class="jitu-title-display">TOGEL JITU</span>
+    </h2>
+
+    <div class="space-y-2">
+      <!-- Baris 1: 3 tombol -->
+      <div class="jitu-grid-3">
+        <a href="https://tunggalpaito.online/togel/sydney-pools" class="tap-responsive jitu-pill-btn">
+          SYDNEY POOLS
+        </a>
+        <a href="https://tunggalpaito.online/togel/singapore" class="tap-responsive jitu-pill-btn">
+          SINGAPORE
+        </a>
+        <a href="https://tunggalpaito.online/togel/hongkong-pools" class="tap-responsive jitu-pill-btn">
+          HONGKONG POOLS
+        </a>
+      </div>
+
+      <!-- Baris 2: 4 tombol -->
+      <div class="jitu-grid-4">
+        <a href="https://tunggalpaito.online/togel/cambodia" class="tap-responsive jitu-pill-btn">
+          CAMBODIA
+        </a>
+        <a href="https://tunggalpaito.online/togel/china" class="tap-responsive jitu-pill-btn">
+          CHINA
+        </a>
+        <a href="https://tunggalpaito.online/togel/japan" class="tap-responsive jitu-pill-btn">
+          JAPAN
+        </a>
+        <a href="https://tunggalpaito.online/togel/taiwan" class="tap-responsive jitu-pill-btn">
+          TAIWAN
+        </a>
+      </div>
+
+      <!-- Baris 3: 4 tombol -->
+      <div class="jitu-grid-4">
+        <a href="https://tunggalpaito.online/togel/sydney-lotto" class="tap-responsive jitu-pill-btn">
+          SDY LOTTO
+        </a>
+        <a href="https://tunggalpaito.online/togel/hongkong-lotto" class="tap-responsive jitu-pill-btn">
+          HKG LOTTO
+        </a>
+        <a href="https://tunggalpaito.online/togel/macau-4d" class="tap-responsive jitu-pill-btn">
+          MACAU 4D
+        </a>
+        <a href="https://tunggalpaito.online/togel/macau-5d" class="tap-responsive jitu-pill-btn">
+          MACAU 5D
+        </a>
+      </div>
+    </div>
+  </section>
+
   <!-- SECTION PASARAN -->
   <section id="market-section" class="space-y-3.5" aria-label="Pilih Pasaran">
     <div id="market-filter-status" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs-custom">
@@ -960,12 +1123,10 @@
     <div id="markets-feed-container" class="space-y-4"></div>
   </section>
 
-  <!-- PERLENGKAPAN: TATA LETAK GRID 2 KOLOM SEJAJAR & SERAGAM -->
+  <!-- PERLENGKAPAN -->
   <section class="bento-card rounded-3xl p-4 space-y-3" aria-label="Alat Racik & Aplikasi">
-    
     <h2 class="section-heading font-cyber font-extrabold text-rose-300 uppercase tracking-wide">PERLENGKAPAN</h2>
 
-    <!-- Grid 10 Item Sejajar (5 Baris x 2 Kolom Simetris) -->
     <div class="grid grid-cols-2 gap-2.5">
       <a href="https://tunggalpaito.online/live-draw/" class="tap-responsive tool-card-item">
         <div class="tool-card-icon"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i></div>
@@ -1048,7 +1209,7 @@
       </a>
     </div>
 
-    <!-- Baris Aksi Utama Sejajar (Custom Web + Download APK) -->
+    <!-- Baris Aksi Utama Sejajar -->
     <div class="grid grid-cols-2 gap-2.5 pt-0.5">
       <button type="button" data-action="open-webdev" class="tap-responsive tool-card-item text-left cursor-pointer border-amber-400/40">
         <div class="tool-card-icon" style="background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.42); color: #fcd34d;">
@@ -1200,7 +1361,6 @@
     <div id="fire-promo-box-bottom" class="bento-card rounded-3xl p-2.5">
       <a id="fire-promo-link-bottom" href="https://indo200-live.com/register?r=2oajlu" target="_blank" rel="noopener noreferrer nofollow" class="vip-promo-banner" aria-label="Klik di sini untuk daftar">
         <div class="min-w-0 flex-1">
-          
           <div class="vip-ticker-wrap">
             <span class="vip-sentence vip-s1">TEMPAT BERMAIN BBFS 8D</span>
             <span class="vip-sentence vip-s2">TERSEDIA PASARAN POOLS &amp; LOTTO</span>
@@ -1213,7 +1373,7 @@
   </section>
 </main>
 
-<!-- MODAL PEMBERITAHUAN PENTING (Detail Lengkap Jika Teks Berjalan Diklik) -->
+<!-- MODAL PEMBERITAHUAN PENTING -->
 <div id="important-notice-popup" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="important-notice-title" class="fixed inset-0 z-[2147483640] bg-black/85 flex items-center justify-center p-4 hidden">
   <div class="bg-gradient-to-br from-[#160a10] via-[#0b060a] to-[#050508] border border-amber-400/45 rounded-3xl w-full max-w-md p-5 relative animate-popup text-left">
     <button type="button" data-action="close-modal" data-target="important-notice-popup" aria-label="Tutup pemberitahuan penting" class="tap-responsive absolute top-3.5 right-3.5 bg-[#1d0e16] hover:bg-rose-600 text-warm-body hover:text-rose-100/90 w-8 h-8 rounded-full flex items-center justify-center border border-rose-500/40 cursor-pointer">
@@ -1425,7 +1585,7 @@
 (function() {
   "use strict";
 
-  const CACHE_BUILD_VERSION = "tp_prediksi_2026_11_28_pro_v57";
+  const CACHE_BUILD_VERSION = "tp_prediksi_2026_11_30_fast_v60";
   const STORAGE_CLICKED_BO_KEY = "tp_clicked_bo_links_v1";
 
   const FIREBASE_FULL_CONFIG = window.TP_FIREBASE_CONFIG || {
@@ -1440,6 +1600,31 @@
   const DEFAULT_BO_LINK = "https://indo200-live.com/register?r=2oajlu";
   const DEFAULT_WA_NUMBER = "6288970383950";
   const PROMO_LINK_IDS = ["fire-promo-link-mid", "fire-promo-link-bottom"];
+
+  /* =====================================================================
+     NYALA HANYA SAAT DIKLIK PADA TOMBOL TOGEL JITU
+     ===================================================================== */
+  function initJituActiveOnClick() {
+    const jituFrame = document.getElementById("jitu-pasaran-frame");
+    if (!jituFrame) return;
+
+    function clearActive() {
+      jituFrame.querySelectorAll(".jitu-pill-btn.is-active").forEach(function(el) {
+        el.classList.remove("is-active");
+      });
+    }
+
+    jituFrame.addEventListener("pointerdown", function(e) {
+      const btn = e.target.closest(".jitu-pill-btn");
+      if (!btn) return;
+      clearActive();
+      btn.classList.add("is-active");
+    }, { passive: true });
+
+    window.addEventListener("pageshow", clearActive);
+  }
+
+  initJituActiveOnClick();
 
   /* =====================================================================
      1. DATA-DRIVEN MARKETS
@@ -1645,7 +1830,6 @@
           '<div id="fire-promo-box-mid" class="bento-card rounded-3xl p-2.5">' +
             '<a id="fire-promo-link-mid" href="' + DEFAULT_BO_LINK + '" target="_blank" rel="noopener noreferrer nofollow" class="vip-promo-banner" aria-label="Klik di sini untuk daftar">' +
               '<div class="min-w-0 flex-1">' +
-                '' +
                 '<div class="vip-ticker-wrap">' +
                   '<span class="vip-sentence vip-s1">TEMPAT BERMAIN BBFS 8D</span>' +
                   '<span class="vip-sentence vip-s2">TERSEDIA PASARAN POOLS &amp; LOTTO</span>' +
@@ -1825,12 +2009,11 @@
 
     function fetchRestSyncData() {
       if (sdkRealtimeActive || typeof fetch !== "function") return;
-      const ts = "?t=" + Date.now();
-      fetch(restBoUrl + ts, { cache: "no-store" })
+      fetch(restBoUrl, { cache: "no-store" })
         .then(function(res) { return res.ok ? res.json() : null; })
         .then(function(data) { if (data !== null) updateBoLinksFromData(data); })
         .catch(function() {});
-      fetch(restWaUrl + ts, { cache: "no-store" })
+      fetch(restWaUrl, { cache: "no-store" })
         .then(function(res) { return res.ok ? res.json() : null; })
         .then(function(data) { if (data !== null) applyWaNumberToAllLinks(data); })
         .catch(function() {});
@@ -1887,8 +2070,8 @@
       document.head.appendChild(appScript);
     }
 
-    if (document.readyState === "complete") ensureFirebaseSdkAndListen();
-    else window.addEventListener("load", ensureFirebaseSdkAndListen, { once: true });
+    const scheduleBg = window.requestIdleCallback || function(fn) { setTimeout(fn, 0); };
+    scheduleBg(ensureFirebaseSdkAndListen);
 
     setInterval(function() {
       if (!document.hidden && !sdkRealtimeActive) fetchRestSyncData();
@@ -1910,7 +2093,7 @@
   }
 
   /* =====================================================================
-     3. SEQUENTIAL AD LOADER & RESPONSIVE SCALING
+     3. FAST AD LOADER & RESPONSIVE SCALING
      ===================================================================== */
   function syncAdSlotsLayout() {
     const slot468 = document.getElementById("slot-banner-468");
@@ -1931,7 +2114,6 @@
     });
   }
 
-  let banner468Timer = null;
   let banner320Error = false, banner468Error = false, nativeAdError = false;
   let adQueueLock = Promise.resolve();
 
@@ -1961,7 +2143,7 @@
         window.atOptions = Object.assign({}, optionsObj);
         const script = document.createElement("script");
         script.id = id;
-        script.async = false;
+        script.async = true;
         script.setAttribute("data-cfasync", "false");
         script.referrerPolicy = "strict-origin-when-cross-origin";
         script.src = src;
@@ -1971,12 +2153,12 @@
           if (settled) return;
           settled = true;
           if (cb) cb(err);
-          setTimeout(resolve, 260);
+          resolve();
         };
 
-        script.addEventListener("load", function() { finish(onLoad); }, { once: true });
+        script.addEventListener("load", function() { setTimeout(function() { finish(onLoad); }, 150); }, { once: true });
         script.addEventListener("error", function(err) { finish(onError, err); }, { once: true });
-        setTimeout(function() { finish(onLoad); }, 1500);
+        setTimeout(function() { finish(onLoad); }, 2500);
         container.appendChild(script);
       });
     });
@@ -1992,45 +2174,41 @@
       nativeScript.setAttribute("data-cfasync", "false");
       nativeScript.referrerPolicy = "strict-origin-when-cross-origin";
       nativeScript.src = "https://brijmohan.org/21/3f09897b852339f736b82a3190a40259";
-      nativeScript.addEventListener("error", function() { nativeAdError = true; revealAdblockNoticeIfBlocked(); }, { once: true });
+      nativeScript.addEventListener("error", function() { nativeAdError = true; }, { once: true });
       document.body.appendChild(nativeScript);
     }
 
     const slot320 = document.getElementById("slot-banner-320");
     const slot468 = document.getElementById("slot-banner-468");
-    let chainStarted = false;
 
-    function loadBanner468() {
-      if (chainStarted) return;
-      chainStarted = true;
-      clearTimeout(banner468Timer);
-      if (!slot468) return;
+    if (slot320) {
+      injectAdScript(
+        slot320,
+        "ad-script-320",
+        "https://brijmohan.org/22/119c8bb3217ed264a8fa223c3197bf69",
+        { key: "119c8bb3217ed264a8fa223c3197bf69", format: "iframe", height: 50, width: 320, params: {} },
+        null,
+        function() { banner320Error = true; }
+      );
+    }
+
+    if (slot468) {
       injectAdScript(
         slot468,
         "ad-script-468",
         "https://brijmohan.org/22/9a986a45c62dcea8d8216b9210f159cb",
         { key: "9a986a45c62dcea8d8216b9210f159cb", format: "iframe", height: 60, width: 468, params: {} },
         syncAdSlotsLayout,
-        function() { banner468Error = true; revealAdblockNoticeIfBlocked(); }
+        function() { banner468Error = true; }
       );
     }
 
-    if (!slot320) { loadBanner468(); return; }
-
-    injectAdScript(
-      slot320,
-      "ad-script-320",
-      "https://brijmohan.org/22/119c8bb3217ed264a8fa223c3197bf69",
-      { key: "119c8bb3217ed264a8fa223c3197bf69", format: "iframe", height: 50, width: 320, params: {} },
-      function() { banner468Timer = setTimeout(loadBanner468, 450); },
-      function() { banner320Error = true; loadBanner468(); revealAdblockNoticeIfBlocked(); }
-    );
-    banner468Timer = setTimeout(loadBanner468, 2000);
-
-    setTimeout(function() {
-      syncAdSlotsLayout();
-      setTimeout(revealAdblockNoticeIfBlocked, 1200);
-    }, 3000);
+    adQueueLock.then(function() {
+      setTimeout(function() {
+        syncAdSlotsLayout();
+        revealAdblockNoticeIfBlocked();
+      }, 2000);
+    });
   }
 
   /* =====================================================================
@@ -2126,6 +2304,8 @@
         const mTitle = headingEl ? headingEl.textContent.trim() : mCode.toUpperCase();
         const mSub = badgeEl ? badgeEl.textContent.trim() : "";
         category = mSub ? (mTitle + " " + mSub) : mTitle;
+      } else if (a.closest("#jitu-pasaran-frame")) {
+        category = "Togel Jitu";
       } else if (href.includes("/ruang-lomba/") || href.includes("top-10-line")) {
         category = "Unggulan";
       } else if (href.includes("/apk/") || href.includes("/apk-line-2d/") || href.includes("/rumus/")) {
@@ -2255,7 +2435,7 @@
         syncQuickTagState();
         renderSearchResults();
         const input = document.getElementById("toc-search-input");
-        if (input) setTimeout(function() { input.focus(); }, 20);
+        if (input) input.focus();
       } else if (action === "clear-search") {
         const input = document.getElementById("toc-search-input");
         if (input) { input.value = ""; syncQuickTagState(); renderSearchResults(); input.focus(); }
@@ -2278,7 +2458,9 @@
         if (ab) ab.classList.add("hidden");
       } else if (action === "close-ads-popup") {
         const popup = document.getElementById("ads-popup");
+        const topBtn = document.getElementById("scroll-top-btn");
         if (popup) popup.style.display = "none";
+        if (topBtn) topBtn.style.bottom = "14px";
       } else if (action === "scroll-top") {
         window.scrollTo({ top: 0, behavior: "auto" });
       }
@@ -2337,7 +2519,7 @@
       isDragging = false; popupEl.style.transition = "";
       if (hasMoved) {
         popupEl.dataset.justDragged = "1";
-        setTimeout(function() { delete popupEl.dataset.justDragged; }, 120);
+        setTimeout(function() { delete popupEl.dataset.justDragged; }, 80);
       }
     }
     popupEl.addEventListener("mousedown", onDragStart);
@@ -2394,19 +2576,19 @@
   initFirebaseSyncListeners();
   startBoLinkCycle();
 
-  if (document.readyState === "complete") checkAdNetworkHealth();
-  else window.addEventListener("load", checkAdNetworkHealth, { once: true });
+  const runAds = window.requestIdleCallback || function(fn) { setTimeout(fn, 0); };
+  runAds(checkAdNetworkHealth);
 })();
 </script>
 
-<!-- FREQUENCY CAP 3/24H UNTUK SCRIPT POPUNDER & DIRECT -->
+<!-- FREQUENCY CAP 3/24H UNTUK SCRIPT POPUNDER & DIRECT (DEFERRED) -->
 <script>
 (function() {
   "use strict";
 
   var FC_KEY = "tp_pop_fcap_3_24h_v2";
-  var MAX_VIEWS = 3;                      // Maksimal 3x dalam 24 jam
-  var WINDOW_MS = 24 * 60 * 60 * 1000;    // Periode 24 jam
+  var MAX_VIEWS = 3;
+  var WINDOW_MS = 24 * 60 * 60 * 1000;
   var MIN_GAP_MS = 8 * 60 * 60 * 1000;
 
   function loadPopScripts() {
@@ -2414,46 +2596,50 @@
     s1.src = "https://brijmohan.org/16/4492da72f9217003fc2e200f15a4c1b7";
     s1.setAttribute("data-cfasync", "false");
     s1.async = true;
-    s1.defer = true;
     document.body.appendChild(s1);
 
     var s2 = document.createElement("script");
     s2.src = "https://ahuramazda.org/1/469d8b1dc5275ca6a208e3b905f90da1";
     s2.setAttribute("data-cfasync", "false");
     s2.async = true;
-    s2.defer = true;
     document.body.appendChild(s2);
   }
 
-  try {
-    var now = Date.now();
-    var state = null;
-
+  function runCap() {
     try {
-      state = JSON.parse(window.localStorage.getItem(FC_KEY) || "null");
-    } catch (e) {
-      state = null;
-    }
+      var now = Date.now();
+      var state = null;
 
-    // Reset otomatis jika belum ada catatan atau sudah lewat 24 jam sejak sesi pertama
-    if (!state || typeof state !== "object" || !state.firstAt || (now - state.firstAt) >= WINDOW_MS) {
-      state = { firstAt: now, lastAt: 0, count: 0 };
-    }
-
-    var underQuota = state.count < MAX_VIEWS;
-    var passedSessionGap = state.count === 0 || (now - state.lastAt) >= MIN_GAP_MS;
-
-    if (underQuota && passedSessionGap) {
-      loadPopScripts();
-      state.count += 1;
-      state.lastAt = now;
       try {
-        window.localStorage.setItem(FC_KEY, JSON.stringify(state));
-      } catch (e) {}
+        state = JSON.parse(window.localStorage.getItem(FC_KEY) || "null");
+      } catch (e) {
+        state = null;
+      }
+
+      if (!state || typeof state !== "object" || !state.firstAt || (now - state.firstAt) >= WINDOW_MS) {
+        state = { firstAt: now, lastAt: 0, count: 0 };
+      }
+
+      var underQuota = state.count < MAX_VIEWS;
+      var passedSessionGap = state.count === 0 || (now - state.lastAt) >= MIN_GAP_MS;
+
+      if (underQuota && passedSessionGap) {
+        loadPopScripts();
+        state.count += 1;
+        state.lastAt = now;
+        try {
+          window.localStorage.setItem(FC_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+    } catch (err) {
+      loadPopScripts();
     }
-  } catch (err) {
-    // Fallback aman jika browser memblokir storage (misal mode Incognito ketat)
-    loadPopScripts();
+  }
+
+  if (window.requestIdleCallback) {
+    window.requestIdleCallback(runCap);
+  } else {
+    setTimeout(runCap, 0);
   }
 })();
 </script>
