@@ -613,7 +613,6 @@ h2.section-title {
   width: 100%;
 }
 
-/* PERBAIKAN TREK: Angka biasa sejajar simetris (tabular-nums) + Background khas HK Lotto */
 .result-row {
   display: flex;
   justify-content: center;
@@ -640,7 +639,7 @@ h2.section-title {
   font-family: inherit;
   font-variant-numeric: inherit;
   font-feature-settings: inherit;
-  color: #fb7185; /* Warna Angka Kiri: Merah Coral HK */
+  color: #fb7185;
   white-space: nowrap;
 }
 
@@ -659,7 +658,7 @@ h2.section-title {
   font-family: inherit;
   font-variant-numeric: inherit;
   font-feature-settings: inherit;
-  color: #fbbf24; /* Warna Angka Kanan: Emas Terang HK */
+  color: #fbbf24;
   white-space: nowrap;
 }
 
@@ -906,7 +905,7 @@ h2.section-title {
 
   const CACHE_KEY = "tp_hklotto_bbfs8d_cache_v2";
   const CACHE_TTL_MS = 60 * 1000;
-  const CACHE_BUILD_VERSION = "v47_hklotto_30trek_bbfs_sejajar_warna";
+  const CACHE_BUILD_VERSION = "v49_hklotto_30trek_nilai_result_berikutnya";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
   const yearEl = document.getElementById("auto-year");
@@ -975,6 +974,7 @@ h2.section-title {
     return val == null ? "" : String(val);
   }
 
+  // Rumus BBFS 8 digit dari 4 digit result baris saat ini
   function buildBbfsFrom4D(resNum) {
     const as = parseInt(resNum[0], 10);
     const kop = parseInt(resNum[1], 10);
@@ -1009,15 +1009,16 @@ h2.section-title {
 
     for (let i = 0; i < parsedData.length; i++) {
       const current = parsedData[i];
+      const nextRow = parsedData[i + 1];
 
-      if (i < parsedData.length - 1) {
-        const nextResult = parsedData[i + 1].target4D;
+      // Evaluasi BBFS baris ke-i terhadap kepala & ekor result baris berikutnya (i + 1)
+      if (nextRow) {
         const currentBbfs = current.bbfsStr;
-        const kepalaBawah = nextResult[2];
-        const ekorBawah = nextResult[3];
+        const kepalaBerikutnya = nextRow.target4D[2];
+        const ekorBerikutnya = nextRow.target4D[3];
 
-        const kepalaMasuk = currentBbfs.includes(kepalaBawah);
-        const ekorMasuk = currentBbfs.includes(ekorBawah);
+        const kepalaMasuk = currentBbfs.includes(kepalaBerikutnya);
+        const ekorMasuk = currentBbfs.includes(ekorBerikutnya);
 
         if (kepalaMasuk && ekorMasuk) {
           totalMasuk++;
