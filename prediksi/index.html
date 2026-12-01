@@ -947,10 +947,10 @@
     </a>
 
     <div class="flex items-center gap-1.5 shrink-0">
-      <a href="https://tunggalpaito.online/ruang-lomba/" class="tap-responsive text-xs-custom inline-flex items-center gap-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-extrabold py-1.5 px-2.5 rounded-full border border-amber-400/45">
-        <i class="fa-solid fa-trophy" aria-hidden="true"></i>
-        <span> Ruang Lomba</span>
-      </a>
+      <a href="https://tunggalpaito.online/ruang-obrolan/kendala-keluhan" class="tap-responsive text-xs-custom inline-flex items-center gap-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-extrabold py-1.5 px-2.5 rounded-full border border-amber-400/45">
+  <i class="fa-solid fa-comments" aria-hidden="true"></i>
+  <span>Ruang Obrolan</span>
+</a>
       <button type="button" data-action="open-search" aria-label="Cari daftar isi halaman" class="tap-responsive text-sm-custom inline-flex items-center gap-1.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 font-extrabold py-1.5 px-3 rounded-full border border-rose-500/40 cursor-pointer">
         <i class="fa-solid fa-magnifying-glass text-rose-300" aria-hidden="true"></i>
         <span>Cari</span>
@@ -2283,7 +2283,9 @@
       });
     }
 
-    addItem("Ruang Lomba", "Arena Lomba & Papan Peringkat", "https://tunggalpaito.online/ruang-lomba/", "link", "");
+ 
+    addItem("Ruang Obrolan", "Obrolan Santai, Kendala & Request", "https://tunggalpaito.online/ruang-obrolan/kendala-keluhan", "link", "");
+
     addItem("Pemberitahuan Penting", "Info Independen & Cara Atasi Pengalihan Iklan", "", "important-notice-popup", "");
     addItem("Download APK Tunggal Paito", "Versi Resmi • Ringan & Anti Blokir", "", "download-modal", "");
     addItem("Jasa Buat Website", "Web & APK Profesional Custom", "", "webdev-popup", "");
@@ -2306,9 +2308,10 @@
         category = mSub ? (mTitle + " " + mSub) : mTitle;
       } else if (a.closest("#jitu-pasaran-frame")) {
         category = "Togel Jitu";
-      } else if (href.includes("/ruang-lomba/") || href.includes("top-10-line")) {
-        category = "Unggulan";
-      } else if (href.includes("/apk/") || href.includes("/apk-line-2d/") || href.includes("/rumus/")) {
+      } else if (href.includes("/ruang-obrolan/") || href.includes("top-10-line")) {
+  category = "Unggulan";
+}
+ else if (href.includes("/apk/") || href.includes("/apk-line-2d/") || href.includes("/rumus/")) {
         category = "Perlengkapan & APK";
       }
       addItem(rawText, category, href, "link", mCode);
