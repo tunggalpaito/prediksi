@@ -1397,8 +1397,8 @@ h1 {
   import { getDatabase, ref, query, limitToLast, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
   const LAST_DAYS_LIMIT = 7;
-  const FIREBASE_LIMIT_COUNT = 14;
-  const CACHE_BUILD_VERSION = "v58_china_line2d";
+  const FIREBASE_LIMIT_COUNT = 30;
+  const CACHE_BUILD_VERSION = "v59_china_all_dates";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
   document.getElementById("auto-year").textContent = String(new Date().getFullYear());
@@ -1414,6 +1414,21 @@ h1 {
     "Januari", "Februari", "Maret", "April", "Mei", "Juni",
     "Juli", "Agustus", "September", "Oktober", "November", "Desember"
   ];
+
+  const MONTH_NAME_MAP = {
+    jan: 0, januari: 0, january: 0,
+    feb: 1, februari: 1, february: 1, pebruari: 1,
+    mar: 2, maret: 2, march: 2,
+    apr: 3, april: 3,
+    mei: 4, may: 4,
+    jun: 5, juni: 5, june: 5,
+    jul: 6, juli: 6, july: 6,
+    agu: 7, ags: 7, agustus: 7, aug: 7, august: 7,
+    sep: 8, sept: 8, september: 8,
+    okt: 9, oktober: 9, oct: 9, october: 9,
+    nov: 10, nop: 10, november: 10, nopember: 10,
+    des: 11, desember: 11, dec: 11, december: 11
+  };
 
   const SIKLUS_SHIO = [
     "Tikus", "Babi", "Anjing", "Ayam", "Monyet", "Kambing",
@@ -1461,12 +1476,14 @@ h1 {
     }
     return daftar;
   }
+
   // ganti 8 line
   function buildLine2DFromShio(shioNums, amStr, aiStr, targetYear) {
     const rawPool = getAngka2DByShioNums(shioNums, targetYear);
     const amDigits = String(amStr || "").replace(/\D/g, "").split("");
     const aiDigits = String(aiStr || "").replace(/\D/g, "").split("");
     const amAiDigits = [...new Set([...amDigits, ...aiDigits])];
+
     // Rumus 8 line
     const prioritasTinggi = rawPool.filter(function(d2) {
       return amDigits.includes(d2[0]) && aiDigits.includes(d2[1]) ||
@@ -1502,16 +1519,215 @@ h1 {
     return hasil.slice(0, 8);
   }
 
-  function parseDateKey(dateStr) {
-    const parts = String(dateStr).trim().split("-");
-    if (parts.length === 3) {
-      const d = Number(parts[0]);
-      const m = Number(parts[1]) - 1;
-      const y = Number(parts[2]);
-      const dt = new Date(y, m, d, 12, 0, 0);
-      if (!isNaN(dt.getTime())) return dt;
+  function normalizeYear(rawYear) {
+    let y = Number(rawYear);
+    if (!Number.isFinite(y)) return NaN;
+    if (y >= 0 && y < 100) {
+      y = y >= 70 ? 1900 + y : 2000 + y;
     }
+    return y;
+  }
+
+  function buildValidDate(year, monthIndex, day, hours = 12, minutes = 0, seconds = 0) {
+    const y = normalizeYear(year);
+    const m = Number(monthIndex);
+    const d = Number(day);
+    if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return null;
+    if (y < 1970 || y > 2100 || m < 0 || m > 11 || d < 1 || d > 31) return null;
+
+    const dt = new Date(y, m, d, hours, minutes, seconds);
+    if (
+      isNaN(dt.getTime()) ||
+      dt.getFullYear() !== y ||
+      dt.getMonth() !== m ||
+      dt.getDate() !== d
+    ) {
+      return null;
+    }
+    return dt;
+  }
+
+  /**
+   * Membaca hampir semua format tanggal dari Firebase:
+   * - YYYY-MM-DD / YYYY/MM/DD / YYYY.MM.DD (dengan atau tanpa waktu / timezone)
+   * - DD-MM-YYYY / DD/MM/YYYY / DD.MM.YYYY
+   * - MM/DD/YYYY (jika bagian kedua > 12 dan bagian pertama <= 12)
+   * - YYYYMMDD (8 digit) atau DDMMYYYY (8 digit)
+   * - Format nama bulan ID/EN (misal: "01 Desember 2026", "1 Des 2026", "Dec 1, 2026", "Senin, 01-12-2026")
+   * - Timestamp milidetik (13 digit) atau detik (10 digit)
+   */
+  function parseAnyDateString(rawInput) {
+    if (rawInput === null || rawInput === undefined) return null;
+
+    if (rawInput instanceof Date) {
+      return isNaN(rawInput.getTime()) ? null : rawInput;
+    }
+
+    if (typeof rawInput === "number" && Number.isFinite(rawInput)) {
+      if (rawInput > 1e11 && rawInput < 5e12) {
+        const dtMs = new Date(rawInput);
+        return isNaN(dtMs.getTime()) ? null : dtMs;
+      }
+      if (rawInput > 1e8 && rawInput < 5e9) {
+        const dtSec = new Date(rawInput * 1000);
+        return isNaN(dtSec.getTime()) ? null : dtSec;
+      }
+    }
+
+    let str = String(rawInput).trim();
+    if (!str) return null;
+
+    // Bersihkan awalan nama hari opsional (misal "Selasa, 01-12-2026")
+    str = str.replace(/^(senin|selasa|rabu|kamis|jum'at|jumat|sabtu|minggu|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\s*,?\s*/i, "").trim();
+
+    // Timestamp angka murni 10 atau 13 digit
+    if (/^\d{13}$/.test(str)) {
+      const dt = new Date(Number(str));
+      if (!isNaN(dt.getTime()) && dt.getFullYear() >= 1970 && dt.getFullYear() <= 2100) return dt;
+    }
+    if (/^\d{10}$/.test(str)) {
+      const dt = new Date(Number(str) * 1000);
+      if (!isNaN(dt.getTime()) && dt.getFullYear() >= 1970 && dt.getFullYear() <= 2100) return dt;
+    }
+
+    // Format 8 digit: YYYYMMDD atau DDMMYYYY
+    if (/^\d{8}$/.test(str)) {
+      const first4 = Number(str.slice(0, 4));
+      if (first4 >= 1970 && first4 <= 2100) {
+        const dtIso8 = buildValidDate(first4, Number(str.slice(4, 6)) - 1, Number(str.slice(6, 8)));
+        if (dtIso8) return dtIso8;
+      }
+      const last4 = Number(str.slice(4, 8));
+      if (last4 >= 1970 && last4 <= 2100) {
+        const dtDmy8 = buildValidDate(last4, Number(str.slice(2, 4)) - 1, Number(str.slice(0, 2)));
+        if (dtDmy8) return dtDmy8;
+      }
+    }
+
+    // Ambil bagian tanggal sebelum spasi waktu jika ada (misal "2026-12-01 15:30:00" -> "2026-12-01")
+    const datePartOnly = str.split(/[T\s]+/)[0];
+
+    // Pola numerik dipisah '-', '/', atau '.'
+    const numMatch = datePartOnly.match(/^(\d{1,4})[-/.](\d{1,2})[-/.](\d{1,4})$/);
+    if (numMatch) {
+      const p1 = Number(numMatch[1]);
+      const p2 = Number(numMatch[2]);
+      const p3 = Number(numMatch[3]);
+
+      // Tahun di depan: YYYY-MM-DD / YYYY/MM/DD / YYYY.MM.DD
+      if (numMatch[1].length === 4 || p1 > 31) {
+        const dtYmd = buildValidDate(p1, p2 - 1, p3);
+        if (dtYmd) return dtYmd;
+      }
+
+      // Tahun di belakang: DD-MM-YYYY atau MM-DD-YYYY
+      const yr = normalizeYear(p3);
+      if (Number.isFinite(yr)) {
+        // Prioritas DD-MM-YYYY (standar Indonesia)
+        if (p2 >= 1 && p2 <= 12 && p1 >= 1 && p1 <= 31) {
+          const dtDmy = buildValidDate(yr, p2 - 1, p1);
+          if (dtDmy) return dtDmy;
+        }
+        // Fallback MM-DD-YYYY jika p1 <= 12 dan p2 > 12 (atau jika DD-MM tidak valid)
+        if (p1 >= 1 && p1 <= 12 && p2 >= 1 && p2 <= 31) {
+          const dtMdy = buildValidDate(yr, p1 - 1, p2);
+          if (dtMdy) return dtMdy;
+        }
+      }
+    }
+
+    // Pola dengan nama bulan (misal: "01 Desember 2026", "1 Des 26", "December 1, 2026", "01-Des-2026")
+    const cleanedText = str.replace(/,/g, " ").replace(/[-/.]+/g, " ").replace(/\s+/g, " ").trim();
+    const tokens = cleanedText.split(" ");
+    if (tokens.length >= 3) {
+      let foundMonth = null;
+      let monthIdx = -1;
+      for (let i = 0; i < tokens.length; i++) {
+        const keyLow = tokens[i].toLowerCase().replace(/[^a-z']/g, "");
+        if (Object.prototype.hasOwnProperty.call(MONTH_NAME_MAP, keyLow)) {
+          foundMonth = MONTH_NAME_MAP[keyLow];
+          monthIdx = i;
+          break;
+        }
+      }
+
+      if (foundMonth !== null) {
+        const otherNums = tokens
+          .filter(function(_, idx) { return idx !== monthIdx; })
+          .map(function(t) { return /^\d{1,4}$/.test(t) ? Number(t) : NaN; })
+          .filter(function(n) { return Number.isFinite(n); });
+
+        if (otherNums.length >= 2) {
+          let yearVal = NaN;
+          let dayVal = NaN;
+
+          for (let i = 0; i < otherNums.length; i++) {
+            const n = otherNums[i];
+            if (n >= 1000 && n <= 2100 && isNaN(yearVal)) {
+              yearVal = n;
+            }
+          }
+          if (isNaN(yearVal)) {
+            // Coba tahun 2 digit di posisi terakhir
+            const lastNum = otherNums[otherNums.length - 1];
+            if (lastNum >= 0 && lastNum <= 99) {
+              yearVal = normalizeYear(lastNum);
+            }
+          }
+
+          for (let i = 0; i < otherNums.length; i++) {
+            const n = otherNums[i];
+            if (n !== yearVal && n >= 1 && n <= 31 && isNaN(dayVal)) {
+              dayVal = n;
+            }
+          }
+
+          const dtNamed = buildValidDate(yearVal, foundMonth, dayVal);
+          if (dtNamed) return dtNamed;
+        }
+      }
+    }
+
+    // Fallback native Date parse hanya jika mengandung tahun 4 digit yang jelas
+    if (/\b(19|20)\d{2}\b/.test(str)) {
+      const nativeDt = new Date(str);
+      if (!isNaN(nativeDt.getTime()) && nativeDt.getFullYear() >= 1970 && nativeDt.getFullYear() <= 2100) {
+        return new Date(nativeDt.getFullYear(), nativeDt.getMonth(), nativeDt.getDate(), 12, 0, 0);
+      }
+    }
+
     return null;
+  }
+
+  function extractDateFromRecord(keyStr, rawValue) {
+    const fromKey = parseAnyDateString(keyStr);
+    if (fromKey) return fromKey;
+
+    if (rawValue && typeof rawValue === "object" && !Array.isArray(rawValue)) {
+      const dateFields = ["tanggal", "tgl", "date", "waktu", "timestamp", "created_at", "updated_at", "hari"];
+      for (let i = 0; i < dateFields.length; i++) {
+        const f = dateFields[i];
+        if (Object.prototype.hasOwnProperty.call(rawValue, f)) {
+          const fromField = parseAnyDateString(rawValue[f]);
+          if (fromField) return fromField;
+        }
+      }
+    }
+
+    if (typeof rawValue === "string") {
+      // Coba ambil pola tanggal yang terselip di dalam string (misal "2026-12-01 | 1234" atau "01/12/2026: 1234")
+      const embeddedMatch = rawValue.match(/(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
+      if (embeddedMatch) {
+        const fromEmbedded = parseAnyDateString(embeddedMatch[1]);
+        if (fromEmbedded) return fromEmbedded;
+      }
+    }
+
+    return null;
+  }
+
+  function parseDateKey(dateStr) {
+    return parseAnyDateString(dateStr);
   }
 
   function formatTanggalTanpaKurung(dateObj) {
@@ -1555,6 +1771,29 @@ h1 {
 
   function extract4DResults(rawValue) {
     if (rawValue === null || rawValue === undefined) return [];
+
+    if (typeof rawValue === "object" && !Array.isArray(rawValue)) {
+      const candidateKeys = ["result", "hasil", "angka", "no", "nomor", "res", "data", "value"];
+      for (let i = 0; i < candidateKeys.length; i++) {
+        const k = candidateKeys[i];
+        if (Object.prototype.hasOwnProperty.call(rawValue, k)) {
+          const parsedChild = extract4DResults(rawValue[k]);
+          if (parsedChild.length > 0) return parsedChild;
+        }
+      }
+      return [];
+    }
+
+    if (Array.isArray(rawValue)) {
+      const collected = [];
+      rawValue.forEach(function(item) {
+        extract4DResults(item).forEach(function(r4) {
+          collected.push(r4);
+        });
+      });
+      return collected;
+    }
+
     const str = String(rawValue).trim();
     if (!str) return [];
 
@@ -1562,8 +1801,8 @@ h1 {
       return str
         .split(",")
         .map(function(s) { return s.trim().split(":")[0].trim(); })
-        .filter(function(s) { return /^\d{4,}$/.test(s); })
-        .map(function(s) { return s.slice(-4); });
+        .filter(function(s) { return /^\d{4,}$/.test(s.replace(/\D/g, "")); })
+        .map(function(s) { return s.replace(/\D/g, "").slice(-4); });
     }
 
     const cleanHead = str.split(":")[0].trim();
@@ -1747,13 +1986,26 @@ h1 {
     }
 
     const validKeyItems = Object.keys(data)
-      .map(function(dateStr) { return { dateStr: dateStr, dateObj: parseDateKey(dateStr) }; })
+      .map(function(dateStr, orderIdx) {
+        const rawVal = data[dateStr];
+        const dt = extractDateFromRecord(dateStr, rawVal);
+        return {
+          dateStr: dateStr,
+          rawVal: rawVal,
+          dateObj: dt,
+          orderIdx: orderIdx
+        };
+      })
       .filter(function(entry) { return entry.dateObj !== null; })
-      .sort(function(a, b) { return a.dateObj - b.dateObj; });
+      .sort(function(a, b) {
+        const diffTime = a.dateObj.getTime() - b.dateObj.getTime();
+        if (diffTime !== 0) return diffTime;
+        return a.orderIdx - b.orderIdx;
+      });
 
     let latestDateObj = null;
     for (let i = validKeyItems.length - 1; i >= 0; i--) {
-      if (extract4DResults(data[validKeyItems[i].dateStr]).length > 0) {
+      if (extract4DResults(validKeyItems[i].rawVal).length > 0) {
         latestDateObj = validKeyItems[i].dateObj;
         break;
       }
@@ -1762,13 +2014,14 @@ h1 {
 
     const allEntries = [];
     validKeyItems.forEach(function(entry) {
-      const list4d = extract4DResults(data[entry.dateStr]);
+      const list4d = extract4DResults(entry.rawVal);
       const entryYear = entry.dateObj.getFullYear();
       list4d.forEach(function(val4d, idx) {
         allEntries.push({
           label: list4d.length > 1 ? `${entry.dateStr} #${idx + 1}` : entry.dateStr,
           resNum: val4d,
-          year: entryYear
+          year: entryYear,
+          dateObj: entry.dateObj
         });
       });
     });
