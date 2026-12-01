@@ -1489,7 +1489,7 @@ h1 {
           <ul class="lomba-tnc-list">
             <li><strong>AM 3D:</strong> 1x JP = <strong>1 poin</strong>.</li>
             <li><strong>LINE 2D (10 line):</strong> Benar 1 line = <strong>20 poin</strong>, 2 line = <strong>19 poin</strong>, 3 line = <strong>18 poin</strong>, 4 line = <strong>17 poin</strong>, 5 line = <strong>16 poin</strong>, 6 line = <strong>15 poin</strong>, 7 line = <strong>14 poin</strong>, 8 line = <strong>13 poin</strong>, 9 line = <strong>12 poin</strong>, 10 line = <strong>10 poin</strong>.</li>
-            <li>Pemenang harian dicatat otomatis setelah result 2D keluar, dan diakumulasikan ke <strong>daftar bulanan</strong>.</li>
+            <li>Pemenang harian dihitung otomatis setelah result 2D keluar, dan diakumulasikan ke <strong>daftar bulanan</strong>.</li>
           </ul>
         </div>
       </div>
@@ -1753,9 +1753,9 @@ h1 {
 
   <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getDatabase, ref, query, limitToLast, onValue, update, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+  import { getDatabase, ref, query, limitToLast, onValue, set, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-  const CACHE_BUILD_VERSION = "v55_lomba_sydney_pools_split_winners_3d_2d";
+  const CACHE_BUILD_VERSION = "v56_lomba_sydney_pools_rules_synced";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
   document.getElementById("auto-year").textContent = String(new Date().getFullYear());
@@ -1999,10 +1999,6 @@ h1 {
     return canonicalCategory(cat) === CAT_LINE_2D_DB ? "line-2d-10x" : "am-3d";
   }
 
-  function slugToCategory(slug) {
-    return slug === "line-2d-10x" ? CAT_LINE_2D_DB : CAT_AM_3D;
-  }
-
   function isValidEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizeEmail(email));
   }
@@ -2046,27 +2042,6 @@ h1 {
     try {
       window.localStorage.setItem(LOCAL_QUOTA_STORAGE_KEY, JSON.stringify(records.slice(-120)));
     } catch (_) {}
-  }
-
-  function parseQuotaMapToRecords(quotaObj) {
-    const out = [];
-    if (!quotaObj || typeof quotaObj !== "object") return out;
-    ["am-3d", "line-2d-10x"].forEach(function(slug) {
-      const bucket = quotaObj[slug];
-      if (!bucket || typeof bucket !== "object") return;
-      Object.keys(bucket).forEach(function(key) {
-        const val = bucket[key];
-        if (!val || typeof val !== "object") return;
-        out.push({
-          email: normalizeEmail(val.email || ""),
-          deviceId: String(val.deviceId || key || ""),
-          marketCode: PASARAN_CODE,
-          category: slugToCategory(slug),
-          ts: Number(val.ts) || 0
-        });
-      });
-    });
-    return out;
   }
 
   function parseTenLine2dPairs(rawText) {
@@ -2115,7 +2090,7 @@ h1 {
 
     if (fromFeed) return true;
 
-    const fromRemoteQuota = (Array.isArray(extraQuotaRecords) ? extraQuotaRecords : []).some(function(rec) {
+    const fromSessionQuota = (Array.isArray(extraQuotaRecords) ? extraQuotaRecords : []).some(function(rec) {
       if (!rec || canonicalCategory(rec.category) !== canonCat) return false;
       const sameEmail = rec.email && normalizeEmail(rec.email) === targetEmail;
       const sameDevice = deviceId && rec.deviceId && String(rec.deviceId) === String(deviceId);
@@ -2123,7 +2098,7 @@ h1 {
       return (sameEmail || sameDevice) && ts > 0 && (nowMs - ts) < WINDOW_24H_MS;
     });
 
-    if (fromRemoteQuota) return true;
+    if (fromSessionQuota) return true;
 
     return readLocalQuotaRecords().some(function(rec) {
       const recMarket = String(rec.marketCode || PASARAN_CODE).toLowerCase();
@@ -2364,6 +2339,12 @@ h1 {
     }, SUBMIT_COOLDOWN_MS);
   }
 
+  function writeQuotaOnceIfAllowed(pathStr, dataObj) {
+    return set(ref(db, pathStr), dataObj).catch(function() {
+      return null;
+    });
+  }
+
   function postLombaEntry(dbCategory, uiCategoryLabel, formattedPick, rawPick) {
     if (isLombaClosedNow()) {
       return Promise.reject(new Error("Lomba ditutup pukul 13:30 WIB dan dibuka kembali pukul 14:00 WIB."));
@@ -2395,8 +2376,8 @@ h1 {
       }
 
       const basePath = `komentar/prediksi/${dateKey}/${PASARAN_CODE}`;
-      const newEntryKey = push(ref(db, `${basePath}/entries`)).key;
-      if (!newEntryKey) {
+      const newEntryRef = push(ref(db, `${basePath}/entries`));
+      if (!newEntryRef.key) {
         throw new Error("Gagal membuat kunci entri baru.");
       }
 
@@ -2414,21 +2395,20 @@ h1 {
         ts: submitTs
       };
 
-      const updates = {};
-      updates[`${basePath}/entries/${newEntryKey}`] = payload;
-      updates[`${basePath}/quota-email/${catSlug}/${emailKey}`] = {
-        email: email,
-        deviceId: CURRENT_DEVICE_ID,
-        ts: submitTs
-      };
-      updates[`${basePath}/quota-device/${catSlug}/${CURRENT_DEVICE_ID}`] = {
-        deviceId: CURRENT_DEVICE_ID,
-        email: email,
-        ts: submitTs
-      };
-
-      return update(ref(db), updates)
+      return set(newEntryRef, payload)
         .then(function() {
+          // Catat kuota pada path yang sesuai rules secara terpisah agar tidak membatalkan entri utama
+          writeQuotaOnceIfAllowed(`${basePath}/quota-email/${catSlug}/${emailKey}`, {
+            email: email,
+            deviceId: CURRENT_DEVICE_ID,
+            ts: submitTs
+          });
+          writeQuotaOnceIfAllowed(`${basePath}/quota-device/${catSlug}/${CURRENT_DEVICE_ID}`, {
+            deviceId: CURRENT_DEVICE_ID,
+            email: email,
+            ts: submitTs
+          });
+
           saveLocalQuotaRecord(email, CURRENT_DEVICE_ID, dbCategory, submitTs);
           latestQuotaRecords.push({
             email: email,
@@ -2437,7 +2417,7 @@ h1 {
             category: dbCategory,
             ts: submitTs
           });
-          return { name: newEntryKey };
+          return { name: newEntryRef.key };
         })
         .catch(function(err) {
           const msg = err && err.message ? err.message : "Periksa format input atau kuota harian.";
@@ -2783,50 +2763,6 @@ h1 {
     };
   }
 
-  function syncWinnersAndMonthlyToFirebase(monthKey, winners, monthlyList, parsedResult) {
-    if (!parsedResult || !parsedResult.digits4d || parsedResult.digits4d.length !== 4) return;
-    const dateKey = getWibDateKey(0);
-    const updates = {};
-
-    winners.forEach(function(w) {
-      const safeId = String(w.winnerKey || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
-      if (safeId.length >= 6) {
-        updates[`pemenang/harian/${PASARAN_CODE}/${dateKey}/${safeId}`] = {
-          id: w.id,
-          email: w.email,
-          marketCode: PASARAN_CODE,
-          category: w.category,
-          pick: w.pick,
-          result4d: w.result4d,
-          result2d: w.result2d,
-          points: w.points,
-          matchedLines: w.matchedLines,
-          time: w.time,
-          ts: w.ts
-        };
-      }
-    });
-
-    monthlyList.forEach(function(mItem) {
-      const safeKey = String(mItem.key || "").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 80);
-      if (safeKey) {
-        updates[`pemenang/bulanan/${monthKey}/${PASARAN_CODE}/${safeKey}`] = {
-          id: mItem.id,
-          email: mItem.email,
-          marketCode: PASARAN_CODE,
-          month: monthKey,
-          points: mItem.points,
-          wins: mItem.wins,
-          ts: mItem.lastUpdatedTs || Date.now()
-        };
-      }
-    });
-
-    if (Object.keys(updates).length > 0) {
-      update(ref(db), updates).catch(function() {});
-    }
-  }
-
   function maskEmailForDisplay(email) {
     const clean = normalizeEmail(email);
     const parts = clean.split("@");
@@ -2889,13 +2825,6 @@ h1 {
         resKeEl.textContent = "Kepala: - • Ekor: - • 2D: --";
       }
     }
-
-    syncWinnersAndMonthlyToFirebase(
-      evalSummary.monthKey,
-      evalSummary.winners,
-      evalSummary.monthlyList,
-      parsedRes
-    );
 
     function paintEntryBoard(containerId, rows, isLine2d, emptyText) {
       const box = document.getElementById(containerId);
@@ -3609,18 +3538,6 @@ h1 {
       .catch(function() { return null; });
   }
 
-  function refreshQuotaSnapshot(dateKey = getWibDateKey(0)) {
-    if (!cleanDbUrl || !isSafeHttpUrl(cleanDbUrl)) return Promise.resolve([]);
-    const qEmailUrl = `${cleanDbUrl}/komentar/prediksi/${dateKey}/${PASARAN_CODE}/quota-email.json`;
-    const qDevUrl = `${cleanDbUrl}/komentar/prediksi/${dateKey}/${PASARAN_CODE}/quota-device.json`;
-    return Promise.all([fetchJsonNode(qEmailUrl), fetchJsonNode(qDevUrl)]).then(function(pair) {
-      const merged = parseQuotaMapToRecords(pair[0]).concat(parseQuotaMapToRecords(pair[1]));
-      latestQuotaRecords = merged;
-      updateEmailQuotaIndicators();
-      return merged;
-    });
-  }
-
   function refreshLombaDataOnce() {
     updateJudulLombaSdy();
     renderLombaFormatStatus();
@@ -3635,8 +3552,7 @@ h1 {
       fetchJsonNode(feedUrl),
       fetchJsonNode(liveResUrl),
       fetchJsonNode(offResUrl),
-      fetchJsonNode(monthlyUrl),
-      refreshQuotaSnapshot(getWibDateKey(0))
+      fetchJsonNode(monthlyUrl)
     ]).then(function(tuple) {
       lastFeedSnapshot = tuple[0];
       lastLiveResultSnapshot = tuple[1];
@@ -3669,13 +3585,6 @@ h1 {
     }, function() {
       refreshLombaDataOnce();
     });
-
-    onValue(ref(db, `komentar/prediksi/${dateKey}/${PASARAN_CODE}/quota-email`), function(snap) {
-      const emailRecs = parseQuotaMapToRecords({ "am-3d": snap.exists() && snap.val()["am-3d"] ? snap.val()["am-3d"] : null, "line-2d-10x": snap.exists() && snap.val()["line-2d-10x"] ? snap.val()["line-2d-10x"] : null });
-      const devOnly = latestQuotaRecords.filter(function(r) { return !r.email; });
-      latestQuotaRecords = emailRecs.concat(devOnly);
-      updateEmailQuotaIndicators();
-    }, function() {});
 
     onValue(ref(db, DATA_SDY_PATH), function(snap) {
       lastLiveResultSnapshot = snap.exists() ? snap.val() : null;
@@ -3959,4 +3868,4 @@ h1 {
   }, { passive: true });
   </script>
 </body>
-</html>
+  </html>
