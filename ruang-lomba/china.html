@@ -1092,11 +1092,46 @@ h1 {
   color: #fde047;
 }
 
+.lomba-winner-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: rgba(8, 4, 7, 0.95);
+  border: 1px solid rgba(74, 222, 128, 0.32);
+  border-radius: 13px;
+  padding: 5px;
+  margin-bottom: 10px;
+}
+
+.lomba-winner-tab {
+  padding: 8px 8px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #d1d5db;
+  font-family: "Orbitron", sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.lomba-winner-tab.active {
+  background: linear-gradient(135deg, #16a34a 0%, #14532d 100%);
+  color: #ffffff;
+  border-color: rgba(134, 239, 172, 0.6);
+}
+
 .lomba-board-card {
   background: rgba(8, 4, 7, 0.95);
   border: 1px solid rgba(255, 77, 121, 0.32);
   border-radius: 14px;
   padding: 11px;
+  margin-bottom: 12px;
+}
+
+.lomba-board-card:last-child {
+  margin-bottom: 0;
 }
 
 .lomba-board-head {
@@ -1137,6 +1172,11 @@ h1 {
   gap: 6px;
 }
 
+.lomba-entry-card.is-winner {
+  border-color: rgba(74, 222, 128, 0.58);
+  background: linear-gradient(90deg, rgba(20, 83, 45, 0.36) 0%, rgba(10, 6, 9, 0.98) 100%);
+}
+
 .lomba-entry-top {
   display: flex;
   align-items: center;
@@ -1156,7 +1196,7 @@ h1 {
   font-size: 11.5px;
   font-weight: 800;
   color: #fde047;
-  width: 22px;
+  width: 24px;
   flex-shrink: 0;
 }
 
@@ -1179,13 +1219,25 @@ h1 {
 
 .lomba-entry-3d-badge {
   font-family: "Orbitron", sans-serif;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 900;
   color: #fde047;
   background: rgba(255, 30, 86, 0.24);
   border: 1px solid rgba(251, 191, 36, 0.45);
   border-radius: 8px;
   padding: 4px 9px;
+  flex-shrink: 0;
+}
+
+.lomba-entry-pts-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #4ade80;
+  background: rgba(20, 83, 45, 0.48);
+  border: 1px solid rgba(74, 222, 128, 0.55);
+  border-radius: 8px;
+  padding: 4px 8px;
   flex-shrink: 0;
 }
 
@@ -1433,13 +1485,11 @@ h1 {
         </div>
 
         <div class="lomba-tnc-box">
-          <div class="lomba-tnc-title">SYARAT &amp; KETENTUAN BERLAKU</div>
+          <div class="lomba-tnc-title">SISTEM POIN &amp; KETENTUAN</div>
           <ul class="lomba-tnc-list">
-            <li>Hadiah dibagikan setiap <strong>tanggal akhir bulan</strong> berdasarkan hasil rekap poin lomba selama satu periode bulan berjalan.</li>
-            <li>Wajib menggunakan <strong>email aktif</strong> dan <strong>ID / Nama peserta</strong> yang konsisten (2–16 karakter) sesuai aturan lomba.</li>
-            <li>Batas pengiriman berlaku <strong>1x per kategori dalam 24 jam</strong> per email &amp; perangkat untuk menjaga keadilan seluruh peserta.</li>
-            <li>Peserta yang terindikasi manipulasi, spam, atau melanggar ketentuan dapat didiskualifikasi.</li>
-            <li>Keputusan panitia / admin Tunggal Paito bersifat <strong>mutlak dan tidak dapat diganggu gugat</strong>, dengan syarat dan ketentuan yang berlaku.</li>
+            <li><strong>AM 3D:</strong> 1x JP = <strong>1 poin</strong>.</li>
+            <li><strong>LINE 2D (10 line):</strong> Benar 1 line = <strong>20 poin</strong>, 2 line = <strong>19 poin</strong>, 3 line = <strong>18 poin</strong>, 4 line = <strong>17 poin</strong>, 5 line = <strong>16 poin</strong>, 6 line = <strong>15 poin</strong>, 7 line = <strong>14 poin</strong>, 8 line = <strong>13 poin</strong>, 9 line = <strong>12 poin</strong>, 10 line = <strong>10 poin</strong>.</li>
+            <li>Pemenang harian dicatat otomatis setelah result 2D keluar, dan diakumulasikan ke <strong>daftar bulanan</strong>.</li>
           </ul>
         </div>
       </div>
@@ -1619,20 +1669,52 @@ h1 {
             <span id="lomba-result-date" class="lomba-result-date">-</span>
           </div>
           <div class="lomba-result-strip">
-            <div class="lomba-result-sub" id="lomba-result-ke">Kepala: - • Ekor: -</div>
+            <div class="lomba-result-sub" id="lomba-result-ke">Kepala: - • Ekor: - • 2D: --</div>
             <div class="lomba-result-4d" id="lomba-result-4d">----</div>
           </div>
         </div>
 
         <div class="trek-rekap-top">
           <div class="rekap-box rekap-box-masuk">
-            <span class="rekap-label">AM 3D</span>
-            <span class="rekap-value" id="lomba-count-3d">0</span>
+            <span class="rekap-label">PEMENANG HARI INI</span>
+            <span class="rekap-value" id="lomba-winner-count">0</span>
           </div>
           <div class="rekap-box rekap-box-zonk">
-            <span class="rekap-label">LINE 2D</span>
-            <span class="rekap-value" id="lomba-count-2d">0</span>
+            <span class="rekap-label">TOTAL POIN JP</span>
+            <span class="rekap-value" id="lomba-total-points">0</span>
           </div>
+        </div>
+
+        <div class="lomba-board-card">
+          <div class="lomba-board-head">
+            <span class="lomba-board-title">PEMENANG HARIAN (COCOK 2D)</span>
+            <span class="lomba-board-reset" id="lomba-daily-winner-date">-</span>
+          </div>
+
+          <div class="lomba-winner-switch" role="tablist" aria-label="Pisahkan Daftar Pemenang AM 3D dan Line 2D">
+            <button type="button" id="winner-tab-3d" onclick="switchWinnerCategory('3d')" class="lomba-winner-tab active">
+              PEMENANG AM 3D (<span id="winner-count-3d">0</span>)
+            </button>
+            <button type="button" id="winner-tab-2d" onclick="switchWinnerCategory('2d')" class="lomba-winner-tab">
+              PEMENANG LINE 2D (<span id="winner-count-2d">0</span>)
+            </button>
+          </div>
+
+          <div id="lomba-winner-panel-3d">
+            <div id="lomba-board-winners-3d" class="lomba-board-list"></div>
+          </div>
+
+          <div id="lomba-winner-panel-2d" class="is-hidden">
+            <div id="lomba-board-winners-2d" class="lomba-board-list"></div>
+          </div>
+        </div>
+
+        <div class="lomba-board-card">
+          <div class="lomba-board-head">
+            <span class="lomba-board-title">DAFTAR POIN BULANAN</span>
+            <span class="lomba-board-reset" id="lomba-monthly-periode">-</span>
+          </div>
+          <div id="lomba-board-monthly" class="lomba-board-list"></div>
         </div>
       </section>
 
@@ -1673,7 +1755,7 @@ h1 {
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
   import { getDatabase, ref, query, limitToLast, onValue, update, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-  const CACHE_BUILD_VERSION = "v52_lomba_china_schedule_1500_1530";
+  const CACHE_BUILD_VERSION = "v56_lomba_china_rules_cna_sync";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
   document.getElementById("auto-year").textContent = String(new Date().getFullYear());
@@ -1749,15 +1831,16 @@ h1 {
   const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
   const db = getDatabase(app);
 
-  const PASARAN_CODE = "china";
+  // Selaras dengan rules.json ($pasaran === 'cna') untuk node komentar/prediksi
+  const PASARAN_CODE = "cna";
   const PASARAN_LABEL = "CHINA";
   const CAT_AM_3D = "AM 3D";
   const CAT_LINE_2D_DB = "LINE 2D 10X";
   const CAT_LINE_2D_UI = "LINE 2D";
 
-  // Jadwal lomba WIB: tutup 15:00, buka kembali 15:30
-  const CLOSE_MINUTES_WIB = 15 * 60 + 0;  // 900 (15:00)
-  const OPEN_MINUTES_WIB = 15 * 60 + 30;  // 930 (15:30)
+  // Jadwal lomba China (WIB): tutup 15:00, buka kembali 15:30
+  const CLOSE_MINUTES_WIB = 15 * 60 + 0;
+  const OPEN_MINUTES_WIB = 15 * 60 + 30;
 
   const WINDOW_24H_MS = 24 * 60 * 60 * 1000;
   const SUBMIT_COOLDOWN_MS = 3000;
@@ -1771,10 +1854,31 @@ h1 {
     "Juli", "Agustus", "September", "Oktober", "November", "Desember"
   ];
 
+  const BULAN_MAP = {
+    jan: 0, januari: 0, january: 0,
+    feb: 1, februari: 1, february: 1,
+    mar: 2, maret: 2, march: 2,
+    apr: 3, april: 3,
+    mei: 4, may: 4,
+    jun: 5, juni: 5, june: 5,
+    jul: 6, juli: 6, july: 6,
+    agu: 7, ags: 7, agustus: 7, aug: 7, august: 7,
+    sep: 8, sept: 8, september: 8,
+    okt: 9, oktober: 9, oct: 9, october: 9,
+    nov: 10, november: 10,
+    des: 11, desember: 11, dec: 11, december: 11
+  };
+
   let activeLombaMode = "3d";
+  let activeWinnerCategory = "3d";
   let currentScheduleLabel = "";
   let latestLombaEntries = [];
+  let latestQuotaRecords = [];
   let latestChinaResult = null;
+  let latestDailyWinners = [];
+  let latestWinners3d = [];
+  let latestWinners2d = [];
+  let latestMonthlyLeaderboard = [];
   let isSubmittingEntry = false;
   let lastSubmitAttemptMs = 0;
 
@@ -1804,6 +1908,20 @@ h1 {
   function getWibDateKey(offsetDays = 0) {
     const dt = new Date(Date.now() + 7 * 3600 * 1000 + offsetDays * 86400 * 1000);
     return dt.toISOString().slice(0, 10);
+  }
+
+  function getWibMonthKey(dateObjOrMs = null) {
+    let dt;
+    if (typeof dateObjOrMs === "number" && Number.isFinite(dateObjOrMs) && dateObjOrMs > 0) {
+      dt = new Date(dateObjOrMs + 7 * 3600 * 1000);
+    } else if (dateObjOrMs instanceof Date && !isNaN(dateObjOrMs.getTime())) {
+      dt = dateObjOrMs;
+    } else {
+      dt = getWibNowDate();
+    }
+    const y = dt.getUTCFullYear();
+    const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+    return `${y}-${m}`;
   }
 
   function formatTanggalTanpaKurung(dateObj) {
@@ -1872,8 +1990,18 @@ h1 {
     return clean.slice(0, 120);
   }
 
+  function participantToKey(email, name) {
+    const cleanEmail = normalizeEmail(email).replace(/[^a-z0-9]/g, "_");
+    const cleanName = sanitizePesertaId(name).toLowerCase().replace(/[^a-z0-9]/g, "_");
+    return `${cleanEmail || "noname"}__${cleanName || "user"}`.slice(0, 120);
+  }
+
   function categoryToSlug(cat) {
     return canonicalCategory(cat) === CAT_LINE_2D_DB ? "line-2d-10x" : "am-3d";
+  }
+
+  function slugToCategory(slug) {
+    return slug === "line-2d-10x" ? CAT_LINE_2D_DB : CAT_AM_3D;
   }
 
   function isValidEmail(email) {
@@ -1921,6 +2049,27 @@ h1 {
     } catch (_) {}
   }
 
+  function parseQuotaMapToRecords(quotaObj) {
+    const out = [];
+    if (!quotaObj || typeof quotaObj !== "object") return out;
+    ["am-3d", "line-2d-10x"].forEach(function(slug) {
+      const bucket = quotaObj[slug];
+      if (!bucket || typeof bucket !== "object") return;
+      Object.keys(bucket).forEach(function(key) {
+        const val = bucket[key];
+        if (!val || typeof val !== "object") return;
+        out.push({
+          email: normalizeEmail(val.email || ""),
+          deviceId: String(val.deviceId || key || ""),
+          marketCode: PASARAN_CODE,
+          category: slugToCategory(slug),
+          ts: Number(val.ts) || 0
+        });
+      });
+    });
+    return out;
+  }
+
   function parseTenLine2dPairs(rawText) {
     const digitsOnly = String(rawText || "").replace(/[^0-9]/g, "");
     if (digitsOnly.length !== 20) return null;
@@ -1943,7 +2092,7 @@ h1 {
     return pairs;
   }
 
-  function hasSubmittedWithin24Hours(email, category, entriesSource = latestLombaEntries, deviceId = CURRENT_DEVICE_ID) {
+  function hasSubmittedWithin24Hours(email, category, entriesSource = latestLombaEntries, deviceId = CURRENT_DEVICE_ID, extraQuotaRecords = latestQuotaRecords) {
     const targetEmail = normalizeEmail(email);
     const canonCat = canonicalCategory(category);
     if (!targetEmail || !isValidEmail(targetEmail)) return false;
@@ -1966,6 +2115,16 @@ h1 {
     });
 
     if (fromFeed) return true;
+
+    const fromRemoteQuota = (Array.isArray(extraQuotaRecords) ? extraQuotaRecords : []).some(function(rec) {
+      if (!rec || canonicalCategory(rec.category) !== canonCat) return false;
+      const sameEmail = rec.email && normalizeEmail(rec.email) === targetEmail;
+      const sameDevice = deviceId && rec.deviceId && String(rec.deviceId) === String(deviceId);
+      const ts = Number(rec.ts) || 0;
+      return (sameEmail || sameDevice) && ts > 0 && (nowMs - ts) < WINDOW_24H_MS;
+    });
+
+    if (fromRemoteQuota) return true;
 
     return readLocalQuotaRecords().some(function(rec) {
       const recMarket = String(rec.marketCode || PASARAN_CODE).toLowerCase();
@@ -2155,6 +2314,20 @@ h1 {
     renderLombaFormatStatus();
   };
 
+  window.switchWinnerCategory = function(cat) {
+    activeWinnerCategory = cat === "2d" ? "2d" : "3d";
+    const is3d = activeWinnerCategory === "3d";
+    const tab3d = document.getElementById("winner-tab-3d");
+    const tab2d = document.getElementById("winner-tab-2d");
+    const panel3d = document.getElementById("lomba-winner-panel-3d");
+    const panel2d = document.getElementById("lomba-winner-panel-2d");
+
+    if (tab3d) tab3d.classList.toggle("active", is3d);
+    if (tab2d) tab2d.classList.toggle("active", !is3d);
+    if (panel3d) panel3d.classList.toggle("is-hidden", !is3d);
+    if (panel2d) panel2d.classList.toggle("is-hidden", is3d);
+  };
+
   ["lomba-email-input", "lomba-id-input"].forEach(function(id) {
     const el = document.getElementById(id);
     if (el) el.addEventListener("input", renderLombaFormatStatus);
@@ -2170,7 +2343,7 @@ h1 {
     Object.keys(obj).forEach(function(key) {
       const item = obj[key];
       if (!item || typeof item.pick !== "string") return;
-      list.push(item);
+      list.push(Object.assign({ entryKey: key }, item));
     });
     return list;
   }
@@ -2180,7 +2353,7 @@ h1 {
     const prevUrl = getLombaEntriesUrl(getWibDateKey(-1));
     return Promise.all([fetchJsonNode(todayUrl), fetchJsonNode(prevUrl)]).then(function(pair) {
       const combined = mergeEntriesMap(pair[0]).concat(mergeEntriesMap(pair[1]));
-      return hasSubmittedWithin24Hours(email, category, combined, deviceId);
+      return hasSubmittedWithin24Hours(email, category, combined, deviceId, latestQuotaRecords);
     });
   }
 
@@ -2258,6 +2431,13 @@ h1 {
       return update(ref(db), updates)
         .then(function() {
           saveLocalQuotaRecord(email, CURRENT_DEVICE_ID, dbCategory, submitTs);
+          latestQuotaRecords.push({
+            email: email,
+            deviceId: CURRENT_DEVICE_ID,
+            marketCode: PASARAN_CODE,
+            category: dbCategory,
+            ts: submitTs
+          });
           return { name: newEntryKey };
         })
         .catch(function(err) {
@@ -2335,27 +2515,273 @@ h1 {
       });
   };
 
-  function extractResult4dFromChinaNode(rawNode) {
-    if (!rawNode || typeof rawNode !== "object") return { digits4d: "", dateLabel: getWibDateKey() };
-    const keys = Object.keys(rawNode).sort();
-    for (let i = keys.length - 1; i >= 0; i--) {
-      const k = keys[i];
-      const val = rawNode[k];
-      let digits = "";
-      if (typeof val === "string" || typeof val === "number") {
-        digits = String(val).replace(/\D/g, "");
-      } else if (val && typeof val === "object") {
-        const inner = val.result || val.angka || val.number || val.value || val.prize1 || val.keluaran || "";
-        digits = String(inner).replace(/\D/g, "");
+  function toUtcDayStartMs(year, monthIndex, day) {
+    const y = Number(year);
+    const m = Number(monthIndex);
+    const d = Number(day);
+    if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return NaN;
+    if (y < 1970 || y > 2100 || m < 0 || m > 11 || d < 1 || d > 31) return NaN;
+    const dt = new Date(Date.UTC(y, m, d, 0, 0, 0, 0));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m || dt.getUTCDate() !== d) return NaN;
+    return dt.getTime();
+  }
+
+  function parseFlexibleDateMs(rawDate) {
+    if (rawDate === null || rawDate === undefined) return NaN;
+
+    if (typeof rawDate === "number" && Number.isFinite(rawDate)) {
+      if (rawDate > 1e11) return rawDate;
+      if (rawDate > 1e9) return rawDate * 1000;
+      const s = String(Math.trunc(rawDate));
+      if (/^\d{8}$/.test(s)) {
+        return toUtcDayStartMs(s.slice(0, 4), Number(s.slice(4, 6)) - 1, s.slice(6, 8));
       }
-      if (digits.length >= 4) {
-        return {
-          digits4d: digits.slice(-4).padStart(4, "0"),
-          dateLabel: k
-        };
+      return NaN;
+    }
+
+    const str = String(rawDate).trim();
+    if (!str) return NaN;
+
+    let m = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T\s].*)?$/);
+    if (m) {
+      const baseMs = toUtcDayStartMs(m[1], Number(m[2]) - 1, m[3]);
+      if (!Number.isNaN(baseMs)) {
+        const parsedFull = Date.parse(str);
+        return Number.isNaN(parsedFull) ? baseMs : Math.max(baseMs, parsedFull);
       }
     }
-    return { digits4d: "", dateLabel: getWibDateKey() };
+
+    m = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})(?:\s+.*)?$/);
+    if (m) {
+      const dmyMs = toUtcDayStartMs(m[3], Number(m[2]) - 1, m[1]);
+      if (!Number.isNaN(dmyMs)) return dmyMs;
+    }
+
+    const cleanedText = str
+      .replace(/^(senin|selasa|rabu|kamis|jumat|jum'at|sabtu|minggu|sun|mon|tue|wed|thu|fri|sat)\s*,?\s*/i, "")
+      .replace(/,/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    m = cleanedText.match(/^(\d{1,2})\s+([a-zA-Z']+)\s+(\d{4})$/);
+    if (m) {
+      const monthIdx = BULAN_MAP[m[2].toLowerCase()];
+      if (monthIdx !== undefined) {
+        const textMs = toUtcDayStartMs(m[3], monthIdx, m[1]);
+        if (!Number.isNaN(textMs)) return textMs;
+      }
+    }
+
+    const nativeMs = Date.parse(str);
+    return Number.isNaN(nativeMs) ? NaN : nativeMs;
+  }
+
+  function extractResult4dFromChinaNode(rawNode) {
+    const fallback = { digits4d: "", digits2d: "", dateLabel: formatTanggalTanpaKurung(getWibNowDate()), sortMs: -Infinity };
+    if (!rawNode || typeof rawNode !== "object") return fallback;
+
+    const candidates = [];
+
+    Object.keys(rawNode).forEach(function(key, idx) {
+      const val = rawNode[key];
+      let rawDigits = "";
+      let label = String(key || "").trim();
+      let dateMs = parseFlexibleDateMs(key);
+      let extraTs = NaN;
+
+      if (typeof val === "string" || typeof val === "number") {
+        rawDigits = String(val).replace(/\D/g, "");
+      } else if (val && typeof val === "object") {
+        const innerVal =
+          val.result ?? val.angka ?? val.number ?? val.value ?? val.prize1 ?? val.keluaran ?? val.no ?? "";
+        rawDigits = String(innerVal).replace(/\D/g, "");
+
+        const innerDate =
+          val.tanggal ?? val.date ?? val.tgl ?? val.drawDate ?? val.hari ?? val.label ?? "";
+        if (innerDate) {
+          label = String(innerDate).trim();
+          const innerMs = parseFlexibleDateMs(innerDate);
+          if (!Number.isNaN(innerMs)) dateMs = innerMs;
+        }
+
+        const rawTs = val.ts ?? val.timestamp ?? val.updatedAt ?? val.timeMs ?? null;
+        if (rawTs !== null && rawTs !== undefined) {
+          const parsedTs = typeof rawTs === "number" ? rawTs : (Number(rawTs) || Date.parse(String(rawTs)));
+          if (!Number.isNaN(parsedTs) && parsedTs > 0) {
+            extraTs = parsedTs > 1e11 ? parsedTs : parsedTs * 1000;
+          }
+        }
+      }
+
+      if (rawDigits.length >= 4) {
+        const d4 = rawDigits.slice(-4).padStart(4, "0");
+        const scoreMs = !Number.isNaN(extraTs)
+          ? extraTs
+          : (!Number.isNaN(dateMs) ? dateMs : idx);
+
+        candidates.push({
+          digits4d: d4,
+          digits2d: d4.slice(-2),
+          dateLabel: label || formatTanggalTanpaKurung(getWibNowDate()),
+          scoreMs: scoreMs,
+          idx: idx
+        });
+      }
+    });
+
+    if (!candidates.length) return fallback;
+
+    candidates.sort(function(a, b) {
+      if (b.scoreMs !== a.scoreMs) return b.scoreMs - a.scoreMs;
+      return b.idx - a.idx;
+    });
+
+    return {
+      digits4d: candidates[0].digits4d,
+      digits2d: candidates[0].digits2d,
+      dateLabel: candidates[0].dateLabel,
+      sortMs: candidates[0].scoreMs
+    };
+  }
+
+  function calculateLine2dPointsFromMatchCount(matchedCount) {
+    const k = Number(matchedCount) || 0;
+    if (k <= 0) return 0;
+    if (k === 10) return 10;
+    if (k >= 1 && k <= 9) return 21 - k;
+    return 0;
+  }
+
+  function evaluateEntryAgainstResult(entry, digits4d) {
+    const clean4d = String(digits4d || "").replace(/\D/g, "");
+    if (clean4d.length !== 4 || !entry) {
+      return { won: false, points: 0, matchedLines: 0, detail: "" };
+    }
+
+    const target2d = clean4d.slice(-2);
+    const target3d = clean4d.slice(-3);
+    const canonCat = canonicalCategory(entry.category);
+    const pickDigits = String(entry.pick || "").replace(/\D/g, "");
+
+    if (canonCat === CAT_AM_3D) {
+      const hit3d = pickDigits.length === 3 && pickDigits === target3d;
+      const hit2dIn3d = pickDigits.length >= 2 && pickDigits.includes(target2d);
+      if (hit3d || hit2dIn3d) {
+        return {
+          won: true,
+          points: 1,
+          matchedLines: 1,
+          detail: hit3d ? `JP 3D (${target3d}) • +1 Poin` : `JP 2D (${target2d}) di AM 3D • +1 Poin`
+        };
+      }
+      return { won: false, points: 0, matchedLines: 0, detail: "" };
+    }
+
+    if (canonCat === CAT_LINE_2D_DB) {
+      const pairs = String(entry.pick || "")
+        .split("*")
+        .map(function(p) { return p.replace(/\D/g, ""); })
+        .filter(function(p) { return p.length === 2; });
+
+      const matchedCount = pairs.filter(function(pair) { return pair === target2d; }).length;
+      if (matchedCount > 0) {
+        const pts = calculateLine2dPointsFromMatchCount(matchedCount);
+        return {
+          won: true,
+          points: pts,
+          matchedLines: matchedCount,
+          detail: `Tepat ${matchedCount} Line (${target2d}) • +${pts} Poin`
+        };
+      }
+      return { won: false, points: 0, matchedLines: 0, detail: "" };
+    }
+
+    return { won: false, points: 0, matchedLines: 0, detail: "" };
+  }
+
+  function buildWinnersAndMonthlyLeaderboard(entries, parsedResult, externalMonthlyMap) {
+    const winners = [];
+    const monthlyAgg = new Map();
+
+    const currentMonthKey = getWibMonthKey(
+      parsedResult && Number.isFinite(parsedResult.sortMs) && parsedResult.sortMs > 0
+        ? parsedResult.sortMs
+        : Date.now()
+    );
+
+    if (externalMonthlyMap && typeof externalMonthlyMap === "object") {
+      Object.keys(externalMonthlyMap).forEach(function(k) {
+        const row = externalMonthlyMap[k];
+        if (!row || typeof row !== "object") return;
+        const pKey = participantToKey(row.email || k, row.name || row.id || "Peserta");
+        monthlyAgg.set(pKey, {
+          key: pKey,
+          id: sanitizePesertaId(row.id || row.name || "Peserta"),
+          email: normalizeEmail(row.email || ""),
+          points: Number(row.points) || 0,
+          wins: Number(row.wins) || 0,
+          lastUpdatedTs: Number(row.ts) || 0
+        });
+      });
+    }
+
+    (Array.isArray(entries) ? entries : []).forEach(function(entry, idx) {
+      const evalRes = evaluateEntryAgainstResult(entry, parsedResult && parsedResult.digits4d);
+      if (!evalRes.won) return;
+
+      const cleanId = sanitizePesertaId(entry.id || entry.name || "Peserta");
+      const cleanEmail = normalizeEmail(entry.email || "");
+      const ts = Number(entry.ts) || Date.now();
+      const canonCat = canonicalCategory(entry.category);
+      const winnerItem = {
+        winnerKey: entry.entryKey || `win_${idx}_${ts}`,
+        id: cleanId,
+        email: cleanEmail,
+        category: canonCat,
+        categoryLabel: canonCat === CAT_LINE_2D_DB ? CAT_LINE_2D_UI : CAT_AM_3D,
+        pick: entry.pick,
+        result4d: parsedResult.digits4d,
+        result2d: parsedResult.digits2d,
+        points: evalRes.points,
+        matchedLines: evalRes.matchedLines,
+        detail: evalRes.detail,
+        time: entry.time || "",
+        ts: ts,
+        dateLabel: parsedResult.dateLabel || getWibDateKey(0)
+      };
+      winners.push(winnerItem);
+
+      const pKey = participantToKey(cleanEmail, cleanId);
+      const existing = monthlyAgg.get(pKey) || {
+        key: pKey,
+        id: cleanId,
+        email: cleanEmail,
+        points: 0,
+        wins: 0,
+        lastUpdatedTs: 0
+      };
+      existing.points += evalRes.points;
+      existing.wins += 1;
+      existing.lastUpdatedTs = Math.max(existing.lastUpdatedTs, ts);
+      monthlyAgg.set(pKey, existing);
+    });
+
+    winners.sort(function(a, b) {
+      if (b.points !== a.points) return b.points - a.points;
+      return b.ts - a.ts;
+    });
+
+    const monthlyList = Array.from(monthlyAgg.values()).sort(function(a, b) {
+      if (b.points !== a.points) return b.points - a.points;
+      if (b.wins !== a.wins) return b.wins - a.wins;
+      return b.lastUpdatedTs - a.lastUpdatedTs;
+    });
+
+    return {
+      monthKey: currentMonthKey,
+      winners: winners,
+      monthlyList: monthlyList
+    };
   }
 
   function maskEmailForDisplay(email) {
@@ -2365,7 +2791,7 @@ h1 {
     return parts[0].slice(0, 2) + "***@" + parts[1];
   }
 
-  function renderLombaBoards(feedObj, resultNode) {
+  function renderLombaBoards(feedObj, resultNode, externalMonthlyObj) {
     const rawEntries = mergeEntriesMap(feedObj);
     const entries = deduplicateEntriesWithin24Hours(rawEntries);
     latestLombaEntries = entries;
@@ -2376,13 +2802,33 @@ h1 {
     const totalBadge = document.getElementById("lomba-total-badge");
     if (totalBadge) totalBadge.textContent = entries.length + " PESERTA";
 
-    const count3dEl = document.getElementById("lomba-count-3d");
-    const count2dEl = document.getElementById("lomba-count-2d");
-    if (count3dEl) count3dEl.textContent = String(list3d.length);
-    if (count2dEl) count2dEl.textContent = String(list2d.length);
-
     const parsedRes = extractResult4dFromChinaNode(resultNode);
     latestChinaResult = parsedRes;
+
+    const evalSummary = buildWinnersAndMonthlyLeaderboard(entries, parsedRes, externalMonthlyObj);
+    latestDailyWinners = evalSummary.winners;
+    latestWinners3d = evalSummary.winners.filter(function(w) { return w.category === CAT_AM_3D; });
+    latestWinners2d = evalSummary.winners.filter(function(w) { return w.category === CAT_LINE_2D_DB; });
+    latestMonthlyLeaderboard = evalSummary.monthlyList;
+
+    const totalPointsSum = evalSummary.winners.reduce(function(acc, w) {
+      return acc + (Number(w.points) || 0);
+    }, 0);
+
+    const winnerCountEl = document.getElementById("lomba-winner-count");
+    const totalPtsEl = document.getElementById("lomba-total-points");
+    const dailyDateEl = document.getElementById("lomba-daily-winner-date");
+    const monthlyPeriodeEl = document.getElementById("lomba-monthly-periode");
+    const count3dEl = document.getElementById("winner-count-3d");
+    const count2dEl = document.getElementById("winner-count-2d");
+
+    if (winnerCountEl) winnerCountEl.textContent = String(evalSummary.winners.length);
+    if (totalPtsEl) totalPtsEl.textContent = String(totalPointsSum);
+    if (dailyDateEl) dailyDateEl.textContent = parsedRes.digits4d ? `2D: ${parsedRes.digits2d}` : "Menunggu Result";
+    if (monthlyPeriodeEl) monthlyPeriodeEl.textContent = evalSummary.monthKey;
+    if (count3dEl) count3dEl.textContent = String(latestWinners3d.length);
+    if (count2dEl) count2dEl.textContent = String(latestWinners2d.length);
+
     const res4dEl = document.getElementById("lomba-result-4d");
     const resKeEl = document.getElementById("lomba-result-ke");
     const resDateEl = document.getElementById("lomba-result-date");
@@ -2391,14 +2837,17 @@ h1 {
     if (res4dEl && resKeEl) {
       if (parsedRes.digits4d && parsedRes.digits4d.length === 4) {
         res4dEl.textContent = parsedRes.digits4d;
-        resKeEl.textContent = "Kepala: " + parsedRes.digits4d.charAt(2) + " • Ekor: " + parsedRes.digits4d.charAt(3);
+        resKeEl.textContent =
+          "Kepala: " + parsedRes.digits4d.charAt(2) +
+          " • Ekor: " + parsedRes.digits4d.charAt(3) +
+          " • 2D: " + parsedRes.digits2d;
       } else {
         res4dEl.textContent = "----";
-        resKeEl.textContent = "Kepala: - • Ekor: -";
+        resKeEl.textContent = "Kepala: - • Ekor: - • 2D: --";
       }
     }
 
-    function paintBoard(containerId, rows, isLine2d, emptyText) {
+    function paintEntryBoard(containerId, rows, isLine2d, emptyText) {
       const box = document.getElementById(containerId);
       if (!box) return;
       box.replaceChildren();
@@ -2413,8 +2862,9 @@ h1 {
 
       const frag = document.createDocumentFragment();
       rows.slice(0, 25).forEach(function(r, idx) {
+        const matchInfo = evaluateEntryAgainstResult(r, parsedRes.digits4d);
         const card = document.createElement("div");
-        card.className = "lomba-entry-card";
+        card.className = "lomba-entry-card" + (matchInfo.won ? " is-winner" : "");
 
         const top = document.createElement("div");
         top.className = "lomba-entry-top";
@@ -2444,13 +2894,13 @@ h1 {
         if (!isLine2d) {
           const badge = document.createElement("span");
           badge.className = "lomba-entry-3d-badge";
-          badge.textContent = r.pick;
+          badge.textContent = matchInfo.won ? `${r.pick} (+${matchInfo.points}p)` : r.pick;
           top.appendChild(badge);
           card.appendChild(top);
         } else {
           const lineBox = document.createElement("div");
           lineBox.className = "lomba-entry-2d-box";
-          lineBox.textContent = r.pick;
+          lineBox.textContent = matchInfo.won ? `${r.pick} [${matchInfo.detail}]` : r.pick;
           card.append(top, lineBox);
         }
 
@@ -2460,8 +2910,121 @@ h1 {
       box.appendChild(frag);
     }
 
-    paintBoard("lomba-board-3d", list3d, false, "KIRIMAN AM 3D ANDA AKAN MUNCUL DISINI.");
-    paintBoard("lomba-board-2d", list2d, true, "KIRIMAN LINE 2D ANDA AKAN MUNCUL DISINI.");
+    function paintSeparatedWinnerList(containerId, rows, emptyLabel) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.replaceChildren();
+
+      if (!rows.length) {
+        const emptyEl = document.createElement("div");
+        emptyEl.className = "lomba-empty-msg";
+        emptyEl.textContent = parsedRes.digits4d
+          ? `Belum ada pemenang ${emptyLabel} untuk result 2D ${parsedRes.digits2d}.`
+          : `Menunggu result resmi keluar untuk pemenang ${emptyLabel}.`;
+        box.appendChild(emptyEl);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      rows.slice(0, 25).forEach(function(w, idx) {
+        const card = document.createElement("div");
+        card.className = "lomba-entry-card is-winner";
+
+        const top = document.createElement("div");
+        top.className = "lomba-entry-top";
+
+        const left = document.createElement("div");
+        left.className = "lomba-entry-left";
+
+        const rank = document.createElement("span");
+        rank.className = "lomba-entry-rank";
+        rank.textContent = "#" + (idx + 1);
+
+        const info = document.createElement("div");
+        info.style.minWidth = "0";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "lomba-entry-name";
+        nameEl.textContent = w.id;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "lomba-entry-meta";
+        metaEl.textContent = `${w.detail} • ${maskEmailForDisplay(w.email)}`;
+
+        info.append(nameEl, metaEl);
+        left.append(rank, info);
+
+        const ptsBadge = document.createElement("span");
+        ptsBadge.className = "lomba-entry-pts-badge";
+        ptsBadge.textContent = `+${w.points} POIN`;
+
+        top.append(left, ptsBadge);
+        card.appendChild(top);
+        frag.appendChild(card);
+      });
+
+      box.appendChild(frag);
+    }
+
+    function paintMonthlyBoard() {
+      const box = document.getElementById("lomba-board-monthly");
+      if (!box) return;
+      box.replaceChildren();
+
+      if (!evalSummary.monthlyList.length) {
+        const emptyEl = document.createElement("div");
+        emptyEl.className = "lomba-empty-msg";
+        emptyEl.textContent = `Belum ada poin bulanan tercatat untuk periode ${evalSummary.monthKey}.`;
+        box.appendChild(emptyEl);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      evalSummary.monthlyList.slice(0, 25).forEach(function(mItem, idx) {
+        const card = document.createElement("div");
+        card.className = "lomba-entry-card" + (idx < 3 ? " is-winner" : "");
+
+        const top = document.createElement("div");
+        top.className = "lomba-entry-top";
+
+        const left = document.createElement("div");
+        left.className = "lomba-entry-left";
+
+        const rank = document.createElement("span");
+        rank.className = "lomba-entry-rank";
+        rank.textContent = "#" + (idx + 1);
+
+        const info = document.createElement("div");
+        info.style.minWidth = "0";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "lomba-entry-name";
+        nameEl.textContent = mItem.id;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "lomba-entry-meta";
+        metaEl.textContent = `${mItem.wins}x JP • ${maskEmailForDisplay(mItem.email)}`;
+
+        info.append(nameEl, metaEl);
+        left.append(rank, info);
+
+        const ptsBadge = document.createElement("span");
+        ptsBadge.className = "lomba-entry-pts-badge";
+        ptsBadge.textContent = `${mItem.points} POIN`;
+
+        top.append(left, ptsBadge);
+        card.appendChild(top);
+        frag.appendChild(card);
+      });
+
+      box.appendChild(frag);
+    }
+
+    paintEntryBoard("lomba-board-3d", list3d, false, "KIRIMAN AM 3D ANDA AKAN MUNCUL DISINI.");
+    paintEntryBoard("lomba-board-2d", list2d, true, "KIRIMAN LINE 2D ANDA AKAN MUNCUL DISINI.");
+    paintSeparatedWinnerList("lomba-board-winners-3d", latestWinners3d, "AM 3D");
+    paintSeparatedWinnerList("lomba-board-winners-2d", latestWinners2d, "LINE 2D");
+    paintMonthlyBoard();
     updateEmailQuotaIndicators();
   }
 
@@ -2469,8 +3032,10 @@ h1 {
     const stageEl = document.getElementById("export-stage-9x16");
     if (!stageEl) return null;
 
-    const list3d = latestLombaEntries.filter(function(r) { return canonicalCategory(r.category) === CAT_AM_3D; }).slice(0, 6);
-    const list2d = latestLombaEntries.filter(function(r) { return canonicalCategory(r.category) === CAT_LINE_2D_DB; }).slice(0, 6);
+    const list3d = latestLombaEntries.filter(function(r) { return canonicalCategory(r.category) === CAT_AM_3D; }).slice(0, 4);
+    const list2d = latestLombaEntries.filter(function(r) { return canonicalCategory(r.category) === CAT_LINE_2D_DB; }).slice(0, 4);
+    const win3dTop = latestWinners3d.slice(0, 3);
+    const win2dTop = latestWinners2d.slice(0, 3);
 
     const frag = document.createDocumentFragment();
 
@@ -2491,7 +3056,7 @@ h1 {
     const boardsEl = document.createElement("div");
     boardsEl.className = "export-boards";
 
-    function makeExportCol(headingText, rows, emptyMsg) {
+    function makeExportCol(headingText, rows, emptyMsg, renderFn) {
       const col = document.createElement("div");
       col.className = "export-col";
       const h = document.createElement("div");
@@ -2506,22 +3071,40 @@ h1 {
         col.appendChild(empty);
       } else {
         rows.forEach(function(item, idx) {
-          const rEl = document.createElement("div");
-          rEl.className = "export-row";
-          const left = document.createElement("span");
-          left.textContent = `${idx + 1}. ${sanitizePesertaId(item.id || item.name || "Peserta")}`;
-          const right = document.createElement("strong");
-          right.style.color = "#fde047";
-          right.textContent = item.pick;
-          rEl.append(left, right);
-          col.appendChild(rEl);
+          col.appendChild(renderFn(item, idx));
         });
       }
       return col;
     }
 
-    boardsEl.appendChild(makeExportCol("ANGKA MAIN 3D", list3d, "Belum ada data AM 3D."));
-    boardsEl.appendChild(makeExportCol("LINE 2D", list2d, "Belum ada data Line 2D."));
+    function standardRow(item, idx) {
+      const rEl = document.createElement("div");
+      rEl.className = "export-row";
+      const left = document.createElement("span");
+      left.textContent = `${idx + 1}. ${sanitizePesertaId(item.id || item.name || "Peserta")}`;
+      const right = document.createElement("strong");
+      right.style.color = "#fde047";
+      right.textContent = item.pick;
+      rEl.append(left, right);
+      return rEl;
+    }
+
+    function winnerRow(item, idx) {
+      const rEl = document.createElement("div");
+      rEl.className = "export-row";
+      const left = document.createElement("span");
+      left.textContent = `${idx + 1}. ${item.id}`;
+      const right = document.createElement("strong");
+      right.style.color = "#4ade80";
+      right.textContent = `+${item.points} POIN`;
+      rEl.append(left, right);
+      return rEl;
+    }
+
+    boardsEl.appendChild(makeExportCol("ANGKA MAIN 3D", list3d, "Belum ada data AM 3D.", standardRow));
+    boardsEl.appendChild(makeExportCol("LINE 2D", list2d, "Belum ada data Line 2D.", standardRow));
+    boardsEl.appendChild(makeExportCol("PEMENANG AM 3D", win3dTop, "Belum ada pemenang AM 3D.", winnerRow));
+    boardsEl.appendChild(makeExportCol("PEMENANG LINE 2D", win2dTop, "Belum ada pemenang Line 2D.", winnerRow));
     frag.appendChild(boardsEl);
 
     stageEl.replaceChildren(frag);
@@ -2662,6 +3245,7 @@ h1 {
   });
 
   const DATA_CHINA_PATH = "live/data-china";
+  const RESULT_NODE_PATH = "result/china";
   const BO_LIST_PATH = "live/bo-rekomendasi";
   const WA_CONTACT_PATH = "live/wa";
   const DEFAULT_BO_LINK = "https://indo200-live.com/register?r=2oajlu";
@@ -2960,7 +3544,13 @@ h1 {
 
   const cleanDbUrl = getDbRootUrl();
   let lastFeedSnapshot = null;
-  let lastResultSnapshot = null;
+  let lastLiveResultSnapshot = null;
+  let lastOfficialResultSnapshot = null;
+  let lastMonthlySnapshot = null;
+
+  function getMergedResultNode() {
+    return Object.assign({}, lastOfficialResultSnapshot || {}, lastLiveResultSnapshot || {});
+  }
 
   function fetchJsonNode(url) {
     if (!isSafeHttpUrl(url) || typeof fetch !== "function") return Promise.resolve(null);
@@ -2969,16 +3559,40 @@ h1 {
       .catch(function() { return null; });
   }
 
+  function refreshQuotaSnapshot(dateKey = getWibDateKey(0)) {
+    if (!cleanDbUrl || !isSafeHttpUrl(cleanDbUrl)) return Promise.resolve([]);
+    const qEmailUrl = `${cleanDbUrl}/komentar/prediksi/${dateKey}/${PASARAN_CODE}/quota-email.json`;
+    const qDevUrl = `${cleanDbUrl}/komentar/prediksi/${dateKey}/${PASARAN_CODE}/quota-device.json`;
+    return Promise.all([fetchJsonNode(qEmailUrl), fetchJsonNode(qDevUrl)]).then(function(pair) {
+      const merged = parseQuotaMapToRecords(pair[0]).concat(parseQuotaMapToRecords(pair[1]));
+      latestQuotaRecords = merged;
+      updateEmailQuotaIndicators();
+      return merged;
+    });
+  }
+
   function refreshLombaDataOnce() {
     updateJudulLombaChina();
     renderLombaFormatStatus();
     if (!cleanDbUrl || !isSafeHttpUrl(cleanDbUrl)) return;
+    const monthKey = getWibMonthKey();
     const feedUrl = getLombaEntriesUrl(getWibDateKey(0));
-    const resUrl = `${cleanDbUrl}/${DATA_CHINA_PATH}.json`;
-    Promise.all([fetchJsonNode(feedUrl), fetchJsonNode(resUrl)]).then(function(pair) {
-      lastFeedSnapshot = pair[0];
-      lastResultSnapshot = pair[1];
-      renderLombaBoards(lastFeedSnapshot, lastResultSnapshot);
+    const liveResUrl = `${cleanDbUrl}/${DATA_CHINA_PATH}.json`;
+    const offResUrl = `${cleanDbUrl}/${RESULT_NODE_PATH}.json`;
+    const monthlyUrl = `${cleanDbUrl}/pemenang/bulanan/${monthKey}/${PASARAN_CODE}.json`;
+
+    Promise.all([
+      fetchJsonNode(feedUrl),
+      fetchJsonNode(liveResUrl),
+      fetchJsonNode(offResUrl),
+      fetchJsonNode(monthlyUrl),
+      refreshQuotaSnapshot(getWibDateKey(0))
+    ]).then(function(tuple) {
+      lastFeedSnapshot = tuple[0];
+      lastLiveResultSnapshot = tuple[1];
+      lastOfficialResultSnapshot = tuple[2];
+      lastMonthlySnapshot = tuple[3];
+      renderLombaBoards(lastFeedSnapshot, getMergedResultNode(), lastMonthlySnapshot);
     });
   }
 
@@ -2995,18 +3609,45 @@ h1 {
       renderLombaFormatStatus();
     }, 15000);
 
-    const feedQuery = query(ref(db, `komentar/prediksi/${getWibDateKey()}/${PASARAN_CODE}/entries`), limitToLast(60));
+    const dateKey = getWibDateKey();
+    const monthKey = getWibMonthKey();
+
+    const feedQuery = query(ref(db, `komentar/prediksi/${dateKey}/${PASARAN_CODE}/entries`), limitToLast(60));
     onValue(feedQuery, function(snap) {
       lastFeedSnapshot = snap.exists() ? snap.val() : null;
-      renderLombaBoards(lastFeedSnapshot, lastResultSnapshot);
+      renderLombaBoards(lastFeedSnapshot, getMergedResultNode(), lastMonthlySnapshot);
     }, function() {
       refreshLombaDataOnce();
     });
 
-    const resultQuery = query(ref(db, DATA_CHINA_PATH), limitToLast(7));
-    onValue(resultQuery, function(snap) {
-      lastResultSnapshot = snap.exists() ? snap.val() : null;
-      renderLombaBoards(lastFeedSnapshot, lastResultSnapshot);
+    onValue(ref(db, `komentar/prediksi/${dateKey}/${PASARAN_CODE}/quota-email`), function(snap) {
+      const valObj = snap.exists() ? snap.val() : null;
+      const emailRecs = parseQuotaMapToRecords({
+        "am-3d": valObj && valObj["am-3d"] ? valObj["am-3d"] : null,
+        "line-2d-10x": valObj && valObj["line-2d-10x"] ? valObj["line-2d-10x"] : null
+      });
+      const devOnly = latestQuotaRecords.filter(function(r) { return !r.email; });
+      latestQuotaRecords = emailRecs.concat(devOnly);
+      updateEmailQuotaIndicators();
+    }, function() {});
+
+    onValue(ref(db, DATA_CHINA_PATH), function(snap) {
+      lastLiveResultSnapshot = snap.exists() ? snap.val() : null;
+      renderLombaBoards(lastFeedSnapshot, getMergedResultNode(), lastMonthlySnapshot);
+    }, function() {
+      refreshLombaDataOnce();
+    });
+
+    onValue(ref(db, RESULT_NODE_PATH), function(snap) {
+      lastOfficialResultSnapshot = snap.exists() ? snap.val() : null;
+      renderLombaBoards(lastFeedSnapshot, getMergedResultNode(), lastMonthlySnapshot);
+    }, function() {
+      refreshLombaDataOnce();
+    });
+
+    onValue(ref(db, `pemenang/bulanan/${monthKey}/${PASARAN_CODE}`), function(snap) {
+      lastMonthlySnapshot = snap.exists() ? snap.val() : null;
+      renderLombaBoards(lastFeedSnapshot, getMergedResultNode(), lastMonthlySnapshot);
     }, function() {
       refreshLombaDataOnce();
     });
