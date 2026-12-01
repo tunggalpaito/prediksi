@@ -1753,12 +1753,12 @@ h1 {
 
   <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getDatabase, ref, query, limitToLast, onValue, update, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+  import { getDatabase, ref, query, limitToLast, onValue, set, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-  const CACHE_BUILD_VERSION = "v55_lomba_cambodia_split_winners_3d_2d";
+  const CACHE_BUILD_VERSION = "v56_lomba_cambodia_rules_synced";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
-  document.getElementById("auto-year").textContent = String(new Date().getFullYear());
+  document.getElementById("auto-year").textContent = String(getWibNowDate().getUTCFullYear());
 
   const canonicalUrl = "https://tunggalpaito.online/ruang-lomba/cambodia";
   const defaultActivePath = "/ruang-lomba/cambodia";
@@ -1893,8 +1893,8 @@ h1 {
     return String(FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
   }
 
-  function getWibNowDate() {
-    return new Date(Date.now() + 7 * 3600 * 1000);
+  function getWibNowDate(offsetDays = 0) {
+    return new Date(Date.now() + 7 * 3600 * 1000 + offsetDays * 86400 * 1000);
   }
 
   function isLombaClosedNow(nowWib = getWibNowDate()) {
@@ -1903,8 +1903,11 @@ h1 {
   }
 
   function getWibDateKey(offsetDays = 0) {
-    const dt = new Date(Date.now() + 7 * 3600 * 1000 + offsetDays * 86400 * 1000);
-    return dt.toISOString().slice(0, 10);
+    const dt = getWibNowDate(offsetDays);
+    const y = dt.getUTCFullYear();
+    const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+    const d = String(dt.getUTCDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
   }
 
   function getWibMonthKey(dateObjOrMs = null) {
@@ -1982,19 +1985,10 @@ h1 {
     return String(rawEmail || "").trim().toLowerCase();
   }
 
-  function emailToQuotaKey(rawEmail) {
-    const clean = normalizeEmail(rawEmail).replace(/[^a-z0-9_-]/g, "_");
-    return clean.slice(0, 120);
-  }
-
   function participantToKey(email, name) {
     const cleanEmail = normalizeEmail(email).replace(/[^a-z0-9]/g, "_");
     const cleanName = sanitizePesertaId(name).toLowerCase().replace(/[^a-z0-9]/g, "_");
     return `${cleanEmail || "noname"}__${cleanName || "user"}`.slice(0, 120);
-  }
-
-  function categoryToSlug(cat) {
-    return canonicalCategory(cat) === CAT_LINE_2D_DB ? "line-2d-10x" : "am-3d";
   }
 
   function isValidEmail(email) {
@@ -2336,16 +2330,11 @@ h1 {
     const idEl = document.getElementById("lomba-id-input");
     const email = normalizeEmail(emailEl ? emailEl.value : "");
     const nick = sanitizePesertaId(idEl ? idEl.value : "");
-    const emailKey = emailToQuotaKey(email);
-    const catSlug = categoryToSlug(dbCategory);
     const dateKey = getWibDateKey(0);
     const nowWib = getWibNowDate();
     const jamWib = nowWib.toISOString().slice(11, 16) + " WIB";
     const submitTs = Date.now();
-
-    if (!/^[a-z0-9_-]{5,120}$/.test(emailKey)) {
-      return Promise.reject(new Error("Format kunci email tidak valid."));
-    }
+    const cleanRawPick = String(rawPick || "").replace(/\s+/g, " ").trim().slice(0, 35);
 
     const entriesUrl = getLombaEntriesUrl(dateKey);
     if (!isSafeHttpUrl(entriesUrl)) {
@@ -2357,9 +2346,9 @@ h1 {
         throw new Error(`Limit 1x ${uiCategoryLabel} per 24 jam sudah terpakai untuk email/perangkat ini.`);
       }
 
-      const basePath = `komentar/prediksi/${dateKey}/${PASARAN_CODE}`;
-      const newEntryKey = push(ref(db, `${basePath}/entries`)).key;
-      if (!newEntryKey) {
+      const entriesRef = ref(db, `komentar/prediksi/${dateKey}/${PASARAN_CODE}/entries`);
+      const newEntryRef = push(entriesRef);
+      if (!newEntryRef || !newEntryRef.key) {
         throw new Error("Gagal membuat kunci entri baru.");
       }
 
@@ -2372,33 +2361,20 @@ h1 {
         marketCode: PASARAN_CODE,
         category: dbCategory,
         pick: String(formattedPick),
-        rawPick: String(rawPick),
+        rawPick: cleanRawPick,
         time: jamWib,
         ts: submitTs
       };
 
-      const updates = {};
-      updates[`${basePath}/entries/${newEntryKey}`] = payload;
-      updates[`${basePath}/quota-email/${catSlug}/${emailKey}`] = {
-        email: email,
-        deviceId: CURRENT_DEVICE_ID,
-        ts: submitTs
-      };
-      updates[`${basePath}/quota-device/${catSlug}/${CURRENT_DEVICE_ID}`] = {
-        deviceId: CURRENT_DEVICE_ID,
-        email: email,
-        ts: submitTs
-      };
-
-      return update(ref(db), updates)
+      return set(newEntryRef, payload)
         .then(function() {
           saveLocalQuotaRecord(email, CURRENT_DEVICE_ID, dbCategory, submitTs);
-          return { name: newEntryKey };
+          return { name: newEntryRef.key };
         })
         .catch(function(err) {
           const msg = err && err.message ? err.message : "Periksa format input atau kuota harian.";
           if (/permission_denied/i.test(msg)) {
-            throw new Error("Pengiriman ditolak: kuota email/perangkat sudah terpakai atau data tidak sesuai rules.");
+            throw new Error("Pengiriman ditolak oleh rules database: periksa format data, waktu server, atau kuota.");
           }
           throw new Error("Pengiriman ditolak: " + msg);
         });
@@ -2706,19 +2682,21 @@ h1 {
       };
       winners.push(winnerItem);
 
-      const pKey = participantToKey(cleanEmail, cleanId);
-      const existing = monthlyAgg.get(pKey) || {
-        key: pKey,
-        id: cleanId,
-        email: cleanEmail,
-        points: 0,
-        wins: 0,
-        lastUpdatedTs: 0
-      };
-      existing.points += evalRes.points;
-      existing.wins += 1;
-      existing.lastUpdatedTs = Math.max(existing.lastUpdatedTs, ts);
-      monthlyAgg.set(pKey, existing);
+      if (!externalMonthlyMap) {
+        const pKey = participantToKey(cleanEmail, cleanId);
+        const existing = monthlyAgg.get(pKey) || {
+          key: pKey,
+          id: cleanId,
+          email: cleanEmail,
+          points: 0,
+          wins: 0,
+          lastUpdatedTs: 0
+        };
+        existing.points += evalRes.points;
+        existing.wins += 1;
+        existing.lastUpdatedTs = Math.max(existing.lastUpdatedTs, ts);
+        monthlyAgg.set(pKey, existing);
+      }
     });
 
     winners.sort(function(a, b) {
@@ -2737,50 +2715,6 @@ h1 {
       winners: winners,
       monthlyList: monthlyList
     };
-  }
-
-  function syncWinnersAndMonthlyToFirebase(monthKey, winners, monthlyList, parsedResult) {
-    if (!parsedResult || !parsedResult.digits4d || parsedResult.digits4d.length !== 4) return;
-    const dateKey = getWibDateKey(0);
-    const updates = {};
-
-    winners.forEach(function(w) {
-      const safeId = String(w.winnerKey || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
-      if (safeId.length >= 6) {
-        updates[`pemenang/harian/${PASARAN_CODE}/${dateKey}/${safeId}`] = {
-          id: w.id,
-          email: w.email,
-          marketCode: PASARAN_CODE,
-          category: w.category,
-          pick: w.pick,
-          result4d: w.result4d,
-          result2d: w.result2d,
-          points: w.points,
-          matchedLines: w.matchedLines,
-          time: w.time,
-          ts: w.ts
-        };
-      }
-    });
-
-    monthlyList.forEach(function(mItem) {
-      const safeKey = String(mItem.key || "").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 80);
-      if (safeKey) {
-        updates[`pemenang/bulanan/${monthKey}/${PASARAN_CODE}/${safeKey}`] = {
-          id: mItem.id,
-          email: mItem.email,
-          marketCode: PASARAN_CODE,
-          month: monthKey,
-          points: mItem.points,
-          wins: mItem.wins,
-          ts: mItem.lastUpdatedTs || Date.now()
-        };
-      }
-    });
-
-    if (Object.keys(updates).length > 0) {
-      update(ref(db), updates).catch(function() {});
-    }
   }
 
   function maskEmailForDisplay(email) {
@@ -2845,13 +2779,6 @@ h1 {
         resKeEl.textContent = "Kepala: - • Ekor: - • 2D: --";
       }
     }
-
-    syncWinnersAndMonthlyToFirebase(
-      evalSummary.monthKey,
-      evalSummary.winners,
-      evalSummary.monthlyList,
-      parsedRes
-    );
 
     function paintEntryBoard(containerId, rows, isLine2d, emptyText) {
       const box = document.getElementById(containerId);
