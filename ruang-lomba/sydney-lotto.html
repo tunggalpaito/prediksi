@@ -1755,7 +1755,7 @@ h1 {
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
   import { getDatabase, ref, query, limitToLast, onValue, update, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-  const CACHE_BUILD_VERSION = "v55_lomba_sydney_lotto_split_winners_3d_2d";
+  const CACHE_BUILD_VERSION = "v56_lomba_sdyl_rules_synced";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
   document.getElementById("auto-year").textContent = String(new Date().getFullYear());
@@ -1831,7 +1831,8 @@ h1 {
   const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
   const db = getDatabase(app);
 
-  const PASARAN_CODE = "sdylotto";
+  // Sinkron dengan rules: $pasaran === 'sdyl'
+  const PASARAN_CODE = "sdyl";
   const PASARAN_LABEL = "SYDNEY LOTTO";
   const CAT_AM_3D = "AM 3D";
   const CAT_LINE_2D_DB = "LINE 2D 10X";
@@ -1976,6 +1977,7 @@ h1 {
 
   const CURRENT_DEVICE_ID = getOrCreateDeviceId();
 
+  // Rules mewajibkan id === name dengan panjang 2..16 karakter
   function sanitizePesertaId(raw) {
     return String(raw || "").trim().replace(/[<>&"'/\\.#$\[\]]/g, "").slice(0, 16);
   }
@@ -2100,7 +2102,7 @@ h1 {
     const fromFeed = (Array.isArray(entriesSource) ? entriesSource : []).some(function(item) {
       if (!item || canonicalCategory(item.category) !== canonCat) return false;
       const itemMarket = String(item.marketCode || item.market || PASARAN_CODE).toLowerCase();
-      if (itemMarket !== PASARAN_CODE && itemMarket !== PASARAN_LABEL.toLowerCase()) return false;
+      if (itemMarket !== PASARAN_CODE && itemMarket !== "sdylotto" && itemMarket !== PASARAN_LABEL.toLowerCase()) return false;
 
       const sameEmail = normalizeEmail(item.email) === targetEmail;
       const sameDevice = deviceId && item.deviceId && String(item.deviceId) === String(deviceId);
@@ -2400,6 +2402,7 @@ h1 {
         throw new Error("Gagal membuat kunci entri baru.");
       }
 
+      // Field & panjang disesuaikan dengan rules pada komentar/prediksi/$tanggal/$pasaran/entries/$komen_id
       const payload = {
         id: nick,
         name: nick,
@@ -2409,7 +2412,7 @@ h1 {
         marketCode: PASARAN_CODE,
         category: dbCategory,
         pick: String(formattedPick),
-        rawPick: String(rawPick),
+        rawPick: String(rawPick).slice(0, 35),
         time: jamWib,
         ts: submitTs
       };
@@ -2783,50 +2786,6 @@ h1 {
     };
   }
 
-  function syncWinnersAndMonthlyToFirebase(monthKey, winners, monthlyList, parsedResult) {
-    if (!parsedResult || !parsedResult.digits4d || parsedResult.digits4d.length !== 4) return;
-    const dateKey = getWibDateKey(0);
-    const updates = {};
-
-    winners.forEach(function(w) {
-      const safeId = String(w.winnerKey || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
-      if (safeId.length >= 6) {
-        updates[`pemenang/harian/${PASARAN_CODE}/${dateKey}/${safeId}`] = {
-          id: w.id,
-          email: w.email,
-          marketCode: PASARAN_CODE,
-          category: w.category,
-          pick: w.pick,
-          result4d: w.result4d,
-          result2d: w.result2d,
-          points: w.points,
-          matchedLines: w.matchedLines,
-          time: w.time,
-          ts: w.ts
-        };
-      }
-    });
-
-    monthlyList.forEach(function(mItem) {
-      const safeKey = String(mItem.key || "").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 80);
-      if (safeKey) {
-        updates[`pemenang/bulanan/${monthKey}/${PASARAN_CODE}/${safeKey}`] = {
-          id: mItem.id,
-          email: mItem.email,
-          marketCode: PASARAN_CODE,
-          month: monthKey,
-          points: mItem.points,
-          wins: mItem.wins,
-          ts: mItem.lastUpdatedTs || Date.now()
-        };
-      }
-    });
-
-    if (Object.keys(updates).length > 0) {
-      update(ref(db), updates).catch(function() {});
-    }
-  }
-
   function maskEmailForDisplay(email) {
     const clean = normalizeEmail(email);
     const parts = clean.split("@");
@@ -2889,13 +2848,6 @@ h1 {
         resKeEl.textContent = "Kepala: - • Ekor: - • 2D: --";
       }
     }
-
-    syncWinnersAndMonthlyToFirebase(
-      evalSummary.monthKey,
-      evalSummary.winners,
-      evalSummary.monthlyList,
-      parsedRes
-    );
 
     function paintEntryBoard(containerId, rows, isLine2d, emptyText) {
       const box = document.getElementById(containerId);
@@ -3294,6 +3246,7 @@ h1 {
     });
   });
 
+  // Path sinkron dengan rules
   const DATA_SDYLOTTO_PATH = "live/data-sdylotto";
   const RESULT_NODE_PATH = `result/${PASARAN_CODE}`;
   const BO_LIST_PATH = "live/bo-rekomendasi";
@@ -3611,10 +3564,9 @@ h1 {
 
   function refreshQuotaSnapshot(dateKey = getWibDateKey(0)) {
     if (!cleanDbUrl || !isSafeHttpUrl(cleanDbUrl)) return Promise.resolve([]);
-    const qEmailUrl = `${cleanDbUrl}/komentar/prediksi/${dateKey}/${PASARAN_CODE}/quota-email.json`;
     const qDevUrl = `${cleanDbUrl}/komentar/prediksi/${dateKey}/${PASARAN_CODE}/quota-device.json`;
-    return Promise.all([fetchJsonNode(qEmailUrl), fetchJsonNode(qDevUrl)]).then(function(pair) {
-      const merged = parseQuotaMapToRecords(pair[0]).concat(parseQuotaMapToRecords(pair[1]));
+    return fetchJsonNode(qDevUrl).then(function(devObj) {
+      const merged = parseQuotaMapToRecords(devObj);
       latestQuotaRecords = merged;
       updateEmailQuotaIndicators();
       return merged;
@@ -3669,17 +3621,6 @@ h1 {
     }, function() {
       refreshLombaDataOnce();
     });
-
-    onValue(ref(db, `komentar/prediksi/${dateKey}/${PASARAN_CODE}/quota-email`), function(snap) {
-      const valObj = snap.exists() ? snap.val() : null;
-      const emailRecs = parseQuotaMapToRecords({
-        "am-3d": valObj && valObj["am-3d"] ? valObj["am-3d"] : null,
-        "line-2d-10x": valObj && valObj["line-2d-10x"] ? valObj["line-2d-10x"] : null
-      });
-      const devOnly = latestQuotaRecords.filter(function(r) { return !r.email; });
-      latestQuotaRecords = emailRecs.concat(devOnly);
-      updateEmailQuotaIndicators();
-    }, function() {});
 
     onValue(ref(db, DATA_SDYLOTTO_PATH), function(snap) {
       lastLiveResultSnapshot = snap.exists() ? snap.val() : null;
