@@ -755,6 +755,10 @@ h1 {
   gap: 6px;
 }
 
+.lomba-live-tag.is-closed {
+  color: #fca5a5;
+}
+
 .lomba-live-dot {
   width: 8px;
   height: 8px;
@@ -762,6 +766,11 @@ h1 {
   background: #4ade80;
   box-shadow: 0 0 8px #4ade80;
   display: inline-block;
+}
+
+.lomba-live-tag.is-closed .lomba-live-dot {
+  background: #f87171;
+  box-shadow: 0 0 8px #f87171;
 }
 
 .lomba-count-pill {
@@ -1477,9 +1486,9 @@ h1 {
 
       <section class="main-card" id="capture-card" aria-label="Perlengkapan Lomba Cambodia">
         <div class="lomba-header-bar">
-          <span class="lomba-live-tag">
+          <span class="lomba-live-tag" id="lomba-status-tag">
             <span class="lomba-live-dot" aria-hidden="true"></span>
-            <span>RUANG LOMBA AKTIF</span>
+            <span id="lomba-status-text">RUANG LOMBA AKTIF</span>
           </span>
           <span class="lomba-count-pill" id="lomba-total-badge">0 PESERTA</span>
         </div>
@@ -1487,6 +1496,10 @@ h1 {
         <h1 id="main-title">LOMBA CAMBODIA</h1>
 
         <div class="lomba-rules-box">
+          <div class="lomba-rule-row">
+            <span class="lomba-rule-key">JADWAL LOMBA</span>
+            <span class="lomba-rule-val">Tutup <strong>11:30 WIB</strong> • Buka <strong>12:00 WIB</strong></span>
+          </div>
           <div class="lomba-rule-row">
             <span class="lomba-rule-key">BATAS KUOTA</span>
             <span class="lomba-rule-val">1 email &amp; 1 perangkat = <strong>1x AM 3D</strong> &amp; <strong>1x LINE 2D</strong></span>
@@ -1660,7 +1673,7 @@ h1 {
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
   import { getDatabase, ref, query, limitToLast, onValue, update, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-  const CACHE_BUILD_VERSION = "v51_lomba_cambodia_quota_device_sync";
+  const CACHE_BUILD_VERSION = "v52_lomba_cambodia_schedule_1130_1200";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
   document.getElementById("auto-year").textContent = String(new Date().getFullYear());
@@ -1742,6 +1755,10 @@ h1 {
   const CAT_LINE_2D_DB = "LINE 2D 10X";
   const CAT_LINE_2D_UI = "LINE 2D";
 
+  // Jadwal lomba WIB: tutup 11:30, buka kembali 12:00
+  const CLOSE_MINUTES_WIB = 11 * 60 + 30; // 690 (11:30)
+  const OPEN_MINUTES_WIB = 12 * 60 + 0;   // 720 (12:00)
+
   const WINDOW_24H_MS = 24 * 60 * 60 * 1000;
   const SUBMIT_COOLDOWN_MS = 3000;
   const LOCAL_QUOTA_STORAGE_KEY = "tp_lomba_quota_24h_v2";
@@ -1779,6 +1796,11 @@ h1 {
     return new Date(Date.now() + 7 * 3600 * 1000);
   }
 
+  function isLombaClosedNow(nowWib = getWibNowDate()) {
+    const minutesOfDay = nowWib.getUTCHours() * 60 + nowWib.getUTCMinutes();
+    return minutesOfDay >= CLOSE_MINUTES_WIB && minutesOfDay < OPEN_MINUTES_WIB;
+  }
+
   function getWibDateKey(offsetDays = 0) {
     const dt = new Date(Date.now() + 7 * 3600 * 1000 + offsetDays * 86400 * 1000);
     return dt.toISOString().slice(0, 10);
@@ -1802,6 +1824,19 @@ h1 {
       titleEl.innerHTML = `LOMBA ANGKA ${PASARAN_LABEL}<span class="pred-date-sub">${labelJadwal}</span>`;
     }
     document.title = `Ruang Lomba ${PASARAN_LABEL} ${labelJadwal} - Tunggal Paito`;
+  }
+
+  function syncLombaScheduleUi() {
+    const closed = isLombaClosedNow();
+    const tagEl = document.getElementById("lomba-status-tag");
+    const textEl = document.getElementById("lomba-status-text");
+
+    if (tagEl) {
+      tagEl.classList.toggle("is-closed", closed);
+    }
+    if (textEl) {
+      textEl.textContent = closed ? "LOMBA TUTUP (11:30 - 12:00 WIB)" : "RUANG LOMBA AKTIF";
+    }
   }
 
   function getOrCreateDeviceId() {
@@ -1969,6 +2004,8 @@ h1 {
   }
 
   function updateEmailQuotaIndicators() {
+    syncLombaScheduleUi();
+    const closed = isLombaClosedNow();
     const emailEl = document.getElementById("lomba-email-input");
     const email = normalizeEmail(emailEl ? emailEl.value : "");
     const q3dEl = document.getElementById("lomba-quota-3d");
@@ -1989,8 +2026,8 @@ h1 {
       q2dEl.classList.toggle("is-used", Boolean(used2d));
     }
 
-    if (btn3d && !isSubmittingEntry) btn3d.disabled = Boolean(used3d);
-    if (btn2d && !isSubmittingEntry) btn2d.disabled = Boolean(used2d);
+    if (btn3d && !isSubmittingEntry) btn3d.disabled = Boolean(closed || used3d);
+    if (btn2d && !isSubmittingEntry) btn2d.disabled = Boolean(closed || used2d);
   }
 
   function setLombaFeedback(text, isWarn) {
@@ -2002,6 +2039,11 @@ h1 {
 
   function getLombaValidationIssues(mode) {
     const issues = [];
+    if (isLombaClosedNow()) {
+      issues.push("Lomba ditutup pukul 11:30 WIB dan dibuka kembali pukul 12:00 WIB.");
+      return issues;
+    }
+
     const emailEl = document.getElementById("lomba-email-input");
     const idEl = document.getElementById("lomba-id-input");
     const email = normalizeEmail(emailEl ? emailEl.value : "");
@@ -2060,7 +2102,7 @@ h1 {
     if (issues.length > 0) {
       setLombaFeedback("• " + issues.join("\n• "), true);
     } else {
-      setLombaFeedback("Siap dikirim • Limit 1x per kategori / 24 jam (email & perangkat).", false);
+      setLombaFeedback("Siap dikirim (Tutup 11:30 • Buka 12:00 WIB) • Limit 1x per kategori / 24 jam.", false);
     }
   }
 
@@ -2151,6 +2193,10 @@ h1 {
   }
 
   function postLombaEntry(dbCategory, uiCategoryLabel, formattedPick, rawPick) {
+    if (isLombaClosedNow()) {
+      return Promise.reject(new Error("Lomba ditutup pukul 11:30 WIB dan dibuka kembali pukul 12:00 WIB."));
+    }
+
     const emailEl = document.getElementById("lomba-email-input");
     const idEl = document.getElementById("lomba-id-input");
     const email = normalizeEmail(emailEl ? emailEl.value : "");
@@ -2925,6 +2971,7 @@ h1 {
 
   function refreshLombaDataOnce() {
     updateJudulLombaCambodia();
+    renderLombaFormatStatus();
     if (!cleanDbUrl || !isSafeHttpUrl(cleanDbUrl)) return;
     const feedUrl = getLombaEntriesUrl(getWibDateKey(0));
     const resUrl = `${cleanDbUrl}/${DATA_CAMBODIA_PATH}.json`;
@@ -2943,6 +2990,10 @@ h1 {
     updateJudulLombaCambodia();
     syncLombaCountersAndPreview();
     renderLombaFormatStatus();
+
+    setInterval(function() {
+      renderLombaFormatStatus();
+    }, 15000);
 
     const feedQuery = query(ref(db, `komentar/prediksi/${getWibDateKey()}/${PASARAN_CODE}/entries`), limitToLast(60));
     onValue(feedQuery, function(snap) {
@@ -3195,17 +3246,22 @@ h1 {
     } else {
       startBoLinkCycle();
       refreshFireMarqueeState();
+      renderLombaFormatStatus();
       fitAllAdSlots();
     }
   });
 
-  window.addEventListener("focus", refreshFireMarqueeState, { passive: true });
+  window.addEventListener("focus", function() {
+    refreshFireMarqueeState();
+    renderLombaFormatStatus();
+  }, { passive: true });
   window.addEventListener("pageshow", function() {
     syncActivePerlengkapanButton(window.location.pathname || defaultActivePath);
     applyCurrentBoLinkToPromo();
     applyWaNumberToAllLinks(currentActiveWaNumber);
     startBoLinkCycle();
     refreshFireMarqueeState();
+    renderLombaFormatStatus();
     fitAllAdSlots();
   }, { passive: true });
 
