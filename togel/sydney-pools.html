@@ -1480,7 +1480,7 @@ h1 {
 
   const LAST_DAYS_LIMIT = 7;
   const FIREBASE_LIMIT_COUNT = 25;
-  const CACHE_BUILD_VERSION = "v65_sydneypools_fast_render";
+  const CACHE_BUILD_VERSION = "v66_sydneypools_anchored_fast_render";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
   document.getElementById("auto-year").textContent = String(new Date().getFullYear());
@@ -2023,12 +2023,11 @@ h1 {
     const colokMacauStr = colokMacauPairs.join(" ");
 
     // 9. Colok Jitu: AS mandiri, KOP mandiri, KEPALA pilih dari BBFS, EKOR pilih dari BBFS
-                              const asSeed = (as + kop) % 10;
-const cjAsArr = [...new Set([asSeed, teysen[asSeed], mb[asSeed], (asSeed + 6) % 10])];
-for (let i = 0; i <= 9 && cjAsArr.length < 4; i++) {
-  if (!cjAsArr.includes(i)) cjAsArr.push(i);
-}
-
+    const asSeed = (as + kop) % 10;
+    const cjAsArr = [...new Set([asSeed, teysen[asSeed], mb[asSeed], (asSeed + 6) % 10])];
+    for (let i = 0; i <= 9 && cjAsArr.length < 4; i++) {
+      if (!cjAsArr.includes(i)) cjAsArr.push(i);
+    }
 
     const kopSeed = (kop + indeks[ek]) % 10;
     const cjKopArr = [...new Set([kopSeed, ml[kopSeed], mb[kopSeed], (kopSeed + 2) % 10])];
@@ -2105,6 +2104,162 @@ for (let i = 0; i <= 9 && cjAsArr.length < 4; i++) {
     return computed;
   }
 
+  // Patokan tetap per baris result agar prediksi baris result tidak ikut berubah/bergeser saat daftar bergeser
+  const anchoredRowCache = new Map();
+
+  function getAnchoredRowBundle(globalIdx, item, nextEntry) {
+    const nextKey = nextEntry ? `${nextEntry.resNum}:${nextEntry.year}` : "pending";
+    const rowAnchorKey = `${globalIdx}|${item.resNum}|${item.year}|${nextKey}`;
+    if (anchoredRowCache.has(rowAnchorKey)) {
+      return anchoredRowCache.get(rowAnchorKey);
+    }
+
+    const a = hitungAnalisa4D(item.resNum, item.year);
+    const nextRes = nextEntry ? nextEntry.resNum : null;
+    const nextAs = nextRes ? nextRes[0] : null;
+    const nextKop = nextRes ? nextRes[1] : null;
+    const nextKep = nextRes ? nextRes[2] : null;
+    const nextEk = nextRes ? nextRes[3] : null;
+    const next2D = nextRes ? nextRes.slice(-2) : null;
+
+    let macauSts = `<span class="status-badge" style="color:#ffd60a;border:1px solid #800f2f;">?</span>`;
+    if (nextRes) {
+      const isMacauHit = a.colokMacauPairs.some(function(pair) {
+        return nextRes.includes(pair[0]) && nextRes.includes(pair[1]);
+      });
+      macauSts = isMacauHit
+        ? `<span class="status-badge" style="color:#39ff14;background:#052410;border:1px solid #16ff6e;">✔</span>`
+        : `<span class="status-badge" style="color:#ff2a55;background:#29050f;border:1px solid #ff2a55;">✕</span>`;
+    }
+
+    const asZonkCls = (nextRes && !a.cjAs.includes(nextAs)) ? " jitu-zonk" : "";
+    const kopZonkCls = (nextRes && !a.cjKop.includes(nextKop)) ? " jitu-zonk" : "";
+    const kepZonkCls = (nextRes && !a.cjKep.includes(nextKep)) ? " jitu-zonk" : "";
+    const ekZonkCls = (nextRes && !a.cjEk.includes(nextEk)) ? " jitu-zonk" : "";
+
+    let hotStatus = `<span class="status-badge" style="color:#ffd60a;border:1px solid #800f2f;">?</span>`;
+    let isHotHit = false;
+    if (nextRes) {
+      const nKep = Number(nextKep);
+      const nEk = Number(nextEk);
+      if (a.hotSisaArr.includes(nKep) || a.hotSisaArr.includes(nEk)) {
+        isHotHit = true;
+        hotStatus = `<span class="status-badge" style="color:#39ff14;background:#052410;border:1px solid #16ff6e;">✔</span>`;
+      } else {
+        hotStatus = `<span class="status-badge" style="color:#ff2a55;background:#29050f;border:1px solid #ff2a55;">✕</span>`;
+      }
+    }
+
+    const nextShioName = nextEntry ? getShioFrom2D(next2D, nextEntry.year).nama : null;
+    let shioStatus = `<span class="status-badge" style="color:#ffd60a;border:1px solid #800f2f;">?</span>`;
+    if (nextShioName) {
+      shioStatus = a.predShioNames.includes(nextShioName)
+        ? `<span class="status-badge" style="color:#39ff14;background:#052410;border:1px solid #16ff6e;">✔</span>`
+        : `<span class="status-badge" style="color:#ff2a55;background:#29050f;border:1px solid #ff2a55;">✕</span>`;
+    }
+    const chipsHtml = a.predShioNames.map(function(sName) {
+      const isHit = nextShioName && sName === nextShioName;
+      return `<span class="shio-chip ${isHit ? "hit" : ""}">${sName}</span>`;
+    }).join("");
+
+    let lineStatus = `<span class="status-badge" style="color:#ffd60a;border:1px solid #800f2f;">?</span>`;
+    if (next2D) {
+      lineStatus = a.line2D8.includes(next2D)
+        ? `<span class="status-badge" style="color:#39ff14;background:#052410;border:1px solid #16ff6e;">✔</span>`
+        : `<span class="status-badge" style="color:#ff2a55;background:#29050f;border:1px solid #ff2a55;">✕</span>`;
+    }
+    const lineChipsHtml = a.line2D8.map(function(l2d) {
+      const isHit = next2D && l2d === next2D;
+      return `<span class="line2d-chip mono ${isHit ? "hit" : ""}">${l2d}</span>`;
+    }).join("");
+
+    let statusBadge = `<span class="status-badge" style="color:#ffd60a;border:1px solid #800f2f;">?</span>`;
+    if (nextRes) {
+      const nKep = Number(nextKep);
+      const nEk = Number(nextEk);
+      if (a.bbfs8Arr.includes(nKep) && a.bbfs8Arr.includes(nEk)) {
+        statusBadge = `<span class="status-badge" style="color:#39ff14;background:#052410;border:1px solid #16ff6e;">✔</span>`;
+      } else {
+        statusBadge = `<span class="status-badge" style="color:#ff2a55;background:#29050f;border:1px solid #ff2a55;">✕</span>`;
+      }
+    }
+
+    const bundle = {
+      analisaRow: function(rowCls) {
+        return `
+          <tr class="${rowCls}" data-anchor-res="${item.resNum}" data-anchor-idx="${globalIdx}">
+            <td class="mono" style="color:#ffd60a;font-weight:900;">${item.resNum}</td>
+            <td class="mono" style="color:#16ff6e;font-weight:900;">${a.am}</td>
+            <td class="mono" style="color:#38bdf8;font-weight:900;">${a.angkaKuat}</td>
+            <td class="mono" style="color:#d946ef;font-weight:900;">${a.cb}</td>
+            <td class="mono" style="color:#ff2a55;font-weight:900;">${a.angkaLemah}</td>
+          </tr>
+        `;
+      },
+      macauRow: function(rowCls) {
+        return `
+          <tr class="${rowCls}" data-anchor-res="${item.resNum}" data-anchor-idx="${globalIdx}">
+            <td class="mono" style="color:#ffd60a;font-weight:900;">${item.resNum}</td>
+            <td><span class="macau-line mono">${a.colokMacauStr}</span></td>
+            <td>${macauSts}</td>
+          </tr>
+        `;
+      },
+      jituRow: function(rowCls) {
+        return `
+          <tr class="${rowCls}" data-anchor-res="${item.resNum}" data-anchor-idx="${globalIdx}">
+            <td class="mono" style="color:#ffd60a;font-weight:900;">${item.resNum}</td>
+            <td class="mono${asZonkCls}" style="color:#16ff6e;font-weight:900;">${a.cjAs}</td>
+            <td class="mono${kopZonkCls}" style="color:#38bdf8;font-weight:900;">${a.cjKop}</td>
+            <td class="mono${kepZonkCls}" style="color:#ffd60a;font-weight:900;">${a.cjKep}</td>
+            <td class="mono${ekZonkCls}" style="color:#d946ef;font-weight:900;">${a.cjEk}</td>
+          </tr>
+        `;
+      },
+      hot2dRow: function(rowCls) {
+        return `
+          <tr class="${rowCls}" data-anchor-res="${item.resNum}" data-anchor-idx="${globalIdx}">
+            <td class="mono" style="color:#ffd60a;font-weight:900;">${item.resNum}</td>
+            <td><span class="hot2d-badge mono ${isHotHit ? "hit" : ""}">${a.hotSisaStr}</span></td>
+            <td>${hotStatus}</td>
+          </tr>
+        `;
+      },
+      shioRow: function(rowCls) {
+        return `
+          <tr class="${rowCls}" data-anchor-res="${item.resNum}" data-anchor-idx="${globalIdx}">
+            <td class="mono" style="color:#ffd60a;font-weight:900;">${item.resNum}</td>
+            <td><span class="shio-res-badge">${a.shioResult}</span></td>
+            <td><div class="shio-pred-list">${chipsHtml}</div></td>
+            <td>${shioStatus}</td>
+          </tr>
+        `;
+      },
+      line2dRow: function(rowCls) {
+        return `
+          <tr class="${rowCls}" data-anchor-res="${item.resNum}" data-anchor-idx="${globalIdx}">
+            <td class="mono" style="color:#ffd60a;font-weight:900;">${item.resNum}</td>
+            <td><div class="line2d-grid">${lineChipsHtml}</div></td>
+            <td>${lineStatus}</td>
+          </tr>
+        `;
+      },
+      trekRow: `
+        <div class="trek-row" data-anchor-res="${item.resNum}" data-anchor-idx="${globalIdx}">
+          <div class="trek-left mono">RESULT : <span>${item.resNum}</span></div>
+          <div class="trek-right">
+            <span class="bbfs-label">BBFS 8D:</span>
+            <span class="bbfs-pill mono">${a.bbfs8Str}</span>
+            ${statusBadge}
+          </div>
+        </div>
+      `
+    };
+
+    anchoredRowCache.set(rowAnchorKey, bundle);
+    return bundle;
+  }
+
   let lastRenderedSignature = "";
   let renderRafId = null;
 
@@ -2157,8 +2312,13 @@ for (let i = 0; i <= 9 && cjAsArr.length < 4; i++) {
 
     if (allEntries.length === 0) return;
 
-    const last7Entries = allEntries.slice(-LAST_DAYS_LIMIT);
-    const sig = last7Entries.map(function(e) { return `${e.resNum}:${e.year}`; }).join("|") + "#" + allEntries.length;
+    const startOffset = Math.max(0, allEntries.length - LAST_DAYS_LIMIT);
+    const last7Entries = allEntries.slice(startOffset);
+    const sig = last7Entries.map(function(e, i) {
+      const gIdx = startOffset + i;
+      const nxt = allEntries[gIdx + 1];
+      return `${gIdx}:${e.resNum}:${e.year}>${nxt ? nxt.resNum : ""}`;
+    }).join("|");
     if (sig === lastRenderedSignature) return;
     lastRenderedSignature = sig;
 
@@ -2175,139 +2335,19 @@ for (let i = 0; i <= 9 && cjAsArr.length < 4; i++) {
 
     for (let idx = 0; idx < last7Entries.length; idx++) {
       const item = last7Entries[idx];
-      const a = hitungAnalisa4D(item.resNum, item.year);
+      const globalIdx = startOffset + idx;
       const isLatest = idx === last7Entries.length - 1;
       const rowCls = isLatest ? "row-latest" : "";
-
-      const globalIdx = allEntries.length - last7Entries.length + idx;
       const nextEntry = globalIdx + 1 < allEntries.length ? allEntries[globalIdx + 1] : null;
-      const nextRes = nextEntry ? nextEntry.resNum : null;
-      const nextAs = nextRes ? nextRes[0] : null;
-      const nextKop = nextRes ? nextRes[1] : null;
-      const nextKep = nextRes ? nextRes[2] : null;
-      const nextEk = nextRes ? nextRes[3] : null;
-      const next2D = nextRes ? nextRes.slice(-2) : null;
 
-      tableRows += `
-        <tr class="${rowCls}">
-          <td class="mono" style="color:#ffd60a;font-weight:900;">${item.resNum}</td>
-          <td class="mono" style="color:#16ff6e;font-weight:900;">${a.am}</td>
-          <td class="mono" style="color:#38bdf8;font-weight:900;">${a.angkaKuat}</td>
-          <td class="mono" style="color:#d946ef;font-weight:900;">${a.cb}</td>
-          <td class="mono" style="color:#ff2a55;font-weight:900;">${a.angkaLemah}</td>
-        </tr>
-      `;
-
-      let macauSts = `<span class="status-badge" style="color:#ffd60a;border:1px solid #800f2f;">?</span>`;
-      if (nextRes) {
-        const isMacauHit = a.colokMacauPairs.some(function(pair) {
-          return nextRes.includes(pair[0]) && nextRes.includes(pair[1]);
-        });
-        macauSts = isMacauHit
-          ? `<span class="status-badge" style="color:#39ff14;background:#052410;border:1px solid #16ff6e;">✔</span>`
-          : `<span class="status-badge" style="color:#ff2a55;background:#29050f;border:1px solid #ff2a55;">✕</span>`;
-      }
-      macauRows += `
-        <tr class="${rowCls}">
-          <td class="mono" style="color:#ffd60a;font-weight:900;">${item.resNum}</td>
-          <td><span class="macau-line mono">${a.colokMacauStr}</span></td>
-          <td>${macauSts}</td>
-        </tr>
-      `;
-
-      const asZonkCls = (nextRes && !a.cjAs.includes(nextAs)) ? " jitu-zonk" : "";
-      const kopZonkCls = (nextRes && !a.cjKop.includes(nextKop)) ? " jitu-zonk" : "";
-      const kepZonkCls = (nextRes && !a.cjKep.includes(nextKep)) ? " jitu-zonk" : "";
-      const ekZonkCls = (nextRes && !a.cjEk.includes(nextEk)) ? " jitu-zonk" : "";
-
-      jituRows += `
-        <tr class="${rowCls}">
-          <td class="mono" style="color:#ffd60a;font-weight:900;">${item.resNum}</td>
-          <td class="mono${asZonkCls}" style="color:#16ff6e;font-weight:900;">${a.cjAs}</td>
-          <td class="mono${kopZonkCls}" style="color:#38bdf8;font-weight:900;">${a.cjKop}</td>
-          <td class="mono${kepZonkCls}" style="color:#ffd60a;font-weight:900;">${a.cjKep}</td>
-          <td class="mono${ekZonkCls}" style="color:#d946ef;font-weight:900;">${a.cjEk}</td>
-        </tr>
-      `;
-
-      let hotStatus = `<span class="status-badge" style="color:#ffd60a;border:1px solid #800f2f;">?</span>`;
-      let isHotHit = false;
-      if (nextRes) {
-        const nKep = Number(nextKep);
-        const nEk = Number(nextEk);
-        if (a.hotSisaArr.includes(nKep) || a.hotSisaArr.includes(nEk)) {
-          isHotHit = true;
-          hotStatus = `<span class="status-badge" style="color:#39ff14;background:#052410;border:1px solid #16ff6e;">✔</span>`;
-        } else {
-          hotStatus = `<span class="status-badge" style="color:#ff2a55;background:#29050f;border:1px solid #ff2a55;">✕</span>`;
-        }
-      }
-      hot2dRows += `
-        <tr class="${rowCls}">
-          <td class="mono" style="color:#ffd60a;font-weight:900;">${item.resNum}</td>
-          <td><span class="hot2d-badge mono ${isHotHit ? "hit" : ""}">${a.hotSisaStr}</span></td>
-          <td>${hotStatus}</td>
-        </tr>
-      `;
-
-      const nextShioName = nextEntry ? getShioFrom2D(next2D, nextEntry.year).nama : null;
-      let shioStatus = `<span class="status-badge" style="color:#ffd60a;border:1px solid #800f2f;">?</span>`;
-      if (nextShioName) {
-        shioStatus = a.predShioNames.includes(nextShioName)
-          ? `<span class="status-badge" style="color:#39ff14;background:#052410;border:1px solid #16ff6e;">✔</span>`
-          : `<span class="status-badge" style="color:#ff2a55;background:#29050f;border:1px solid #ff2a55;">✕</span>`;
-      }
-      const chipsHtml = a.predShioNames.map(function(sName) {
-        const isHit = nextShioName && sName === nextShioName;
-        return `<span class="shio-chip ${isHit ? "hit" : ""}">${sName}</span>`;
-      }).join("");
-      shioRows += `
-        <tr class="${rowCls}">
-          <td class="mono" style="color:#ffd60a;font-weight:900;">${item.resNum}</td>
-          <td><span class="shio-res-badge">${a.shioResult}</span></td>
-          <td><div class="shio-pred-list">${chipsHtml}</div></td>
-          <td>${shioStatus}</td>
-        </tr>
-      `;
-
-      let lineStatus = `<span class="status-badge" style="color:#ffd60a;border:1px solid #800f2f;">?</span>`;
-      if (next2D) {
-        lineStatus = a.line2D8.includes(next2D)
-          ? `<span class="status-badge" style="color:#39ff14;background:#052410;border:1px solid #16ff6e;">✔</span>`
-          : `<span class="status-badge" style="color:#ff2a55;background:#29050f;border:1px solid #ff2a55;">✕</span>`;
-      }
-      const lineChipsHtml = a.line2D8.map(function(l2d) {
-        const isHit = next2D && l2d === next2D;
-        return `<span class="line2d-chip mono ${isHit ? "hit" : ""}">${l2d}</span>`;
-      }).join("");
-      line2dRows += `
-        <tr class="${rowCls}">
-          <td class="mono" style="color:#ffd60a;font-weight:900;">${item.resNum}</td>
-          <td><div class="line2d-grid">${lineChipsHtml}</div></td>
-          <td>${lineStatus}</td>
-        </tr>
-      `;
-
-      let statusBadge = `<span class="status-badge" style="color:#ffd60a;border:1px solid #800f2f;">?</span>`;
-      if (nextRes) {
-        const nKep = Number(nextKep);
-        const nEk = Number(nextEk);
-        if (a.bbfs8Arr.includes(nKep) && a.bbfs8Arr.includes(nEk)) {
-          statusBadge = `<span class="status-badge" style="color:#39ff14;background:#052410;border:1px solid #16ff6e;">✔</span>`;
-        } else {
-          statusBadge = `<span class="status-badge" style="color:#ff2a55;background:#29050f;border:1px solid #ff2a55;">✕</span>`;
-        }
-      }
-      trekRowsHtml += `
-        <div class="trek-row">
-          <div class="trek-left mono">RESULT : <span>${item.resNum}</span></div>
-          <div class="trek-right">
-            <span class="bbfs-label">BBFS 8D:</span>
-            <span class="bbfs-pill mono">${a.bbfs8Str}</span>
-            ${statusBadge}
-          </div>
-        </div>
-      `;
+      const rowBundle = getAnchoredRowBundle(globalIdx, item, nextEntry);
+      tableRows += rowBundle.analisaRow(rowCls);
+      macauRows += rowBundle.macauRow(rowCls);
+      jituRows += rowBundle.jituRow(rowCls);
+      hot2dRows += rowBundle.hot2dRow(rowCls);
+      shioRows += rowBundle.shioRow(rowCls);
+      line2dRows += rowBundle.line2dRow(rowCls);
+      trekRowsHtml += rowBundle.trekRow;
     }
 
     if (renderRafId) cancelAnimationFrame(renderRafId);
