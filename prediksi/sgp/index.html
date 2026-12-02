@@ -34,6 +34,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
 <link rel="preconnect" href="https://crypotential.com" crossorigin>
 <link rel="preconnect" href="https://tunggalpaito.online" crossorigin>
 <link rel="dns-prefetch" href="https://brijmohan.org">
@@ -1098,16 +1099,39 @@ h1 {
 
   <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getDatabase, ref, onValue, query, orderByKey, limitToLast } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+  import { getDatabase, ref, onValue, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-  const CACHE_BUILD_VERSION = "v44_sgp_7result_rumus_terakhir";
+  const CACHE_BUILD_VERSION = "v45_sgp_7result_ordered_fast_render";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
   const TREK_LIMIT = 7;
+  const FETCH_HISTORY_LIMIT = 21;
 
-  document.getElementById("auto-year").textContent = String(new Date().getFullYear());
+  const CACHE_KEYS = {
+    sgp: `tp_cache_${CACHE_BUILD_VERSION}_prediksi_sgp`,
+    bo: `tp_cache_${CACHE_BUILD_VERSION}_bo_link`,
+    wa: `tp_cache_${CACHE_BUILD_VERSION}_wa_num`
+  };
+
+  const yearEl = document.getElementById("auto-year");
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
   const canonicalUrl = "https://tunggalpaito.online/prediksi/sgp/";
+
+  function readCache(key) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeCache(key, val) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+  }
 
   function normalizePathKey(rawPath) {
     return String(rawPath || "/")
@@ -1177,15 +1201,34 @@ h1 {
   }
 
   function parseDateKey(dateStr) {
-    const parts = String(dateStr).trim().split("-");
-    if (parts.length === 3) {
-      const d = Number(parts[0]);
-      const m = Number(parts[1]) - 1;
-      const y = Number(parts[2]);
-      const dt = new Date(y, m, d, 12, 0, 0);
-      if (!isNaN(dt.getTime())) return dt;
+    if (!dateStr) return null;
+    const clean = String(dateStr).trim();
+    let d, m, y;
+
+    if (/^\d{2}[-/]\d{2}[-/]\d{4}$/.test(clean)) {
+      const parts = clean.split(/[-/]/);
+      d = Number(parts[0]);
+      m = Number(parts[1]) - 1;
+      y = Number(parts[2]);
+    } else if (/^\d{4}[-/]\d{2}[-/]\d{2}$/.test(clean)) {
+      const parts = clean.split(/[-/]/);
+      y = Number(parts[0]);
+      m = Number(parts[1]) - 1;
+      d = Number(parts[2]);
+    } else {
+      return null;
     }
-    return null;
+
+    const dt = new Date(y, m, d, 12, 0, 0, 0);
+    if (
+      isNaN(dt.getTime()) ||
+      dt.getFullYear() !== y ||
+      dt.getMonth() !== m ||
+      dt.getDate() !== d
+    ) {
+      return null;
+    }
+    return dt;
   }
 
   function formatTanggalTanpaKurung(dateObj) {
@@ -1211,9 +1254,15 @@ h1 {
     return nextDraw;
   }
 
+  let lastRenderedHeaderKey = "";
+
   function updateJudulPrediksiSgp(latestDateObj) {
     const nextDrawDate = getNextSgpDrawDate(latestDateObj);
     const labelJadwal = formatTanggalTanpaKurung(nextDrawDate);
+    const key = `${labelJadwal}|${nextDrawDate.getTime()}`;
+    if (key === lastRenderedHeaderKey) return;
+    lastRenderedHeaderKey = key;
+
     const titleEl = document.getElementById("main-title");
     if (titleEl) {
       titleEl.innerHTML = `ANGKA MAIN 2D ${PASARAN_LABEL}<span class="pred-date-sub" id="pred-date-sub">${labelJadwal}</span>`;
@@ -1223,18 +1272,26 @@ h1 {
 
   function extract4DResults(rawValue) {
     if (rawValue === null || rawValue === undefined) return [];
+    if (typeof rawValue === "object" && !Array.isArray(rawValue)) {
+      return Object.values(rawValue).flatMap(extract4DResults);
+    }
+
     const str = String(rawValue).trim();
     if (!str) return [];
 
     if (str.includes(",")) {
       return str
         .split(",")
-        .map(function(s) { return s.trim(); })
-        .filter(function(s) { return /^\d{4,}$/.test(s); })
-        .map(function(s) { return s.slice(-4); });
+        .map(function(s) { return s.trim().split(":")[0].trim(); })
+        .filter(function(s) {
+          const digits = s.replace(/\D/g, "");
+          return digits.length >= 4 && !/^(x|o|-)4$/i.test(s);
+        })
+        .map(function(s) { return s.replace(/\D/g, "").slice(-4); });
     }
 
-    const digitsOnly = str.replace(/\D/g, "");
+    const cleanHead = str.split(":")[0].trim();
+    const digitsOnly = cleanHead.replace(/\D/g, "");
     if (digitsOnly.length >= 4) {
       return [digitsOnly.slice(-4)];
     }
@@ -1303,6 +1360,8 @@ h1 {
       .slice(0, 2);
   }
 
+  let lastRenderedSignature = "";
+
   function renderSgpPredictions(data) {
     const trekContainer = document.getElementById("trek-container");
     if (!data || typeof data !== "object") {
@@ -1312,35 +1371,51 @@ h1 {
     }
 
     const validKeyItems = Object.keys(data)
-      .map(function(dateStr) { return { dateStr: dateStr, dateObj: parseDateKey(dateStr) }; })
-      .filter(function(entry) { return entry.dateObj !== null; })
-      .sort(function(a, b) { return a.dateObj - b.dateObj; });
+      .map(function(dateStr) {
+        const dt = parseDateKey(dateStr);
+        return dt ? { dateStr: dateStr, dateObj: dt, ts: dt.getTime() } : null;
+      })
+      .filter(Boolean)
+      .sort(function(a, b) {
+        if (a.ts !== b.ts) return a.ts - b.ts;
+        return a.dateStr.localeCompare(b.dateStr);
+      });
 
-    let latestDateObj = null;
-    for (let i = validKeyItems.length - 1; i >= 0; i--) {
-      if (extract4DResults(data[validKeyItems[i].dateStr]).length > 0) {
-        latestDateObj = validKeyItems[i].dateObj;
-        break;
-      }
+    if (validKeyItems.length === 0) {
+      updateJudulPrediksiSgp(null);
+      if (trekContainer) trekContainer.replaceChildren();
+      return;
     }
-    updateJudulPrediksiSgp(latestDateObj);
 
     const allResults = [];
+    let latestDateObj = null;
+
     validKeyItems.forEach(function(entry) {
       const list4d = extract4DResults(data[entry.dateStr]);
+      if (list4d.length > 0) {
+        latestDateObj = entry.dateObj;
+      }
       list4d.forEach(function(val4d, idx) {
         allResults.push({
           dateStr: entry.dateStr,
           dateObj: entry.dateObj,
+          ts: entry.ts,
           idx: idx,
           val: val4d
         });
       });
     });
 
-    const latest7 = allResults.slice(-TREK_LIMIT);
-    const fragment = document.createDocumentFragment();
+    updateJudulPrediksiSgp(latestDateObj);
 
+    const latest7 = allResults.slice(-TREK_LIMIT);
+    const sig = latest7.map(function(r) { return `${r.dateStr}#${r.idx}:${r.val}`; }).join("|");
+    if (sig === lastRenderedSignature && trekContainer && trekContainer.childElementCount > 0) {
+      return;
+    }
+    lastRenderedSignature = sig;
+
+    const fragment = document.createDocumentFragment();
     let masukCount = 0;
     let zonkCount = 0;
     const rowElements = [];
@@ -1424,7 +1499,9 @@ h1 {
       fragment.appendChild(el);
     });
 
-    trekContainer.replaceChildren(fragment);
+    if (trekContainer) {
+      trekContainer.replaceChildren(fragment);
+    }
   }
 
   function isSafeHttpUrl(rawUrl) {
@@ -1660,7 +1737,11 @@ h1 {
   }
 
   function updateWaNumberFromData(rawData) {
-    applyWaNumberToAllLinks(extractWaNumberFromFirebaseValue(rawData) || DEFAULT_WA_NUMBER);
+    const normalized = extractWaNumberFromFirebaseValue(rawData) || DEFAULT_WA_NUMBER;
+    if (rawData !== null && rawData !== undefined) {
+      writeCache(CACHE_KEYS.wa, normalized);
+    }
+    applyWaNumberToAllLinks(normalized);
   }
 
   function readClickedBoLinks() {
@@ -1775,6 +1856,9 @@ h1 {
   function updateBoLinksFromData(rawData) {
     const extracted = extractUrlsFromFirebaseValue(rawData);
     boLinksList = extracted.length ? extracted : [DEFAULT_BO_LINK];
+    if (extracted.length) {
+      writeCache(CACHE_KEYS.bo, boLinksList);
+    }
     currentActiveBoLink = pickNextUnclickedBoLink("");
     applyCurrentBoLinkToPromo();
   }
@@ -1827,9 +1911,25 @@ h1 {
     bannerEl.addEventListener("click", function() { handleBoLinkClick(bannerEl); });
   });
 
+  const cachedBo = readCache(CACHE_KEYS.bo);
+  if (Array.isArray(cachedBo) && cachedBo.length) {
+    boLinksList = cachedBo;
+  }
+  const cachedWa = readCache(CACHE_KEYS.wa);
+  if (cachedWa) {
+    currentActiveWaNumber = cachedWa;
+  }
+
   currentActiveBoLink = pickNextUnclickedBoLink("");
   applyCurrentBoLinkToPromo();
   applyWaNumberToAllLinks(currentActiveWaNumber);
+
+  const cachedSgp = readCache(CACHE_KEYS.sgp);
+  if (cachedSgp && typeof cachedSgp === "object") {
+    renderSgpPredictions(cachedSgp);
+  } else {
+    updateJudulPrediksiSgp(null);
+  }
 
   let boCycleTimer = null;
   function startBoLinkCycle() {
@@ -1847,7 +1947,7 @@ h1 {
 
   const cleanDbUrl = String(FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
   const restSgpUrl = (cleanDbUrl && isSafeHttpUrl(cleanDbUrl))
-    ? (cleanDbUrl + "/" + FIREBASE_DATA_SGP_PATH + '.json?orderBy="$key"&limitToLast=' + TREK_LIMIT)
+    ? (cleanDbUrl + "/" + FIREBASE_DATA_SGP_PATH + '.json?limitToLast=' + FETCH_HISTORY_LIMIT)
     : "";
   const restBoUrl = (cleanDbUrl && isSafeHttpUrl(cleanDbUrl)) ? (cleanDbUrl + "/" + FIREBASE_BO_PATH + ".json") : "";
   const restWaUrl = (cleanDbUrl && isSafeHttpUrl(cleanDbUrl)) ? (cleanDbUrl + "/" + FIREBASE_WA_PATH + ".json") : "";
@@ -1856,7 +1956,12 @@ h1 {
     if (!restSgpUrl || typeof fetch !== "function") return Promise.resolve();
     return fetch(restSgpUrl + "&v=" + encodeURIComponent(CACHE_BUILD_VERSION) + "&t=" + Date.now(), { cache: "no-store" })
       .then(function(res) { return res.ok ? res.json() : null; })
-      .then(function(data) { if (data !== null) renderSgpPredictions(data); })
+      .then(function(data) {
+        if (data && typeof data === "object") {
+          writeCache(CACHE_KEYS.sgp, data);
+          renderSgpPredictions(data);
+        }
+      })
       .catch(function() {});
   }
 
@@ -1881,9 +1986,13 @@ h1 {
     if (firebaseInitialized || !cleanDbUrl || !isSafeHttpUrl(cleanDbUrl)) return;
     firebaseInitialized = true;
 
-    const sgpQuery = query(ref(db, FIREBASE_DATA_SGP_PATH), orderByKey(), limitToLast(TREK_LIMIT));
+    const sgpQuery = query(ref(db, FIREBASE_DATA_SGP_PATH), limitToLast(FETCH_HISTORY_LIMIT));
     onValue(sgpQuery, function(snapshot) {
-      renderSgpPredictions(snapshot.exists() ? snapshot.val() : null);
+      const val = snapshot.exists() ? snapshot.val() : null;
+      if (val && typeof val === "object") {
+        writeCache(CACHE_KEYS.sgp, val);
+      }
+      renderSgpPredictions(val);
     }, function(e) {
       console.error("Gagal mengambil data Singapore dari Firebase:", e);
       fetchRestSgpData();
@@ -2020,10 +2129,10 @@ h1 {
       checks += 1;
       fitFn(slotEl);
       syncTop468WrapperVisibility();
-      if (slotEl.querySelector("iframe") || checks >= 20) {
+      if (slotEl.querySelector("iframe") || checks >= 15) {
         clearInterval(poll);
       }
-    }, 300);
+    }, 250);
   }
 
   let adQueueChain = Promise.resolve();
@@ -2055,7 +2164,7 @@ h1 {
 
         const sc = document.createElement("script");
         sc.id = cfg.scriptId;
-        sc.async = false;
+        sc.async = true;
         sc.setAttribute("data-cfasync", "false");
         sc.referrerPolicy = "strict-origin-when-cross-origin";
         sc.src = cfg.src;
@@ -2069,12 +2178,12 @@ h1 {
           setTimeout(function() {
             fitSingle468Slot(slotEl);
             resolve();
-          }, 900);
+          }, 400);
         }
 
         sc.addEventListener("load", done, { once: true });
         sc.addEventListener("error", done, { once: true });
-        setTimeout(done, 2200);
+        setTimeout(done, 1100);
         slotEl.appendChild(sc);
       });
     });
@@ -2101,7 +2210,7 @@ h1 {
         };
 
         const scriptEl = document.createElement("script");
-        scriptEl.async = false;
+        scriptEl.async = true;
         scriptEl.src = BOTTOM_320_CONFIG.src;
 
         let movedNext = false;
@@ -2112,12 +2221,12 @@ h1 {
           setTimeout(function() {
             fitIframeToSlot(box);
             resolve();
-          }, 220);
+          }, 150);
         }
 
         scriptEl.addEventListener("load", nextSlot, { once: true });
         scriptEl.addEventListener("error", nextSlot, { once: true });
-        setTimeout(nextSlot, 1500);
+        setTimeout(nextSlot, 900);
         box.appendChild(scriptEl);
       });
     });
@@ -2130,19 +2239,20 @@ h1 {
   }, { passive: true });
 
   let adsStarted = false;
-  function onPageReady() {
-    initFirebaseRealtimeListeners();
-    if (!adsStarted) {
-      adsStarted = true;
-      TOP_468_BANNERS.forEach(loadSingle468Banner);
-      adSlots320.forEach(loadSingle320Slot);
-    }
+  function startAdsOnce() {
+    if (adsStarted) return;
+    adsStarted = true;
+    TOP_468_BANNERS.forEach(loadSingle468Banner);
+    adSlots320.forEach(loadSingle320Slot);
   }
 
+  initFirebaseRealtimeListeners();
+
   if (document.readyState === "complete") {
-    onPageReady();
+    startAdsOnce();
   } else {
-    window.addEventListener("load", onPageReady, { once: true });
+    window.addEventListener("load", startAdsOnce, { once: true });
+    setTimeout(startAdsOnce, 1200);
   }
 
   document.addEventListener("visibilitychange", function() {
