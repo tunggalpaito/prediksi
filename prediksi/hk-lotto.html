@@ -1098,13 +1098,13 @@ h1 {
 
   <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getDatabase, ref, onValue, query, orderByKey, limitToLast } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+  import { getDatabase, ref, onValue, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-  const CACHE_BUILD_VERSION = "v45_hk_lotto_7trek_lite";
+  const CACHE_BUILD_VERSION = "v46_hk_lotto_7trek_unified";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
-  // Batasi hanya 7 putaran terbaru untuk hemat bandwidth Firebase
   const TREK_LIMIT = 7;
+  const FETCH_HISTORY_LIMIT = 14;
 
   document.getElementById("auto-year").textContent = String(new Date().getFullYear());
 
@@ -1170,15 +1170,28 @@ h1 {
     "Januari", "Februari", "Maret", "April", "Mei", "Juni",
     "Juli", "Agustus", "September", "Oktober", "November", "Desember"
   ];
+  const BULAN_MAP = {
+    jan: 0, januari: 0, january: 0,
+    feb: 1, februari: 1, february: 1,
+    mar: 2, maret: 2, march: 2,
+    apr: 3, april: 3,
+    mei: 4, may: 4,
+    jun: 5, juni: 5, june: 5,
+    jul: 6, juli: 6, july: 6,
+    agu: 7, ags: 7, agust: 7, agustus: 7, aug: 7, august: 7,
+    sep: 8, sept: 8, september: 8,
+    okt: 9, oktober: 9, oct: 9, october: 9,
+    nov: 10, november: 10,
+    des: 11, desember: 11, dec: 11, december: 11
+  };
   const HARI_LIBUR_HK_LOTTO = new Set([]);
 
-  // Tabel Konversi Togel Klasik (Index, Mistik Lama, Mistik Baru, Taysen)
   const INDEX_MAP = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4];
   const MISTIK_LAMA = [1, 0, 5, 8, 7, 2, 9, 4, 3, 6];
   const MISTIK_BARU = [8, 7, 6, 9, 5, 4, 2, 1, 0, 3];
   const TAYSEN_MAP = [7, 4, 9, 6, 1, 8, 3, 0, 5, 2];
-  
-    function hitungAngkaMain2D(digits, prevDigits, trekIndex) {
+
+  function hitungAngkaMain2D(digits, prevDigits, trekIndex) {
     const sundaram = (a, b) => {
       const i = (a % 5) + 1;
       const j = (b % 5) + 1;
@@ -1195,21 +1208,62 @@ h1 {
     return [d1, d2];
   }
 
- 
   function getDigitBallClass(digit) {
     const n = Number(digit);
     return (n >= 0 && n <= 9) ? ("ball-digit-" + n) : "ball-digit-0";
   }
 
-  function parseDateKey(dateStr) {
-    const parts = String(dateStr).trim().split("-");
-    if (parts.length === 3) {
-      const d = Number(parts[0]);
-      const m = Number(parts[1]) - 1;
-      const y = Number(parts[2]);
-      const dt = new Date(y, m, d, 12, 0, 0);
-      if (!isNaN(dt.getTime())) return dt;
+  function buildValidatedDate(y, mZeroBased, d) {
+    const dt = new Date(y, mZeroBased, d, 12, 0, 0, 0);
+    if (
+      isNaN(dt.getTime()) ||
+      dt.getFullYear() !== y ||
+      dt.getMonth() !== mZeroBased ||
+      dt.getDate() !== d
+    ) {
+      return null;
     }
+    return dt;
+  }
+
+  function parseDateKey(dateStr) {
+    if (!dateStr) return null;
+    const clean = String(dateStr).trim().replace(/\s+/g, " ");
+    let d, m, y;
+
+    if (/^\d{1,2}[-/.]\d{1,2}[-/.]\d{4}$/.test(clean)) {
+      const parts = clean.split(/[-/.]/);
+      d = Number(parts[0]);
+      m = Number(parts[1]) - 1;
+      y = Number(parts[2]);
+      return buildValidatedDate(y, m, d);
+    }
+
+    if (/^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/.test(clean)) {
+      const parts = clean.split(/[-/.]/);
+      y = Number(parts[0]);
+      m = Number(parts[1]) - 1;
+      d = Number(parts[2]);
+      return buildValidatedDate(y, m, d);
+    }
+
+    if (/^\d{8}$/.test(clean)) {
+      y = Number(clean.slice(0, 4));
+      m = Number(clean.slice(4, 6)) - 1;
+      d = Number(clean.slice(6, 8));
+      return buildValidatedDate(y, m, d);
+    }
+
+    const textMatch = clean.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+    if (textMatch) {
+      d = Number(textMatch[1]);
+      const monthKey = textMatch[2].toLowerCase();
+      y = Number(textMatch[3]);
+      if (Object.prototype.hasOwnProperty.call(BULAN_MAP, monthKey)) {
+        return buildValidatedDate(y, BULAN_MAP[monthKey], d);
+      }
+    }
+
     return null;
   }
 
@@ -1250,18 +1304,29 @@ h1 {
 
   function extract4DResults(rawValue) {
     if (rawValue === null || rawValue === undefined) return [];
+    if (typeof rawValue === "object" && !Array.isArray(rawValue)) {
+      return Object.values(rawValue).flatMap(extract4DResults);
+    }
+    if (Array.isArray(rawValue)) {
+      return rawValue.flatMap(extract4DResults);
+    }
+
     const str = String(rawValue).trim();
     if (!str) return [];
 
     if (str.includes(",")) {
       return str
         .split(",")
-        .map(function(s) { return s.trim(); })
-        .filter(function(s) { return /^\d{4,}$/.test(s); })
-        .map(function(s) { return s.slice(-4); });
+        .map(function(s) { return s.trim().split(":")[0].trim(); })
+        .filter(function(s) {
+          const digits = s.replace(/\D/g, "");
+          return digits.length >= 4 && !/^(x|o|-)4$/i.test(s);
+        })
+        .map(function(s) { return s.replace(/\D/g, "").slice(-4); });
     }
 
-    const digitsOnly = str.replace(/\D/g, "");
+    const cleanHead = str.split(":")[0].trim();
+    const digitsOnly = cleanHead.replace(/\D/g, "");
     if (digitsOnly.length >= 4) {
       return [digitsOnly.slice(-4)];
     }
@@ -1324,9 +1389,15 @@ h1 {
     }
 
     const validKeyItems = Object.keys(data)
-      .map(function(dateStr) { return { dateStr: dateStr, dateObj: parseDateKey(dateStr) }; })
-      .filter(function(entry) { return entry.dateObj !== null; })
-      .sort(function(a, b) { return a.dateObj - b.dateObj; });
+      .map(function(dateStr) {
+        const dt = parseDateKey(dateStr);
+        return dt ? { dateStr: dateStr, dateObj: dt, ts: dt.getTime() } : null;
+      })
+      .filter(Boolean)
+      .sort(function(a, b) {
+        if (a.ts !== b.ts) return a.ts - b.ts;
+        return a.dateStr.localeCompare(b.dateStr);
+      });
 
     let latestDateObj = null;
     for (let i = validKeyItems.length - 1; i >= 0; i--) {
@@ -1350,7 +1421,6 @@ h1 {
       });
     });
 
-    // Potong hanya 7 putaran terbaru
     const latestTreks = allResults.slice(-TREK_LIMIT);
     const fragment = document.createDocumentFragment();
 
@@ -1374,7 +1444,7 @@ h1 {
       const nextItem = globalPos + 1 < allResults.length ? allResults[globalPos + 1] : null;
 
       let status = "?";
-      if (index === latestTreks.length - 1 || !nextItem) {
+      if (!nextItem) {
         status = "?";
       } else {
         const next4d = nextItem.val;
@@ -1888,8 +1958,7 @@ h1 {
     if (firebaseInitialized || !cleanDbUrl || !isSafeHttpUrl(cleanDbUrl)) return;
     firebaseInitialized = true;
 
-    // Query Firebase dibatasi hanya 7 data terbaru (limitToLast(7))
-    const hkLottoQuery = query(ref(db, FIREBASE_DATA_HK_LOTTO_PATH), orderByKey(), limitToLast(TREK_LIMIT));
+    const hkLottoQuery = query(ref(db, FIREBASE_DATA_HK_LOTTO_PATH), limitToLast(FETCH_HISTORY_LIMIT));
     onValue(hkLottoQuery, function(snapshot) {
       renderHkLottoPredictions(snapshot.exists() ? snapshot.val() : null);
     }, function(e) {
