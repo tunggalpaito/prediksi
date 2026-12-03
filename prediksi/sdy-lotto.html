@@ -1098,13 +1098,14 @@ h1 {
 
   <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getDatabase, ref, onValue, query, orderByKey, limitToLast } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+  import { getDatabase, ref, onValue, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-  const CACHE_BUILD_VERSION = "v41_sdylotto_strict_7days_zonk_warna";
+  const CACHE_BUILD_VERSION = "v42_sdylotto_unified_date_result_parser";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
   const MAX_RESULT_DAYS = 7;
   const MAX_TREK_ROWS = 7;
+  const FETCH_HISTORY_LIMIT = 21;
   const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
   document.getElementById("auto-year").textContent = String(new Date().getFullYear());
@@ -1157,8 +1158,8 @@ h1 {
   document.querySelectorAll(".perlengkapan-btn").forEach(function(btn) {
     btn.addEventListener("pointerdown", function() { btn.classList.add("is-clicked"); }, { passive: true });
     btn.addEventListener("pointerup", function() { setTimeout(function() { btn.classList.remove("is-clicked"); }, 260); }, { passive: true });
-    btn.addEventListener("pointercancel", function() { btn.classList.remove("is-clicked"); }, { passive: true });
-    btn.addEventListener("pointerleave", function() { btn.classList.remove("is-clicked"); }, { passive: true });
+    btn.addEventListener("pointercancel", function() { setTimeout(function() { btn.classList.remove("is-clicked"); }, 260); }, { passive: true });
+    btn.addEventListener("pointerleave", function() { setTimeout(function() { btn.classList.remove("is-clicked"); }, 260); }, { passive: true });
   });
 
   const FIREBASE_DB_URL = window.TP_FIREBASE_DB_URL || "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/";
@@ -1171,6 +1172,20 @@ h1 {
     "Januari", "Februari", "Maret", "April", "Mei", "Juni",
     "Juli", "Agustus", "September", "Oktober", "November", "Desember"
   ];
+  const BULAN_MAP = {
+    jan: 0, januari: 0, january: 0,
+    feb: 1, februari: 1, february: 1,
+    mar: 2, maret: 2, march: 2,
+    apr: 3, april: 3,
+    mei: 4, may: 4,
+    jun: 5, juni: 5, june: 5,
+    jul: 6, juli: 6, july: 6,
+    agu: 7, ags: 7, agust: 7, agustus: 7, aug: 7, august: 7,
+    sep: 8, sept: 8, september: 8,
+    okt: 9, oktober: 9, oct: 9, october: 9,
+    nov: 10, november: 10,
+    des: 11, desember: 11, dec: 11, december: 11
+  };
   const HARI_LIBUR_SDY_LOTTO = new Set([]);
 
   function getDigitBallClass(digit) {
@@ -1178,15 +1193,64 @@ h1 {
     return (n >= 0 && n <= 9) ? ("ball-digit-" + n) : "ball-digit-0";
   }
 
-  function parseDateKey(dateStr) {
-    const parts = String(dateStr).trim().split("-");
-    if (parts.length === 3) {
-      const d = Number(parts[0]);
-      const m = Number(parts[1]) - 1;
-      const y = Number(parts[2]);
-      const dt = new Date(y, m, d, 12, 0, 0);
-      if (!isNaN(dt.getTime())) return dt;
+  function buildValidatedDate(y, mZeroBased, d) {
+    const dt = new Date(y, mZeroBased, d, 12, 0, 0, 0);
+    if (
+      isNaN(dt.getTime()) ||
+      dt.getFullYear() !== y ||
+      dt.getMonth() !== mZeroBased ||
+      dt.getDate() !== d
+    ) {
+      return null;
     }
+    return dt;
+  }
+
+  /**
+   * Mendukung berbagai format tanggal key di Firebase:
+   * - DD-MM-YYYY / DD/MM/YYYY / DD.MM.YYYY
+   * - YYYY-MM-DD / YYYY/MM/DD / YYYY.MM.DD
+   * - DD Bulan YYYY / DD Mon YYYY (ID & EN)
+   * - YYYYMMDD (8 digit)
+   */
+  function parseDateKey(dateStr) {
+    if (!dateStr) return null;
+    const clean = String(dateStr).trim().replace(/\s+/g, " ");
+    let d, m, y;
+
+    if (/^\d{1,2}[-/.]\d{1,2}[-/.]\d{4}$/.test(clean)) {
+      const parts = clean.split(/[-/.]/);
+      d = Number(parts[0]);
+      m = Number(parts[1]) - 1;
+      y = Number(parts[2]);
+      return buildValidatedDate(y, m, d);
+    }
+
+    if (/^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/.test(clean)) {
+      const parts = clean.split(/[-/.]/);
+      y = Number(parts[0]);
+      m = Number(parts[1]) - 1;
+      d = Number(parts[2]);
+      return buildValidatedDate(y, m, d);
+    }
+
+    if (/^\d{8}$/.test(clean)) {
+      y = Number(clean.slice(0, 4));
+      m = Number(clean.slice(4, 6)) - 1;
+      d = Number(clean.slice(6, 8));
+      return buildValidatedDate(y, m, d);
+    }
+
+    const textMatch = clean.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+    if (textMatch) {
+      d = Number(textMatch[1]);
+      const monthKey = textMatch[2].toLowerCase();
+      y = Number(textMatch[3]);
+      if (Object.prototype.hasOwnProperty.call(BULAN_MAP, monthKey)) {
+        return buildValidatedDate(y, BULAN_MAP[monthKey], d);
+      }
+    }
+
     return null;
   }
 
@@ -1227,20 +1291,34 @@ h1 {
     document.title = `Angka Main 2D ${PASARAN_LABEL} ${labelJadwal} - Tunggal Paito`;
   }
 
+  /**
+   * Mengambil semua result 4D valid dari nilai Firebase (object bersarang, array, koma, titik dua, atau string angka).
+   */
   function extract4DResults(rawValue) {
     if (rawValue === null || rawValue === undefined) return [];
+    if (typeof rawValue === "object" && !Array.isArray(rawValue)) {
+      return Object.values(rawValue).flatMap(extract4DResults);
+    }
+    if (Array.isArray(rawValue)) {
+      return rawValue.flatMap(extract4DResults);
+    }
+
     const str = String(rawValue).trim();
     if (!str) return [];
 
     if (str.includes(",")) {
       return str
         .split(",")
-        .map(function(s) { return s.trim(); })
-        .filter(function(s) { return /^\d{4,}$/.test(s); })
-        .map(function(s) { return s.slice(-4); });
+        .map(function(s) { return s.trim().split(":")[0].trim(); })
+        .filter(function(s) {
+          const digits = s.replace(/\D/g, "");
+          return digits.length >= 4 && !/^(x|o|-)4$/i.test(s);
+        })
+        .map(function(s) { return s.replace(/\D/g, "").slice(-4); });
     }
 
-    const digitsOnly = str.replace(/\D/g, "");
+    const cleanHead = str.split(":")[0].trim();
+    const digitsOnly = cleanHead.replace(/\D/g, "");
     if (digitsOnly.length >= 4) {
       return [digitsOnly.slice(-4)];
     }
@@ -1303,9 +1381,15 @@ h1 {
     }
 
     const validKeyItems = Object.keys(data)
-      .map(function(dateStr) { return { dateStr: dateStr, dateObj: parseDateKey(dateStr) }; })
-      .filter(function(entry) { return entry.dateObj !== null; })
-      .sort(function(a, b) { return a.dateObj - b.dateObj; });
+      .map(function(dateStr) {
+        const dt = parseDateKey(dateStr);
+        return dt ? { dateStr: dateStr, dateObj: dt, ts: dt.getTime() } : null;
+      })
+      .filter(Boolean)
+      .sort(function(a, b) {
+        if (a.ts !== b.ts) return a.ts - b.ts;
+        return a.dateStr.localeCompare(b.dateStr);
+      });
 
     let latestDateObj = null;
     for (let i = validKeyItems.length - 1; i >= 0; i--) {
@@ -1882,8 +1966,8 @@ h1 {
     if (firebaseInitialized || !cleanDbUrl || !isSafeHttpUrl(cleanDbUrl)) return;
     firebaseInitialized = true;
 
-    const sevenDaysQuery = query(ref(db, FIREBASE_DATA_SDY_LOTTO_PATH), orderByKey(), limitToLast(MAX_RESULT_DAYS));
-    onValue(sevenDaysQuery, function(snapshot) {
+    const historyQuery = query(ref(db, FIREBASE_DATA_SDY_LOTTO_PATH), limitToLast(FETCH_HISTORY_LIMIT));
+    onValue(historyQuery, function(snapshot) {
       renderSdyLottoPredictions(snapshot.exists() ? snapshot.val() : null);
     }, function(e) {
       console.error("Gagal mengambil data Sydney Lotto dari Firebase:", e);
