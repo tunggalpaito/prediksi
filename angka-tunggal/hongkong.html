@@ -247,7 +247,7 @@
 
   const LAST_DAYS_LIMIT = 7;
   const FIREBASE_LIMIT_COUNT = 30;
-  const CACHE_BUILD_VERSION = "v131_hk_pools_opsi8_ai3d_tunggal_octa_spiral_locked_ddmmyyyy";
+  const CACHE_BUILD_VERSION = "v132_hk_pools_opsi8_locked_by_date_and_result";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
   const yearEl = document.getElementById("auto-year");
@@ -282,6 +282,14 @@
 
   function mod10(n, fallback = 0) {
     return toValidDigit(n, fallback);
+  }
+
+  function formatDateDDMMYYYY(dateObj) {
+    if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return "";
+    const dd = String(dateObj.getDate()).padStart(2, "0");
+    const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const yyyy = String(dateObj.getFullYear());
+    return `${dd}-${mm}-${yyyy}`;
   }
 
   function loadLockedStoreFromStorage() {
@@ -935,10 +943,11 @@
     for (let i = 0; i < validKeyItems.length; i++) {
       const itemKey = validKeyItems[i].dateStr;
       const dtObj = validKeyItems[i].dateObj;
+      const lockedDateStr = formatDateDDMMYYYY(dtObj) || itemKey;
       const list4d = extract4DResults(validKeyItems[i].rawVal);
       for (let idx = 0; idx < list4d.length; idx++) {
         allEntries.push({
-          rowId: `${itemKey}#${idx}`,
+          rowId: `${lockedDateStr}#${idx}`,
           dateObj: dtObj,
           resNum: list4d[idx]
         });
