@@ -1098,14 +1098,13 @@ h1 {
 
   <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getDatabase, ref, onValue, query, orderByKey, limitToLast } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-  const CACHE_BUILD_VERSION = "v46_cmb_7trek_locked";
+  const CACHE_BUILD_VERSION = "v47_cmb_universal_parser";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
-  // Tampilkan 7 putaran di layar, namun tarik 8 data dari Firebase agar baris ke-1 tetap punya patokan hari sebelumnya
+  // Tampilkan 7 putaran di layar, tetap simpan cadangan ke-8 sebagai patokan hari sebelumnya
   const TREK_LIMIT = 7;
-  const FIREBASE_FETCH_LIMIT = TREK_LIMIT + 1;
 
   document.getElementById("auto-year").textContent = String(new Date().getFullYear());
 
@@ -1171,6 +1170,20 @@ h1 {
     "Januari", "Februari", "Maret", "April", "Mei", "Juni",
     "Juli", "Agustus", "September", "Oktober", "November", "Desember"
   ];
+  const MONTH_NAME_MAP = {
+    jan: 0, januari: 0, january: 0,
+    feb: 1, februari: 1, february: 1,
+    mar: 2, maret: 2, march: 2,
+    apr: 3, april: 3,
+    mei: 4, may: 4,
+    jun: 5, juni: 5, june: 5,
+    jul: 6, juli: 6, july: 6,
+    agu: 7, ags: 7, agustus: 7, aug: 7, august: 7,
+    sep: 8, sept: 8, september: 8,
+    okt: 9, oktober: 9, oct: 9, october: 9,
+    nov: 10, november: 10,
+    des: 11, desember: 11, dec: 11, december: 11
+  };
   const HARI_LIBUR_CAMBODIA = new Set([]);
 
   // Tabel Konversi Togel Klasik (Index, Mistik Lama, Mistik Baru, Taysen)
@@ -1191,9 +1204,6 @@ h1 {
     let d2 = TAYSEN_MAP[garis2];
     if (d1 === d2) d2 = MISTIK_LAMA[d1];
 
-    // Rumus baru dari hasil d2 di atas:
-    // 1. d2 ditambah 8 (ambil satuan) menjadi d1
-    // 2. d1 naik 1 (+ 1) menjadi d2
     const hasilTambah8 = (d2 + 8) % 10;
     d1 = hasilTambah8;
     d2 = (hasilTambah8 + 1) % 10;
@@ -1206,15 +1216,117 @@ h1 {
     return (n >= 0 && n <= 9) ? ("ball-digit-" + n) : "ball-digit-0";
   }
 
-  function parseDateKey(dateStr) {
-    const parts = String(dateStr).trim().split("-");
-    if (parts.length === 3) {
-      const d = Number(parts[0]);
-      const m = Number(parts[1]) - 1;
-      const y = Number(parts[2]);
-      const dt = new Date(y, m, d, 12, 0, 0);
-      if (!isNaN(dt.getTime())) return dt;
+  function normalizeYear(rawYear) {
+    const y = Number(rawYear);
+    if (!Number.isFinite(y)) return NaN;
+    if (y >= 0 && y < 100) {
+      return y >= 70 ? 1900 + y : 2000 + y;
     }
+    return y;
+  }
+
+  function buildValidatedDate(year, monthIndex, day) {
+    if (
+      !Number.isInteger(year) || year < 1970 || year > 2100 ||
+      !Number.isInteger(monthIndex) || monthIndex < 0 || monthIndex > 11 ||
+      !Number.isInteger(day) || day < 1 || day > 31
+    ) {
+      return null;
+    }
+    const dt = new Date(year, monthIndex, day, 12, 0, 0, 0);
+    if (
+      isNaN(dt.getTime()) ||
+      dt.getFullYear() !== year ||
+      dt.getMonth() !== monthIndex ||
+      dt.getDate() !== day
+    ) {
+      return null;
+    }
+    return dt;
+  }
+
+  // Mendukung semua format tanggal:
+  // 1-12-26, 01-12-2026, 1/12/26, 01/12/2026, 2026-12-01, 2026/12/1,
+  // 01.12.2026, 01 Dec 2026, 1 Desember 26, ISO string, atau epoch timestamp
+  function parseDateKey(rawKey) {
+    if (rawKey === null || rawKey === undefined) return null;
+
+    if (rawKey instanceof Date) {
+      return buildValidatedDate(rawKey.getFullYear(), rawKey.getMonth(), rawKey.getDate());
+    }
+
+    const str = String(rawKey).trim();
+    if (!str) return null;
+
+    // 1. Cek epoch timestamp murni (10 digit detik atau 13 digit milidetik)
+    if (/^\d{10}$/.test(str)) {
+      const dEpoch = new Date(Number(str) * 1000);
+      return buildValidatedDate(dEpoch.getFullYear(), dEpoch.getMonth(), dEpoch.getDate());
+    }
+    if (/^\d{13}$/.test(str)) {
+      const dEpochMs = new Date(Number(str));
+      return buildValidatedDate(dEpochMs.getFullYear(), dEpochMs.getMonth(), dEpochMs.getDate());
+    }
+
+    // 2. Cek format YYYYMMDD (8 digit rapat, misal 20261201)
+    if (/^(19|20)\d{6}$/.test(str)) {
+      const y = Number(str.slice(0, 4));
+      const m = Number(str.slice(4, 6)) - 1;
+      const d = Number(str.slice(6, 8));
+      return buildValidatedDate(y, m, d);
+    }
+
+    // 3. Buang bagian waktu jika ada (misal "2026-12-01T14:00:00" atau "01-12-2026 14:00")
+    const dateOnly = str.split(/[T\s]+(?=\d{1,2}:)/)[0].trim();
+
+    // 4. Pisahkan berdasarkan -, /, ., atau spasi/koma
+    const tokens = dateOnly
+      .replace(/,/g, " ")
+      .split(/[-/.\s]+/)
+      .filter(Boolean);
+
+    if (tokens.length >= 3) {
+      const t0 = tokens[0];
+      const t1 = tokens[1];
+      const t2 = tokens[2];
+
+      // Kasus A: Bulan berupa teks (misal: "01 Des 2026", "1-Dec-26", "2026 Dec 01")
+      const mText1 = MONTH_NAME_MAP[t1.toLowerCase()];
+      if (mText1 !== undefined && /^\d{1,4}$/.test(t0) && /^\d{1,4}$/.test(t2)) {
+        if (t0.length === 4) {
+          return buildValidatedDate(normalizeYear(t0), mText1, Number(t2));
+        }
+        return buildValidatedDate(normalizeYear(t2), mText1, Number(t0));
+      }
+
+      // Kasus B: Semua numerik (D-M-YY, DD-MM-YYYY, YYYY-MM-DD, MM/DD/YYYY fallback)
+      if (/^\d{1,4}$/.test(t0) && /^\d{1,2}$/.test(t1) && /^\d{1,4}$/.test(t2)) {
+        const n0 = Number(t0);
+        const n1 = Number(t1);
+        const n2 = Number(t2);
+
+        // Format YYYY-MM-DD / YYYY-M-D
+        if (t0.length === 4) {
+          return buildValidatedDate(normalizeYear(n0), n1 - 1, n2);
+        }
+
+        // Format Indonesia / Umum: DD-MM-YYYY / D-M-YY / D-M-YYYY
+        const year = normalizeYear(n2);
+        const asDayFirst = buildValidatedDate(year, n1 - 1, n0);
+        if (asDayFirst) return asDayFirst;
+
+        // Fallback jika format US MM-DD-YYYY (misal 12-25-2026)
+        const asMonthFirst = buildValidatedDate(year, n0 - 1, n1);
+        if (asMonthFirst) return asMonthFirst;
+      }
+    }
+
+    // 5. Fallback native Date parser
+    const fallback = new Date(str);
+    if (!isNaN(fallback.getTime())) {
+      return buildValidatedDate(fallback.getFullYear(), fallback.getMonth(), fallback.getDate());
+    }
+
     return null;
   }
 
@@ -1253,22 +1365,63 @@ h1 {
     document.title = `Angka Main 2D ${PASARAN_LABEL} ${labelJadwal} - Tunggal Paito`;
   }
 
+  // Mendukung semua format result:
+  // "1234", 1234, "1234,5678,9012", "1234 | 5678", ["1234", 5678],
+  // maupun objek { result: "1234" }, { prize1: "1234" }, dll.
   function extract4DResults(rawValue) {
-    if (rawValue === null || rawValue === undefined) return [];
+    if (rawValue === null || rawValue === undefined || typeof rawValue === "boolean") {
+      return [];
+    }
+
+    if (Array.isArray(rawValue)) {
+      const resultsFromArr = [];
+      rawValue.forEach(function(el) {
+        extract4DResults(el).forEach(function(item) {
+          resultsFromArr.push(item);
+        });
+      });
+      return resultsFromArr;
+    }
+
+    if (typeof rawValue === "object") {
+      const preferredKeys = [
+        "result", "results", "angka", "nomor", "number", "keluaran",
+        "prize1", "p1", "1st", "value", "val", "data"
+      ];
+      for (let i = 0; i < preferredKeys.length; i++) {
+        const key = preferredKeys[i];
+        if (Object.prototype.hasOwnProperty.call(rawValue, key)) {
+          const found = extract4DResults(rawValue[key]);
+          if (found.length > 0) return found;
+        }
+      }
+      const resultsFromObj = [];
+      Object.keys(rawValue).forEach(function(k) {
+        extract4DResults(rawValue[k]).forEach(function(item) {
+          resultsFromObj.push(item);
+        });
+      });
+      return resultsFromObj;
+    }
+
+    if (typeof rawValue === "number") {
+      if (!Number.isFinite(rawValue)) return [];
+      const numStr = String(Math.trunc(Math.abs(rawValue)));
+      return numStr.length >= 4 ? [numStr.slice(-4)] : [];
+    }
+
     const str = String(rawValue).trim();
     if (!str) return [];
 
-    if (str.includes(",")) {
-      return str
-        .split(",")
-        .map(function(s) { return s.trim(); })
-        .filter(function(s) { return /^\d{4,}$/.test(s); })
-        .map(function(s) { return s.slice(-4); });
-    }
+    // Bersihkan tanda kutip pembungkus jika ada (misal '"1234"' atau "'1234'")
+    const unquoted = str.replace(/^["'`]+|["'`]+$/g, "").trim();
 
-    const digitsOnly = str.replace(/\D/g, "");
-    if (digitsOnly.length >= 4) {
-      return [digitsOnly.slice(-4)];
+    // Tangkap semua deretan 4 digit atau lebih yang dipisah koma, spasi, pipe, slash, titik koma, atau baris baru
+    const matches = unquoted.match(/\d{4,}/g);
+    if (matches && matches.length > 0) {
+      return matches.map(function(m) {
+        return m.slice(-4);
+      });
     }
 
     return [];
@@ -1320,6 +1473,52 @@ h1 {
     return rekapWrap;
   }
 
+  function normalizeDatasetEntries(rawData) {
+    const entries = [];
+    if (!rawData || typeof rawData !== "object") return entries;
+
+    if (Array.isArray(rawData)) {
+      rawData.forEach(function(item, idx) {
+        if (!item) return;
+        if (typeof item === "object" && !Array.isArray(item)) {
+          const dateCandidate = item.tanggal || item.date || item.tgl || item.hari || item.key || item.id;
+          const parsedDate = parseDateKey(dateCandidate);
+          if (parsedDate) {
+            entries.push({
+              dateStr: String(dateCandidate),
+              dateObj: parsedDate,
+              rawVal: item,
+              orderHint: idx
+            });
+          }
+        }
+      });
+      return entries;
+    }
+
+    Object.keys(rawData).forEach(function(key, idx) {
+      const val = rawData[key];
+      let parsedDate = parseDateKey(key);
+      let rawVal = val;
+
+      if (!parsedDate && val && typeof val === "object" && !Array.isArray(val)) {
+        const nestedDate = val.tanggal || val.date || val.tgl || val.hari;
+        parsedDate = parseDateKey(nestedDate);
+      }
+
+      if (parsedDate) {
+        entries.push({
+          dateStr: key,
+          dateObj: parsedDate,
+          rawVal: rawVal,
+          orderHint: idx
+        });
+      }
+    });
+
+    return entries;
+  }
+
   function renderCambodiaPredictions(data) {
     const trekContainer = document.getElementById("trek-container");
     if (!data || typeof data !== "object") {
@@ -1328,14 +1527,15 @@ h1 {
       return;
     }
 
-    const validKeyItems = Object.keys(data)
-      .map(function(dateStr) { return { dateStr: dateStr, dateObj: parseDateKey(dateStr) }; })
-      .filter(function(entry) { return entry.dateObj !== null; })
-      .sort(function(a, b) { return a.dateObj - b.dateObj; });
+    const validKeyItems = normalizeDatasetEntries(data)
+      .sort(function(a, b) {
+        const diff = a.dateObj.getTime() - b.dateObj.getTime();
+        return diff !== 0 ? diff : (a.orderHint - b.orderHint);
+      });
 
     let latestDateObj = null;
     for (let i = validKeyItems.length - 1; i >= 0; i--) {
-      if (extract4DResults(data[validKeyItems[i].dateStr]).length > 0) {
+      if (extract4DResults(validKeyItems[i].rawVal).length > 0) {
         latestDateObj = validKeyItems[i].dateObj;
         break;
       }
@@ -1344,7 +1544,7 @@ h1 {
 
     const allResults = [];
     validKeyItems.forEach(function(entry) {
-      const list4d = extract4DResults(data[entry.dateStr]);
+      const list4d = extract4DResults(entry.rawVal);
       list4d.forEach(function(val4d, idx) {
         allResults.push({
           dateStr: entry.dateStr,
@@ -1355,7 +1555,7 @@ h1 {
       });
     });
 
-    // Tampilkan hanya 7 putaran terbaru, tapi tetap simpan data ke-8 di allResults sebagai prevDigits
+    // Tampilkan hanya 7 putaran terbaru, namun tetap simpan data ke-8 di allResults sebagai prevDigits
     const startIndex = Math.max(0, allResults.length - TREK_LIMIT);
     const latestTreks = allResults.slice(startIndex);
     const fragment = document.createDocumentFragment();
@@ -1894,9 +2094,9 @@ h1 {
     if (firebaseInitialized || !cleanDbUrl || !isSafeHttpUrl(cleanDbUrl)) return;
     firebaseInitialized = true;
 
-    // Query Firebase dibatasi 8 data terbaru (7 ditampilkan + 1 cadangan patokan hari sebelumnya)
-    const cambodiaQuery = query(ref(db, FIREBASE_DATA_CAMBODIA_PATH), orderByKey(), limitToLast(FIREBASE_FETCH_LIMIT));
-    onValue(cambodiaQuery, function(snapshot) {
+    // Tarik seluruh node data-cambodia agar semua format key tanggal (1-12-26, 01-12-2026, YYYY-MM-DD, dll.)
+    // dapat diparsing dan diurutkan secara kronologis tanpa terpotong oleh urutan alfabetis key Firebase
+    onValue(ref(db, FIREBASE_DATA_CAMBODIA_PATH), function(snapshot) {
       renderCambodiaPredictions(snapshot.exists() ? snapshot.val() : null);
     }, function(e) {
       console.error("Gagal mengambil data Cambodia dari Firebase:", e);
