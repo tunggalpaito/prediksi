@@ -7,6 +7,9 @@
   --accent-rose: #ff1e56;
   --accent-rose-soft: #ff4d79;
   --accent-amber: #fbbf24;
+  --tunggal-start: 0px;
+  --tunggal-end: -50%;
+  --promo-play-state: running;
 }
 
 @media (min-width: 640px) {
@@ -411,19 +414,19 @@ a, button, .bento-card {
 
 @keyframes tunggalSlideRight {
   0% {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(var(--tunggal-start, -50%), 0, 0);
   }
   100% {
-    transform: translate3d(0%, 0, 0);
+    transform: translate3d(var(--tunggal-end, 0%), 0, 0);
   }
 }
 
 @keyframes tunggalSlideLeft {
   0% {
-    transform: translate3d(0%, 0, 0);
+    transform: translate3d(var(--tunggal-start, 0%), 0, 0);
   }
   100% {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(var(--tunggal-end, -50%), 0, 0);
   }
 }
 
@@ -983,6 +986,7 @@ a, button, .bento-card {
 .gap-3 { gap: 0.75rem; }
 .gap-3\.5 { gap: 0.875rem; }
 .space-y-1 > * + * { margin-top: 0.25rem; }
+.space-y-1\.5 > * + * { margin-top: 0.375rem; }
 .space-y-2 > * + * { margin-top: 0.5rem; }
 .space-y-2\.5 > * + * { margin-top: 0.625rem; }
 .space-y-3 > * + * { margin-top: 0.75rem; }
@@ -999,7 +1003,7 @@ a, button, .bento-card {
 .w-9 { width: 2.25rem; }
 .w-10 { width: 2.5rem; }
 .w-14 { width: 3.5rem; }
-.w-32 { width: 8.5rem; }
+.w-32 { width: 8rem; }
 .h-2 { height: 0.5rem; }
 .h-6 { height: 1.5rem; }
 .h-8 { height: 2rem; }
