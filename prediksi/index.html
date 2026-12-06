@@ -267,7 +267,7 @@
     </div>
   </section>
 
-  <!-- MENU ANGKA TUNGGAL -->
+  <!-- MENU ANGKA TUNGGAL (15 BENDERA DALAM 1 WADAH, 2 JALUR: ATAS KE KANAN, BAWAH KE KIRI) -->
   <section id="angka-tunggal-frame" class="jitu-hub-frame p-3.5 sm:p-4 text-center space-y-2.5" aria-label="ANGKA TUNGGAL">
     <h2 class="section-heading text-center">
       <span class="jitu-title-display">ANGKA TUNGGAL</span>
@@ -767,7 +767,7 @@
 (function() {
   "use strict";
 
-  const CACHE_BUILD_VERSION = "tp_prediksi_2026_12_06_fast_v67";
+  const CACHE_BUILD_VERSION = "tp_prediksi_2026_12_06_fast_v68";
   const STORAGE_CLICKED_BO_KEY = "tp_clicked_bo_links_v1";
 
   const FIREBASE_FULL_CONFIG = window.TP_FIREBASE_CONFIG || {
@@ -783,7 +783,6 @@
   const DEFAULT_WA_NUMBER = "6288970383950";
   const PROMO_LINK_IDS = ["fire-promo-link-mid", "fire-promo-link-bottom"];
 
-  /* Helper aman untuk localStorage (anti-crash di Safari Private / WebView) */
   function safeStorageGet(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
   }
@@ -794,7 +793,6 @@
     try { window.localStorage.removeItem(key); } catch (e) {}
   }
 
-  /* Helper penjadwalan tugas latar belakang agar UI 0% lengket saat render awal */
   function scheduleNonCritical(fn, delayMs) {
     let executed = false;
     function runOnce() {
@@ -841,25 +839,23 @@
   }
 
   /* =====================================================================
-     ANGKA TUNGGAL: URUTAN BERKESINAMBUNGAN ATAS (KE KANAN) & BAWAH (KE KIRI)
+     ANGKA TUNGGAL: 15 PASARAN DALAM 1 WADAH, 2 JALUR
+     Jalur Atas -> Ke Kanan (8 item) | Jalur Bawah -> Ke Kiri (7 item)
      ===================================================================== */
-  const ANGKA_TUNGGAL_TOP_5 = [
+  const ANGKA_TUNGGAL_15 = [
     { name: "CAMBODIA", slug: "cambodia", flag: "🇰🇭", label: "Bendera Kamboja" },
     { name: "SYDNEY", slug: "sydney", flag: "🇦🇺", label: "Bendera Australia" },
     { name: "SDY LOTTO", slug: "sydney-lotto", flag: "🇦🇺", label: "Bendera Australia" },
     { name: "CHINA", slug: "china", flag: "🇨🇳", label: "Bendera China" },
     { name: "JAPAN", slug: "japan", flag: "🇯🇵", label: "Bendera Jepang" },
     { name: "INDIANA MIDDAY", slug: "indiana-midday", flag: "🇺🇸", label: "Bendera Amerika Serikat" },
-    { name: "PCSO", slug: "pcso", flag: "🇵🇭", label: "Bendera Filipina" }
-  ];
-
-  const ANGKA_TUNGGAL_BOTTOM_5 = [
+    { name: "PCSO", slug: "pcso", flag: "🇵🇭", label: "Bendera Filipina" },
+    { name: "BULLSEYE", slug: "bullseye", flag: "🇬🇧", label: "Bendera Inggris" },
     { name: "SINGAPORE", slug: "singapore", flag: "🇸🇬", label: "Bendera Singapura" },
     { name: "TAIWAN", slug: "taiwan", flag: "🇹🇼", label: "Bendera Taiwan" },
     { name: "HONGKONG", slug: "hongkong", flag: "🇭🇰", label: "Bendera Hong Kong" },
     { name: "HKG LOTTO", slug: "hongkong-lotto", flag: "🇭🇰", label: "Bendera Hong Kong" },
     { name: "MACAU", slug: "macau", flag: "🇲🇴", label: "Bendera Macau" },
-    { name: "BULLSEYE", slug: "bullseye", flag: "🇬🇧", label: "Bendera Inggris" },
     { name: "KENTUCKY MIDDAY", slug: "kentucky-midday", flag: "🇺🇸", label: "Bendera Amerika Serikat" },
     { name: "FLORIDA MIDDAY", slug: "florida-midday", flag: "🇺🇸", label: "Bendera Amerika Serikat" }
   ];
@@ -880,57 +876,31 @@
     );
   }
 
-  /* Sinkronkan jarak loop persis sepanjang 1 grup agar tidak terputus meski jumlah item bertambah */
-  function syncTunggalTracksLoop() {
-    const container = document.getElementById("tunggal-flags-rows");
-    if (!container) return;
-
-    container.querySelectorAll(".tunggal-track").forEach(function(track) {
-      const firstGroup = track.querySelector(".tunggal-group");
-      if (!firstGroup) return;
-      const groupWidth = Math.round(firstGroup.getBoundingClientRect().width);
-      if (!groupWidth) return;
-
-      const isRight = track.classList.contains("tunggal-track-right");
-      track.style.setProperty("--tunggal-group-width", groupWidth + "px");
-      if (isRight) {
-        track.style.setProperty("--tunggal-start", "-" + groupWidth + "px");
-        track.style.setProperty("--tunggal-end", "0px");
-      } else {
-        track.style.setProperty("--tunggal-start", "0px");
-        track.style.setProperty("--tunggal-end", "-" + groupWidth + "px");
-      }
-    });
-  }
-
   function renderAngkaTunggalRows() {
     const container = document.getElementById("tunggal-flags-rows");
     if (!container) return;
 
-    const topGroup = buildTunggalGroupHtml(ANGKA_TUNGGAL_TOP_5);
-    const bottomGroup = buildTunggalGroupHtml(ANGKA_TUNGGAL_BOTTOM_5);
+    const splitIndex = Math.ceil(ANGKA_TUNGGAL_15.length / 2);
+    const topGroup = buildTunggalGroupHtml(ANGKA_TUNGGAL_15.slice(0, splitIndex));
+    const bottomGroup = buildTunggalGroupHtml(ANGKA_TUNGGAL_15.slice(splitIndex));
 
     container.innerHTML =
-      '<div class="tunggal-lane" aria-label="Pasaran Angka Tunggal Baris Atas">' +
+      '<div class="tunggal-lane" aria-label="Jalur Atas Bendera Ke Kanan">' +
         '<div class="tunggal-track tunggal-track-right">' +
           topGroup +
           topGroup +
         '</div>' +
       '</div>' +
-      '<div class="tunggal-lane" aria-label="Pasaran Angka Tunggal Baris Bawah">' +
+      '<div class="tunggal-lane" aria-label="Jalur Bawah Bendera Ke Kiri">' +
         '<div class="tunggal-track tunggal-track-left">' +
           bottomGroup +
           bottomGroup +
         '</div>' +
       '</div>';
-
-    requestAnimationFrame(syncTunggalTracksLoop);
   }
 
   renderAngkaTunggalRows();
   initJituActiveOnClick();
-  window.addEventListener("resize", syncTunggalTracksLoop, { passive: true });
-  window.addEventListener("load", syncTunggalTracksLoop, { passive: true });
 
   /* =====================================================================
      1. DATA-DRIVEN MARKETS
@@ -1714,7 +1684,6 @@
     }
   }
 
-  /* Trigger download file tanpa membatalkan tab iklan */
   function triggerSafeDirectDownload(url) {
     const tempLink = document.createElement("a");
     tempLink.href = url;
@@ -1728,7 +1697,6 @@
     }, 300);
   }
 
-  /* Global Click Delegation */
   document.addEventListener("click", function(e) {
     const qTag = e.target.closest("#quick-search-tags .quick-tag");
     if (qTag) {
@@ -1823,7 +1791,6 @@
     }
   });
 
-  /* Draggable Floating Ad Box */
   const popupEl = document.getElementById("ads-popup");
   if (popupEl) {
     let isDragging = false, hasMoved = false, startX = 0, startY = 0, currentX = 0, currentY = 0;
@@ -1867,7 +1834,6 @@
     }, true);
   }
 
-  /* Init & Lifecycle */
   const yearEl = document.getElementById("current-year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
