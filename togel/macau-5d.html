@@ -560,10 +560,8 @@
     let jamBerikutnya = "21:15";
     if (count === 1) {
       jamBerikutnya = "21:15";
-    } else if (count === 2) {
+    } else if (count >= 2) {
       jamBerikutnya = "15:15";
-    } else if (count >= 3) {
-      jamBerikutnya = "21:15";
       targetDate.setDate(targetDate.getDate() + 1);
     }
 
@@ -643,7 +641,6 @@
     return [];
   }
 
-  // Rumus BBFS 8 Digit Baru Mandiri per Baris Result 5D (d0, as, kop, kep, ek)
   function hitungBBFS8Mandiri(d0, as, kop, kep, ek) {
     const sum5 = d0 + as + kop + kep + ek;
     const diffSilang = Math.abs((d0 + kep) - (as + ek));
@@ -671,7 +668,6 @@
     return bbfs8.slice(0, 8);
   }
 
-  // Angka Lemah 2D: diambil dari digit yang TIDAK ada di BBFS 8D
   function hitungAngkaLemahDariLuarBBFS(bbfs8, d0, as, kop, kep, ek) {
     const bbfsSet = new Set(bbfs8);
     const luarBBFS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(function(d) {
@@ -695,7 +691,6 @@
     return lemah.slice(0, 2);
   }
 
-  // Angka Main (AM) vs Angka Kuat (AK): keduanya diambil dari BBFS 8D
   function hitungAMdanAKdariBBFS(bbfs8, d0, as, kop, kep, ek) {
     const amCandidates = [
       bbfs8[mod10(d0 + kep) % bbfs8.length],
@@ -728,7 +723,6 @@
     return { am: am, ak: ak };
   }
 
-  // Angka Hot Hadir 2D: dari Angka Main yang sudah dipangkas Angka Lemah
   function hitungHotHadir2D(am, bbfs8, lemahSet) {
     const hot = [];
     am.forEach(function(d) {
@@ -749,7 +743,6 @@
     return hot.slice(0, 2);
   }
 
-  // Colok Bebas (CB): dari Angka Kuat yang sudah dipangkas Angka Lemah
   function hitungColokBebas(ak, bbfs8, lemahSet) {
     const cbList = [];
     ak.forEach(function(d) {
@@ -773,7 +766,6 @@
     };
   }
 
-  // Colok Macau 3 Line: dari CB vs Angka Hot Hadir 2D
   function hitungColokMacau3Line(cbList, hotArr, bbfs8, lemahSet) {
     const pairs = [];
     const seen = new Set();
@@ -814,7 +806,6 @@
     };
   }
 
-  // Colok Jitu AS & KOP mandiri baru + KEPALA & EKOR selaras BBFS/AM/AK bebas L2D
   function hitungColokJituMandiri(d0, as, kop, kep, ek, am, ak, hotArr, bbfs8, lemahSet) {
     const bbfsSet = new Set(bbfs8);
     const amSet = new Set(am);
@@ -866,28 +857,24 @@
       return uniqueClean.slice(0, 4).join("");
     }
 
-    // Colok Jitu AS mandiri baru
     const cjAs = buildPositionJitu(
       [mod10(as + d0 + 1), mod10(TEYSEN_TABLE[as] + kop), mod10(INDEKS_TABLE[d0] + ek)],
       [as, d0, MB_TABLE[as]],
       as + d0
     );
 
-    // Colok Jitu KOP mandiri baru
     const cjKop = buildPositionJitu(
       [mod10(kop + kep + 2), mod10(ML_TABLE[kop] + as), mod10(TEYSEN_TABLE[kep] + ek)],
       [kop, kep, INDEKS_TABLE[kop]],
       kop + kep
     );
 
-    // Colok Jitu KEPALA
     const cjKep = buildPositionJitu(
       [kep, mod10(INDEKS_TABLE[kep] + hotArr[0]), mod10(ek + d0)],
       [hotArr[0], hotArr[1], am[0]],
       kep + ek
     );
 
-    // Colok Jitu EKOR
     const cjEk = buildPositionJitu(
       [ek, mod10(MB_TABLE[ek] + hotArr[1]), mod10(kep + as)],
       [hotArr[1], hotArr[0], ak[0]],
@@ -902,7 +889,6 @@
     };
   }
 
-  // Analisa Shio dari AM vs AK pangkas L2D, pilih yg ada Angka Hot Hadir 2D, serta Line 2D dari pilihan Shio
   function hitungShioDanLine2D(am, ak, hotArr, bbfs8, lemahSet, drawYear) {
     const worldYear = Number(drawYear) || new Date().getFullYear();
     const shioMap = getShioMapByYear(worldYear);
@@ -936,7 +922,6 @@
       });
     }
 
-    // 1. Pasangan AM vs AK yang sudah dipangkas Angka Lemah
     for (let i = 0; i < amClean.length; i++) {
       for (let j = 0; j < akClean.length; j++) {
         add2DPair(amClean[i], akClean[j], 30 - (i + j) * 2);
@@ -944,7 +929,6 @@
       }
     }
 
-    // 2. Kombinasi BBFS non-lemah dengan Hot 2D sebagai cadangan pasangan yang mengandung Hot 2D
     const cleanBBFS = bbfs8.filter(function(d) { return !lemahSet.has(d); });
     for (let i = 0; i < hotArr.length; i++) {
       for (let j = 0; j < cleanBBFS.length; j++) {
@@ -953,7 +937,6 @@
       }
     }
 
-    // Prioritaskan pasangan yang mengandung Angka Hot Hadir 2D
     const hotFirstPairs = pairs2D.filter(function(p) { return p.hasHot; }).sort(function(a, b) {
       return b.score - a.score;
     });
@@ -1010,7 +993,6 @@
     };
   }
 
-  // Menghitung analisa per baris result 5D
   function hitungAnalisa5D(res5Num, drawYear) {
     const clean5 = String(res5Num || "").replace(/\D/g, "").padStart(5, "0").slice(-5);
     const res4Num = clean5.slice(-4);
@@ -1022,30 +1004,15 @@
 
     const activeYear = Number(drawYear) || new Date().getFullYear();
 
-    // 1. BBFS 8 Digit Baru Mandiri
     const bbfs8 = hitungBBFS8Mandiri(d0, as, kop, kep, ek);
-
-    // 2. Angka Lemah 2D dari luar BBFS 8D
     const angkaLemah = hitungAngkaLemahDariLuarBBFS(bbfs8, d0, as, kop, kep, ek);
     const lemahSet = new Set(angkaLemah);
-
-    // 3. Angka Main vs Angka Kuat dari BBFS 8D
     const { am, ak } = hitungAMdanAKdariBBFS(bbfs8, d0, as, kop, kep, ek);
-
-    // 4. Angka Hot Hadir 2D dari AM pangkas L2D
     const hotSisaArr = hitungHotHadir2D(am, bbfs8, lemahSet);
     const hotSisaStr = `${hotSisaArr[0]}${hotSisaArr[1]}`;
-
-    // 5. Colok Bebas dari AK pangkas L2D
     const cbObj = hitungColokBebas(ak, bbfs8, lemahSet);
-
-    // 6. Colok Macau 3 Line dari CB vs Hot Hadir 2D
     const macauObj = hitungColokMacau3Line(cbObj.list, hotSisaArr, bbfs8, lemahSet);
-
-    // 7. Colok Jitu AS, KOP, KEPALA, EKOR
     const jituObj = hitungColokJituMandiri(d0, as, kop, kep, ek, am, ak, hotSisaArr, bbfs8, lemahSet);
-
-    // 8. Shio result & Analisa Shio + Line 2D
     const shioResultObj = getShioFrom2D(res4Num.slice(-2), activeYear);
     const shioLineObj = hitungShioDanLine2D(am, ak, hotSisaArr, bbfs8, lemahSet, activeYear);
 
@@ -1137,7 +1104,6 @@
     const last7Entries = allEntries.slice(-LAST_DAYS_LIMIT);
     const startGlobalIdx = allEntries.length - last7Entries.length;
 
-    // Precompute analisa per baris result itu sendiri agar cepat & konsisten
     const rowsData = last7Entries.map(function(item, idx) {
       const globalIdx = startGlobalIdx + idx;
       const nextEntry = globalIdx + 1 < allEntries.length ? allEntries[globalIdx + 1] : null;
@@ -1154,7 +1120,6 @@
     const latestRow = rowsData[rowsData.length - 1];
     const latestAnalisa = latestRow.analisa;
 
-    // 1. Kartu Ringkasan Utama Macau 5D
     if (summaryContainer) {
       summaryContainer.innerHTML = `
         <div class="pred-stat-card featured">
@@ -1184,7 +1149,6 @@
       `;
     }
 
-    // 2. Tabel Analisa Lengkap Jejer Per Baris
     if (tableContainer) {
       const tableRows = rowsData.map(function(row) {
         const a = row.analisa;
@@ -1217,7 +1181,6 @@
       `;
     }
 
-    // 2A. Tabel Colok Macau
     if (macauContainer) {
       const macauRows = rowsData.map(function(row) {
         const a = row.analisa;
@@ -1258,7 +1221,6 @@
       `;
     }
 
-    // 2B. Tabel Colok Jitu (AS KOP KEPALA EKOR)
     if (jituContainer) {
       const jituRows = rowsData.map(function(row) {
         const a = row.analisa;
@@ -1303,7 +1265,6 @@
       `;
     }
 
-    // 2C. Tabel Terpisah Angka Hot Hadir 2D
     if (hot2dContainer) {
       const hot2dRows = rowsData.map(function(row) {
         const a = row.analisa;
@@ -1347,7 +1308,6 @@
       `;
     }
 
-    // 3. Tabel Prediksi Shio 7 Putaran
     if (shioContainer) {
       const shioRows = rowsData.map(function(row) {
         const a = row.analisa;
@@ -1395,7 +1355,6 @@
       `;
     }
 
-    // 3B. Tabel Line 2D (8 Line per Result)
     if (line2dContainer) {
       const line2dRows = rowsData.map(function(row) {
         const a = row.analisa;
@@ -1441,7 +1400,6 @@
       `;
     }
 
-    // 4. Trek 7 Putaran Result & Tarikan BBFS 8D Mandiri Macau 5D
     if (trekContainer) {
       trekContainer.innerHTML = rowsData.map(function(row) {
         const trekAnalisa = row.analisa;
@@ -1606,7 +1564,6 @@
     });
   });
 
-  // Manajemen Firebase Data Macau 5D, Link BO Rekomendasi & Nomor WhatsApp
   const FIREBASE_DATA_MACAU5D_PATH = "live/data-macau5d";
   const FIREBASE_BO_PATH = "live/bo-rekomendasi";
   const FIREBASE_WA_PATH = "live/wa";
@@ -1946,7 +1903,6 @@
 
   startBoLinkCycle();
 
-  // Manajemen Muat Iklan Responsive
   const TOP_468_BANNERS = [
     {
       slotId: "slot-banner-468-1",
