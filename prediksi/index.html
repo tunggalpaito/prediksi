@@ -267,7 +267,7 @@
     </div>
   </section>
 
-  <!-- MENU ANGKA TUNGGAL (15 BENDERA DALAM 1 WADAH, 2 JALUR: ATAS KE KANAN, BAWAH KE KIRI) -->
+  <!-- MENU ANGKA TUNGGAL (15 BENDERA - 2 JALUR BERSINERG & JEDA 1 DETIK DI TENGAH) -->
   <section id="angka-tunggal-frame" class="jitu-hub-frame p-3.5 sm:p-4 text-center space-y-2.5" aria-label="ANGKA TUNGGAL">
     <h2 class="section-heading text-center">
       <span class="jitu-title-display">ANGKA TUNGGAL</span>
@@ -839,10 +839,10 @@
   }
 
   /* =====================================================================
-     ANGKA TUNGGAL: 15 PASARAN DALAM 1 WADAH, 2 JALUR
-     Jalur Atas -> Ke Kanan (8 item) | Jalur Bawah -> Ke Kiri (7 item)
+     ANGKA TUNGGAL: 15 BENDERA DALAM 2 JALUR (ATAS KE KANAN, BAWAH KE KIRI)
+     DENGAN JEDA BERHENTI SERENTAK 1 DETIK DI TENGAH PERJALANAN
      ===================================================================== */
-  const ANGKA_TUNGGAL_15 = [
+  const ANGKA_TUNGGAL_TOP_8 = [
     { name: "CAMBODIA", slug: "cambodia", flag: "🇰🇭", label: "Bendera Kamboja" },
     { name: "SYDNEY", slug: "sydney", flag: "🇦🇺", label: "Bendera Australia" },
     { name: "SDY LOTTO", slug: "sydney-lotto", flag: "🇦🇺", label: "Bendera Australia" },
@@ -850,7 +850,10 @@
     { name: "JAPAN", slug: "japan", flag: "🇯🇵", label: "Bendera Jepang" },
     { name: "INDIANA MIDDAY", slug: "indiana-midday", flag: "🇺🇸", label: "Bendera Amerika Serikat" },
     { name: "PCSO", slug: "pcso", flag: "🇵🇭", label: "Bendera Filipina" },
-    { name: "BULLSEYE", slug: "bullseye", flag: "🇬🇧", label: "Bendera Inggris" },
+    { name: "BULLSEYE", slug: "bullseye", flag: "🇬🇧", label: "Bendera Inggris" }
+  ];
+
+  const ANGKA_TUNGGAL_BOTTOM_7 = [
     { name: "SINGAPORE", slug: "singapore", flag: "🇸🇬", label: "Bendera Singapura" },
     { name: "TAIWAN", slug: "taiwan", flag: "🇹🇼", label: "Bendera Taiwan" },
     { name: "HONGKONG", slug: "hongkong", flag: "🇭🇰", label: "Bendera Hong Kong" },
@@ -876,31 +879,60 @@
     );
   }
 
+  /* Sinkronkan jarak loop 1 grup ke CSS variable agar berhenti serentak di titik tengah */
+  function syncTunggalTracksLoop() {
+    const container = document.getElementById("tunggal-flags-rows");
+    if (!container) return;
+
+    container.querySelectorAll(".tunggal-track").forEach(function(track) {
+      const firstGroup = track.querySelector(".tunggal-group");
+      if (!firstGroup) return;
+      const groupWidth = firstGroup.getBoundingClientRect().width;
+      if (!groupWidth) return;
+
+      const halfWidth = -(groupWidth * 0.5);
+      const fullWidth = -groupWidth;
+
+      if (track.classList.contains("tunggal-track-right")) {
+        track.style.setProperty("--tunggal-start", fullWidth + "px");
+        track.style.setProperty("--tunggal-mid", halfWidth + "px");
+        track.style.setProperty("--tunggal-end", "0px");
+      } else {
+        track.style.setProperty("--tunggal-start", "0px");
+        track.style.setProperty("--tunggal-mid", halfWidth + "px");
+        track.style.setProperty("--tunggal-end", fullWidth + "px");
+      }
+    });
+  }
+
   function renderAngkaTunggalRows() {
     const container = document.getElementById("tunggal-flags-rows");
     if (!container) return;
 
-    const splitIndex = Math.ceil(ANGKA_TUNGGAL_15.length / 2);
-    const topGroup = buildTunggalGroupHtml(ANGKA_TUNGGAL_15.slice(0, splitIndex));
-    const bottomGroup = buildTunggalGroupHtml(ANGKA_TUNGGAL_15.slice(splitIndex));
+    const topGroup = buildTunggalGroupHtml(ANGKA_TUNGGAL_TOP_8);
+    const bottomGroup = buildTunggalGroupHtml(ANGKA_TUNGGAL_BOTTOM_7);
 
     container.innerHTML =
-      '<div class="tunggal-lane" aria-label="Jalur Atas Bendera Ke Kanan">' +
+      '<div class="tunggal-lane" aria-label="Pasaran Angka Tunggal Baris Atas ke Kanan">' +
         '<div class="tunggal-track tunggal-track-right">' +
           topGroup +
           topGroup +
         '</div>' +
       '</div>' +
-      '<div class="tunggal-lane" aria-label="Jalur Bawah Bendera Ke Kiri">' +
+      '<div class="tunggal-lane" aria-label="Pasaran Angka Tunggal Baris Bawah ke Kiri">' +
         '<div class="tunggal-track tunggal-track-left">' +
           bottomGroup +
           bottomGroup +
         '</div>' +
       '</div>';
+
+    requestAnimationFrame(syncTunggalTracksLoop);
   }
 
   renderAngkaTunggalRows();
   initJituActiveOnClick();
+  window.addEventListener("resize", syncTunggalTracksLoop, { passive: true });
+  window.addEventListener("load", syncTunggalTracksLoop, { passive: true });
 
   /* =====================================================================
      1. DATA-DRIVEN MARKETS
