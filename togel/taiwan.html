@@ -39,6 +39,26 @@
 <link rel="dns-prefetch" href="https://brijmohan.org">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/togel/style.css">
+<style>
+  /* Jarak / Spasi khusus line Colok Macau */
+  .macau-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .macau-chip {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: rgba(255, 214, 10, 0.12);
+    border: 1px solid rgba(255, 214, 10, 0.35);
+    color: #ffd60a;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 </head>
 <body>
@@ -293,16 +313,6 @@
   const currentSystemYear = new Date().getFullYear();
   if (yearEl) yearEl.textContent = String(currentSystemYear);
 
-  // =========================================================================
-  // RUMUS OPSI 2 PER BARIS RESULT TREK:
-  // - Setiap baris result dihitung mandiri dari digit AS, KOP, KEPALA, EKOR
-  //   milik baris itu sendiri (terikat atribut data-trek-res & data-trek-year).
-  // - Hot 2D: acak dari urutan ke-2 & ke-3 AM dan AK yang sudah disaring dari
-  //   angka lemah baris tersebut.
-  // - Colok Macau: wajib 3 line jejer samping dari kombinasi CB & Hot 2D.
-  // - Shio & 8 Line: berpatokan pada angka Colok Jitu Ekor (cjEk) & Shio baris
-  //   tersebut, disaring dari angka kembar & angka lemah, seimbang per ekor.
-  // =========================================================================
   const MB_TABLE = [8, 7, 6, 9, 5, 4, 2, 1, 0, 3];
   const ML_TABLE = [1, 0, 5, 8, 7, 2, 9, 4, 3, 6];
   const TEYSEN_TABLE = [7, 4, 9, 6, 1, 8, 3, 0, 5, 2];
@@ -347,7 +357,6 @@
     }).join("");
   }
 
-  // 1. BBFS 8D Induk & 2 digit angka lemah milik baris ini
   function buildBBFS8IndukFromRow(as, kop, kep, ek) {
     const rowSignature = mod10(as * 13 + kop * 17 + kep * 19 + ek * 23);
     const crossSum1 = mod10(as + kep);
@@ -448,7 +457,6 @@
     };
   }
 
-  // 2. AM dari urutan BBFS 1, 2, 3, 4 dan AK dari urutan 3, 6, 5, 7
   function buildAmVsAkFromBBFS8(bbfs8, angkaLemah) {
     const weakSet = new Set((angkaLemah || []).map(Number));
     const rawBbfs = (Array.isArray(bbfs8) ? bbfs8 : [0, 1, 2, 3, 4, 5, 6, 7]).map(Number);
@@ -471,7 +479,6 @@
     };
   }
 
-  // 3. CB dari AK yang sudah dipangkas angka lemah / sisa BBFS 8 digit
   function buildCBFromAKPruned(akArr, angkaLemah, bbfs8, rowPhase, as, kop, kep, ek) {
     const weakSet = new Set((angkaLemah || []).map(Number));
     const bbfsSet = new Set((bbfs8 || []).map(Number));
@@ -521,7 +528,6 @@
     };
   }
 
-  // 4. Angka Hot Hadir 2D dari urutan ke-2 & ke-3 AM & AK, diacak rumus posisi baris ini
   function buildHot2DFrom23AmAk(amArr, akArr, angkaLemah, bbfs8, rowPhase, as, kop, kep, ek) {
     const weakSet = new Set((angkaLemah || []).map(Number));
     const bbfsSet = new Set((bbfs8 || []).map(Number));
@@ -587,7 +593,7 @@
     };
   }
 
-  // 5. Colok Macau: WAJIB 3 LINE JEJER SAMPING dari CB vs Hot 2D baris ini
+  // 5. Colok Macau: WAJIB 3 LINE JEJER SAMPING + SPASI ANTAR CHIP
   function buildColokMacau3Line(cbDigits, hotArr, bbfs8, angkaLemah, rowPhase, as, ek) {
     const weakSet = new Set((angkaLemah || []).map(Number));
     const cbClean = (cbDigits || []).map(Number).filter(function(d) { return !weakSet.has(d); });
@@ -643,7 +649,7 @@
         return (isMarkedPair || markedDigitsSet.has(ch)) ? `<span class="rumus-marked">${ch}</span>` : ch;
       }).join("");
       return `<span class="macau-chip mono">${inner}</span>`;
-    }).join("");
+    }).join(" ");
 
     return {
       pairs: threePairs,
@@ -816,9 +822,6 @@
     des: 11, desember: 11, dec: 11, december: 11
   };
 
-  // =========================================================================
-  // LOGIKA SHIO & 8 LINE OPSI 2 BERPATOKAN PADA COLOK JITU EKOR (cjEkArr)
-  // =========================================================================
   const SIKLUS_SHIO = [
     "Tikus", "Babi", "Anjing", "Ayam", "Monyet", "Kambing",
     "Kuda", "Ular", "Naga", "Kelinci", "Macan", "Kerbau"
@@ -879,7 +882,6 @@
     return daftar;
   }
 
-  // Seleksi 4 Shio dengan patokan utama angka Colok Jitu Ekor baris ini
   function buildShioFromEkorPatokan(ekArr, kepArr, amArr, akArr, hotArr, cbDigits, angkaLemah, rowPhase, targetYear) {
     const shioMap = getShioMapByYear(targetYear);
     const shioFallback = ["Tikus", "Kerbau", "Macan", "Kelinci", "Naga", "Ular", "Kuda", "Kambing", "Monyet", "Ayam", "Anjing", "Babi"];
@@ -956,8 +958,6 @@
     };
   }
 
-  // OPSI 2: 8 Line berpatokan pada Colok Jitu Ekor (cjEkArr) & Shio terpilih,
-  // disaring dari angka kembar & angka lemah, dibatasi max 2 line per digit ekor.
   function build8LineOpsi2(shioNums, ekArr, kepArr, amArr, akArr, hotArr, cbDigits, angkaLemah, rowPhase, targetYear) {
     const shioPool = getAngka2DByShioNums(shioNums, targetYear);
     const weakSet = new Set((angkaLemah || []).map(Number));
@@ -1057,7 +1057,6 @@
 
     return hasil.slice(0, 8);
   }
-  // =========================================================================
 
   function normalizeYear(rawYear) {
     let y = Number(rawYear);
@@ -1323,7 +1322,6 @@
     return [];
   }
 
-  // Perhitungan mandiri per baris result trek miliknya sendiri
   function hitungAnalisa4D(resNum, drawYear) {
     const cleanRes = String(resNum || "0000").replace(/\D/g, "").padStart(4, "0").slice(-4);
     const activeYear = Number(drawYear) || currentSystemYear;
