@@ -267,7 +267,7 @@
     </div>
   </section>
 
-  <!-- MENU ANGKA TUNGGAL (15 BENDERA - 2 JALUR BERSINERG & JEDA 1 DETIK DI TENGAH) -->
+  <!-- MENU ANGKA TUNGGAL (8 ATAS + 8 BAWAH = 16 BENDERA - SELALU 2 JALUR DI SEMUA PERANGKAT) -->
   <section id="angka-tunggal-frame" class="jitu-hub-frame p-3.5 sm:p-4 text-center space-y-2.5" aria-label="ANGKA TUNGGAL">
     <h2 class="section-heading text-center">
       <span class="jitu-title-display">ANGKA TUNGGAL</span>
@@ -710,12 +710,10 @@
       </div>
     </div>
 
-    <!-- Keterangan singkat direct download -->
     <p class="text-xs-custom text-center text-emerald-300/90 mb-2 leading-snug">
       <i class="fa-solid fa-bolt mr-1" aria-hidden="true"></i> Unduhan langsung dimulai otomatis setelah tombol ditekan.
     </p>
 
-    <!-- Tombol Utama: Direct Download APK (Google Drive) + Buka Smartlink Iklan -->
     <a href="https://drive.google.com/uc?export=download&id=1JlcdXBP7y6IxF9txlxtmuCnCQ_XiS0AR"
        data-action="direct-download-ad"
        data-ad-url="https://asiafilm.org/4/b52217ccca9c3fd4b13e5d26673bceec"
@@ -723,7 +721,6 @@
       <i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i> <span>Download APK Sekarang</span>
     </a>
 
-    <!-- Tombol Cadangan: Server 2 (Google Drive Direct + Smartlink Iklan) -->
     <a href="https://drive.google.com/uc?export=download&id=1JlcdXBP7y6IxF9txlxtmuCnCQ_XiS0AR"
        data-action="direct-download-ad"
        data-ad-url="https://asiafilm.org/4/b52217ccca9c3fd4b13e5d26673bceec"
@@ -767,7 +764,7 @@
 (function() {
   "use strict";
 
-  const CACHE_BUILD_VERSION = "tp_prediksi_2026_12_06_fast_v68";
+  const CACHE_BUILD_VERSION = "tp_prediksi_2026_12_06_fast_v71";
   const STORAGE_CLICKED_BO_KEY = "tp_clicked_bo_links_v1";
 
   const FIREBASE_FULL_CONFIG = window.TP_FIREBASE_CONFIG || {
@@ -839,8 +836,10 @@
   }
 
   /* =====================================================================
-     ANGKA TUNGGAL: 15 BENDERA DALAM 2 JALUR (ATAS KE KANAN, BAWAH KE KIRI)
-     DENGAN JEDA BERHENTI SERENTAK 1 DETIK DI TENGAH PERJALANAN
+     ANGKA TUNGGAL: 8 BENDERA ATAS + 8 BENDERA BAWAH = 16 BENDERA
+     SELALU 2 JALUR DI SEMUA PERANGKAT:
+     - Jalur Atas (8 item) -> Geser ke Kanan + Berhenti Serentak 1 Detik di Tengah
+     - Jalur Bawah (8 item, termasuk MACAU 4D & MACAU 5D) -> Geser ke Kiri + Berhenti Serentak 1 Detik di Tengah
      ===================================================================== */
   const ANGKA_TUNGGAL_TOP_8 = [
     { name: "CAMBODIA", slug: "cambodia", flag: "🇰🇭", label: "Bendera Kamboja" },
@@ -853,12 +852,13 @@
     { name: "BULLSEYE", slug: "bullseye", flag: "🇬🇧", label: "Bendera Inggris" }
   ];
 
-  const ANGKA_TUNGGAL_BOTTOM_7 = [
+  const ANGKA_TUNGGAL_BOTTOM_8 = [
     { name: "SINGAPORE", slug: "singapore", flag: "🇸🇬", label: "Bendera Singapura" },
     { name: "TAIWAN", slug: "taiwan", flag: "🇹🇼", label: "Bendera Taiwan" },
     { name: "HONGKONG", slug: "hongkong", flag: "🇭🇰", label: "Bendera Hong Kong" },
     { name: "HKG LOTTO", slug: "hongkong-lotto", flag: "🇭🇰", label: "Bendera Hong Kong" },
-    { name: "MACAU", slug: "macau", flag: "🇲🇴", label: "Bendera Macau" },
+    { name: "MACAU 4D", slug: "macau-4d", flag: "🇲🇴", label: "Bendera Macau" },
+    { name: "MACAU 5D", slug: "macau-5d", flag: "🇲🇴", label: "Bendera Macau" },
     { name: "KENTUCKY MIDDAY", slug: "kentucky-midday", flag: "🇺🇸", label: "Bendera Amerika Serikat" },
     { name: "FLORIDA MIDDAY", slug: "florida-midday", flag: "🇺🇸", label: "Bendera Amerika Serikat" }
   ];
@@ -868,10 +868,11 @@
       '<div class="tunggal-group">' +
         items.map(function(it) {
           const url = "https://tunggalpaito.online/angka-tunggal/" + it.slug;
+          const longClass = it.name.length >= 13 ? " is-long-name" : "";
           return (
             '<a href="' + url + '" class="tap-responsive tunggal-flag-card" title="Angka Tunggal ' + it.name + '" aria-label="Angka Tunggal ' + it.name + ' (' + it.label + ')">' +
               '<span class="tunggal-flag-emoji" role="img" aria-label="' + it.label + '">' + it.flag + '</span>' +
-              '<span class="tunggal-market-name">' + it.name + '</span>' +
+              '<span class="tunggal-market-name' + longClass + '">' + it.name + '</span>' +
             '</a>'
           );
         }).join("") +
@@ -910,16 +911,16 @@
     if (!container) return;
 
     const topGroup = buildTunggalGroupHtml(ANGKA_TUNGGAL_TOP_8);
-    const bottomGroup = buildTunggalGroupHtml(ANGKA_TUNGGAL_BOTTOM_7);
+    const bottomGroup = buildTunggalGroupHtml(ANGKA_TUNGGAL_BOTTOM_8);
 
     container.innerHTML =
-      '<div class="tunggal-lane" aria-label="Pasaran Angka Tunggal Baris Atas ke Kanan">' +
+      '<div class="tunggal-lane" aria-label="Pasaran Angka Tunggal Jalur Atas ke Kanan">' +
         '<div class="tunggal-track tunggal-track-right">' +
           topGroup +
           topGroup +
         '</div>' +
       '</div>' +
-      '<div class="tunggal-lane" aria-label="Pasaran Angka Tunggal Baris Bawah ke Kiri">' +
+      '<div class="tunggal-lane" aria-label="Pasaran Angka Tunggal Jalur Bawah ke Kiri">' +
         '<div class="tunggal-track tunggal-track-left">' +
           bottomGroup +
           bottomGroup +
