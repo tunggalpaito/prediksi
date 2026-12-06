@@ -767,7 +767,7 @@
 (function() {
   "use strict";
 
-  const CACHE_BUILD_VERSION = "tp_prediksi_2026_12_06_fast_v66";
+  const CACHE_BUILD_VERSION = "tp_prediksi_2026_12_06_fast_v67";
   const STORAGE_CLICKED_BO_KEY = "tp_clicked_bo_links_v1";
 
   const FIREBASE_FULL_CONFIG = window.TP_FIREBASE_CONFIG || {
@@ -841,7 +841,7 @@
   }
 
   /* =====================================================================
-     ANGKA TUNGGAL: TERMASUK SYDNEY LOTTO & PASARAN BARU
+     ANGKA TUNGGAL: URUTAN BERKESINAMBUNGAN ATAS (KE KANAN) & BAWAH (KE KIRI)
      ===================================================================== */
   const ANGKA_TUNGGAL_TOP_5 = [
     { name: "CAMBODIA", slug: "cambodia", flag: "🇰🇭", label: "Bendera Kamboja" },
@@ -880,6 +880,29 @@
     );
   }
 
+  /* Sinkronkan jarak loop persis sepanjang 1 grup agar tidak terputus meski jumlah item bertambah */
+  function syncTunggalTracksLoop() {
+    const container = document.getElementById("tunggal-flags-rows");
+    if (!container) return;
+
+    container.querySelectorAll(".tunggal-track").forEach(function(track) {
+      const firstGroup = track.querySelector(".tunggal-group");
+      if (!firstGroup) return;
+      const groupWidth = Math.round(firstGroup.getBoundingClientRect().width);
+      if (!groupWidth) return;
+
+      const isRight = track.classList.contains("tunggal-track-right");
+      track.style.setProperty("--tunggal-group-width", groupWidth + "px");
+      if (isRight) {
+        track.style.setProperty("--tunggal-start", "-" + groupWidth + "px");
+        track.style.setProperty("--tunggal-end", "0px");
+      } else {
+        track.style.setProperty("--tunggal-start", "0px");
+        track.style.setProperty("--tunggal-end", "-" + groupWidth + "px");
+      }
+    });
+  }
+
   function renderAngkaTunggalRows() {
     const container = document.getElementById("tunggal-flags-rows");
     if (!container) return;
@@ -900,10 +923,14 @@
           bottomGroup +
         '</div>' +
       '</div>';
+
+    requestAnimationFrame(syncTunggalTracksLoop);
   }
 
   renderAngkaTunggalRows();
   initJituActiveOnClick();
+  window.addEventListener("resize", syncTunggalTracksLoop, { passive: true });
+  window.addEventListener("load", syncTunggalTracksLoop, { passive: true });
 
   /* =====================================================================
      1. DATA-DRIVEN MARKETS
