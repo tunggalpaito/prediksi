@@ -44,6 +44,52 @@
   .bbfs-hidden {
     display: none !important;
   }
+
+  #capture-line2d-box,
+  #capture-line2d-box .analisa-table-wrap,
+  #capture-line2d-box .analisa-table,
+  #capture-line2d-box .analisa-table td {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  #capture-line2d-box .analisa-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+  }
+
+  #capture-line2d-box .analisa-table td {
+    overflow: hidden !important;
+    min-width: 0 !important;
+  }
+
+  .digit-pill.pill-line2d {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px 2px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    box-sizing: border-box !important;
+  }
+
+  .digit-pill.pill-line2d .line2d-token {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .exporting-clean .digit-pill.pill-line2d {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+  }
 </style>
 </head>
 <body>
@@ -1534,12 +1580,7 @@
 
   function renderBullseyeTables(data) {
     pendingRawData = data;
-    if (renderRafId !== null) return;
-
-    renderRafId = requestAnimationFrame(function() {
-      renderRafId = null;
-      performRenderBullseyeTables(pendingRawData);
-    });
+    performRenderBullseyeTables(pendingRawData);
   }
 
   function makeStatusBadge(nextRes, checkFn) {
@@ -1666,7 +1707,7 @@
     const startSliceIdx = Math.max(0, allEntries.length - LAST_DAYS_LIMIT);
     const last7Entries = allEntries.slice(startSliceIdx);
 
-    const currentSignature = `${CACHE_BUILD_VERSION}|` + last7Entries.map(function(e) { return e.rowId; }).join("|");
+    const currentSignature = `${CACHE_BUILD_VERSION}|` + last7Entries.map(function(e) { return `${e.rowId}:${e.resNum}`; }).join("|");
     if (currentSignature === lastRenderedSignature) return;
     lastRenderedSignature = currentSignature;
 
