@@ -34,6 +34,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.bbfs-hidden {
+  display: none !important;
+}
+
 html, body {
   width: 100%;
   max-width: 100%;
@@ -293,6 +297,20 @@ body ::selection {
   border: 0;
 }
 
+.bo-img-fallback-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-family: "Orbitron", sans-serif;
+  font-weight: 900;
+  font-size: 12px;
+  color: #ffd60a;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
 /* Glass Card / Sawer Section */
 .glass-card {
   width: 100%;
@@ -343,6 +361,20 @@ body ::selection {
   justify-content: center;
   gap: 6px;
   transition: all 0.2s ease;
+}
+
+.btn-icon {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.dl-icon {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  flex-shrink: 0;
 }
 
 .btn-sawer-wa {
@@ -434,8 +466,9 @@ h1 {
   color: var(--white-bold);
   font-family: "Orbitron", sans-serif;
   font-weight: 900;
-  font-size: 12px;
-  letter-spacing: 0.5px;
+  font-size: 11.5px;
+  letter-spacing: 0.45px;
+  line-height: 1.5;
   text-transform: uppercase;
 }
 
@@ -483,10 +516,11 @@ h1 {
 
 .section-subtitle {
   font-family: "Orbitron", sans-serif;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 900;
   color: var(--white-bold);
-  letter-spacing: 0.6px;
+  letter-spacing: 0.5px;
+  line-height: 1.35;
   text-transform: uppercase;
   text-align: center;
   margin: 0;
@@ -498,6 +532,23 @@ h1 {
   color: #aaff00;
   letter-spacing: 0.3px;
 }
+
+/* Loading Placeholder */
+.loading-msg {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 12px;
+  text-align: center;
+}
+
+.loading-bbfs { color: #6ee7b7; }
+.loading-ai { color: #16ff6e; }
+.loading-line2d { color: #7dd3fc; }
+.loading-tunggal { color: #ffd60a; }
+.loading-lk { color: #ff4d73; }
+.loading-le { color: #38bdf8; }
+.loading-l2d { color: #e879f9; }
+.loading-top2d { color: #fda4af; }
 
 /* Tabel Trek 7 Putaran */
 .analisa-table-wrap {
@@ -524,8 +575,8 @@ h1 {
   border-bottom: 1.5px solid var(--maroon-border-bright);
   border-right: 1px solid rgba(255, 42, 85, 0.35);
   white-space: nowrap;
-  font-size: 10.5px;
-  letter-spacing: 0.4px;
+  font-size: 10px;
+  letter-spacing: 0.35px;
 }
 
 .analisa-table th:last-child {
@@ -545,6 +596,11 @@ h1 {
 
 .analisa-table td:last-child {
   border-right: none;
+}
+
+.analisa-table td.cell-result-num {
+  color: #ffd60a;
+  font-weight: 900;
 }
 
 .analisa-table tr:nth-child(even) td {
@@ -580,6 +636,21 @@ h1 {
   letter-spacing: 2px;
 }
 
+.pill-bbfs10 {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(59, 130, 246, 0.22));
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  display: inline-block;
+  white-space: normal;
+  word-break: break-word;
+  padding: 5px 8px;
+  letter-spacing: 0.08em;
+}
+
 .pill-ai3d {
   background: #071b10;
   border: 1px solid rgba(22, 255, 110, 0.55);
@@ -588,17 +659,26 @@ h1 {
 }
 
 .pill-line2d {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.2));
-  color: #34d399;
-  border: 1px solid rgba(52, 211, 153, 0.45);
-  font-size: 11.5px;
-  line-height: 1.5;
-  letter-spacing: 0.4px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.22));
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.55;
   display: inline-block;
   max-width: 280px;
   white-space: normal;
-  word-break: break-word;
-  padding: 5px 8px;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  padding: 6px 8px;
+  letter-spacing: 0.02em;
+  text-align: left;
+}
+
+.pill-line2d .line2d-token {
+  display: inline;
+  white-space: nowrap;
 }
 
 .pill-top2d {
@@ -650,7 +730,7 @@ h1 {
   }
   .analisa-table th {
     padding: 8px 4px;
-    font-size: 9.5px;
+    font-size: 9px;
     letter-spacing: 0.2px;
   }
   .analisa-table td {
@@ -692,6 +772,23 @@ h1 {
   background: #0d120e;
 }
 
+.sts-pending {
+  color: #ffd60a;
+  border: 1px solid #800f2f;
+}
+
+.sts-hit {
+  color: #39ff14;
+  background: #052410;
+  border: 1px solid #16ff6e;
+}
+
+.sts-miss {
+  color: #ff2a55;
+  background: #29050f;
+  border: 1px solid #ff2a55;
+}
+
 /* Clean Export Styles for html2canvas */
 .exporting-clean {
   background: #020302 !important;
@@ -724,9 +821,10 @@ h1 {
   color: var(--white-bold);
   padding: 8px 10px;
   font-family: "Orbitron", sans-serif;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 900;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.35px;
+  line-height: 1.35;
   border-radius: 9px;
   cursor: pointer;
   display: flex;
@@ -752,19 +850,27 @@ h1 {
   border: 1px solid #fbbf24;
 }
 
+.btn-dl-bbfs10 {
+  background: linear-gradient(135deg, #059669, #047857);
+  border: 1px solid #6ee7b7;
+  color: #fff;
+}
+
 .btn-dl-ai {
   background: linear-gradient(135deg, #009e3d 0%, #005220 100%);
   border: 1px solid var(--neon-green-bright);
 }
 
 .btn-dl-line2d {
-  background: linear-gradient(135deg, #059669 0%, #065f46 100%);
-  border: 1px solid #34d399;
+  background: linear-gradient(135deg, #0284c7, #6d28d9);
+  border: 1px solid #7dd3fc;
+  color: #fff;
 }
 
 .btn-dl-top2d {
-  background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+  background: linear-gradient(135deg, #e11d48, #be123c);
   border: 1px solid #fda4af;
+  color: #fff;
 }
 
 .btn-dl-lk {
