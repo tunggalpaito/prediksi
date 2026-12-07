@@ -115,7 +115,6 @@
           <div class="highlight-box-title">Prediksi Bullseye : AI 3D (Master Ayu, Master Andi, Master Abdi), Line 2D Gabungan AI Pangkas L2D, Angka Tunggal Prioritas Line 2D, LK 3D, LE 3D, L2D 2 Digit &amp; Top 2D BB Bullseye</div>
         </div>
 
-        <!-- MASTER AYU: BBFS 10 DIGIT (TERSEMBUNYI, TETAP PATOKAN AI MASTER AYU) & ANGKA IKUT 3 DIGIT -->
         <div class="capture-sub-block bbfs-hidden" id="capture-bbfs10-box" hidden aria-hidden="true" style="display:none !important;">
           <div class="section-header-bar">
             <h2 class="section-subtitle">BBFS 10 DIGIT (MASTER AYU)</h2>
@@ -148,7 +147,6 @@
           </div>
         </div>
 
-        <!-- MASTER ANDI: BBFS 10 DIGIT (TERSEMBUNYI, TETAP PATOKAN AI MASTER ANDI) & ANGKA IKUT 3 DIGIT -->
         <div class="capture-sub-block bbfs-hidden" id="capture-bbfs10-p2-box" hidden aria-hidden="true" style="display:none !important;">
           <div class="section-header-bar">
             <h2 class="section-subtitle">BBFS 10 DIGIT (MASTER ANDI)</h2>
@@ -181,7 +179,6 @@
           </div>
         </div>
 
-        <!-- MASTER ABDI: BBFS 10 DIGIT (TERSEMBUNYI, TETAP PATOKAN AI MASTER ABDI) & ANGKA IKUT 3 DIGIT -->
         <div class="capture-sub-block bbfs-hidden" id="capture-bbfs10-p3-box" hidden aria-hidden="true" style="display:none !important;">
           <div class="section-header-bar">
             <h2 class="section-subtitle">BBFS 10 DIGIT (MASTER ABDI)</h2>
@@ -214,7 +211,6 @@
           </div>
         </div>
 
-        <!-- LINE 2D GABUNGAN AI MASTER AYU, MASTER ANDI, MASTER ABDI (PANGKAS LEMAH 2D) -->
         <div class="capture-sub-block" id="capture-line2d-box">
           <div class="section-header-bar">
             <h2 class="section-subtitle">LINE 2D (AI MASTER AYU + MASTER ANDI + MASTER ABDI PANGKAS L2D)</h2>
@@ -475,7 +471,6 @@
 
   loadLockedStoreFromStorage();
 
-  // LINE 2D GABUNGAN AI MASTER AYU, MASTER ANDI, MASTER ABDI (HANYA DIPANGKAS LEMAH 2D SAJA, TIDAK LEMAH EKOR)
   function buildLine2DGabunganAI(ai1Digits, ai2Digits, ai3Digits, l2dDigits) {
     const g1 = [];
     const s1 = new Uint8Array(10);
@@ -556,7 +551,6 @@
     };
   }
 
-  // ANGKA TUNGGAL: HITUNG BERAPA BANYAK ANGKA YANG PALING PRIORITAS (TERBANYAK MUNCUL) DI LINE 2D
   function computeTunggalDariPrioritasLine2D(line2dList, ai3P2Digits, dAs, dKop, dKep, dEk, rTag, idxTag) {
     const freqCount = new Int32Array(10);
     const firstPos = new Int32Array(10);
@@ -642,7 +636,6 @@
     return out.slice(0, targetLen);
   }
 
-  // TOP 2D (BB) DIAMBIL DARI LINE 2D -> PANGKAS L2D & LEMAH EKOR -> PILIH 6 LINE ANALISA PELARIAN RESULT
   function buildTop2DDariLine2D(line2dList, dAs, dKop, dKep, dEk, tunggalDigit, lkMask, leMask, l2dMask, l2dStr, rTag, idxTag) {
     const jum2DRes = mod10(dKep + dEk);
     const sel2DRes = Math.abs(dKep - dEk);
@@ -885,7 +878,6 @@
     );
   }
 
-  // RUMUS LEMAH KEPALA V3 (HARMONIC PAITO MATRIX + MULTI-SIGNAL SCORING)
   function computeEnhancedLK3D(dAs, dKop, dKep, dEk, rTag, idxTag) {
     const jumKopKep = mod10(dKop + dKep);
     const jumAsKep = mod10(dAs + dKep);
@@ -966,7 +958,6 @@
     );
   }
 
-  // BBFS 10D & AI 3D MASTER AYU (ASLI KODE AWAL - JANGAN DIRUBAH)
   function computeIndependentBBFS10D(dAs, dKop, dKep, dEk, rTag, idxTag) {
     const jumAsEk = mod10(dAs + dEk);
     const jumKopKep = mod10(dKop + dKep);
@@ -1015,7 +1006,6 @@
     };
   }
 
-  // BBFS 10D & AI 3D MASTER ANDI (ASLI KODE AWAL - JANGAN DIRUBAH)
   function computePaket2BBFS10D(dAs, dKop, dKep, dEk, rTag, idxTag) {
     const selAK = Math.abs(dAs - dKop);
     const selKE = Math.abs(dKep - dEk);
@@ -1044,7 +1034,6 @@
     );
   }
 
-  // BBFS 10D & AI 3D MASTER ABDI (ASLI KODE AWAL - JANGAN DIRUBAH)
   function computePaket3BBFS10D(dAs, dKop, dKep, dEk, rTag, idxTag) {
     const diagonal1 = mod10(dAs + dEk);
     const diagonal2 = mod10(dKop + dKep);
