@@ -59,23 +59,41 @@
   }
 
   #capture-line2d-box .analisa-table td {
+    padding: 4px 5px !important;
     overflow: hidden !important;
     min-width: 0 !important;
   }
 
   .digit-pill.pill-line2d {
     display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
     justify-content: flex-start !important;
-    gap: 4px 2px !important;
+    gap: 3px !important;
+    padding: 4px 6px !important;
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
     white-space: normal !important;
-    word-break: break-word !important;
-    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
     box-sizing: border-box !important;
+  }
+
+  .digit-pill.pill-line2d .line2d-paragraph {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .digit-pill.pill-line2d .line2d-paragraph + .line2d-paragraph {
+    margin-top: 2px;
   }
 
   .digit-pill.pill-line2d .line2d-token {
@@ -85,7 +103,8 @@
 
   .exporting-clean .digit-pill.pill-line2d {
     display: flex !important;
-    flex-wrap: wrap !important;
+    flex-direction: column !important;
+    padding: 4px 6px !important;
     width: 100% !important;
     max-width: 100% !important;
     white-space: normal !important;
@@ -393,7 +412,7 @@
 
   const LAST_DAYS_LIMIT = 7;
   const FIREBASE_LIMIT_COUNT = 30;
-  const CACHE_BUILD_VERSION = "v188_bullseye_master_ayu_andi_abdi_line2d_tunggal";
+  const CACHE_BUILD_VERSION = "v189_bullseye_line2d_10per_para_compact";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
   const TOP2D_TARGET_COUNT = 6;
@@ -584,16 +603,26 @@
       }
     }
 
-    const tokens = uniqueLines.map(function(p, idx) {
-      const suffix = idx < uniqueLines.length - 1 ? "*" : " ";
-      return `<span class="line2d-token">${p}${suffix}</span>`;
-    });
-    tokens.push(`<span class="line2d-token">BB</span>`);
+    const LINES_PER_PARAGRAPH = 10;
+    const paragraphsHtml = [];
+    for (let start = 0; start < uniqueLines.length; start += LINES_PER_PARAGRAPH) {
+      const chunk = uniqueLines.slice(start, start + LINES_PER_PARAGRAPH);
+      const isLastParagraph = (start + LINES_PER_PARAGRAPH) >= uniqueLines.length;
+      const chunkTokens = chunk.map(function(p, idx) {
+        const hasNextInChunk = idx < chunk.length - 1;
+        const sep = hasNextInChunk ? "*" : (isLastParagraph ? " " : "");
+        return `<span class="line2d-token">${p}${sep}</span>`;
+      });
+      if (isLastParagraph) {
+        chunkTokens.push(`<span class="line2d-token">BB</span>`);
+      }
+      paragraphsHtml.push(`<div class="line2d-paragraph">${chunkTokens.join("")}</div>`);
+    }
 
     return {
       line2dList: uniqueLines,
       line2dStr: `${uniqueLines.join("*")} BB`,
-      line2dHtml: tokens.join("")
+      line2dHtml: paragraphsHtml.join("")
     };
   }
 
