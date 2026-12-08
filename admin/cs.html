@@ -254,6 +254,8 @@ let firstMissedMarketTarget = null;
 let shownMissedPopupSignature = "";
 let missedPopupCheckInFlight = false;
 let latestMissedTargets = [];
+// Menyimpan ID pasaran yang sudah diklik "Update Sekarang" agar tidak muncul pop-up lagi saat sedang mengetik
+let acknowledgedMissedMarketIds = new Set();
 
 function updateSelectionModeBadge() {
   const badge = document.getElementById("selectionModeBadge");
@@ -425,13 +427,20 @@ function openMissedMarketPopup(missedTargets) {
   const textEl = document.getElementById("missedMarketText");
   if (!modal || !textEl || !Array.isArray(missedTargets) || !missedTargets.length) return;
 
-  const signature = missedTargets.map((m) => m.id).join("|");
+  // Filter pasaran yang sudah Anda klik "Update Sekarang" agar tidak mengganggu saat mengetik
+  const unacknowledgedTargets = missedTargets.filter((m) => !acknowledgedMissedMarketIds.has(m.id));
+  if (!unacknowledgedTargets.length) {
+    closeMissedMarketModal();
+    return;
+  }
+
+  const signature = unacknowledgedTargets.map((m) => m.id).join("|");
   if (signature === shownMissedPopupSignature && modal.classList.contains("is-open")) return;
 
   shownMissedPopupSignature = signature;
-  firstMissedMarketTarget = missedTargets[0];
+  firstMissedMarketTarget = unacknowledgedTargets[0];
 
-  const labelsText = missedTargets.map((m) => m.label).join(", ");
+  const labelsText = unacknowledgedTargets.map((m) => m.label).join(", ");
   textEl.textContent = `Hai Admin Maaf Mengganggu\nPasaran yang jadwalnya sudah terlewat dan belum ter-update adalah:\n(${labelsText}) 🙏`;
   modal.classList.add("is-open");
 }
@@ -446,8 +455,12 @@ function focusMissedMarketAndClose() {
   if (!firstMissedMarketTarget) return;
 
   const targetMarket = firstMissedMarketTarget;
+  // Tandai pasaran ini sudah ditangani agar pop-up tidak muncul lagi saat sedang mengetik
+  acknowledgedMissedMarketIds.add(targetMarket.id);
+
   const selectEl = document.getElementById("marketSelect");
   const inputDateEl = document.getElementById("inputDate");
+  const inputNumbersEl = document.getElementById("inputNumbers");
 
   if (selectEl) {
     selectEl.value = targetMarket.key;
@@ -460,6 +473,7 @@ function focusMissedMarketAndClose() {
 
   refreshAllFormPreviews();
   selectEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+  inputNumbersEl?.focus();
 
   // Otomatis membuka link cek result sesuai nama pasaran yang terlewat
   const cfg = getMarketConfig(targetMarket.key);
@@ -468,7 +482,7 @@ function focusMissedMarketAndClose() {
   }
 }
 
-function checkMissedScheduledMarkets() {
+function checkMissedScheduledMarkets(autoOpenNextOnSuccess = false) {
   if (!firebase.auth().currentUser || missedPopupCheckInFlight) return;
 
   const targets = getDueCheckTargets();
@@ -497,8 +511,18 @@ function checkMissedScheduledMarkets() {
       const missedTargets = results.filter((r) => !r.isUpdated).map((r) => r.target);
       latestMissedTargets = missedTargets;
       renderCekResultButtons(document.getElementById("marketSelect")?.value);
-      if (missedTargets.length > 0) openMissedMarketPopup(missedTargets);
-      else closeMissedMarketModal();
+
+      if (missedTargets.length > 0) {
+        if (autoOpenNextOnSuccess) {
+          // Setelah data sukses disimpan, langsung arahkan ke pasaran terlewat berikutnya & buka link cek result
+          firstMissedMarketTarget = missedTargets[0];
+          focusMissedMarketAndClose();
+        } else {
+          openMissedMarketPopup(missedTargets);
+        }
+      } else {
+        closeMissedMarketModal();
+      }
     })
     .finally(() => {
       missedPopupCheckInFlight = false;
@@ -1007,8 +1031,9 @@ function saveDataPaito() {
     msgEl.textContent = `Berhasil menyimpan data ${cfg.label} tgl ${formattedDate}${roundSuffix}!`;
     document.getElementById("inputNumbers").value = "";
     shownMissedPopupSignature = "";
-    checkMissedScheduledMarkets();
-    setTimeout(() => showLatestDataPaito(marketKey), 2500);
+    // Otomatis lanjut ke pasaran terlewat berikutnya dan buka link cek result-nya
+    checkMissedScheduledMarkets(true);
+    setTimeout(() => showLatestDataPaito(document.getElementById("marketSelect").value), 2500);
   }).catch((err) => {
     msgEl.style.color = "#fda4af";
     msgEl.textContent = "Gagal menyimpan: " + err.message;
