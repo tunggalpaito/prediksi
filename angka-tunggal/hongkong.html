@@ -107,24 +107,16 @@
         <h1 id="main-title">ANGKA TUNGGAL HONGKONG<span class="pred-date-sub" id="pred-date-sub"></span></h1>
 
         <div class="highlight-box">
-          <div class="highlight-box-title">Prediksi Hongkong : BBFS 10 Digit, AI 3D (Master Ayu, Master Andi, Master Abdi), L2D 2 Digit &amp; Angka Tunggal Hongkong</div>
+          <div class="highlight-box-title">Prediksi Hongkong : AI 3D (Master Ayu, Master Andi, Master Abdi), L2D 2 Digit &amp; Angka Tunggal Hongkong</div>
         </div>
 
-        <!-- MASTER AYU: BBFS 10 DIGIT & ANGKA IKUT 3 DIGIT -->
-        <div class="capture-sub-block" id="capture-bbfs10-box">
+        <!-- MASTER AYU: BBFS 10 DIGIT (DISEMBUNYIKAN) & ANGKA IKUT 3 DIGIT -->
+        <div class="capture-sub-block" id="capture-bbfs10-box" style="display:none" aria-hidden="true">
           <div class="section-header-bar">
             <h2 class="section-subtitle">BBFS 10 DIGIT (MASTER AYU)</h2>
             <span class="section-capture-meta" data-sync-date="true">TUNGGAL PAITO OFFICIAL</span>
           </div>
-          <div id="table-bbfs10-container" class="analisa-table-wrap">
-            <div class="loading-msg loading-bbfs">Memuat tabel BBFS 10 digit master ayu...</div>
-          </div>
-          <div class="inline-dl-wrap no-capture">
-            <button type="button" class="btn-download-img btn-dl-bbfs10" data-capture-target="capture-bbfs10-box" data-capture-name="Tabel-BBFS-10D-Master-Ayu-Hongkong">
-              <svg class="dl-icon" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-              <span>Download Tabel BBFS 10D Master Ayu</span>
-            </button>
-          </div>
+          <div id="table-bbfs10-container" class="analisa-table-wrap"></div>
         </div>
 
         <div class="capture-sub-block" id="capture-ai3d-box">
@@ -143,21 +135,13 @@
           </div>
         </div>
 
-        <!-- MASTER ANDI: BBFS 10 DIGIT & ANGKA IKUT 3 DIGIT -->
-        <div class="capture-sub-block" id="capture-bbfs10-p2-box">
+        <!-- MASTER ANDI: BBFS 10 DIGIT (DISEMBUNYIKAN) & ANGKA IKUT 3 DIGIT -->
+        <div class="capture-sub-block" id="capture-bbfs10-p2-box" style="display:none" aria-hidden="true">
           <div class="section-header-bar">
             <h2 class="section-subtitle">BBFS 10 DIGIT (MASTER ANDI)</h2>
             <span class="section-capture-meta" data-sync-date="true">TUNGGAL PAITO OFFICIAL</span>
           </div>
-          <div id="table-bbfs10-p2-container" class="analisa-table-wrap">
-            <div class="loading-msg loading-bbfs">Memuat tabel BBFS 10 digit master andi...</div>
-          </div>
-          <div class="inline-dl-wrap no-capture">
-            <button type="button" class="btn-download-img btn-dl-bbfs10" data-capture-target="capture-bbfs10-p2-box" data-capture-name="Tabel-BBFS-10D-Master-Andi-Hongkong">
-              <svg class="dl-icon" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-              <span>Download Tabel BBFS 10D Master Andi</span>
-            </button>
-          </div>
+          <div id="table-bbfs10-p2-container" class="analisa-table-wrap"></div>
         </div>
 
         <div class="capture-sub-block" id="capture-ai3d-p2-box">
@@ -176,21 +160,13 @@
           </div>
         </div>
 
-        <!-- MASTER ABDI: BBFS 10 DIGIT & ANGKA IKUT 3 DIGIT -->
-        <div class="capture-sub-block" id="capture-bbfs10-p3-box">
+        <!-- MASTER ABDI: BBFS 10 DIGIT (DISEMBUNYIKAN) & ANGKA IKUT 3 DIGIT -->
+        <div class="capture-sub-block" id="capture-bbfs10-p3-box" style="display:none" aria-hidden="true">
           <div class="section-header-bar">
             <h2 class="section-subtitle">BBFS 10 DIGIT (MASTER ABDI)</h2>
             <span class="section-capture-meta" data-sync-date="true">TUNGGAL PAITO OFFICIAL</span>
           </div>
-          <div id="table-bbfs10-p3-container" class="analisa-table-wrap">
-            <div class="loading-msg loading-bbfs">Memuat tabel BBFS 10 digit master abdi...</div>
-          </div>
-          <div class="inline-dl-wrap no-capture">
-            <button type="button" class="btn-download-img btn-dl-bbfs10" data-capture-target="capture-bbfs10-p3-box" data-capture-name="Tabel-BBFS-10D-Master-Abdi-Hongkong">
-              <svg class="dl-icon" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-              <span>Download Tabel BBFS 10D Master Abdi</span>
-            </button>
-          </div>
+          <div id="table-bbfs10-p3-container" class="analisa-table-wrap"></div>
         </div>
 
         <div class="capture-sub-block" id="capture-ai3d-p3-box">
@@ -282,7 +258,7 @@
 
   const LAST_DAYS_LIMIT = 7;
   const FIREBASE_LIMIT_COUNT = 30;
-  const CACHE_BUILD_VERSION = "v190_hk_master_ayu_6_8_10_andi_1_3_5_abdi_new_bbfs";
+  const CACHE_BUILD_VERSION = "v191_hk_locked_row_bbfs_hidden";
   window.TP_CACHE_BUILD_VERSION = CACHE_BUILD_VERSION;
 
   const yearEl = document.getElementById("auto-year");
@@ -729,12 +705,16 @@
     };
   }
 
+  function buildLockedRowCacheKey(dateDmy, resultIdx, cleanRes) {
+    return `${CACHE_BUILD_VERSION}#${dateDmy}#idx:${resultIdx}#res:${cleanRes}`;
+  }
+
   function hitungRowMandiri(resNum, dateDmy, resultIdx) {
     const rawDigits = String(resNum || "0000").replace(/\D/g, "");
     const cleanRes = rawDigits.length >= 4 ? rawDigits.slice(-4) : rawDigits.padStart(4, "0");
     const safeDate = String(dateDmy || "00-00-0000").trim();
     const safeIdx = Math.max(0, Math.trunc(Number(resultIdx) || 0));
-    const cacheKey = `${CACHE_BUILD_VERSION}#${safeDate}#idx:${safeIdx}#res:${cleanRes}`;
+    const cacheKey = buildLockedRowCacheKey(safeDate, safeIdx, cleanRes);
 
     const cachedEntry = lockedCalcStore.get(cacheKey);
     if (cachedEntry && Array.isArray(cachedEntry.bbfs10Digits) && Array.isArray(cachedEntry.l2dDigits)) {
@@ -754,6 +734,8 @@
     const matrix = buildRowCoreMatrix(as, kop, kep, ek, rowSeed, safeIdx);
     const resultObj = {
       rowKey: cacheKey,
+      dateDmy: safeDate,
+      resIdx: safeIdx,
       resNum: cleanRes,
       ...matrix
     };
@@ -1016,6 +998,8 @@
     return nextDraw;
   }
 
+  let lastAppliedDateLabel = "";
+
   function updateJudulPrediksiHk(latestDateObj) {
     const baseDate = latestDateObj instanceof Date && !isNaN(latestDateObj.getTime())
       ? latestDateObj
@@ -1023,6 +1007,9 @@
 
     const nextDraw = hitungJadwalBerikutnya(baseDate);
     const labelJadwal = formatTanggalTanpaKurung(nextDraw);
+    if (labelJadwal === lastAppliedDateLabel) return;
+    lastAppliedDateLabel = labelJadwal;
+
     const titleEl = document.getElementById("main-title");
     if (titleEl) {
       titleEl.innerHTML = `${PASARAN_LABEL}<br><span class="pred-date-sub" id="pred-date-sub">${escapeHtmlText(labelJadwal)}</span>`;
@@ -1102,10 +1089,11 @@
       : `<span class="status-badge sts-miss">✕</span>`;
   }
 
-  function buildSingleTrekTable(headerTitle, rowModels, pillClass, valueKey, checkFn, htmlKey = "") {
+  function buildSingleTrekTable(trekKey, headerTitle, rowModels, pillClass, valueKey, checkFn, htmlKey = "") {
     const frag = document.createDocumentFragment();
     const tbl = document.createElement("table");
     tbl.className = "analisa-table";
+    tbl.setAttribute("data-trek-name", trekKey);
     tbl.innerHTML = `
       <thead>
         <tr>
@@ -1120,7 +1108,8 @@
     for (let i = 0; i < rowModels.length; i++) {
       const m = rowModels[i];
       const c = m.calc;
-      const stsHtml = makeStatusBadge(m.nextRes, function(nr) {
+      const ownNextRes = m.nextRes || null;
+      const stsHtml = makeStatusBadge(ownNextRes, function(nr) {
         return checkFn(c, nr);
       });
 
@@ -1130,8 +1119,13 @@
 
       const tr = document.createElement("tr");
       if (m.isLatest) tr.className = "row-latest";
+      tr.setAttribute("data-trek-owner", trekKey);
       tr.setAttribute("data-trek-row-id", m.rowId);
+      tr.setAttribute("data-trek-date", m.dateDmy);
       tr.setAttribute("data-trek-res", m.resNum);
+      if (ownNextRes) {
+        tr.setAttribute("data-trek-next-res", ownNextRes);
+      }
       tr.innerHTML = `
         <td class="mono cell-result-num">${escapeHtmlText(m.resNum)}</td>
         <td><span class="digit-pill ${pillClass} mono">${cellContent}</span></td>
@@ -1146,11 +1140,8 @@
   }
 
   function performRenderHkTables(data) {
-    const bbfs10Container = document.getElementById("table-bbfs10-container");
     const ai3dContainer = document.getElementById("table-ai3d-container");
-    const bbfs10P2Container = document.getElementById("table-bbfs10-p2-container");
     const ai3dP2Container = document.getElementById("table-ai3d-p2-container");
-    const bbfs10P3Container = document.getElementById("table-bbfs10-p3-container");
     const ai3dP3Container = document.getElementById("table-ai3d-p3-container");
     const l2dContainer = document.getElementById("table-l2d-container");
     const tunggalContainer = document.getElementById("table-tunggal-container");
@@ -1202,7 +1193,7 @@
         allEntries.push({
           dateDmy: lockedDateDmy,
           resIdx: idx,
-          rowId: `${lockedDateDmy}#idx:${idx}#res:${clean4D}`,
+          rowId: buildLockedRowCacheKey(lockedDateDmy, idx, clean4D),
           resNum: clean4D
         });
       }
@@ -1213,7 +1204,10 @@
     const startSliceIdx = Math.max(0, allEntries.length - LAST_DAYS_LIMIT);
     const last7Entries = allEntries.slice(startSliceIdx);
 
-    const currentSignature = `${CACHE_BUILD_VERSION}|` + last7Entries.map(function(e) { return e.rowId; }).join("|");
+    const currentSignature = `${CACHE_BUILD_VERSION}|` + last7Entries.map(function(e, posIdx) {
+      const nextItem = allEntries[startSliceIdx + posIdx + 1];
+      return `${e.rowId}>${nextItem ? nextItem.resNum : "PEND"}`;
+    }).join("|");
     if (currentSignature === lastRenderedSignature) return;
     lastRenderedSignature = currentSignature;
 
@@ -1224,6 +1218,8 @@
       const nextEntry = globalIdx + 1 < allEntries.length ? allEntries[globalIdx + 1] : null;
       rowModels[idx] = {
         rowId: item.rowId,
+        dateDmy: item.dateDmy,
+        resIdx: item.resIdx,
         resNum: item.resNum,
         nextRes: nextEntry ? nextEntry.resNum : null,
         isLatest: idx === last7Entries.length - 1,
@@ -1231,19 +1227,9 @@
       };
     }
 
-    if (bbfs10Container) {
-      bbfs10Container.replaceChildren(
-        buildSingleTrekTable("BBFS 10D (MASTER AYU)", rowModels, "pill-bbfs10", "bbfs10Str", function(c, nr) {
-          const dKep = toValidDigit(nr[2], 0);
-          const dEk = toValidDigit(nr[3], 0);
-          return c.bbfs10Digits.includes(dKep) && c.bbfs10Digits.includes(dEk);
-        })
-      );
-    }
-
     if (ai3dContainer) {
       ai3dContainer.replaceChildren(
-        buildSingleTrekTable("AI 3D (MASTER AYU)", rowModels, "pill-ai3d", "ai3Str", function(c, nr) {
+        buildSingleTrekTable("ai3_ayu", "AI 3D (MASTER AYU)", rowModels, "pill-ai3d", "ai3Str", function(c, nr) {
           const dKep = toValidDigit(nr[2], 0);
           const dEk = toValidDigit(nr[3], 0);
           return c.ai3Digits.includes(dKep) || c.ai3Digits.includes(dEk);
@@ -1251,19 +1237,9 @@
       );
     }
 
-    if (bbfs10P2Container) {
-      bbfs10P2Container.replaceChildren(
-        buildSingleTrekTable("BBFS 10D (MASTER ANDI)", rowModels, "pill-bbfs10", "bbfs10P2Str", function(c, nr) {
-          const dKep = toValidDigit(nr[2], 0);
-          const dEk = toValidDigit(nr[3], 0);
-          return c.bbfs10P2Digits.includes(dKep) && c.bbfs10P2Digits.includes(dEk);
-        })
-      );
-    }
-
     if (ai3dP2Container) {
       ai3dP2Container.replaceChildren(
-        buildSingleTrekTable("AI 3D (MASTER ANDI)", rowModels, "pill-ai3d", "ai3P2Str", function(c, nr) {
+        buildSingleTrekTable("ai3_andi", "AI 3D (MASTER ANDI)", rowModels, "pill-ai3d", "ai3P2Str", function(c, nr) {
           const dKep = toValidDigit(nr[2], 0);
           const dEk = toValidDigit(nr[3], 0);
           return c.ai3P2Digits.includes(dKep) || c.ai3P2Digits.includes(dEk);
@@ -1271,19 +1247,9 @@
       );
     }
 
-    if (bbfs10P3Container) {
-      bbfs10P3Container.replaceChildren(
-        buildSingleTrekTable("BBFS 10D (MASTER ABDI)", rowModels, "pill-bbfs10", "bbfs10P3Str", function(c, nr) {
-          const dKep = toValidDigit(nr[2], 0);
-          const dEk = toValidDigit(nr[3], 0);
-          return c.bbfs10P3Digits.includes(dKep) && c.bbfs10P3Digits.includes(dEk);
-        })
-      );
-    }
-
     if (ai3dP3Container) {
       ai3dP3Container.replaceChildren(
-        buildSingleTrekTable("AI 3D (MASTER ABDI)", rowModels, "pill-ai3d", "ai3P3Str", function(c, nr) {
+        buildSingleTrekTable("ai3_abdi", "AI 3D (MASTER ABDI)", rowModels, "pill-ai3d", "ai3P3Str", function(c, nr) {
           const dKep = toValidDigit(nr[2], 0);
           const dEk = toValidDigit(nr[3], 0);
           return c.ai3P3Digits.includes(dKep) || c.ai3P3Digits.includes(dEk);
@@ -1293,7 +1259,7 @@
 
     if (l2dContainer) {
       l2dContainer.replaceChildren(
-        buildSingleTrekTable("LEMAH 2D (2D)", rowModels, "pill-l2d", "l2dStr", function(c, nr) {
+        buildSingleTrekTable("lemah_2d", "LEMAH 2D (2D)", rowModels, "pill-l2d", "l2dStr", function(c, nr) {
           const dKep = toValidDigit(nr[2], 0);
           const dEk = toValidDigit(nr[3], 0);
           return !c.l2dDigits.includes(dKep) && !c.l2dDigits.includes(dEk);
@@ -1303,7 +1269,7 @@
 
     if (tunggalContainer) {
       tunggalContainer.replaceChildren(
-        buildSingleTrekTable("TUNGGAL (1D)", rowModels, "pill-bbfs10", "singleDigitStr", function(c, nr) {
+        buildSingleTrekTable("tunggal_hk", "TUNGGAL (1D)", rowModels, "pill-bbfs10", "singleDigitStr", function(c, nr) {
           const targetDigit = toValidDigit(c.singleDigitStr, 0);
           const dKep = toValidDigit(nr[2], 0);
           const dEk = toValidDigit(nr[3], 0);
