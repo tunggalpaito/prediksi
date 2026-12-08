@@ -445,20 +445,27 @@ function focusMissedMarketAndClose() {
   closeMissedMarketModal();
   if (!firstMissedMarketTarget) return;
 
+  const targetMarket = firstMissedMarketTarget;
   const selectEl = document.getElementById("marketSelect");
   const inputDateEl = document.getElementById("inputDate");
 
   if (selectEl) {
-    selectEl.value = firstMissedMarketTarget.key;
+    selectEl.value = targetMarket.key;
     isManualMarketSelection = true;
     updateSelectionModeBadge();
   }
-  if (inputDateEl && firstMissedMarketTarget.inputDateStr) {
-    inputDateEl.value = firstMissedMarketTarget.inputDateStr;
+  if (inputDateEl && targetMarket.inputDateStr) {
+    inputDateEl.value = targetMarket.inputDateStr;
   }
 
   refreshAllFormPreviews();
   selectEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+  // Otomatis membuka link cek result sesuai nama pasaran yang terlewat
+  const cfg = getMarketConfig(targetMarket.key);
+  if (cfg && cfg.checkUrl) {
+    window.open(cfg.checkUrl, "_blank", "noopener,noreferrer");
+  }
 }
 
 function checkMissedScheduledMarkets() {
