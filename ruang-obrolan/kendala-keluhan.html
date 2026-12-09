@@ -905,6 +905,15 @@ body ::selection {
   display: none !important;
 }
 
+.hp-trap-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .keywords-section {
   width: 100%;
   background: linear-gradient(145deg, rgba(22, 9, 15, 0.9), rgba(9, 4, 7, 0.96));
@@ -1034,6 +1043,9 @@ body ::selection {
               <span class="badge-live">SANTAI &amp; SOPAN</span>
             </div>
 
+            <!-- Perangkap Anti-Bot (Honeypot) -->
+            <input type="text" id="obrol-hp-trap" name="website_url" autocomplete="off" tabindex="-1" class="hp-trap-field" aria-hidden="true">
+
             <div class="grid-2">
               <div>
                 <label for="obrol-nama" class="field-label">Nama Panggilan *</label>
@@ -1073,6 +1085,9 @@ body ::selection {
               <span>Form Kendala, Keluhan &amp; Request</span>
               <span class="badge-live">BANTUAN &amp; USULAN</span>
             </div>
+
+            <!-- Perangkap Anti-Bot (Honeypot) -->
+            <input type="text" id="tiket-hp-trap" name="company_site" autocomplete="off" tabindex="-1" class="hp-trap-field" aria-hidden="true">
 
             <div class="grid-2">
               <div>
@@ -1177,6 +1192,11 @@ body ::selection {
   const STORAGE_NAMA_KEY = "tp_saved_nama";
   const STORAGE_EMAIL_KEY = "tp_saved_email";
   const STORAGE_SEEN_KEY = "tp_has_posted_before";
+  const STORAGE_OBROL_LAST_KEY = "tp_last_obrol_ts";
+  const STORAGE_TIKET_LAST_KEY = "tp_last_tiket_ts";
+
+  const DISPOSABLE_EMAIL_REGEX = /@(tempmail|10minutemail|guerrillamail|mailinator|yopmail|trashmail|sharklasers|throwawaymail|dispostable|getnada|mohmal|fakeinbox)\./i;
+  const SPAM_LINK_REGEX = /(https?:\/\/|www\.|[a-z0-9-]+\.(com|net|org|id|online|xyz|vip|club|site|link|live|top|bet|win|slot)\b)/i;
 
   const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
   const db = getDatabase(app);
@@ -1187,6 +1207,7 @@ body ::selection {
   let cachedObrolList = [];
   let lastObrolSubmitAt = 0;
   let lastTiketSubmitAt = 0;
+  const pageOpenedAt = Date.now();
 
   let rememberedNama = "";
   let rememberedEmail = "";
@@ -1196,10 +1217,20 @@ body ::selection {
     rememberedNama = (localStorage.getItem(STORAGE_NAMA_KEY) || "").trim();
     rememberedEmail = (localStorage.getItem(STORAGE_EMAIL_KEY) || "").trim().toLowerCase();
     hasPostedBefore = localStorage.getItem(STORAGE_SEEN_KEY) === "1" || Boolean(rememberedNama || rememberedEmail);
+    lastObrolSubmitAt = Number(localStorage.getItem(STORAGE_OBROL_LAST_KEY) || 0) || 0;
+    lastTiketSubmitAt = Number(localStorage.getItem(STORAGE_TIKET_LAST_KEY) || 0) || 0;
   } catch (_) {}
 
   function isValidEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim().toLowerCase());
+  }
+
+  function isDisposableEmail(email) {
+    return DISPOSABLE_EMAIL_REGEX.test(String(email || "").trim());
+  }
+
+  function containsSpamLink(text) {
+    return SPAM_LINK_REGEX.test(String(text || ""));
   }
 
   function getWaktuWib() {
@@ -1298,11 +1329,17 @@ body ::selection {
     return `https://www.gravatar.com/avatar/${hash}?s=64&d=identicon`;
   }
 
-  function checkObrolAntiSpam(email, text) {
+  function checkObrolAntiSpam(email, text, nama) {
     const now = Date.now();
+    if ((now - pageOpenedAt) < 1200) {
+      return "Pengiriman terlalu cepat. Silakan coba lagi.";
+    }
     if (lastObrolSubmitAt > 0 && (now - lastObrolSubmitAt) < OBROL_COOLDOWN_MS) {
       const sisaDetik = Math.ceil((OBROL_COOLDOWN_MS - (now - lastObrolSubmitAt)) / 1000);
       return `Tunggu ${sisaDetik} detik sebelum mengirim pesan berikutnya.`;
+    }
+    if (containsSpamLink(text) || containsSpamLink(nama)) {
+      return "Dilarang mengirim tautan/link promosi di ruang obrolan.";
     }
 
     const cleanEmail = String(email || "").trim().toLowerCase();
@@ -1374,6 +1411,11 @@ body ::selection {
   };
 
   window.kirimObrolanSantai = async function() {
+    // Cek perangkap bot (honeypot)
+    if (document.getElementById("obrol-hp-trap")?.value) {
+      return;
+    }
+
     const rawNama = document.getElementById("obrol-nama").value.trim();
     const rawEmail = document.getElementById("obrol-email").value.trim().toLowerCase();
     const isi = document.getElementById("obrol-isi").value.trim();
@@ -1384,8 +1426,8 @@ body ::selection {
       setFeedback("Nama Panggilan dan Email wajib diisi.", true);
       return;
     }
-    if (!isValidEmail(email)) {
-      setFeedback("Format email belum valid.", true);
+    if (!isValidEmail(email) || isDisposableEmail(email)) {
+      setFeedback("Gunakan alamat email aktif yang valid (bukan email sementara).", true);
       return;
     }
     if (!isi) {
@@ -1395,7 +1437,7 @@ body ::selection {
 
     saveIdentity(nama, email, true);
 
-    const spamMsg = checkObrolAntiSpam(email, isi);
+    const spamMsg = checkObrolAntiSpam(email, isi, nama);
     if (spamMsg) {
       setFeedback(spamMsg, true);
       return;
@@ -1419,6 +1461,7 @@ body ::selection {
     try {
       await writeWithFallback(OBROL_PRIMARY_PATH, OBROL_FALLBACK_PATH, payload);
       lastObrolSubmitAt = Date.now();
+      try { localStorage.setItem(STORAGE_OBROL_LAST_KEY, String(lastObrolSubmitAt)); } catch (_) {}
       document.getElementById("obrol-isi").value = "";
 
       await kirimNotifDiscordSilent(
@@ -1439,6 +1482,11 @@ body ::selection {
   };
 
   window.kirimKendalaRequest = async function() {
+    // Cek perangkap bot (honeypot)
+    if (document.getElementById("tiket-hp-trap")?.value) {
+      return;
+    }
+
     const rawNama = document.getElementById("tiket-nama").value.trim();
     const rawEmail = document.getElementById("tiket-email").value.trim().toLowerCase();
     const jenis = document.getElementById("tiket-jenis").value.trim();
@@ -1452,14 +1500,18 @@ body ::selection {
       setFeedback("Harap lengkapi Nama Panggilan, Email, Judul Singkat, dan Detail Kendala/Request.", true);
       return;
     }
-    if (!isValidEmail(email)) {
-      setFeedback("Format email belum valid.", true);
+    if (!isValidEmail(email) || isDisposableEmail(email)) {
+      setFeedback("Gunakan alamat email aktif yang valid (bukan email sementara).", true);
       return;
     }
 
     saveIdentity(nama, email, true);
 
     const now = Date.now();
+    if ((now - pageOpenedAt) < 1500) {
+      setFeedback("Pengiriman terlalu cepat. Silakan coba lagi.", true);
+      return;
+    }
     if (lastTiketSubmitAt > 0 && (now - lastTiketSubmitAt) < TIKET_COOLDOWN_MS) {
       const sisaDetik = Math.ceil((TIKET_COOLDOWN_MS - (now - lastTiketSubmitAt)) / 1000);
       setFeedback(`Tunggu ${sisaDetik} detik sebelum mengirim laporan berikutnya.`, true);
@@ -1487,6 +1539,7 @@ body ::selection {
     try {
       await writeWithFallback(TIKET_PRIMARY_PATH, TIKET_FALLBACK_PATH, payload);
       lastTiketSubmitAt = Date.now();
+      try { localStorage.setItem(STORAGE_TIKET_LAST_KEY, String(lastTiketSubmitAt)); } catch (_) {}
 
       const notifRes = await kirimNotifDiscordSilent(
         `🛠️ **KENDALA / KELUHAN / REQUEST PENGUNJUNG**\n` +
@@ -1522,6 +1575,10 @@ body ::selection {
   };
 
   window.kirimBalasanObrolan = async function(messageId, sourcePath) {
+    if (document.getElementById("obrol-hp-trap")?.value) {
+      return;
+    }
+
     const rawNama = (document.getElementById("obrol-nama")?.value || "").trim();
     const rawEmail = (document.getElementById("obrol-email")?.value || "").trim().toLowerCase();
     const inputEl = document.getElementById(`reply-input-${messageId}`);
@@ -1533,8 +1590,8 @@ body ::selection {
       setFeedback("Nama Panggilan dan Email wajib diisi.", true);
       return;
     }
-    if (!isValidEmail(email)) {
-      setFeedback("Format email belum valid.", true);
+    if (!isValidEmail(email) || isDisposableEmail(email)) {
+      setFeedback("Gunakan alamat email aktif yang valid (bukan email sementara).", true);
       return;
     }
     if (!isi) {
@@ -1544,7 +1601,7 @@ body ::selection {
 
     saveIdentity(nama, email, true);
 
-    const spamMsg = checkObrolAntiSpam(email, isi);
+    const spamMsg = checkObrolAntiSpam(email, isi, nama);
     if (spamMsg) {
       setFeedback(spamMsg, true);
       return;
@@ -1566,6 +1623,7 @@ body ::selection {
       });
 
       lastObrolSubmitAt = Date.now();
+      try { localStorage.setItem(STORAGE_OBROL_LAST_KEY, String(lastObrolSubmitAt)); } catch (_) {}
       activeReplyTargetId = null;
 
       await kirimNotifDiscordSilent(
