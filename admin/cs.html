@@ -256,6 +256,8 @@ let missedPopupCheckInFlight = false;
 let latestMissedTargets = [];
 // Menyimpan ID pasaran yang sudah diklik "Update Sekarang" agar tidak muncul pop-up lagi saat sedang mengetik
 let acknowledgedMissedMarketIds = new Set();
+// Penanda bahwa admin sedang mengecek result di tab lain agar otomatis fokus ke kolom angka saat kembali
+let isCheckingResult = false;
 
 function updateSelectionModeBadge() {
   const badge = document.getElementById("selectionModeBadge");
@@ -450,6 +452,21 @@ function closeMissedMarketModal() {
   if (modal) modal.classList.remove("is-open");
 }
 
+function focusToInputNumbers() {
+  if (!isCheckingResult) return;
+  isCheckingResult = false;
+
+  closeMissedMarketModal();
+
+  const inputNumbersEl = document.getElementById("inputNumbers");
+  if (inputNumbersEl) {
+    inputNumbersEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => {
+      inputNumbersEl.focus();
+    }, 150);
+  }
+}
+
 function focusMissedMarketAndClose() {
   closeMissedMarketModal();
   if (!firstMissedMarketTarget) return;
@@ -478,6 +495,7 @@ function focusMissedMarketAndClose() {
   // Otomatis membuka link cek result sesuai nama pasaran yang terlewat
   const cfg = getMarketConfig(targetMarket.key);
   if (cfg && cfg.checkUrl) {
+    isCheckingResult = true;
     window.open(cfg.checkUrl, "_blank", "noopener,noreferrer");
   }
 }
@@ -1068,6 +1086,28 @@ document.addEventListener("DOMContentLoaded", () => {
     lastTrackedKey = e.target.value;
     updateSelectionModeBadge();
     refreshAllFormPreviews();
+  });
+
+  // === AUTO-FOKUS KE KOLOM ANGKA SAAT KEMBALI DARI CEK RESULT ===
+  document.getElementById("cekResultButtonsBox")?.addEventListener("click", (e) => {
+    if (e.target.closest("a.btn-cek-result")) {
+      isCheckingResult = true;
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      focusToInputNumbers();
+    }
+  });
+  window.addEventListener("focus", focusToInputNumbers);
+
+  // Tekan Enter di kolom angka langsung klik tombol Update (Shift+Enter untuk baris baru)
+  document.getElementById("inputNumbers")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      saveDataPaito();
+    }
   });
 
   ["adminEmail", "adminPassword"].forEach((id) => {
