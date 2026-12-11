@@ -260,8 +260,14 @@
     font-weight: 800;
     letter-spacing: 0.8px;
     color: #ffd700;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
     text-transform: uppercase;
+  }
+  .tj-board-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
   }
   .tj-board {
     display: grid;
@@ -279,6 +285,18 @@
     text-align: center;
     min-width: 0;
     user-select: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+  }
+  .tj-item:hover {
+    border-color: rgba(255, 215, 0, 0.8);
+    transform: translateY(-1px);
+  }
+  .tj-item.is-selected {
+    border-color: #ff3b6b;
+    background: linear-gradient(180deg, #3b0d1d 0%, #18060d 100%);
+    box-shadow: 0 0 0 1px rgba(255, 59, 107, 0.65), 0 6px 16px rgba(255, 59, 107, 0.25);
   }
   .tj-market-name {
     font-size: 9.5px;
@@ -467,6 +485,7 @@
   <!-- KETERANGAN RESULT TERBARU (4 KOTAK MENYAMPING SEPERTI TOGEL JITU) -->
   <div class="card">
     <div class="tj-board-title">TOGEL JITU</div>
+    <div class="tj-board-hint">Klik kotak pasaran untuk langsung melihat prediksi VIP di atas (update realtime)</div>
     <div id="latestResultsBoard" class="tj-board">
       <div style="grid-column:1 / -1;font-size:12px;color:#c9a7b0;text-align:center;padding:8px;">Memuat result pasaran...</div>
     </div>
@@ -494,7 +513,8 @@ firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
 const MEMBER_SESSION_KEY = "tp_vip_member_session_v1";
-const SAVED_CREDENTIAL_KEY = "tp_vip_member_saved_cred_v1";
+const LAST_USERNAME_KEY = "tp_vip_last_username_v1";
+const PENDING_MARKET_KEY = "tp_vip_pending_market_v1";
 const PLAN_PRICE_MAP = { "30d": 10000, "60d": 20000, "120d": 50000, "1y": 100000 };
 const PLAN_DAYS_MAP = { "30d": 30, "60d": 60, "120d": 120, "1y": 365 };
 const PLAN_LABEL_MAP = {
@@ -537,6 +557,16 @@ let activePredRef = null;
 let activeMemberRef = null;
 let expiryTimeout = null;
 let dayRolloverTimer = null;
+let resultListeners = [];
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function formatPlanLabel(plan) {
   return PLAN_LABEL_MAP[plan] || plan || "30 Hari";
@@ -546,7 +576,7 @@ function toFriendlyIndonesianError(err, fallbackMsg) {
   const code = String(err?.code || "").toLowerCase();
   const raw = String(err?.message || "").toLowerCase();
   if (code.includes("permission_denied") || raw.includes("permission_denied") || raw.includes("permission denied")) {
-    return "Akses data akun ditolak oleh server. Silakan hubungi admin CS untuk memeriksa status akun Anda.";
+    return "Akses data akun ditolak oleh server. Silakan periksa data pendaftaran atau hubungi admin CS.";
   }
   if (code.includes("network") || raw.includes("network") || raw.includes("offline")) {
     return "Koneksi internet terputus. Silakan periksa jaringan Anda lalu coba lagi.";
@@ -643,7 +673,7 @@ function forceLogoutExpired(username, reasonMessage) {
     activePredRef.off();
     activePredRef = null;
   }
-  fillSavedCredentialIfAvailable();
+  fillSavedUsernameIfAvailable();
   switchAuthTab("login");
   document.getElementById("vipPredictionSection").style.display = "none";
   document.getElementById("authSection").style.display = "block";
@@ -770,28 +800,27 @@ async function hashPasswordSha256(plainText) {
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function saveCredentialLocally(username, password) {
+function saveUsernameLocally(username) {
   try {
-    localStorage.setItem(SAVED_CREDENTIAL_KEY, JSON.stringify({ username, password }));
+    if (username) localStorage.setItem(LAST_USERNAME_KEY, username);
     const loginUserEl = document.getElementById("loginUsername");
-    const loginPassEl = document.getElementById("loginPassword");
-    if (loginUserEl) loginUserEl.value = username;
-    if (loginPassEl) loginPassEl.value = password;
+    if (loginUserEl && username && !loginUserEl.value) {
+      loginUserEl.value = username;
+    }
   } catch (_) {}
 }
 
-function fillSavedCredentialIfAvailable() {
+function fillSavedUsernameIfAvailable() {
   try {
-    const saved = JSON.parse(localStorage.getItem(SAVED_CREDENTIAL_KEY) || "null");
-    if (saved && saved.username && saved.password) {
-      const loginUserEl = document.getElementById("loginUsername");
-      const loginPassEl = document.getElementById("loginPassword");
-      if (loginUserEl && !loginUserEl.value) loginUserEl.value = saved.username;
-      if (loginPassEl && !loginPassEl.value) loginPassEl.value = saved.password;
-      return saved;
+    const savedUser = localStorage.getItem(LAST_USERNAME_KEY) || "";
+    const loginUserEl = document.getElementById("loginUsername");
+    if (savedUser && loginUserEl && !loginUserEl.value) {
+      loginUserEl.value = savedUser;
     }
-  } catch (_) {}
-  return null;
+    return savedUser;
+  } catch (_) {
+    return "";
+  }
 }
 
 async function handleMemberRegister() {
@@ -846,7 +875,7 @@ async function handleMemberRegister() {
       createdAt: now
     });
 
-    saveCredentialLocally(username, password);
+    saveUsernameLocally(username);
 
     statusEl.style.color = "#6ee7b7";
     statusEl.textContent = `Pendaftaran berhasil dikirim! Tanggal daftar: ${win.startDateStr} (estimasi berakhir ${win.endDateStr}). Silakan tunggu, admin akan mengecek pembayaran terlebih dahulu dan merespons secepatnya.`;
@@ -856,27 +885,27 @@ async function handleMemberRegister() {
   }
 }
 
-async function handleMemberLogin(silentAutoLogin = false) {
+async function handleMemberLogin() {
   const statusEl = document.getElementById("loginStatusMsg");
   const username = (document.getElementById("loginUsername").value || "").trim();
   const password = document.getElementById("loginPassword").value || "";
 
   if (!/^[a-zA-Z0-9_]{4,30}$/.test(username)) {
-    if (!silentAutoLogin && statusEl) {
+    if (statusEl) {
       statusEl.style.color = "#fda4af";
       statusEl.textContent = "Format username tidak valid (gunakan 4-30 huruf, angka, atau _).";
     }
     return;
   }
   if (password.length < 8) {
-    if (!silentAutoLogin && statusEl) {
+    if (statusEl) {
       statusEl.style.color = "#fda4af";
       statusEl.textContent = "Kata sandi minimal 8 karakter.";
     }
     return;
   }
 
-  if (!silentAutoLogin && statusEl) {
+  if (statusEl) {
     statusEl.style.color = "#fde68a";
     statusEl.textContent = "Sedang memeriksa akun member...";
   }
@@ -884,7 +913,7 @@ async function handleMemberLogin(silentAutoLogin = false) {
   try {
     const snap = await db.ref(`vip_members/${username}`).once("value");
     if (!snap.exists()) {
-      if (!silentAutoLogin && statusEl) {
+      if (statusEl) {
         statusEl.style.color = "#fda4af";
         statusEl.textContent = "Akun member tidak ditemukan. Silakan periksa kembali username Anda atau daftar VIP terlebih dahulu.";
       }
@@ -894,7 +923,7 @@ async function handleMemberLogin(silentAutoLogin = false) {
     const data = snap.val() || {};
     const inputHash = await hashPasswordSha256(password);
     if (data.passwordHash !== inputHash && data.passwordHash !== password) {
-      if (!silentAutoLogin && statusEl) {
+      if (statusEl) {
         statusEl.style.color = "#fda4af";
         statusEl.textContent = "Kata sandi salah. Silakan coba masukkan kembali.";
       }
@@ -906,7 +935,7 @@ async function handleMemberLogin(silentAutoLogin = false) {
     const win = calculateMembershipWindow({ ...data, createdAt }, now);
 
     if (data.status !== "active") {
-      if (!silentAutoLogin && statusEl) {
+      if (statusEl) {
         statusEl.style.color = "#fde68a";
         statusEl.textContent = "Akun VIP Anda masih menunggu verifikasi admin. Silakan tunggu, admin akan mengecek terlebih dahulu dan merespons secepatnya.";
       }
@@ -914,14 +943,14 @@ async function handleMemberLogin(silentAutoLogin = false) {
     }
 
     if (isMembershipExpired({ ...data, createdAt }, now)) {
-      if (!silentAutoLogin && statusEl) {
+      if (statusEl) {
         statusEl.style.color = "#fde68a";
         statusEl.textContent = buildPoliteExpiredMessage(username, win);
       }
       return;
     }
 
-    saveCredentialLocally(username, password);
+    saveUsernameLocally(username);
     const sessionPayload = {
       username: data.username || username,
       plan: data.plan || "30d",
@@ -932,8 +961,20 @@ async function handleMemberLogin(silentAutoLogin = false) {
     localStorage.setItem(MEMBER_SESSION_KEY, JSON.stringify(sessionPayload));
     if (statusEl) statusEl.textContent = "";
     showActiveMemberUI(sessionPayload);
+
+    try {
+      const pendingMarket = localStorage.getItem(PENDING_MARKET_KEY);
+      if (pendingMarket) {
+        localStorage.removeItem(PENDING_MARKET_KEY);
+        const selectEl = document.getElementById("memberMarketSelect");
+        if (selectEl && Array.from(selectEl.options).some((o) => o.value === pendingMarket)) {
+          selectEl.value = pendingMarket;
+          loadMemberPrediction();
+        }
+      }
+    } catch (_) {}
   } catch (err) {
-    if (!silentAutoLogin && statusEl) {
+    if (statusEl) {
       statusEl.style.color = "#fda4af";
       statusEl.textContent = toFriendlyIndonesianError(err, "Gagal masuk ke akun member. Silakan coba beberapa saat lagi.");
     }
@@ -947,7 +988,7 @@ function logoutMember() {
     activePredRef.off();
     activePredRef = null;
   }
-  fillSavedCredentialIfAvailable();
+  fillSavedUsernameIfAvailable();
   document.getElementById("vipPredictionSection").style.display = "none";
   document.getElementById("authSection").style.display = "block";
 }
@@ -969,11 +1010,51 @@ function showActiveMemberUI(session) {
   startExpiryWatchers(session);
 }
 
+function syncSelectedJituCard(marketKey) {
+  document.querySelectorAll("#latestResultsBoard .tj-item").forEach((card) => {
+    const isMatch = card.getAttribute("data-market-key") === marketKey;
+    card.classList.toggle("is-selected", isMatch);
+    card.setAttribute("aria-pressed", isMatch ? "true" : "false");
+  });
+}
+
+function selectMarketFromJituBoard(marketKey) {
+  const selectEl = document.getElementById("memberMarketSelect");
+  if (!selectEl || !marketKey) return;
+
+  const hasOption = Array.from(selectEl.options).some((opt) => opt.value === marketKey);
+  if (!hasOption) return;
+
+  const predSection = document.getElementById("vipPredictionSection");
+  if (!predSection || predSection.style.display === "none") {
+    try { localStorage.setItem(PENDING_MARKET_KEY, marketKey); } catch (_) {}
+    const authSection = document.getElementById("authSection");
+    if (authSection) {
+      authSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    const loginStatus = document.getElementById("loginStatusMsg");
+    if (loginStatus) {
+      loginStatus.style.color = "#fde68a";
+      loginStatus.textContent = "Silakan login akun VIP terlebih dahulu untuk membuka prediksi pasaran yang dipilih.";
+    }
+    return;
+  }
+
+  selectEl.value = marketKey;
+  loadMemberPrediction();
+
+  const topBar = document.querySelector(".top-bar");
+  const topOffset = (topBar ? topBar.getBoundingClientRect().height : 56) + 14;
+  const targetY = Math.max(0, predSection.getBoundingClientRect().top + window.scrollY - topOffset);
+  window.scrollTo({ top: targetY, behavior: "smooth" });
+}
+
 function loadMemberPrediction() {
   const selectEl = document.getElementById("memberMarketSelect");
   const marketKey = selectEl.value;
   const marketLabel = selectEl.options[selectEl.selectedIndex]?.textContent || marketKey;
   document.getElementById("predMarketHeading").textContent = `PASARAN ${marketLabel}`;
+  syncSelectedJituCard(marketKey);
 
   if (activePredRef) {
     activePredRef.off();
@@ -987,7 +1068,7 @@ function loadMemberPrediction() {
     document.getElementById("pred2d").textContent = val.line2d || "-";
     document.getElementById("predCb").textContent = val.colokBebas || "-";
     document.getElementById("predTunggal").textContent = val.angkaTunggal || "-";
-    document.getElementById("predUpdatedLabel").textContent = val.updatedAtStr || "Belum diupdate";
+    document.getElementById("predUpdatedLabel").textContent = val.updatedAtStr || "Mohon bersabar Kak Angka ini belum diupdate";
   });
 }
 
@@ -1015,22 +1096,43 @@ function getLatestResultFromSnapshotVal(obj) {
   return { date: latestDate, latestNum };
 }
 
-function renderLatestResultsBoard() {
+function cleanupResultListeners() {
+  resultListeners.forEach(({ ref, fn }) => {
+    try { ref.off("value", fn); } catch (_) {}
+  });
+  resultListeners = [];
+}
+
+function initRealtimeResultsBoard() {
   const board = document.getElementById("latestResultsBoard");
-  Promise.all(
-    RESULT_MARKETS.map((m) =>
-      db.ref(`live/${m.dbKey}`).once("value")
-        .then((snap) => ({ ...m, ...getLatestResultFromSnapshotVal(snap.exists() ? snap.val() : null) }))
-        .catch(() => ({ ...m, date: "-", latestNum: "-" }))
-    )
-  ).then((rows) => {
-    board.innerHTML = rows.map((r) => `
-      <div class="tj-item" aria-disabled="true">
-        <span class="tj-market-name">${r.label}</span>
-        <span class="tj-market-date">${r.date}</span>
-        <span class="tj-result-num">${r.latestNum}</span>
-      </div>
-    `).join("");
+  if (!board) return;
+
+  cleanupResultListeners();
+
+  board.innerHTML = RESULT_MARKETS.map((m) => `
+    <button type="button" class="tj-item" data-market-key="${escapeHtml(m.dbKey)}" aria-pressed="false" onclick="selectMarketFromJituBoard('${escapeHtml(m.dbKey)}')">
+      <span class="tj-market-name">${escapeHtml(m.label)}</span>
+      <span class="tj-market-date">-</span>
+      <span class="tj-result-num">-</span>
+    </button>
+  `).join("");
+
+  const currentMarket = document.getElementById("memberMarketSelect")?.value;
+  if (currentMarket) syncSelectedJituCard(currentMarket);
+
+  RESULT_MARKETS.forEach((m) => {
+    const ref = db.ref(`live/${m.dbKey}`);
+    const fn = (snap) => {
+      const latest = getLatestResultFromSnapshotVal(snap.exists() ? snap.val() : null);
+      const card = board.querySelector(`.tj-item[data-market-key="${m.dbKey}"]`);
+      if (!card) return;
+      const dateEl = card.querySelector(".tj-market-date");
+      const numEl = card.querySelector(".tj-result-num");
+      if (dateEl) dateEl.textContent = latest.date;
+      if (numEl) numEl.textContent = latest.latestNum;
+    };
+    ref.on("value", fn);
+    resultListeners.push({ ref, fn });
   });
 }
 
@@ -1081,14 +1183,15 @@ function loadBottomSlot1Ad() {
 }
 
 window.addEventListener("resize", syncBottomSlot1Scale, { passive: true });
+window.addEventListener("beforeunload", cleanupResultListeners, { passive: true });
 
 document.addEventListener("DOMContentLoaded", () => {
   updatePlanQrisPreview();
   initQrisListener();
-  renderLatestResultsBoard();
+  initRealtimeResultsBoard();
   loadBottomSlot1Ad();
 
-  const savedCred = fillSavedCredentialIfAvailable();
+  fillSavedUsernameIfAvailable();
 
   try {
     const savedSession = JSON.parse(localStorage.getItem(MEMBER_SESSION_KEY) || "null");
@@ -1106,10 +1209,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   } catch (_) {}
-
-  if (savedCred && savedCred.username && savedCred.password) {
-    handleMemberLogin(true);
-  }
 });
 </script>
 </body>
