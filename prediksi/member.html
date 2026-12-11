@@ -36,33 +36,56 @@
     margin: 0 auto;
     padding: 14px;
   }
+  /* TOP BAR STICKY / TIDAK BERGERAK SAAT SCROLL */
   .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    background: var(--bg-card);
+    gap: 8px;
+    flex-wrap: wrap;
+    background: rgba(20, 7, 13, 0.96);
+    backdrop-filter: blur(12px);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 12px 14px;
+    padding: 10px 12px;
     margin-bottom: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
   }
   .brand-title {
-    font-size: 16px;
+    font-size: 14.5px;
     font-weight: 800;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
     color: #fff;
   }
-  .btn-nav {
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn-nav, .btn-apk-vip {
     text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-nav {
     background: rgba(255, 59, 107, 0.16);
     color: #ffd1dc;
     border: 1px solid var(--border);
-    padding: 7px 11px;
-    border-radius: 9px;
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
+  }
+  .btn-apk-vip {
+    background: rgba(253, 230, 138, 0.16);
+    color: var(--gold);
+    border: 1px solid rgba(253, 230, 138, 0.45);
   }
   .card {
     background: var(--bg-card);
@@ -230,55 +253,101 @@
     word-break: break-word;
     text-align: center;
   }
+  /* GRID 4 KOTAK MENYAMPING SEPERTI TOGEL JITU */
+  .tj-board-title {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #ffd700;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
   .tj-board {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
   }
   .tj-item {
     display: flex;
-    align-items: center;
+    flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
-    background: #0c0408;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 11px;
-    padding: 9px 12px;
+    background: linear-gradient(180deg, #241406 0%, #120903 100%);
+    border: 1px solid rgba(255, 215, 0, 0.34);
+    border-radius: 10px;
+    padding: 7px 5px;
+    text-align: center;
+    min-width: 0;
     user-select: none;
   }
-  .tj-market-info {
-    display: flex;
-    flex-direction: column;
-  }
   .tj-market-name {
-    font-size: 13px;
+    font-size: 9.5px;
     font-weight: 800;
-    color: #fff;
+    color: #fde68a;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .tj-market-date {
-    font-size: 11px;
+    font-size: 9px;
     color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .tj-result-num {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 15px;
+    font-size: 12.5px;
     font-weight: 800;
     color: var(--green);
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(52, 211, 153, 0.3);
-    padding: 5px 10px;
-    border-radius: 8px;
-    letter-spacing: 1px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.32);
+    padding: 3px 4px;
+    border-radius: 6px;
+    margin-top: 5px;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* SLOT IKLAN 1 (468x60) DI PALING BAWAH */
+  .bottom-ad-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px;
+    margin-top: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .ad-slot-box {
+    width: 100%;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .ad-slot-box iframe {
+    max-width: 100%;
+    max-height: 100%;
+    background: transparent;
   }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top-bar">
-    <div>
-      <div class="brand-title">👑 MEMBER VIP TUNGGAL PAITO</div>
+    <div class="brand-title">👑 MEMBER VIP TUNGGAL PAITO</div>
+    <div class="top-actions">
+      <a href="https://tunggalpaito.online/apk-vip" class="btn-apk-vip">⬇️ APK VIP</a>
+      <a href="https://tunggalpaito.online/prediksi" class="btn-nav">Menu Utama</a>
     </div>
-    <a href="https://tunggalpaito.online/prediksi" class="btn-nav">Menu Utama</a>
   </div>
 
   <!-- AREA PREDIKSI MEMBER (TAMPIL DI ATAS SETELAH LOGIN AKTIF) -->
@@ -306,10 +375,10 @@
         <option value="data-hk">HKPOL</option>
         <option value="data-hklotto">HK LOT</option>
         <option value="data-macau4d">MACAU 4D</option>
-        <option value="data-macau5d">MACAU 5D</option>
         <option value="data-indiana-midday">INDIANA MIDDAY</option>
         <option value="data-kentucky-midday">KENTUCKY MIDDAY</option>
         <option value="data-florida-midday">FLORIDA MIDDAY</option>
+        <option value="data-macau5d">MACAU 5D</option>
       </select>
     </div>
 
@@ -395,11 +464,17 @@
     </div>
   </div>
 
-  <!-- KETERANGAN RESULT TERBARU -->
+  <!-- KETERANGAN RESULT TERBARU (4 KOTAK MENYAMPING SEPERTI TOGEL JITU) -->
   <div class="card">
+    <div class="tj-board-title">TOGEL JITU</div>
     <div id="latestResultsBoard" class="tj-board">
-      <div style="font-size:12px;color:#c9a7b0;text-align:center;padding:8px;">Memuat result pasaran...</div>
+      <div style="grid-column:1 / -1;font-size:12px;color:#c9a7b0;text-align:center;padding:8px;">Memuat result pasaran...</div>
     </div>
+  </div>
+
+  <!-- SLOT IKLAN 1 DARI HALAMAN PREDIKSI (PALING BAWAH) -->
+  <div id="bottom-slot-1-ad" class="bottom-ad-card">
+    <div id="slot-banner-468-top" class="ad-slot-box"></div>
   </div>
 </div>
 
@@ -449,10 +524,10 @@ const RESULT_MARKETS = [
   { dbKey: "data-hk", label: "HKPOL" },
   { dbKey: "data-hklotto", label: "HK LOT" },
   { dbKey: "data-macau4d", label: "MACAU 4D" },
-  { dbKey: "data-macau5d", label: "MACAU 5D" },
   { dbKey: "data-indiana-midday", label: "INDIANA MIDDAY" },
   { dbKey: "data-kentucky-midday", label: "KENTUCKY MIDDAY" },
-  { dbKey: "data-florida-midday", label: "FLORIDA MIDDAY" }
+  { dbKey: "data-florida-midday", label: "FLORIDA MIDDAY" },
+  { dbKey: "data-macau5d", label: "MACAU 5D" }
 ];
 
 const MS_PER_DAY = 86400000;
@@ -878,7 +953,7 @@ function logoutMember() {
 }
 
 function updateMemberExpiryBanner(session) {
-  document.getElementById("activeMemberGreeting").textContent = `✅ Member VIP: ${session.username}`;
+  document.getElementById("activeMemberGreeting").textContent = `${session.username}`;
   const label = formatPlanLabel(session.plan);
   const win = calculateMembershipWindow(session);
   const sisaHari = Math.max(0, win.remainingDays);
@@ -898,7 +973,7 @@ function loadMemberPrediction() {
   const selectEl = document.getElementById("memberMarketSelect");
   const marketKey = selectEl.value;
   const marketLabel = selectEl.options[selectEl.selectedIndex]?.textContent || marketKey;
-  document.getElementById("predMarketHeading").textContent = `🎯 PREDIKSI ${marketLabel}`;
+  document.getElementById("predMarketHeading").textContent = `PASARAN ${marketLabel}`;
 
   if (activePredRef) {
     activePredRef.off();
@@ -951,20 +1026,67 @@ function renderLatestResultsBoard() {
   ).then((rows) => {
     board.innerHTML = rows.map((r) => `
       <div class="tj-item" aria-disabled="true">
-        <div class="tj-market-info">
-          <span class="tj-market-name">${r.label}</span>
-          <span class="tj-market-date">Update: ${r.date}</span>
-        </div>
+        <span class="tj-market-name">${r.label}</span>
+        <span class="tj-market-date">${r.date}</span>
         <span class="tj-result-num">${r.latestNum}</span>
       </div>
     `).join("");
   });
 }
 
+/* ================= IKLAN SLOT 1 DARI HALAMAN PREDIKSI ================= */
+function syncBottomSlot1Scale() {
+  const slotBox = document.getElementById("slot-banner-468-top");
+  if (!slotBox) return;
+  const availW = Math.max(0, slotBox.clientWidth - 4);
+  slotBox.querySelectorAll("iframe").forEach((iframe) => {
+    iframe.style.maxWidth = "100%";
+    iframe.style.maxHeight = "100%";
+    iframe.style.background = "transparent";
+    iframe.style.removeProperty("transform");
+    const attrW = parseFloat(iframe.getAttribute("width") || "468");
+    if (availW > 0 && Number.isFinite(attrW) && attrW > availW) {
+      const ratio = Math.max(0.55, availW / attrW);
+      iframe.style.width = attrW + "px";
+      iframe.style.transformOrigin = "center center";
+      iframe.style.transform = `scale(${ratio.toFixed(4)})`;
+    }
+  });
+}
+
+function loadBottomSlot1Ad() {
+  const slotBox = document.getElementById("slot-banner-468-top");
+  if (!slotBox) return;
+
+  window.atOptions = {
+    key: "9a986a45c62dcea8d8216b9210f159cb",
+    format: "iframe",
+    height: 60,
+    width: 468,
+    params: {}
+  };
+
+  const script = document.createElement("script");
+  script.id = "ad-script-468-top";
+  script.async = true;
+  script.setAttribute("data-cfasync", "false");
+  script.referrerPolicy = "strict-origin-when-cross-origin";
+  script.src = "https://brijmohan.org/22/9a986a45c62dcea8d8216b9210f159cb";
+  script.addEventListener("load", () => {
+    setTimeout(syncBottomSlot1Scale, 200);
+    setTimeout(syncBottomSlot1Scale, 1000);
+  }, { once: true });
+
+  slotBox.appendChild(script);
+}
+
+window.addEventListener("resize", syncBottomSlot1Scale, { passive: true });
+
 document.addEventListener("DOMContentLoaded", () => {
   updatePlanQrisPreview();
   initQrisListener();
   renderLatestResultsBoard();
+  loadBottomSlot1Ad();
 
   const savedCred = fillSavedCredentialIfAvailable();
 
