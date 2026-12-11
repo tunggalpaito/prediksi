@@ -16,11 +16,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
 <link rel="dns-prefetch" href="https://www.gstatic.com">
 <link rel="dns-prefetch" href="https://brijmohan.org">
-<link rel="dns-prefetch" href="https://asiafilm.org">
 <link rel="dns-prefetch" href="https://ahuramazda.org">
-<link rel="dns-prefetch" href="https://drive.google.com">
 <link rel="dns-prefetch" href="https://tunggalpaito.online">
 
 <meta property="og:locale" content="id_ID">
@@ -126,9 +125,8 @@
       <div data-action="open-notice" class="ticker-marquee-viewport cursor-pointer" title="Ketuk untuk membaca detail">
         <div class="ticker-marquee-track text-warm-bright font-semibold">
           <span>
-            <strong class="text-amber-300">𓃿</strong> Jika dibawa ke halaman iklan luar, tekan <strong class="text-amber-300">KEMBALI</strong> lalu <strong class="text-amber-300">KLIK CEPAT 2X</strong>  <strong class="text-rose-300">(terobos saja sampai halaman prediksi terbuka)
+            <strong class="text-amber-300">𓃿</strong> Jika dibawa ke halaman iklan luar, tekan <strong class="text-amber-300">KEMBALI</strong> lalu <strong class="text-amber-300">KLIK CEPAT 2X</strong> <strong class="text-rose-300">(terobos saja sampai halaman prediksi terbuka)</strong>
           </span>
-      
           <span>
             <strong class="text-emerald-300">SALAM HOKI SATU HATI </strong> Teruslah berjuang, kita sama-sama sebagai musuh bandar!
           </span>
@@ -142,7 +140,7 @@
   </div>
 </nav>
 
-<!-- HEADER: HERO SELAMAT DATANG + LOMPAT CEPAT + IKLAN 320 -->
+<!-- HEADER: HERO SELAMAT DATANG + LOMPAT CEPAT + SLOT IKLAN ATAS -->
 <header class="relative z-10 w-full container-mobile px-4 pt-3 space-y-3">
 
   <!-- HERO SELAMAT DATANG -->
@@ -184,9 +182,9 @@
     </div>
   </div>
 
-  <!-- SLOT IKLAN 1: Banner 320x50 -->
-  <div id="top-small-ad" class="bento-card rounded-2xl p-2 ad-container-wrap">
-    <div id="slot-banner-320" class="ad-slot-box"></div>
+  <!-- SLOT IKLAN ATAS (468x60) -->
+  <div id="top-small-ad" class="bento-card rounded-2xl p-2.5 ad-container-wrap">
+    <div id="slot-banner-468-top" class="ad-slot-box slot-banner-468-shared"></div>
   </div>
 
   <!-- Banner AdBlock -->
@@ -211,63 +209,128 @@
 <!-- KONTEN UTAMA -->
 <main class="relative z-10 w-full container-mobile px-4 py-4 flex-grow space-y-4">
 
-  <!-- BINGKAI TOGEL JITU (SUSUNAN 3, 4, 4 - NYALA HANYA SAAT DIKLIK) -->
-  <section id="jitu-pasaran-frame" class="jitu-hub-frame p-3.5 sm:p-4 text-center space-y-2.5" aria-label="TOGEL JITU">
+  <!-- BINGKAI TOGEL JITU (RESULT TERAKHIR LIVE DARI FIREBASE) -->
+  <section id="jitu-pasaran-frame" class="gold-board-wrapper p-3 sm:p-3.5 text-center space-y-2.5" aria-label="TOGEL JITU">
     <h2 class="section-heading text-center">
-      <span class="jitu-title-display">TOGEL JITU</span>
+      <span class="jitu-title-display" style="color:#ffd700;text-shadow:0 2px 10px rgba(255,215,0,0.4);">TOGEL JITU</span>
     </h2>
 
-    <div class="space-y-2">
-      <!-- Baris 1: 3 tombol -->
-      <div class="jitu-grid-3">
-        <a href="https://tunggalpaito.online/togel/sydney-pools" class="tap-responsive jitu-pill-btn">
-          SYDNEY POOLS
-        </a>
-        <a href="https://tunggalpaito.online/togel/singapore" class="tap-responsive jitu-pill-btn">
-          SINGAPORE
-        </a>
-        <a href="https://tunggalpaito.online/togel/hongkong-pools" class="tap-responsive jitu-pill-btn">
-          HONGKONG POOLS
-        </a>
-      </div>
+    <!-- Kolom Pencarian Emas -->
+    <div class="gold-search-bar">
+      <i class="fa-solid fa-magnifying-glass gold-search-icon" aria-hidden="true"></i>
+      <input type="text" id="jitu-gold-search" class="gold-search-input" placeholder="Cari Pasaran..." autocomplete="off">
+    </div>
 
-      <!-- Baris 2: 4 tombol -->
-      <div class="jitu-grid-4">
-        <a href="https://tunggalpaito.online/togel/cambodia" class="tap-responsive jitu-pill-btn">
-          CAMBODIA
-        </a>
-        <a href="https://tunggalpaito.online/togel/china" class="tap-responsive jitu-pill-btn">
-          CHINA
-        </a>
-        <a href="https://tunggalpaito.online/togel/japan" class="tap-responsive jitu-pill-btn">
-          JAPAN
-        </a>
-        <a href="https://tunggalpaito.online/togel/taiwan" class="tap-responsive jitu-pill-btn">
-          TAIWAN
-        </a>
-      </div>
+    <!-- Grid 4 Kotak Sejajar (12 Kartu: 3 Baris x 4 Kolom) -->
+    <div id="jitu-gold-grid" class="jitu-gold-grid-4">
+      <!-- Baris 1 -->
+      <a href="https://tunggalpaito.online/togel/sydney-pools" data-jitu-name="SYDNEY POOLS" data-live-path="live/data-sdy" class="tap-responsive gold-market-card jitu-pill-btn">
+        <div class="gold-card-header">SYDNEY POOLS</div>
+        <div class="gold-card-body">
+          <span class="gold-card-sub jitu-live-date"></span>
+          <span class="gold-card-main jitu-live-result">----</span>
+        </div>
+      </a>
 
-      <!-- Baris 3: 4 tombol -->
-      <div class="jitu-grid-4">
-        <a href="https://tunggalpaito.online/togel/sydney-lotto" class="tap-responsive jitu-pill-btn">
-          SDY LOTTO
-        </a>
-        <a href="https://tunggalpaito.online/togel/hongkong-lotto" class="tap-responsive jitu-pill-btn">
-          HKG LOTTO
-        </a>
-        <a href="https://tunggalpaito.online/togel/macau-4d" class="tap-responsive jitu-pill-btn">
-          MACAU 4D
-        </a>
-        <a href="https://tunggalpaito.online/togel/macau-5d" class="tap-responsive jitu-pill-btn">
-          MACAU 5D
-        </a>
-      </div>
+      <a href="https://tunggalpaito.online/togel/singapore" data-jitu-name="SINGAPORE" data-live-path="live/data-sgp" class="tap-responsive gold-market-card jitu-pill-btn">
+        <div class="gold-card-header">SINGAPORE</div>
+        <div class="gold-card-body">
+          <span class="gold-card-sub jitu-live-date"></span>
+          <span class="gold-card-main jitu-live-result">----</span>
+        </div>
+      </a>
+
+      <a href="https://tunggalpaito.online/togel/hongkong-pools" data-jitu-name="HONGKONG POOLS" data-live-path="live/data-hk" class="tap-responsive gold-market-card jitu-pill-btn">
+        <div class="gold-card-header">HONGKONG POOLS</div>
+        <div class="gold-card-body">
+          <span class="gold-card-sub jitu-live-date"></span>
+          <span class="gold-card-main jitu-live-result">----</span>
+        </div>
+      </a>
+
+      <a href="https://tunggalpaito.online/tunggalpaito.apk"
+         data-action="delayed-apk-download"
+         data-apk-url="https://tunggalpaito.online/tunggalpaito.apk"
+         data-ad-url="https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec"
+         data-jitu-name="DOWNLOAD APK TUNGGAL PAITO"
+         class="tap-responsive gold-market-card apk-highlight-card jitu-pill-btn">
+        <div class="gold-card-header">DOWNLOAD APK</div>
+        <div class="gold-card-body">
+          <span class="gold-card-sub">TUNGGAL PAITO</span>
+          <span class="gold-card-main"><i class="fa-solid fa-cloud-arrow-down mr-1" aria-hidden="true"></i>APK</span>
+        </div>
+      </a>
+
+      <!-- Baris 2 -->
+      <a href="https://tunggalpaito.online/togel/cambodia" data-jitu-name="CAMBODIA" data-live-path="live/data-cambodia" class="tap-responsive gold-market-card jitu-pill-btn">
+        <div class="gold-card-header">CAMBODIA</div>
+        <div class="gold-card-body">
+          <span class="gold-card-sub jitu-live-date"></span>
+          <span class="gold-card-main jitu-live-result">----</span>
+        </div>
+      </a>
+
+      <a href="https://tunggalpaito.online/togel/china" data-jitu-name="CHINA" data-live-path="live/data-china" class="tap-responsive gold-market-card jitu-pill-btn">
+        <div class="gold-card-header">CHINA</div>
+        <div class="gold-card-body">
+          <span class="gold-card-sub jitu-live-date"></span>
+          <span class="gold-card-main jitu-live-result">----</span>
+        </div>
+      </a>
+
+      <a href="https://tunggalpaito.online/togel/japan" data-jitu-name="JAPAN" data-live-path="live/data-japan" class="tap-responsive gold-market-card jitu-pill-btn">
+        <div class="gold-card-header">JAPAN</div>
+        <div class="gold-card-body">
+          <span class="gold-card-sub jitu-live-date"></span>
+          <span class="gold-card-main jitu-live-result">----</span>
+        </div>
+      </a>
+
+      <a href="https://tunggalpaito.online/togel/taiwan" data-jitu-name="TAIWAN" data-live-path="live/data-taiwan" class="tap-responsive gold-market-card jitu-pill-btn">
+        <div class="gold-card-header">TAIWAN</div>
+        <div class="gold-card-body">
+          <span class="gold-card-sub jitu-live-date"></span>
+          <span class="gold-card-main jitu-live-result">----</span>
+        </div>
+      </a>
+
+      <!-- Baris 3 -->
+      <a href="https://tunggalpaito.online/togel/sydney-lotto" data-jitu-name="SDY LOTTO SYDNEY LOTTO" data-live-path="live/data-sdylotto" class="tap-responsive gold-market-card jitu-pill-btn">
+        <div class="gold-card-header">SDY LOTTO</div>
+        <div class="gold-card-body">
+          <span class="gold-card-sub jitu-live-date"></span>
+          <span class="gold-card-main jitu-live-result">----</span>
+        </div>
+      </a>
+
+      <a href="https://tunggalpaito.online/togel/hongkong-lotto" data-jitu-name="HKG LOTTO HONGKONG LOTTO" data-live-path="live/data-hklotto" class="tap-responsive gold-market-card jitu-pill-btn">
+        <div class="gold-card-header">HKG LOTTO</div>
+        <div class="gold-card-body">
+          <span class="gold-card-sub jitu-live-date"></span>
+          <span class="gold-card-main jitu-live-result">----</span>
+        </div>
+      </a>
+
+      <a href="https://tunggalpaito.online/togel/macau-4d" data-jitu-name="MACAU 4D" data-live-path="live/data-macau4d" class="tap-responsive gold-market-card jitu-pill-btn">
+        <div class="gold-card-header">MACAU 4D</div>
+        <div class="gold-card-body">
+          <span class="gold-card-sub jitu-live-date"></span>
+          <span class="gold-card-main jitu-live-result">----</span>
+        </div>
+      </a>
+
+      <a href="https://tunggalpaito.online/togel/macau-5d" data-jitu-name="MACAU 5D" data-live-path="live/data-macau5d" class="tap-responsive gold-market-card jitu-pill-btn">
+        <div class="gold-card-header">MACAU 5D</div>
+        <div class="gold-card-body">
+          <span class="gold-card-sub jitu-live-date"></span>
+          <span class="gold-card-main jitu-live-result is-5d">-----</span>
+        </div>
+      </a>
     </div>
   </section>
 
-  <!-- MENU ANGKA TUNGGAL (8 ATAS + 8 BAWAH = 16 BENDERA - SELALU 2 JALUR DI SEMUA PERANGKAT) -->
+  <!-- MENU ANGKA TUNGGAL (8 ATAS + 8 BAWAH = 16 BENDERA) -->
   <section id="angka-tunggal-frame" class="jitu-hub-frame p-3.5 sm:p-4 text-center space-y-2.5" aria-label="ANGKA TUNGGAL">
-
     <div id="tunggal-flags-rows" class="tunggal-rows-stack"></div>
   </section>
 
@@ -278,7 +341,6 @@
       <button type="button" data-action="reset-filter" class="text-amber-300 font-bold hover:underline cursor-pointer shrink-0">Tampilkan Semua</button>
     </div>
 
-    <!-- Container Pasaran + In-Feed Ads -->
     <div id="markets-feed-container" class="space-y-4"></div>
   </section>
 
@@ -532,6 +594,39 @@
   </section>
 </main>
 
+<!-- MODAL HITUNG MUNDUR 10 DETIK DOWNLOAD APK -->
+<div id="apk-countdown-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="apk-countdown-title" class="fixed inset-0 z-[2147483645] bg-black/90 flex items-center justify-center p-4 hidden">
+  <div class="bg-gradient-to-br from-[#1f1708] via-[#0d0a06] to-[#050508] border-2 border-amber-400 rounded-3xl w-full max-w-sm p-5 relative animate-popup text-center space-y-4">
+    <button type="button" data-action="cancel-apk-countdown" aria-label="Tutup hitung mundur" class="tap-responsive absolute top-3.5 right-3.5 bg-[#1d160b] hover:bg-rose-600 text-warm-body hover:text-white w-8 h-8 rounded-full flex items-center justify-center border border-amber-400/40 cursor-pointer">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+
+    <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center border border-amber-400/50 text-2xl">
+      <i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i>
+    </div>
+
+    <div>
+      <h3 id="apk-countdown-title" class="modal-title font-cyber font-extrabold text-amber-300 uppercase tracking-wider">
+        MENYIAPKAN APK TUNGGAL PAITO
+      </h3>
+      <p class="text-xs-custom text-warm-muted mt-1">
+        Pengalihan iklan terbuka. Unduhan akan dimulai otomatis dalam:
+      </p>
+    </div>
+
+    <div class="py-3 px-4 rounded-2xl bg-black/60 border border-amber-400/35">
+      <div id="apk-countdown-number" class="font-cyber font-black text-4xl text-emerald-400">10</div>
+      <div id="apk-countdown-status" class="text-xs-custom text-amber-200 font-semibold mt-1">
+        Detik menuju proses download...
+      </div>
+    </div>
+
+    <p class="text-xs-custom text-warm-body leading-relaxed">
+      Jika halaman iklan terbuka di tab lain, silakan kembali ke tab ini untuk mengambil file <strong class="text-amber-300">tunggalpaito.apk</strong>.
+    </p>
+  </div>
+</div>
+
 <!-- MODAL PEMBERITAHUAN PENTING -->
 <div id="important-notice-popup" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="important-notice-title" class="fixed inset-0 z-[2147483640] bg-black/85 flex items-center justify-center p-4 hidden">
   <div class="bg-gradient-to-br from-[#160a10] via-[#0b060a] to-[#050508] border border-amber-400/45 rounded-3xl w-full max-w-md p-5 relative animate-popup text-left">
@@ -670,27 +765,27 @@
       </div>
       <div>
         <h3 id="download-modal-title" class="modal-title font-cyber font-bold text-warm-bright uppercase tracking-wider">APK TUNGGAL PAITO</h3>
-     </div>
+      </div>
     </div>
     <div class="text-sm-custom text-warm-body space-y-2.5 mb-4 max-h-[62vh] overflow-y-auto pr-1 leading-relaxed">
-      <p class="font-semibold text-amber-200 bg-amber-500/15 p-3 rounded-xl border border-amber-500/35">Jika ingin memakai APK Tunggal Paito, silakan unduh melalui tombol di bawah.</p>
-      
+      <p class="font-semibold text-amber-200 bg-amber-500/15 p-3 rounded-xl border border-amber-500/35">Jika ingin memakai APK Tunggal Paito, silakan unduh melalui tombol di bawah (menunggu 10 detik setelah pengalihan iklan).</p>
     </div>
 
     <a href="https://tunggalpaito.online/tunggalpaito.apk"
-   download
-   data-action="direct-download-ad"
-   data-ad-url="https://asiafilm.org/4/b52217ccca9c3fd4b13e5d26673bceec"
-   onclick="let el=this; setTimeout(()=>{ let a=document.createElement('a'); a.href=el.dataset.adUrl; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }, 5000); return true;"
-   class="tap-responsive cyber-btn-red w-full flex items-center justify-center space-x-2 font-extrabold py-3 px-4 rounded-2xl">
-  <i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i> <span>Download APK Sekarang</span>
-</a>
+       data-action="delayed-apk-download"
+       data-apk-url="https://tunggalpaito.online/tunggalpaito.apk"
+       data-ad-url="https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec"
+       class="tap-responsive cyber-btn-red w-full flex items-center justify-center space-x-2 font-extrabold py-3 px-4 rounded-2xl">
+      <i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i> <span>Download APK Sekarang</span>
+    </a>
 
-<a href="https://tunggalpaito.online/tunggalpaito.apk"
-   download
-   class="tap-responsive w-full flex items-center justify-center space-x-2 text-xs-custom font-bold text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 py-2.5 px-4 rounded-xl mt-2">
-  <i class="fa-solid fa-server" aria-hidden="true"></i> <span>Link Alternatif (Direct Server)</span>
-</a>
+    <a href="https://tunggalpaito.online/tunggalpaito.apk"
+       data-action="delayed-apk-download"
+       data-apk-url="https://tunggalpaito.online/tunggalpaito.apk"
+       data-ad-url="https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec"
+       class="tap-responsive w-full flex items-center justify-center space-x-2 text-xs-custom font-bold text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 py-2.5 px-4 rounded-xl mt-2">
+      <i class="fa-solid fa-server" aria-hidden="true"></i> <span>Link Alternatif (10 Detik)</span>
+    </a>
   </div>
 </div>
 
@@ -714,13 +809,23 @@
   </div>
 </div>
 
-<!-- FOOTER -->
-<footer class="relative z-10 w-full container-mobile px-4 py-6 text-center text-warm-bright border-t border-rose-500/20 mt-3 bg-black/50 space-y-2">
-  <p class="text-sm-custom">
-    <a href="https://tunggalpaito.online/prediksi/" class="text-rose-300 hover:text-rose-200 underline decoration-rose-400/60 underline-offset-4 font-semibold">
-      Terima kasih sudah mengunjungi website ini
+<!-- FOOTER: BINGKAI IKLAN MENYATU DENGAN TEKS TERIMA KASIH -->
+<footer class="relative z-10 w-full container-mobile px-4 py-6 text-center text-warm-bright border-t border-rose-500/20 mt-3 bg-black/50 space-y-3">
+
+  <!-- KARTU TERPADU: BANNER 320x50 + UCAPAN TERIMA KASIH -->
+  <div id="footer-small-ad" class="footer-unified-card rounded-3xl p-3 sm:p-3.5 space-y-2.5">
+    <div class="ad-container-wrap">
+      <div id="slot-banner-320" class="ad-slot-box"></div>
+    </div>
+
+    <div class="footer-unified-divider" aria-hidden="true"></div>
+
+    <a href="https://tunggalpaito.online/prediksi/" class="tap-responsive footer-thankyou-pill">
+      <span class="footer-thankyou-text">Terima kasih telah mengunjungi website ini</span>
+      <i class="fa-solid fa-sparkles footer-thankyou-sparkle" aria-hidden="true"></i>
     </a>
-  </p>
+  </div>
+
   <p class="text-xs-custom">&copy; <span id="current-year"></span> <strong class="font-cyber text-rose-400 tracking-wider">Tunggal Paito</strong>. <span class="text-warm-muted">All rights reserved.</span></p>
 </footer>
 
@@ -728,8 +833,9 @@
 (function() {
   "use strict";
 
-  const CACHE_BUILD_VERSION = "tp_prediksi_2026_12_06_fast_v71";
+  const CACHE_BUILD_VERSION = "tp_prediksi_2026_12_11_gold4_live_v76";
   const STORAGE_CLICKED_BO_KEY = "tp_clicked_bo_links_v1";
+  const STORAGE_LIVE_RESULTS_KEY = "tp_jitu_live_results_cache_v4";
 
   const FIREBASE_FULL_CONFIG = window.TP_FIREBASE_CONFIG || {
     apiKey: "AIzaSyCUaQixhT9BARrtqM6roT73FbDihy8WLAA",
@@ -743,6 +849,20 @@
   const DEFAULT_BO_LINK = "https://indo200-live.com/register?r=2oajlu";
   const DEFAULT_WA_NUMBER = "6288970383950";
   const PROMO_LINK_IDS = ["fire-promo-link-mid", "fire-promo-link-bottom"];
+
+  const LIVE_RESULT_PATHS = [
+    "live/data-sdy",
+    "live/data-sgp",
+    "live/data-hk",
+    "live/data-cambodia",
+    "live/data-china",
+    "live/data-japan",
+    "live/data-taiwan",
+    "live/data-sdylotto",
+    "live/data-hklotto",
+    "live/data-macau4d",
+    "live/data-macau5d"
+  ];
 
   function safeStorageGet(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -766,6 +886,187 @@
     } else {
       setTimeout(runOnce, delayMs || 900);
     }
+  }
+
+  /* =====================================================================
+     PARSING TANGGAL DD-MM-YYYY KRONOLOGIS & ANGKA PALING KANAN (MACAU 4D DLL)
+     ===================================================================== */
+  function parseDateKeyInfo(rawKey) {
+    const str = String(rawKey || "").trim();
+    // Format DD-MM-YYYY / DD/MM/YYYY / DD.MM.YYYY (contoh: 11-12-2026)
+    let m = str.match(/^(\d{1,2})[-\/\.](\d{1,2})[-\/\.](20\d{2})$/);
+    if (m) {
+      const dd = parseInt(m[1], 10);
+      const mm = parseInt(m[2], 10);
+      const yyyy = parseInt(m[3], 10);
+      if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) {
+        return {
+          ts: Date.UTC(yyyy, mm - 1, dd),
+          formatted: String(dd).padStart(2, "0") + "-" + String(mm).padStart(2, "0") + "-" + yyyy
+        };
+      }
+    }
+    // Format YYYY-MM-DD (contoh: 2026-12-11)
+    m = str.match(/^(20\d{2})[-\/\.](\d{1,2})[-\/\.](\d{1,2})$/);
+    if (m) {
+      const yyyy = parseInt(m[1], 10);
+      const mm = parseInt(m[2], 10);
+      const dd = parseInt(m[3], 10);
+      if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) {
+        return {
+          ts: Date.UTC(yyyy, mm - 1, dd),
+          formatted: String(dd).padStart(2, "0") + "-" + String(mm).padStart(2, "0") + "-" + yyyy
+        };
+      }
+    }
+    return null;
+  }
+
+  function pickRightmostDigits(rawStr, is5D) {
+    const fallback = is5D ? "-----" : "----";
+    if (rawStr === null || rawStr === undefined) return fallback;
+    const str = String(rawStr).trim();
+    if (!str) return fallback;
+
+    // Pecah berdasarkan koma/spasi/pemisah lalu ambil elemen paling kanan yang berisi angka
+    const segments = str.split(/[,;|\/\s]+/).filter(Boolean);
+    for (let i = segments.length - 1; i >= 0; i--) {
+      const digitsOnly = segments[i].replace(/\D/g, "");
+      if (is5D && digitsOnly.length >= 5) return digitsOnly.slice(-5);
+      if (!is5D && digitsOnly.length >= 4) return digitsOnly.slice(-4);
+    }
+
+    const allMatches = str.match(is5D ? /\d{5}/g : /\d{4}/g);
+    if (allMatches && allMatches.length) {
+      return allMatches[allMatches.length - 1];
+    }
+    return fallback;
+  }
+
+  function extractLiveResultPayload(rawVal, is5D) {
+    const fallbackDigits = is5D ? "-----" : "----";
+    if (rawVal === null || rawVal === undefined) {
+      return { result: fallbackDigits, subText: "" };
+    }
+
+    // Struktur utama Firebase: object dengan key tanggal "DD-MM-YYYY" (contoh: {"01-12-2026": "2596,3300,1422", ...})
+    if (typeof rawVal === "object" && !Array.isArray(rawVal)) {
+      const entries = Object.entries(rawVal);
+      let latestDated = null;
+
+      for (let i = 0; i < entries.length; i++) {
+        const key = entries[i][0];
+        const val = entries[i][1];
+        if (val === null || val === undefined || String(val).trim() === "") continue;
+
+        const dateInfo = parseDateKeyInfo(key);
+        if (dateInfo) {
+          if (!latestDated || dateInfo.ts >= latestDated.ts) {
+            latestDated = {
+              ts: dateInfo.ts,
+              formatted: dateInfo.formatted,
+              val: val
+            };
+          }
+        }
+      }
+
+      if (latestDated) {
+        let rawResultText = "";
+        if (typeof latestDated.val === "string" || typeof latestDated.val === "number") {
+          rawResultText = String(latestDated.val);
+        } else if (typeof latestDated.val === "object") {
+          rawResultText = String(
+            latestDated.val.result || latestDated.val.hasil || latestDated.val.angka ||
+            latestDated.val.nomor || latestDated.val.value || Object.values(latestDated.val).pop() || ""
+          );
+        }
+        return {
+          result: pickRightmostDigits(rawResultText, is5D),
+          subText: latestDated.formatted
+        };
+      }
+
+      // Fallback jika object memakai field tanggal & result terpisah
+      const rawDate = rawVal.tanggal || rawVal.tgl || rawVal.date || rawVal.periode || "";
+      const dateParsed = parseDateKeyInfo(rawDate);
+      const rawNum = rawVal.result || rawVal.hasil || rawVal.angka || rawVal.nomor || rawVal.value || "";
+      return {
+        result: pickRightmostDigits(rawNum, is5D),
+        subText: dateParsed ? dateParsed.formatted : String(rawDate || "").trim()
+      };
+    }
+
+    if (typeof rawVal === "string" || typeof rawVal === "number") {
+      return {
+        result: pickRightmostDigits(rawVal, is5D),
+        subText: ""
+      };
+    }
+
+    return { result: fallbackDigits, subText: "" };
+  }
+
+  let liveResultsCache = (function() {
+    try {
+      const parsed = JSON.parse(safeStorageGet(STORAGE_LIVE_RESULTS_KEY) || "{}");
+      return (parsed && typeof parsed === "object") ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  })();
+
+  function renderParsedLiveToDom(livePath, parsed) {
+    const cards = document.querySelectorAll('.gold-market-card[data-live-path="' + livePath + '"]');
+    if (!cards.length) return;
+
+    cards.forEach(function(card) {
+      const resEl = card.querySelector(".jitu-live-result");
+      const subEl = card.querySelector(".jitu-live-date");
+      if (resEl && parsed.result) {
+        resEl.textContent = parsed.result;
+        resEl.classList.toggle("is-5d", parsed.result.length >= 5);
+      }
+      if (subEl && parsed.subText) {
+        subEl.textContent = parsed.subText;
+      }
+    });
+  }
+
+  function hydrateLiveCardsFromCache() {
+    Object.keys(liveResultsCache).forEach(function(path) {
+      if (liveResultsCache[path]) {
+        renderParsedLiveToDom(path, liveResultsCache[path]);
+      }
+    });
+  }
+
+  function applyLiveResultToCard(livePath, rawVal) {
+    const is5D = livePath === "live/data-macau5d";
+    const parsed = extractLiveResultPayload(rawVal, is5D);
+    renderParsedLiveToDom(livePath, parsed);
+
+    if (parsed.result && !/^-+$/.test(parsed.result)) {
+      liveResultsCache[livePath] = parsed;
+      safeStorageSet(STORAGE_LIVE_RESULTS_KEY, JSON.stringify(liveResultsCache));
+    }
+  }
+
+  /* =====================================================================
+     FILTER PENCARIAN LANGSUNG PADA GRID EMAS TOGEL JITU
+     ===================================================================== */
+  function initJituGoldSearch() {
+    const searchInput = document.getElementById("jitu-gold-search");
+    const grid = document.getElementById("jitu-gold-grid");
+    if (!searchInput || !grid) return;
+
+    searchInput.addEventListener("input", function() {
+      const q = (searchInput.value || "").trim().toUpperCase();
+      grid.querySelectorAll(".gold-market-card").forEach(function(card) {
+        const name = (card.getAttribute("data-jitu-name") || card.textContent || "").toUpperCase();
+        card.style.display = (!q || name.includes(q)) ? "" : "none";
+      });
+    });
   }
 
   /* =====================================================================
@@ -801,9 +1102,6 @@
 
   /* =====================================================================
      ANGKA TUNGGAL: 8 BENDERA ATAS + 8 BENDERA BAWAH = 16 BENDERA
-     SELALU 2 JALUR DI SEMUA PERANGKAT:
-     - Jalur Atas (8 item) -> Geser ke Kanan + Berhenti Serentak 1 Detik di Tengah
-     - Jalur Bawah (8 item, termasuk MACAU 4D & MACAU 5D) -> Geser ke Kiri + Berhenti Serentak 1 Detik di Tengah
      ===================================================================== */
   const ANGKA_TUNGGAL_TOP_8 = [
     { name: "CAMBODIA", slug: "cambodia", flag: "🇰🇭", label: "Bendera Kamboja" },
@@ -844,7 +1142,6 @@
     );
   }
 
-  /* Sinkronkan jarak loop 1 grup ke CSS variable agar berhenti serentak di titik tengah */
   function syncTunggalTracksLoop() {
     const container = document.getElementById("tunggal-flags-rows");
     if (!container) return;
@@ -894,7 +1191,9 @@
     requestAnimationFrame(syncTunggalTracksLoop);
   }
 
+  hydrateLiveCardsFromCache();
   renderAngkaTunggalRows();
+  initJituGoldSearch();
   initJituActiveOnClick();
   window.addEventListener("resize", syncTunggalTracksLoop, { passive: true });
   window.addEventListener("load", syncTunggalTracksLoop, { passive: true });
@@ -1114,7 +1413,7 @@
             '</a>' +
           '</div>' +
           '<div class="bento-card rounded-2xl p-2.5 ad-container-wrap">' +
-            '<div id="slot-banner-468" class="ad-slot-box"></div>' +
+            '<div id="slot-banner-468" class="ad-slot-box slot-banner-468-shared"></div>' +
           '</div>';
         frag.appendChild(adBlock);
       } else if (m.inFeedAdAfter === "native-ad") {
@@ -1134,7 +1433,7 @@
   renderMarketsFeed();
 
   /* =====================================================================
-     2. FIREBASE REALTIME SYNC (BO ROTATION & WHATSAPP NUMBER)
+     2. FIREBASE REALTIME SYNC (BO, WHATSAPP & LIVE RESULT PASARAN)
      ===================================================================== */
   let boLinksList = [DEFAULT_BO_LINK];
   let currentActiveBoLink = DEFAULT_BO_LINK;
@@ -1280,18 +1579,27 @@
     const dbUrl = String(FIREBASE_FULL_CONFIG.databaseURL || "").trim().replace(/\/+$/, "");
     if (!dbUrl || !isSafeHttpUrl(dbUrl)) return;
 
-    const restBoUrl = dbUrl + "/" + FIREBASE_BO_PATH + ".json";
-    const restWaUrl = dbUrl + "/" + FIREBASE_WA_PATH + ".json";
+    const restLiveRootUrl = dbUrl + "/live.json";
 
     function fetchRestSyncData() {
       if (sdkRealtimeActive || typeof fetch !== "function") return;
-      fetch(restBoUrl, { cache: "no-store" })
+      fetch(restLiveRootUrl, { cache: "no-store" })
         .then(function(res) { return res.ok ? res.json() : null; })
-        .then(function(data) { if (data !== null) updateBoLinksFromData(data); })
-        .catch(function() {});
-      fetch(restWaUrl, { cache: "no-store" })
-        .then(function(res) { return res.ok ? res.json() : null; })
-        .then(function(data) { if (data !== null) applyWaNumberToAllLinks(data); })
+        .then(function(liveObj) {
+          if (!liveObj || typeof liveObj !== "object") return;
+          if (liveObj["bo-rekomendasi"] !== undefined) {
+            updateBoLinksFromData(liveObj["bo-rekomendasi"]);
+          }
+          if (liveObj["wa"] !== undefined) {
+            applyWaNumberToAllLinks(liveObj["wa"]);
+          }
+          LIVE_RESULT_PATHS.forEach(function(path) {
+            const subKey = path.replace(/^live\//, "");
+            if (liveObj[subKey] !== undefined) {
+              applyLiveResultToCard(path, liveObj[subKey]);
+            }
+          });
+        })
         .catch(function() {});
     }
 
@@ -1304,6 +1612,11 @@
           });
           dbApp.ref(FIREBASE_WA_PATH).on("value", function(snap) {
             applyWaNumberToAllLinks(snap && typeof snap.val === "function" ? snap.val() : null);
+          });
+          LIVE_RESULT_PATHS.forEach(function(path) {
+            dbApp.ref(path).on("value", function(snap) {
+              applyLiveResultToCard(path, snap && typeof snap.val === "function" ? snap.val() : null);
+            });
           });
           return true;
         }
@@ -1320,7 +1633,6 @@
           if (attachSdkRealtime(window.firebase.database(app))) return;
         } catch (e) {}
       }
-      fetchRestSyncData();
       if (document.getElementById("tp-fb-app-sdk")) return;
       const appScript = document.createElement("script");
       appScript.id = "tp-fb-app-sdk";
@@ -1346,7 +1658,8 @@
       document.head.appendChild(appScript);
     }
 
-    scheduleNonCritical(ensureFirebaseSdkAndListen, 1000);
+    fetchRestSyncData();
+    scheduleNonCritical(ensureFirebaseSdkAndListen, 600);
 
     setInterval(function() {
       if (!document.hidden && !sdkRealtimeActive) fetchRestSyncData();
@@ -1371,39 +1684,41 @@
      3. FAST AD LOADER & RESPONSIVE SCALING
      ===================================================================== */
   function syncAdSlotsLayout() {
-    const slot468 = document.getElementById("slot-banner-468");
-    if (!slot468) return;
-    const availW = Math.max(0, slot468.clientWidth - 8);
-    slot468.querySelectorAll("iframe").forEach(function(iframe) {
-      iframe.style.maxWidth = "100%";
-      iframe.style.maxHeight = "100%";
-      iframe.style.background = "transparent";
-      iframe.style.removeProperty("transform");
-      const attrW = parseFloat(iframe.getAttribute("width") || "0");
-      if (availW > 0 && Number.isFinite(attrW) && attrW > availW) {
-        const ratio = Math.max(0.6, availW / attrW);
-        iframe.style.width = attrW + "px";
-        iframe.style.transformOrigin = "left center";
-        iframe.style.transform = "scale(" + ratio.toFixed(4) + ")";
-      }
+    document.querySelectorAll(".slot-banner-468-shared, #slot-banner-320").forEach(function(slotBox) {
+      const availW = Math.max(0, slotBox.clientWidth - 8);
+      slotBox.querySelectorAll("iframe").forEach(function(iframe) {
+        iframe.style.maxWidth = "100%";
+        iframe.style.maxHeight = "100%";
+        iframe.style.background = "transparent";
+        iframe.style.removeProperty("transform");
+        const attrW = parseFloat(iframe.getAttribute("width") || "0");
+        if (availW > 0 && Number.isFinite(attrW) && attrW > availW) {
+          const ratio = Math.max(0.6, availW / attrW);
+          iframe.style.width = attrW + "px";
+          iframe.style.transformOrigin = "center center";
+          iframe.style.transform = "scale(" + ratio.toFixed(4) + ")";
+        }
+      });
     });
   }
 
-  let banner320Error = false, banner468Error = false, nativeAdError = false;
+  let banner320Error = false, banner468TopError = false, banner468MidError = false, nativeAdError = false;
   let adQueueLock = Promise.resolve();
 
   function revealAdblockNoticeIfBlocked() {
     const noticeBanner = document.getElementById("adblock-friendly-banner");
     if (!noticeBanner) return;
     const slot320 = document.getElementById("slot-banner-320");
-    const slot468 = document.getElementById("slot-banner-468");
+    const slotTop = document.getElementById("slot-banner-468-top");
+    const slotMid = document.getElementById("slot-banner-468");
     const nativeBox = document.getElementById("container-3f09897b852339f736b82a3190a40259");
 
     const has320 = Boolean(slot320 && slot320.querySelector("iframe"));
-    const has468 = Boolean(slot468 && slot468.querySelector("iframe"));
+    const hasTop = Boolean(slotTop && slotTop.querySelector("iframe"));
+    const hasMid = Boolean(slotMid && slotMid.querySelector("iframe"));
     const hasNative = Boolean(nativeBox && (nativeBox.children.length > 0 || (nativeBox.textContent || "").trim().length > 0));
 
-    if ((banner320Error && banner468Error && nativeAdError) || (!has320 && !has468 && !hasNative)) {
+    if ((banner320Error && banner468TopError && banner468MidError && nativeAdError) || (!has320 && !hasTop && !hasMid && !hasNative)) {
       noticeBanner.classList.remove("hidden");
     }
   }
@@ -1453,28 +1768,54 @@
       document.body.appendChild(nativeScript);
     }
 
-    const slot320 = document.getElementById("slot-banner-320");
-    const slot468 = document.getElementById("slot-banner-468");
+    const SHARED_468_SRC = "https://brijmohan.org/22/9a986a45c62dcea8d8216b9210f159cb";
+    const SHARED_468_OPTS = {
+      key: "9a986a45c62dcea8d8216b9210f159cb",
+      format: "iframe",
+      height: 60,
+      width: 468,
+      params: {}
+    };
 
+    const slot468Top = document.getElementById("slot-banner-468-top");
+    if (slot468Top) {
+      injectAdScript(
+        slot468Top,
+        "ad-script-468-top",
+        SHARED_468_SRC,
+        SHARED_468_OPTS,
+        syncAdSlotsLayout,
+        function() { banner468TopError = true; }
+      );
+    }
+
+    const slot468Mid = document.getElementById("slot-banner-468");
+    if (slot468Mid) {
+      injectAdScript(
+        slot468Mid,
+        "ad-script-468",
+        SHARED_468_SRC,
+        SHARED_468_OPTS,
+        syncAdSlotsLayout,
+        function() { banner468MidError = true; }
+      );
+    }
+
+    const slot320 = document.getElementById("slot-banner-320");
     if (slot320) {
       injectAdScript(
         slot320,
         "ad-script-320",
         "https://brijmohan.org/22/119c8bb3217ed264a8fa223c3197bf69",
-        { key: "119c8bb3217ed264a8fa223c3197bf69", format: "iframe", height: 50, width: 320, params: {} },
-        null,
-        function() { banner320Error = true; }
-      );
-    }
-
-    if (slot468) {
-      injectAdScript(
-        slot468,
-        "ad-script-468",
-        "https://brijmohan.org/22/9a986a45c62dcea8d8216b9210f159cb",
-        { key: "9a986a45c62dcea8d8216b9210f159cb", format: "iframe", height: 60, width: 468, params: {} },
+        {
+          key: "119c8bb3217ed264a8fa223c3197bf69",
+          format: "iframe",
+          height: 50,
+          width: 320,
+          params: {}
+        },
         syncAdSlotsLayout,
-        function() { banner468Error = true; }
+        function() { banner320Error = true; }
       );
     }
 
@@ -1684,14 +2025,65 @@
   function triggerSafeDirectDownload(url) {
     const tempLink = document.createElement("a");
     tempLink.href = url;
-    tempLink.setAttribute("download", "");
+    tempLink.setAttribute("download", "tunggalpaito.apk");
     tempLink.rel = "noopener noreferrer";
     tempLink.style.display = "none";
     document.body.appendChild(tempLink);
     tempLink.click();
+
     setTimeout(function() {
       if (tempLink.parentNode) tempLink.parentNode.removeChild(tempLink);
-    }, 300);
+      window.location.assign(url);
+    }, 250);
+  }
+
+  /* =====================================================================
+     5. ALUR PENGALIHAN IKLAN 10 DETIK SEBELUM DOWNLOAD APK
+     ===================================================================== */
+  let apkCountdownInterval = null;
+
+  function clearApkCountdown() {
+    if (apkCountdownInterval) {
+      clearInterval(apkCountdownInterval);
+      apkCountdownInterval = null;
+    }
+  }
+
+  function startDelayedApkDownloadFlow(apkUrl, adUrl) {
+    clearApkCountdown();
+
+    if (adUrl && isSafeHttpUrl(adUrl)) {
+      window.open(adUrl, "_blank", "noopener,noreferrer");
+    }
+
+    setModalState("download-modal", false);
+
+    const numEl = document.getElementById("apk-countdown-number");
+    const statusEl = document.getElementById("apk-countdown-status");
+    let remaining = 10;
+
+    if (numEl) numEl.textContent = String(remaining);
+    if (statusEl) statusEl.textContent = "Detik menuju proses download...";
+    setModalState("apk-countdown-modal", true);
+
+    apkCountdownInterval = setInterval(function() {
+      remaining -= 1;
+      if (remaining > 0) {
+        if (numEl) numEl.textContent = String(remaining);
+      } else {
+        clearApkCountdown();
+        if (numEl) numEl.textContent = "0";
+        if (statusEl) statusEl.textContent = "Memulai unduhan APK...";
+
+        if (apkUrl && isSafeHttpUrl(apkUrl)) {
+          triggerSafeDirectDownload(apkUrl);
+        }
+
+        setTimeout(function() {
+          setModalState("apk-countdown-modal", false);
+        }, 800);
+      }
+    }, 1000);
   }
 
   document.addEventListener("click", function(e) {
@@ -1730,20 +2122,14 @@
         setModalState("webdev-popup", true);
       } else if (action === "open-download") {
         setModalState("download-modal", true);
-      } else if (action === "direct-download-ad") {
+      } else if (action === "delayed-apk-download") {
         e.preventDefault();
-        const apkUrl = actionEl.getAttribute("href");
+        const apkUrl = actionEl.getAttribute("data-apk-url") || actionEl.getAttribute("href");
         const adUrl = actionEl.getAttribute("data-ad-url");
-
-        if (adUrl && isSafeHttpUrl(adUrl)) {
-          window.open(adUrl, "_blank", "noopener,noreferrer");
-        }
-
-        setModalState("download-modal", false);
-
-        if (apkUrl && isSafeHttpUrl(apkUrl)) {
-          triggerSafeDirectDownload(apkUrl);
-        }
+        startDelayedApkDownloadFlow(apkUrl, adUrl);
+      } else if (action === "cancel-apk-countdown") {
+        clearApkCountdown();
+        setModalState("apk-countdown-modal", false);
       } else if (action === "close-modal" && target) {
         setModalState(target, false);
       } else if (action === "open-modal-from-search" && target) {
@@ -1768,6 +2154,7 @@
 
     const dialogBackdrop = e.target.closest('[role="dialog"]');
     if (dialogBackdrop && e.target === dialogBackdrop) {
+      if (dialogBackdrop.id === "apk-countdown-modal") clearApkCountdown();
       setModalState(dialogBackdrop.id, false);
     }
   });
@@ -1782,6 +2169,7 @@
 
   document.addEventListener("keydown", function(ev) {
     if (ev.key === "Escape") {
+      clearApkCountdown();
       document.querySelectorAll('[role="dialog"]:not(.hidden)').forEach(function(el) {
         setModalState(el.id, false);
       });
@@ -1835,9 +2223,9 @@
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
   const statusTextEl = document.getElementById("live-status-text");
+  const now = new Date();
+  const tgl = now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
   if (statusTextEl) {
-    const now = new Date();
-    const tgl = now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
     statusTextEl.textContent = "Update " + tgl;
   }
 
