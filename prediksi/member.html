@@ -337,7 +337,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* SLOT IKLAN 1 (468x60) DI PALING BAWAH */
+  /* BINGKAI IKLAN MENYATU DENGAN STRUKTUR HALAMAN */
   .bottom-ad-card {
     background: var(--bg-card);
     border-top: 0;
@@ -345,9 +345,25 @@
     border-right: 0;
     border-bottom: 0;
     border-radius: 0;
-    padding: 10px 12px;
+    padding: 12px;
     margin-top: 0;
     box-shadow: none;
+  }
+  .ad-frame-label {
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .ad-frame-inner {
+    width: 100%;
+    background: #0c0408;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -482,7 +498,7 @@
       <div class="qris-box">
         <div style="font-size:12px;font-weight:800;color:#fde68a;">Scan / Download QRIS Pembayaran</div>
         <img id="memberQrisImg" alt="QRIS Pembayaran">
-        <a id="memberQrisDownloadLink" class="btn-dl-qris" download>⬇️ Download QRIS</a>
+        <a id="memberQrisDownloadLink" class="btn-dl-qris" onclick="handleDownloadQris(event)" download>⬇️ Download QRIS</a>
         <div id="memberQrisHint" style="font-size:11.5px;color:#d4b5bc;margin-top:6px;">Silakan tunggu, admin akan mengecek pembayaran terlebih dahulu dan merespons secepatnya.</div>
       </div>
 
@@ -502,7 +518,10 @@
 
   <!-- SLOT IKLAN 1 DARI HALAMAN (PALING BAWAH) -->
   <div id="bottom-slot-1-ad" class="bottom-ad-card">
-    <div id="slot-banner-468-top" class="ad-slot-box"></div>
+    <div class="ad-frame-label">SPONSOR</div>
+    <div class="ad-frame-inner">
+      <div id="slot-banner-468-top" class="ad-slot-box"></div>
+    </div>
   </div>
 </div>
 
@@ -579,6 +598,15 @@ function escapeHtml(value) {
 
 function formatPlanLabel(plan) {
   return PLAN_LABEL_MAP[plan] || plan || "30 Hari";
+}
+
+function buildVipDownloadFilename(plan) {
+  const slug = formatPlanLabel(plan)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `vip-${slug || "30-hari"}.jpg`;
 }
 
 function toFriendlyIndonesianError(err, fallbackMsg) {
@@ -781,6 +809,7 @@ function updatePlanQrisPreview() {
   const hint = document.getElementById("memberQrisHint");
   const url = getQrisUrlForPlan(plan);
   const label = formatPlanLabel(plan);
+  const filename = buildVipDownloadFilename(plan);
 
   if (img) {
     img.src = url;
@@ -788,10 +817,42 @@ function updatePlanQrisPreview() {
   }
   if (dlLink) {
     dlLink.href = url;
-    dlLink.setAttribute("download", `qris-vip-${label.toLowerCase().replace(/\s+/g, "-")}.jpg`);
+    dlLink.setAttribute("download", filename);
   }
   if (hint) {
     hint.textContent = `Paket ${label} (Rp${(PLAN_PRICE_MAP[plan] || 0).toLocaleString("id-ID")})`;
+  }
+}
+
+async function handleDownloadQris(event) {
+  const plan = document.getElementById("regPlan")?.value || "30d";
+  const url = getQrisUrlForPlan(plan);
+  const filename = buildVipDownloadFilename(plan);
+
+  if (!event || !/^https?:\/\//i.test(url)) return;
+  event.preventDefault();
+
+  try {
+    const res = await fetch(url, { mode: "cors" });
+    if (!res.ok) throw new Error("fetch failed");
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const tempA = document.createElement("a");
+    tempA.href = blobUrl;
+    tempA.download = filename;
+    document.body.appendChild(tempA);
+    tempA.click();
+    tempA.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+  } catch (_) {
+    const fallbackA = document.createElement("a");
+    fallbackA.href = url;
+    fallbackA.download = filename;
+    fallbackA.target = "_blank";
+    fallbackA.rel = "noopener noreferrer";
+    document.body.appendChild(fallbackA);
+    fallbackA.click();
+    fallbackA.remove();
   }
 }
 
@@ -1145,7 +1206,7 @@ function initRealtimeResultsBoard() {
   });
 }
 
-/* ================= IKLAN SLOT 1 DARI HALAMAN  ================= */
+/* ================= IKLAN SLOT 1 DARI HALAMAN ================= */
 function syncBottomSlot1Scale() {
   const slotBox = document.getElementById("slot-banner-468-top");
   if (!slotBox) return;
