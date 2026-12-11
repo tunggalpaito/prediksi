@@ -225,7 +225,6 @@
     color: var(--gold);
     word-break: break-word;
   }
-  /* Gaya Result Togel Jitu (Non-clickable / Static) */
   .tj-board {
     display: flex;
     flex-direction: column;
@@ -391,7 +390,7 @@
     </div>
   </div>
 
-  <!-- KETERANGAN RESULT TERBARU (TAMPILAN TOGEL JITU, TANPA LINK / TIDAK BISA DIKLIK) -->
+  <!-- KETERANGAN RESULT TERBARU -->
   <div class="card">
     <div id="latestResultsBoard" class="tj-board">
       <div style="font-size:12px;color:#c9a7b0;text-align:center;padding:8px;">Memuat result pasaran...</div>
@@ -451,11 +450,182 @@ const RESULT_MARKETS = [
   { dbKey: "data-florida-midday", label: "FLORIDA MIDDAY" }
 ];
 
+const MS_PER_DAY = 86400000;
+const WIB_OFFSET_MS = 7 * 3600000;
 let qrisUrlsCache = { ...DEFAULT_QRIS_URLS };
 let activePredRef = null;
+let activeMemberRef = null;
+let expiryTimeout = null;
+let dayRolloverTimer = null;
 
 function formatPlanLabel(plan) {
   return PLAN_LABEL_MAP[plan] || plan || "30 Hari";
+}
+
+/* ================= HITUNG HARI SESUAI TANGGAL DAFTAR (WIB) ================= */
+function getWibCalendarParts(ts = Date.now()) {
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  });
+  const p = {};
+  fmt.formatToParts(new Date(ts)).forEach((part) => { p[part.type] = part.value; });
+  const year = Number(p.year);
+  const month = Number(p.month);
+  const day = Number(p.day);
+  const dayIndex = Math.floor(Date.UTC(year, month - 1, day) / MS_PER_DAY);
+  const midnightWibTs = Date.UTC(year, month - 1, day) - WIB_OFFSET_MS;
+  return { year, month, day, dayIndex, midnightWibTs };
+}
+
+function formatDayIndexToId(dayIndex) {
+  const dt = new Date(dayIndex * MS_PER_DAY);
+  const dd = String(dt.getUTCDate()).padStart(2, "0");
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const yyyy = String(dt.getUTCFullYear());
+  return `${dd}-${mm}-${yyyy}`;
+}
+
+function calculateMembershipWindow(data, nowTs = Date.now()) {
+  const plan = data?.plan || "30d";
+  const days = PLAN_DAYS_MAP[plan] || 30;
+  const createdTs = Number(data?.createdAt || nowTs);
+  const startCal = getWibCalendarParts(createdTs);
+  const todayCal = getWibCalendarParts(nowTs);
+
+  const endDayIndex = startCal.dayIndex + days;
+  const endMidnightWibTs = Date.UTC(
+    new Date(endDayIndex * MS_PER_DAY).getUTCFullYear(),
+    new Date(endDayIndex * MS_PER_DAY).getUTCMonth(),
+    new Date(endDayIndex * MS_PER_DAY).getUTCDate()
+  ) - WIB_OFFSET_MS;
+
+  const remainingDays = endDayIndex - todayCal.dayIndex;
+
+  return {
+    days,
+    startDayIndex: startCal.dayIndex,
+    endDayIndex,
+    startDateStr: formatDayIndexToId(startCal.dayIndex),
+    endDateStr: formatDayIndexToId(endDayIndex),
+    endMidnightWibTs,
+    remainingDays
+  };
+}
+
+function isMembershipExpired(data, nowTs = Date.now()) {
+  if (!data || typeof data !== "object") return true;
+  if (data.status && data.status !== "active") return true;
+  const win = calculateMembershipWindow(data, nowTs);
+  return win.remainingDays <= 0 || nowTs >= win.endMidnightWibTs;
+}
+
+function buildPoliteExpiredMessage(username, win) {
+  const nameText = username ? `Kak ${username}` : "Kak";
+  const tglDaftar = win?.startDateStr ? ` (terdaftar ${win.startDateStr})` : "";
+  const tglBerakhir = win?.endDateStr ? ` pada tanggal ${win.endDateStr}` : "";
+  return `Halo ${nameText}, terima kasih telah bergabung bersama Member VIP Tunggal Paito. Masa aktif paket Anda${tglDaftar} telah berakhir${tglBerakhir}. Silakan perpanjang paket VIP apabila ingin kembali mengakses prediksi.`;
+}
+
+function stopExpiryWatchers() {
+  if (expiryTimeout) {
+    clearTimeout(expiryTimeout);
+    expiryTimeout = null;
+  }
+  if (dayRolloverTimer) {
+    clearTimeout(dayRolloverTimer);
+    dayRolloverTimer = null;
+  }
+  if (activeMemberRef) {
+    activeMemberRef.off();
+    activeMemberRef = null;
+  }
+}
+
+function forceLogoutExpired(username, reasonMessage) {
+  stopExpiryWatchers();
+  localStorage.removeItem(MEMBER_SESSION_KEY);
+  if (activePredRef) {
+    activePredRef.off();
+    activePredRef = null;
+  }
+  fillSavedCredentialIfAvailable();
+  switchAuthTab("login");
+  document.getElementById("vipPredictionSection").style.display = "none";
+  document.getElementById("authSection").style.display = "block";
+  const statusEl = document.getElementById("loginStatusMsg");
+  if (statusEl && reasonMessage) {
+    statusEl.style.color = "#fde68a";
+    statusEl.textContent = reasonMessage;
+  }
+}
+
+function startExpiryWatchers(session) {
+  stopExpiryWatchers();
+  if (!session || !session.username) return;
+
+  const username = session.username;
+  const win = calculateMembershipWindow(session);
+
+  if (isMembershipExpired(session)) {
+    forceLogoutExpired(username, buildPoliteExpiredMessage(username, win));
+    return;
+  }
+
+  const nowTs = Date.now();
+  const todayCal = getWibCalendarParts(nowTs);
+  const nextMidnightWibTs = todayCal.midnightWibTs + MS_PER_DAY;
+  const msToMidnight = Math.max(1000, nextMidnightWibTs - nowTs);
+
+  dayRolloverTimer = setTimeout(() => {
+    const currentSession = JSON.parse(localStorage.getItem(MEMBER_SESSION_KEY) || "null");
+    if (!currentSession || currentSession.username !== username) return;
+    const latestWin = calculateMembershipWindow(currentSession);
+    if (isMembershipExpired(currentSession)) {
+      forceLogoutExpired(username, buildPoliteExpiredMessage(username, latestWin));
+    } else {
+      updateMemberExpiryBanner(currentSession);
+      startExpiryWatchers(currentSession);
+    }
+  }, msToMidnight);
+
+  const msToEnd = win.endMidnightWibTs - nowTs;
+  if (msToEnd > 0) {
+    const delay = Math.min(msToEnd, 2147483640);
+    expiryTimeout = setTimeout(() => {
+      const currentSession = JSON.parse(localStorage.getItem(MEMBER_SESSION_KEY) || "null");
+      if (!currentSession || currentSession.username !== username) return;
+      const latestWin = calculateMembershipWindow(currentSession);
+      if (isMembershipExpired(currentSession)) {
+        forceLogoutExpired(username, buildPoliteExpiredMessage(username, latestWin));
+      }
+    }, delay);
+  }
+
+  activeMemberRef = db.ref(`vip_members/${username}`);
+  activeMemberRef.on("value", (snap) => {
+    if (!snap.exists()) {
+      forceLogoutExpired(username, `Halo ${username}, akun VIP Anda sedang tidak aktif. Terima kasih telah menggunakan layanan Tunggal Paito.`);
+      return;
+    }
+    const remote = snap.val() || {};
+    const merged = {
+      ...session,
+      ...remote,
+      username: remote.username || username,
+      createdAt: Number(remote.createdAt || session.createdAt || Date.now())
+    };
+    const mergedWin = calculateMembershipWindow(merged);
+    if (isMembershipExpired(merged)) {
+      forceLogoutExpired(username, buildPoliteExpiredMessage(username, mergedWin));
+      return;
+    }
+    merged.expiredAt = mergedWin.endMidnightWibTs;
+    localStorage.setItem(MEMBER_SESSION_KEY, JSON.stringify(merged));
+    updateMemberExpiryBanner(merged);
+  });
 }
 
 function switchAuthTab(tab) {
@@ -569,7 +739,7 @@ async function handleMemberRegister() {
 
     const passwordHash = await hashPasswordSha256(password);
     const now = Date.now();
-    const expiredAt = now + (PLAN_DAYS_MAP[plan] || 30) * 86400000;
+    const win = calculateMembershipWindow({ plan, createdAt: now }, now);
 
     await db.ref(`vip_members/${username}`).set({
       username,
@@ -578,14 +748,14 @@ async function handleMemberRegister() {
       plan,
       price,
       status: "pending",
-      expiredAt,
+      expiredAt: win.endMidnightWibTs,
       createdAt: now
     });
 
     saveCredentialLocally(username, password);
 
     statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = "Sandi otomatis tersimpan! silahkan tunggu admin akan mengecek terlebih dahulu dan akan merespon secepatnya..";
+    statusEl.textContent = `Sandi otomatis tersimpan! Terdaftar ${win.startDateStr} (berakhir ${win.endDateStr}). Silahkan tunggu admin akan mengecek terlebih dahulu dan akan merespon secepatnya..`;
   } catch (err) {
     statusEl.style.color = "#fda4af";
     statusEl.textContent = "Gagal mendaftar: " + err.message;
@@ -631,7 +801,9 @@ async function handleMemberLogin(silentAutoLogin = false) {
     }
 
     const now = Date.now();
-    const expTs = Number(data.expiredAt || 0);
+    const createdAt = Number(data.createdAt || now);
+    const win = calculateMembershipWindow({ ...data, createdAt }, now);
+
     if (data.status !== "active") {
       if (!silentAutoLogin && statusEl) {
         statusEl.style.color = "#fde68a";
@@ -639,10 +811,11 @@ async function handleMemberLogin(silentAutoLogin = false) {
       }
       return;
     }
-    if (expTs > 0 && now > expTs) {
+
+    if (isMembershipExpired({ ...data, createdAt }, now)) {
       if (!silentAutoLogin && statusEl) {
-        statusEl.style.color = "#fda4af";
-        statusEl.textContent = "Masa aktif VIP sudah berakhir.";
+        statusEl.style.color = "#fde68a";
+        statusEl.textContent = buildPoliteExpiredMessage(username, win);
       }
       return;
     }
@@ -651,7 +824,9 @@ async function handleMemberLogin(silentAutoLogin = false) {
     const sessionPayload = {
       username: data.username || username,
       plan: data.plan || "30d",
-      expiredAt: expTs
+      status: "active",
+      createdAt,
+      expiredAt: win.endMidnightWibTs
     };
     localStorage.setItem(MEMBER_SESSION_KEY, JSON.stringify(sessionPayload));
     showActiveMemberUI(sessionPayload);
@@ -664,6 +839,7 @@ async function handleMemberLogin(silentAutoLogin = false) {
 }
 
 function logoutMember() {
+  stopExpiryWatchers();
   localStorage.removeItem(MEMBER_SESSION_KEY);
   if (activePredRef) {
     activePredRef.off();
@@ -674,16 +850,21 @@ function logoutMember() {
   document.getElementById("authSection").style.display = "block";
 }
 
+function updateMemberExpiryBanner(session) {
+  document.getElementById("activeMemberGreeting").textContent = `✅ Member VIP: ${session.username}`;
+  const label = formatPlanLabel(session.plan);
+  const win = calculateMembershipWindow(session);
+  const sisaHari = Math.max(0, win.remainingDays);
+  document.getElementById("activeMemberExpiry").textContent =
+    `Paket ${label} • Daftar ${win.startDateStr} • Berakhir ${win.endDateStr} (Sisa ${sisaHari} hari)`;
+}
+
 function showActiveMemberUI(session) {
   document.getElementById("authSection").style.display = "none";
   document.getElementById("vipPredictionSection").style.display = "block";
-  document.getElementById("activeMemberGreeting").textContent = `✅ Member VIP: ${session.username}`;
-  const label = formatPlanLabel(session.plan);
-  const expText = session.expiredAt
-    ? `Paket ${label} • Aktif s/d ${new Date(session.expiredAt).toLocaleDateString("id-ID")}`
-    : `Paket ${label}`;
-  document.getElementById("activeMemberExpiry").textContent = expText;
+  updateMemberExpiryBanner(session);
   loadMemberPrediction();
+  startExpiryWatchers(session);
 }
 
 function loadMemberPrediction() {
@@ -762,9 +943,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   try {
     const savedSession = JSON.parse(localStorage.getItem(MEMBER_SESSION_KEY) || "null");
-    if (savedSession && savedSession.username && (!savedSession.expiredAt || Date.now() <= Number(savedSession.expiredAt))) {
-      showActiveMemberUI(savedSession);
-      return;
+    if (savedSession && savedSession.username) {
+      const win = calculateMembershipWindow(savedSession);
+      if (!isMembershipExpired(savedSession)) {
+        showActiveMemberUI(savedSession);
+        return;
+      }
+      localStorage.removeItem(MEMBER_SESSION_KEY);
+      const statusEl = document.getElementById("loginStatusMsg");
+      if (statusEl) {
+        statusEl.style.color = "#fde68a";
+        statusEl.textContent = buildPoliteExpiredMessage(savedSession.username, win);
+      }
     }
   } catch (_) {}
 
