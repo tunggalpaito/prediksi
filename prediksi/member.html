@@ -503,7 +503,7 @@
       <!-- PANEL RESET KATA SANDI VIA NOMOR HP TERAKHIR -->
       <div id="recoveryBox" class="recovery-box" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-          <div class="recovery-title" style="margin-bottom:0;">Reset Kata Sandi via Nomor HP</div>
+          <div class="recovery-title" style="margin-bottom:0;">Reset Kata Sandi</div>
           <button type="button" class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="toggleRecoveryBox(false)">Tutup</button>
         </div>
 
@@ -989,16 +989,8 @@ async function submitNewCredentials() {
       return;
     }
 
-    const currentData = target.data || {};
-    await db.ref(`vip_members/${target.key}`).set({
-      username: currentData.username || target.username,
+    await db.ref(`vip_members/${target.key}`).update({
       passwordHash: newPasswordHash,
-      phone: currentData.phone,
-      plan: currentData.plan,
-      price: currentData.price,
-      status: currentData.status,
-      expiredAt: currentData.expiredAt,
-      createdAt: currentData.createdAt,
       resetRequest: false,
       resetStatus: "completed",
       resetCompletedAt: Date.now()
