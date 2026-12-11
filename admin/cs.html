@@ -11,6 +11,43 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<style>
+  .vip-admin-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .vip-member-row {
+    background: rgba(15, 6, 11, 0.92);
+    border: 1px solid rgba(255, 77, 121, 0.32);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .vip-member-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .vip-member-name { font-weight: 800; color: #fff; font-size: 14px; }
+  .vip-member-email { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #fda4af; word-break: break-all; }
+  .vip-member-meta { font-size: 11.5px; color: #d1d5db; }
+  .vip-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .vip-badge-pending { background: rgba(251, 191, 36, 0.2); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.5); }
+  .vip-badge-aktif { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.5); }
+  .vip-badge-ban { background: rgba(220, 38, 38, 0.26); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.55); }
+  .vip-member-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-vip-acc { background: linear-gradient(135deg, #059669, #047857); color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
+  .btn-vip-ban { background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
+  .btn-vip-del { background: rgba(255,255,255,0.08); color: #d1d5db; border: 1px solid rgba(255,255,255,0.2); padding: 7px 10px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+</style>
 </head>
 <body>
 <div id="adminLoginOverlay" class="login-overlay" style="display:flex">
@@ -110,6 +147,25 @@
     </div>
   </div>
 
+  <!-- FORM ACC MEMBER VIP OTOMATIS -->
+  <div class="section-title">👑 ACC Member VIP (Auto-Blacklist Expired)</div>
+  <div class="input-result-box">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+      <div style="flex:1;min-width:120px;">
+        <label for="vipDefaultDays">Durasi Aktif (Hari)</label>
+        <input type="number" id="vipDefaultDays" value="30" min="1" max="3650">
+      </div>
+      <div style="flex:2;min-width:170px;">
+        <label for="vipSearchFilter">Cari Nama / Email Member</label>
+        <input type="text" id="vipSearchFilter" placeholder="Ketik email atau nama..." oninput="renderVipMembersList()">
+      </div>
+    </div>
+    <div id="vipAdminStatus" class="status-firebase"></div>
+    <div id="vipMembersListBox" class="vip-admin-list">
+      <div style="font-size:12.5px;color:#d1d5db;text-align:center;padding:10px;">Memuat daftar pendaftar VIP...</div>
+    </div>
+  </div>
+
   <div class="section-title">📱 Nomor WhatsApp Aktif</div>
   <div class="input-result-box">
     <label for="inputWaNumber">Nomor WhatsApp Admin / CS (08... / 628...)</label>
@@ -155,7 +211,167 @@ const database = firebase.database();
 
 const BO_BANNER_DB_PATH = "live/bo-rekomendasi";
 const WA_NUMBER_DB_PATH = "live/wa";
+const VIP_USERS_DB_PATH = "vip_users";
 const DEFAULT_WA_NUMBER = "6288970383950";
+
+/* =====================================================================
+   MANAJEMEN MEMBER VIP (ACC & AUTO-BLACKLIST EXPIRED)
+   ===================================================================== */
+let cachedVipMembers = [];
+let vipUsersListenerAttached = false;
+
+function initVipMembersAdminListener() {
+  if (vipUsersListenerAttached || !firebase.auth().currentUser) return;
+  vipUsersListenerAttached = true;
+
+  database.ref(VIP_USERS_DB_PATH).on("value", (snap) => {
+    const list = [];
+    const sekarang = Date.now();
+
+    snap.forEach((child) => {
+      const val = child.val();
+      if (!val || typeof val !== "object") return;
+      const uid = val.uid || child.key;
+      const expTs = Number(val.expired_ts || 0);
+      const isExpired = expTs > 0 && sekarang > expTs;
+
+      // Jika aktif namun melewati batas hari, otomatis blacklist di database
+      if (val.aktif === true && isExpired) {
+        database.ref(`${VIP_USERS_DB_PATH}/${uid}`).update({
+          aktif: false,
+          blacklist: true
+        });
+      }
+
+      list.push({
+        uid,
+        nama: String(val.nama || "Member"),
+        email: String(val.email || "-"),
+        aktif: Boolean(val.aktif) && !isExpired,
+        blacklist: Boolean(val.blacklist) || (Boolean(val.aktif) && isExpired),
+        expired_ts: expTs,
+        daftar_ts: Number(val.daftar_ts || 0)
+      });
+    });
+
+    // Urutkan: Pending paling atas -> Aktif -> Blacklist
+    list.sort((a, b) => {
+      const rank = (u) => (!u.aktif && !u.blacklist ? 0 : (u.aktif ? 1 : 2));
+      if (rank(a) !== rank(b)) return rank(a) - rank(b);
+      return b.daftar_ts - a.daftar_ts;
+    });
+
+    cachedVipMembers = list;
+    renderVipMembersList();
+  }, (err) => {
+    const box = document.getElementById("vipMembersListBox");
+    if (box) box.innerHTML = `<div style="color:#fda4af;font-size:12px;">Gagal memuat data VIP: ${err.message}</div>`;
+  });
+}
+
+function renderVipMembersList() {
+  const box = document.getElementById("vipMembersListBox");
+  if (!box) return;
+
+  const query = (document.getElementById("vipSearchFilter")?.value || "").trim().toLowerCase();
+  const filtered = cachedVipMembers.filter((u) => {
+    if (!query) return true;
+    return u.nama.toLowerCase().includes(query) || u.email.toLowerCase().includes(query);
+  });
+
+  if (!filtered.length) {
+    box.innerHTML = `<div style="font-size:12.5px;color:#9ca3af;text-align:center;padding:10px;">Belum ada member VIP yang mendaftar.</div>`;
+    return;
+  }
+
+  const sekarang = Date.now();
+  box.innerHTML = filtered.map((u) => {
+    let badgeHtml = `<span class="vip-badge vip-badge-pending">⏳ Menunggu ACC</span>`;
+    let infoWaktu = "Belum diaktifkan";
+
+    if (u.blacklist) {
+      badgeHtml = `<span class="vip-badge vip-badge-ban">🚫 Blacklist (Expired)</span>`;
+      if (u.expired_ts) {
+        infoWaktu = "Habis pada: " + new Date(u.expired_ts).toLocaleString("id-ID");
+      }
+    } else if (u.aktif) {
+      const sisaHari = Math.max(1, Math.ceil((u.expired_ts - sekarang) / 86400000));
+      badgeHtml = `<span class="vip-badge vip-badge-aktif">✅ Aktif (${sisaHari} Hari)</span>`;
+      infoWaktu = "Berlaku s/d: " + new Date(u.expired_ts).toLocaleString("id-ID");
+    }
+
+    return `
+      <div class="vip-member-row">
+        <div class="vip-member-top">
+          <div>
+            <div class="vip-member-name">${u.nama}</div>
+            <div class="vip-member-email">${u.email}</div>
+          </div>
+          ${badgeHtml}
+        </div>
+        <div class="vip-member-meta">${infoWaktu}</div>
+        <div class="vip-member-actions">
+          <button type="button" class="btn-vip-acc" onclick="accVipMember('${u.uid}', '${u.email.replace(/'/g, "")}')">✅ ACC</button>
+          <button type="button" class="btn-vip-ban" onclick="blacklistVipMember('${u.uid}', '${u.email.replace(/'/g, "")}')">🚫 Blacklist</button>
+          <button type="button" class="btn-vip-del" onclick="deleteVipMember('${u.uid}', '${u.email.replace(/'/g, "")}')">🗑️ Hapus</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function accVipMember(uid, email) {
+  const statusEl = document.getElementById("vipAdminStatus");
+  if (!firebase.auth().currentUser) return;
+
+  const days = Math.max(1, parseInt(document.getElementById("vipDefaultDays")?.value || "30", 10) || 30);
+  const expiredTs = Date.now() + (days * 86400000);
+
+  statusEl.style.color = "#fda4af";
+  statusEl.textContent = `Mengaktifkan VIP untuk ${email}...`;
+
+  database.ref(`${VIP_USERS_DB_PATH}/${uid}`).update({
+    aktif: true,
+    blacklist: false,
+    expired_ts: expiredTs
+  }).then(() => {
+    statusEl.style.color = "#6ee7b7";
+    statusEl.textContent = `Berhasil ACC ${email} selama ${days} hari!`;
+  }).catch((err) => {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Gagal ACC member: " + err.message;
+  });
+}
+
+function blacklistVipMember(uid, email) {
+  const statusEl = document.getElementById("vipAdminStatus");
+  if (!firebase.auth().currentUser) return;
+
+  database.ref(`${VIP_USERS_DB_PATH}/${uid}`).update({
+    aktif: false,
+    blacklist: true
+  }).then(() => {
+    statusEl.style.color = "#fde68a";
+    statusEl.textContent = `Akun ${email} telah dimasukkan ke daftar Blacklist.`;
+  }).catch((err) => {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Gagal blacklist: " + err.message;
+  });
+}
+
+function deleteVipMember(uid, email) {
+  const statusEl = document.getElementById("vipAdminStatus");
+  if (!firebase.auth().currentUser) return;
+  if (!confirm(`Hapus data member ${email} dari daftar VIP?`)) return;
+
+  database.ref(`${VIP_USERS_DB_PATH}/${uid}`).remove().then(() => {
+    statusEl.style.color = "#6ee7b7";
+    statusEl.textContent = `Data ${email} berhasil dihapus.`;
+  }).catch((err) => {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Gagal menghapus: " + err.message;
+  });
+}
 
 const TAB_ID = "tab_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now();
 const LOCK_STORAGE_KEY = "panel_cs_active_email_locks_v1";
@@ -254,9 +470,7 @@ let firstMissedMarketTarget = null;
 let shownMissedPopupSignature = "";
 let missedPopupCheckInFlight = false;
 let latestMissedTargets = [];
-// Menyimpan ID pasaran yang sudah diklik "Update Sekarang" agar tidak muncul pop-up lagi saat sedang mengetik
 let acknowledgedMissedMarketIds = new Set();
-// Penanda bahwa admin sedang mengecek result di tab lain agar otomatis fokus ke kolom angka saat kembali
 let isCheckingResult = false;
 
 function updateSelectionModeBadge() {
@@ -429,7 +643,6 @@ function openMissedMarketPopup(missedTargets) {
   const textEl = document.getElementById("missedMarketText");
   if (!modal || !textEl || !Array.isArray(missedTargets) || !missedTargets.length) return;
 
-  // Filter pasaran yang sudah Anda klik "Update Sekarang" agar tidak mengganggu saat mengetik
   const unacknowledgedTargets = missedTargets.filter((m) => !acknowledgedMissedMarketIds.has(m.id));
   if (!unacknowledgedTargets.length) {
     closeMissedMarketModal();
@@ -472,7 +685,6 @@ function focusMissedMarketAndClose() {
   if (!firstMissedMarketTarget) return;
 
   const targetMarket = firstMissedMarketTarget;
-  // Tandai pasaran ini sudah ditangani agar pop-up tidak muncul lagi saat sedang mengetik
   acknowledgedMissedMarketIds.add(targetMarket.id);
 
   const selectEl = document.getElementById("marketSelect");
@@ -492,7 +704,6 @@ function focusMissedMarketAndClose() {
   selectEl?.scrollIntoView({ behavior: "smooth", block: "center" });
   inputNumbersEl?.focus();
 
-  // Otomatis membuka link cek result sesuai nama pasaran yang terlewat
   const cfg = getMarketConfig(targetMarket.key);
   if (cfg && cfg.checkUrl) {
     isCheckingResult = true;
@@ -532,7 +743,6 @@ function checkMissedScheduledMarkets(autoOpenNextOnSuccess = false) {
 
       if (missedTargets.length > 0) {
         if (autoOpenNextOnSuccess) {
-          // Setelah data sukses disimpan, langsung arahkan ke pasaran terlewat berikutnya & buka link cek result
           firstMissedMarketTarget = missedTargets[0];
           focusMissedMarketAndClose();
         } else {
@@ -680,329 +890,175 @@ function showLatestDataPaito(marketKey) {
       msgEl.style.color = "#d4b5bc";
       msgEl.innerHTML = `📌<b>Data Terakhir ${cfg.label}:</b> <span style="color:#fde68a;font-size:14px;font-weight:800;">${lastValue}</span>${dateInfo}${roundInfo}`;
     } else {
-      msgEl.style.color = "#9c7a82";
-      msgEl.innerText = `Belum ada data paito ${cfg.label}`;
+      msgEl.style.color = "#8c7278";
+      msgEl.innerText = `ℹ️ Belum ada data tersimpan untuk ${cfg.label}.`;
     }
   }).catch(() => {
-    msgEl.innerText = "";
+    msgEl.style.color = "#fda4af";
+    msgEl.innerText = "⚠️ Login sebagai Admin CS untuk melihat/update data.";
   });
-}
-
-function normalizeWaNumber(rawInput) {
-  if (rawInput === null || rawInput === undefined) return "";
-  let digits = String(rawInput).replace(/\D/g, "");
-  if (!digits) return "";
-  if (digits.startsWith("00")) digits = digits.slice(2);
-  if (digits.startsWith("0")) digits = "62" + digits.slice(1);
-  else if (digits.startsWith("8")) digits = "62" + digits;
-  if (!digits.startsWith("62") || digits.length < 9 || digits.length > 16) return "";
-  return digits;
-}
-
-function setWaActionButtonsDisabled(disabled) {
-  ["btnSaveWaNumber", "btnResetWaNumber"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.disabled = Boolean(disabled);
-  });
-}
-
-function saveWaNumber() {
-  const inputEl = document.getElementById("inputWaNumber");
-  const statusEl = document.getElementById("waNumberStatus");
-
-  if (!firebase.auth().currentUser) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
-    document.getElementById("adminLoginOverlay").style.display = "flex";
-    return;
-  }
-
-  const normalized = normalizeWaNumber(inputEl.value);
-  if (!normalized) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Masukkan nomor WhatsApp valid (contoh: 088970383950 atau 6288970383950).";
-    return;
-  }
-
-  setWaActionButtonsDisabled(true);
-  statusEl.style.color = "#fda4af";
-  statusEl.textContent = "Menyimpan nomor WhatsApp ke Firebase...";
-
-  database.ref(WA_NUMBER_DB_PATH).set(normalized)
-    .then(() => {
-      inputEl.value = normalized;
-      statusEl.style.color = "#6ee7b7";
-      statusEl.innerHTML = `Berhasil disimpan: <span style="color:#fde68a;">+${normalized}</span> (<span style="color:#fde68a;">wa.me/${normalized}</span>)`;
-    })
-    .catch((err) => {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal menyimpan nomor WA: " + err.message;
-    })
-    .finally(() => setWaActionButtonsDisabled(false));
-}
-
-function resetDefaultWaNumber() {
-  const inputEl = document.getElementById("inputWaNumber");
-  const statusEl = document.getElementById("waNumberStatus");
-
-  if (!firebase.auth().currentUser) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
-    document.getElementById("adminLoginOverlay").style.display = "flex";
-    return;
-  }
-
-  setWaActionButtonsDisabled(true);
-  statusEl.style.color = "#fda4af";
-  statusEl.textContent = "Mengembalikan nomor WhatsApp ke default...";
-
-  database.ref(WA_NUMBER_DB_PATH).set(DEFAULT_WA_NUMBER)
-    .then(() => {
-      if (inputEl) inputEl.value = DEFAULT_WA_NUMBER;
-      statusEl.style.color = "#6ee7b7";
-      statusEl.innerHTML = `Direset ke default: <span style="color:#fde68a;">+${DEFAULT_WA_NUMBER}</span>`;
-    })
-    .catch((err) => {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal reset nomor WA: " + err.message;
-    })
-    .finally(() => setWaActionButtonsDisabled(false));
-}
-
-function normalizeBoLinks(rawText) {
-  return (rawText || "")
-    .split(/[\s,]+/)
-    .map((item) => item.trim())
-    .filter(Boolean)
-    .map((url) => (/^https?:\/\//i.test(url) ? url : `https://${url}`));
-}
-
-function extractExistingBoLinks(val) {
-  const found = [];
-  const seen = new Set();
-
-  function addItem(raw) {
-    if (typeof raw === "string") {
-      normalizeBoLinks(raw).forEach((u) => {
-        if (!seen.has(u)) {
-          seen.add(u);
-          found.push(u);
-        }
-      });
-    } else if (raw && typeof raw === "object") {
-      const candidate = raw.url || raw.link || raw.href || "";
-      if (typeof candidate === "string") addItem(candidate);
-    }
-  }
-
-  if (Array.isArray(val)) val.forEach(addItem);
-  else if (val && typeof val === "object") {
-    if (Array.isArray(val.links)) val.links.forEach(addItem);
-    Object.keys(val).forEach((k) => { if (k !== "links") addItem(val[k]); });
-  } else if (typeof val === "string") addItem(val);
-
-  return found;
-}
-
-function setBoActionButtonsDisabled(disabled) {
-  ["btnSaveBoLink", "btnDeleteBoLink", "btnOverwriteBoLink"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.disabled = Boolean(disabled);
-  });
-}
-
-function writeBoLinksPayload(links) {
-  const unique = Array.from(new Set((links || []).map((u) => String(u || "").trim()).filter(Boolean)));
-  const ref = database.ref(BO_BANNER_DB_PATH);
-  if (!unique.length) return ref.remove().then(() => []);
-  const payload = unique.length === 1 ? unique[0] : unique;
-  return ref.set(payload).then(() => unique);
-}
-
-function saveBoBannerLink(mode) {
-  const saveMode = mode === "overwrite" ? "overwrite" : "append";
-  const inputEl = document.getElementById("inputBoBannerLink");
-  const statusEl = document.getElementById("boLinkStatus");
-
-  if (!firebase.auth().currentUser) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
-    document.getElementById("adminLoginOverlay").style.display = "flex";
-    return;
-  }
-
-  const inputLinks = normalizeBoLinks(inputEl.value);
-  if (!inputLinks.length) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Masukkan minimal 1 link (pisah spasi jika lebih dari 1).";
-    return;
-  }
-
-  setBoActionButtonsDisabled(true);
-  statusEl.style.color = "#fda4af";
-  statusEl.textContent = saveMode === "overwrite" ? "Menimpa link di Firebase..." : "Menyambungkan link ke Firebase...";
-
-  const ref = database.ref(BO_BANNER_DB_PATH);
-  const task = saveMode === "overwrite"
-    ? Promise.resolve(Array.from(new Set(inputLinks)))
-    : ref.once("value").then((snap) => Array.from(new Set(extractExistingBoLinks(snap.val()).concat(inputLinks))));
-
-  task
-    .then((merged) => writeBoLinksPayload(merged))
-    .then((savedLinks) => {
-      inputEl.value = "";
-      statusEl.style.color = "#6ee7b7";
-      statusEl.innerHTML = `${saveMode === "overwrite" ? "Berhasil ditimpa" : "Berhasil disambung"} (${savedLinks.length}): <span style="color:#fde68a;">${savedLinks.join(" • ")}</span>`;
-    })
-    .catch((err) => {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal mengirim link: " + err.message;
-    })
-    .finally(() => setBoActionButtonsDisabled(false));
-}
-
-function deleteBoBannerLinkByInput() {
-  const inputEl = document.getElementById("inputBoBannerLink");
-  const statusEl = document.getElementById("boLinkStatus");
-
-  if (!firebase.auth().currentUser) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
-    document.getElementById("adminLoginOverlay").style.display = "flex";
-    return;
-  }
-
-  const targets = normalizeBoLinks(inputEl.value);
-  if (!targets.length) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Masukkan link usang yang ingin dihapus (pisah spasi jika lebih dari 1).";
-    return;
-  }
-
-  const targetSet = new Set();
-  targets.forEach((u) => {
-    targetSet.add(u.toLowerCase());
-    targetSet.add(u.replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase());
-  });
-
-  function isTargetMatch(existingUrl) {
-    const cleanFull = existingUrl.trim().toLowerCase();
-    const cleanHostPath = existingUrl.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase();
-    return targetSet.has(cleanFull) || targetSet.has(cleanHostPath);
-  }
-
-  setBoActionButtonsDisabled(true);
-  statusEl.style.color = "#fda4af";
-  statusEl.textContent = "Menghapus link usang...";
-
-  const ref = database.ref(BO_BANNER_DB_PATH);
-  ref.once("value")
-    .then((snap) => {
-      const existing = extractExistingBoLinks(snap.val());
-      const removed = existing.filter(isTargetMatch);
-      const remaining = existing.filter((u) => !isTargetMatch(u));
-      if (!removed.length) return { notFound: true, remaining: existing, removed: [] };
-      return writeBoLinksPayload(remaining).then((savedLinks) => ({ notFound: false, remaining: savedLinks, removed }));
-    })
-    .then((res) => {
-      if (res.notFound) {
-        statusEl.style.color = "#fde68a";
-        statusEl.textContent = "Link tersebut tidak ditemukan di daftar aktif.";
-        return;
-      }
-      inputEl.value = "";
-      statusEl.style.color = "#6ee7b7";
-      const sisaText = res.remaining.length ? res.remaining.join(" • ") : "Kosong (pakai link default)";
-      statusEl.innerHTML = `Dihapus: <span style="color:#fde68a;">${res.removed.join(", ")}</span> | Aktif: <span style="color:#fde68a;">${sisaText}</span>`;
-    })
-    .catch((err) => {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal menghapus link: " + err.message;
-    })
-    .finally(() => setBoActionButtonsDisabled(false));
 }
 
 function refreshAllFormPreviews() {
-  const selectedMarket = document.getElementById("marketSelect")?.value;
-  if (selectedMarket) {
-    renderPrediksiButtons(selectedMarket);
-    renderCekResultButtons(selectedMarket);
-    showLatestDataPaito(selectedMarket);
+  const selectEl = document.getElementById("marketSelect");
+  const currentVal = selectEl ? selectEl.value : JADWAL_PASARAN[0].key;
+  renderPrediksiButtons(currentVal);
+  renderCekResultButtons(currentVal);
+  if (firebase.auth().currentUser) {
+    showLatestDataPaito(currentVal);
+    loadCurrentBoBannerLink();
+    loadCurrentWaNumber();
+    initVipMembersAdminListener();
   }
 }
 
-function loginAdmin() {
-  const email = document.getElementById("adminEmail").value.trim();
-  const password = document.getElementById("adminPassword").value.trim();
-  const errorEl = document.getElementById("loginErrorMsg");
-  const submitBtn = document.getElementById("btnLoginSubmit");
+document.addEventListener("DOMContentLoaded", () => {
+  autoSetDates();
+  applyInitialMarketByTime();
 
-  if (!email || !password) {
-    errorEl.style.color = "#fda4af";
-    errorEl.innerText = "⚠️ Email dan Password wajib di isi!";
+  const selectEl = document.getElementById("marketSelect");
+  if (selectEl) {
+    selectEl.addEventListener("change", () => {
+      isManualMarketSelection = true;
+      updateSelectionModeBadge();
+      refreshAllFormPreviews();
+    });
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      focusToInputNumbers();
+    }
+  });
+
+  window.addEventListener("focus", () => {
+    focusToInputNumbers();
+  });
+});
+
+setInterval(() => {
+  if (!isManualMarketSelection) {
+    const scheduled = getScheduledMarketByTime();
+    const selectEl = document.getElementById("marketSelect");
+    if (selectEl && selectEl.value !== scheduled.key) {
+      selectEl.value = scheduled.key;
+      refreshAllFormPreviews();
+    }
+  }
+}, 30000);
+
+firebase.auth().onAuthStateChanged((user) => {
+  const overlay = document.getElementById("adminLoginOverlay");
+  const indicator = document.getElementById("authStatusIndicator");
+  const btnLogout = document.getElementById("btnLogout");
+  const errorBox = document.getElementById("loginErrorMsg");
+
+  if (user) {
+    const email = (user.email || "").toLowerCase();
+    const allowedAdmins = [
+      "tunggalpaito@gmail.com",
+      "admintunggalpaito@gmail.com",
+      "motovlograhmat06@gmail.com"
+    ];
+
+    if (allowedAdmins.includes(email)) {
+      if (!bypassLockOnce && isEmailUsedInAnotherTab(email)) {
+        firebase.auth().signOut();
+        overlay.style.display = "flex";
+        btnLogout.style.display = "none";
+        indicator.className = "auth-status-badge status-logged-out";
+        indicator.textContent = "⛔ Akun Dipakai di Tab Lain";
+        if (errorBox) {
+          errorBox.style.display = "block";
+          errorBox.textContent = "Email staff ini sedang dipakai di tab lain. Gunakan email staff yang lain.";
+        }
+        return;
+      }
+
+      bypassLockOnce = false;
+      claimEmailLock(email);
+      overlay.style.display = "none";
+      btnLogout.style.display = "inline-block";
+      indicator.className = "auth-status-badge status-logged-in";
+      indicator.textContent = "✅ Aktif: " + user.email;
+      refreshAllFormPreviews();
+      checkMissedScheduledMarkets();
+    } else {
+      firebase.auth().signOut();
+      overlay.style.display = "flex";
+      btnLogout.style.display = "none";
+      indicator.className = "auth-status-badge status-logged-out";
+      indicator.textContent = "⛔ Akses Ditolak";
+      if (errorBox) {
+        errorBox.style.display = "block";
+        errorBox.textContent = "Akun bukan Staff Admin.";
+      }
+    }
+  } else {
+    releaseEmailLock(currentLockedEmail);
+    vipUsersListenerAttached = false;
+    overlay.style.display = "flex";
+    btnLogout.style.display = "none";
+    indicator.className = "auth-status-badge status-logged-out";
+    indicator.textContent = "🔒 Wajib Login Staff";
+    closeMissedMarketModal();
+  }
+});
+
+function loginAdmin() {
+  const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+  const pass = document.getElementById("adminPassword").value;
+  const errorBox = document.getElementById("loginErrorMsg");
+  const btn = document.getElementById("btnLoginSubmit");
+
+  if (!email || !pass) {
+    errorBox.style.display = "block";
+    errorBox.textContent = "Email dan kata sandi wajib diisi.";
     return;
   }
 
   if (isEmailUsedInAnotherTab(email)) {
-    errorEl.style.color = "#fda4af";
-    errorEl.innerText = "❌ Email ini sedang dipakai di tab lain!";
+    errorBox.style.display = "block";
+    errorBox.textContent = "⛔ Email ini sedang aktif di tab lain! Pilih email staff lainnya.";
     return;
   }
 
-  submitBtn.disabled = true;
-  errorEl.style.color = "#fda4af";
-  errorEl.innerText = "⏳ Memverifikasi...";
+  errorBox.style.display = "none";
+  btn.disabled = true;
+  btn.textContent = "MEMVERIFIKASI...";
 
-  firebase.auth().signInWithEmailAndPassword(email, password).then((cred) => {
-    const signedEmail = cred?.user?.email || email;
-    if (!claimEmailLock(signedEmail)) {
-      bypassLockOnce = true;
-      return firebase.auth().signOut().then(() => {
-        document.getElementById("adminLoginOverlay").style.display = "flex";
-        errorEl.style.color = "#fda4af";
-        errorEl.innerText = "❌ Email ini sedang dipakai di tab lain!";
-      });
-    }
-    document.getElementById("adminLoginOverlay").style.display = "none";
-    errorEl.innerText = "";
-    shownMissedPopupSignature = "";
-    checkMissedScheduledMarkets();
-  }).catch((err) => {
-    errorEl.style.color = "#fda4af";
-    if (
-      err.code === "auth/wrong-password" ||
-      err.code === "auth/invalid-credential" ||
-      err.code === "auth/invalid-email"
-    ) {
-      errorEl.innerText = "❌ Kata sandi atau email salah!";
-    } else if (err.code === "auth/user-not-found") {
-      errorEl.innerText = "❌ Akun staff tidak ditemukan!";
-    } else {
-      errorEl.innerText = "❌ Gagal: " + err.message;
-    }
-  }).finally(() => {
-    submitBtn.disabled = false;
-  });
+  bypassLockOnce = true;
+
+  firebase.auth().signInWithEmailAndPassword(email, pass)
+    .then(() => {
+      document.getElementById("adminPassword").value = "";
+    })
+    .catch((err) => {
+      bypassLockOnce = false;
+      errorBox.style.display = "block";
+      errorBox.textContent = "Login gagal: " + err.message;
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.textContent = "MASUK PANEL CS";
+    });
 }
 
 function logoutAdmin() {
-  const emailToRelease = currentLockedEmail || firebase.auth().currentUser?.email || "";
-  releaseEmailLock(emailToRelease);
+  releaseEmailLock(currentLockedEmail);
   firebase.auth().signOut().then(() => {
-    closeMissedMarketModal();
-    alert("Berhasil Logout dari Panel CS.");
-  }).catch((err) => {
-    alert("Gagal logout: " + err.message);
+    document.getElementById("adminLoginOverlay").style.display = "flex";
   });
 }
 
 function saveDataPaito() {
+  const user = firebase.auth().currentUser;
   const msgEl = document.getElementById("message");
-  const btnUpdate = document.getElementById("btnUpdatePaito");
+  const btn = document.getElementById("btnUpdatePaito");
 
-  if (!firebase.auth().currentUser) {
+  if (!user) {
     msgEl.style.color = "#fda4af";
-    msgEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    msgEl.innerText = "⚠️ Anda harus login terlebih dahulu!";
     document.getElementById("adminLoginOverlay").style.display = "flex";
     return;
   }
@@ -1010,173 +1066,395 @@ function saveDataPaito() {
   const marketKey = document.getElementById("marketSelect").value;
   const cfg = getMarketConfig(marketKey);
   const dbPath = cfg.dbKey;
-  const rawDate = document.getElementById("inputDate").value || getTodayString();
-  const rawNumbers = document.getElementById("inputNumbers").value.trim();
 
-  if (!rawNumbers) {
+  const dateVal = document.getElementById("inputDate").value;
+  const rawInput = document.getElementById("inputNumbers").value.trim();
+
+  if (!dateVal) {
     msgEl.style.color = "#fda4af";
-    msgEl.textContent = "Angka tidak boleh kosong!";
+    msgEl.innerText = "⚠️ Harap pilih tanggal!";
     return;
   }
 
-  const dateParts = rawDate.split("-");
-  const formattedDate = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
-  const ref = database.ref("live/" + dbPath);
+  const parts = dateVal.split("-");
+  const formattedDate = `${parts[2]}-${parts[1]}-${parts[0]}`;
+  const isMacau5D = dbPath === "data-macau5d";
+  const maxDigits = isMacau5D ? 5 : 4;
 
-  btnUpdate.disabled = true;
-  msgEl.style.color = "#fda4af";
-  msgEl.textContent = `Menyimpan data ${cfg.label}...`;
+  const newItems = rawInput
+    .split(",")
+    .map((item) => item.trim().replace(/[^0-9]/g, ""))
+    .filter((item) => item !== "");
 
-  let currentRound = 1;
-
-  ref.once("value").then((snapshot) => {
-    const existingObj = snapshot.val();
-    let finalNumbers = rawNumbers;
-    if (existingObj && typeof existingObj === "object" && existingObj[formattedDate]) {
-      const prevData = existingObj[formattedDate];
-      const prevStr = Array.isArray(prevData)
-        ? prevData.join(",")
-        : (typeof prevData === "string" ? prevData.trim() : "");
-      if (prevStr !== "") finalNumbers = prevStr + "," + rawNumbers;
-    }
-    const items = parsePaitoItems(finalNumbers);
-    currentRound = items.length > 0 ? items.length : 1;
-    return ref.update({ [formattedDate]: finalNumbers });
-  }).then(() => {
-    const hasRoundSystem = dbPath === "data-macau4d" || dbPath === "data-macau5d";
-    const roundSuffix = hasRoundSystem ? ` (putaran ke-${currentRound})` : "";
-    msgEl.style.color = "#6ee7b7";
-    msgEl.textContent = `Berhasil menyimpan data ${cfg.label} tgl ${formattedDate}${roundSuffix}!`;
-    document.getElementById("inputNumbers").value = "";
-    shownMissedPopupSignature = "";
-    // Otomatis lanjut ke pasaran terlewat berikutnya dan buka link cek result-nya
-    checkMissedScheduledMarkets(true);
-    setTimeout(() => showLatestDataPaito(document.getElementById("marketSelect").value), 2500);
-  }).catch((err) => {
+  if (newItems.length === 0) {
     msgEl.style.color = "#fda4af";
-    msgEl.textContent = "Gagal menyimpan: " + err.message;
-  }).finally(() => {
-    btnUpdate.disabled = false;
+    msgEl.innerText = "⚠️ Harap masukkan minimal satu angka!";
+    return;
+  }
+
+  const invalidItems = newItems.filter((item) => item.length !== maxDigits);
+  if (invalidItems.length > 0) {
+    msgEl.style.color = "#fda4af";
+    msgEl.innerText = isMacau5D
+      ? `⚠️ Khusus MACAU 5D wajib 5 digit! (${invalidItems.join(", ")})`
+      : `⚠️ Pasaran ${cfg.label} wajib 4 digit! (${invalidItems.join(", ")})`;
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "MENYIMPAN...";
+  msgEl.style.color = "#fda4af";
+  msgEl.innerText = "⏳ Menyimpan ke server...";
+
+  const dbRef = database.ref(`live/${dbPath}/${formattedDate}`);
+  const isAppendMarket = dbPath === "data-macau4d" || dbPath === "data-macau5d";
+
+  const saveOperation = isAppendMarket
+    ? dbRef.once("value").then((snapshot) => {
+        let existingItems = [];
+        if (snapshot.exists()) {
+          const val = snapshot.val();
+          const strVal = Array.isArray(val) ? val.join(",") : String(val);
+          existingItems = strVal
+            .split(",")
+            .map((item) => item.trim())
+            .filter((item) => item !== "");
+        }
+        const combinedItems = existingItems.concat(newItems);
+        return dbRef.set(combinedItems.join(",")).then(() => combinedItems);
+      })
+    : dbRef.set(newItems.join(",")).then(() => newItems);
+
+  saveOperation
+    .then((savedItems) => {
+      msgEl.style.color = "#6ee7b7";
+      const totalSaved = savedItems.length;
+      const lastNum = savedItems[totalSaved - 1];
+      msgEl.innerHTML = isAppendMarket
+        ? `✅ Tersimpan ${cfg.label} (${formattedDate}): <b>${lastNum}</b> • putaran ke-<b>${totalSaved}</b>`
+        : `✅ Tersimpan ${cfg.label} (${formattedDate}): <b>${savedItems.join(",")}</b>`;
+
+      document.getElementById("inputNumbers").value = "";
+      checkMissedScheduledMarkets(true);
+    })
+    .catch((err) => {
+      msgEl.style.color = "#fda4af";
+      msgEl.innerText = "❌ Gagal: " + err.message;
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.innerText = "Update";
+    });
+}
+
+function normalizeWaDigits(rawInput) {
+  let digits = String(rawInput || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+  else if (digits.startsWith("8")) digits = "62" + digits;
+
+  if (!digits.startsWith("62") || digits.length < 9 || digits.length > 16) return "";
+  return digits;
+}
+
+function loadCurrentWaNumber() {
+  const statusEl = document.getElementById("waNumberStatus");
+  const inputEl = document.getElementById("inputWaNumber");
+  if (!statusEl) return;
+
+  statusEl.style.color = "#fda4af";
+  statusEl.textContent = "⏳ Memuat nomor WhatsApp aktif...";
+
+  database.ref(WA_NUMBER_DB_PATH).once("value").then((snapshot) => {
+    const rawVal = snapshot.exists() ? snapshot.val() : DEFAULT_WA_NUMBER;
+    const normalized = normalizeWaDigits(rawVal) || DEFAULT_WA_NUMBER;
+
+    if (inputEl && !inputEl.value.trim()) {
+      inputEl.value = normalized;
+    }
+
+    statusEl.style.color = "#6ee7b7";
+    statusEl.innerHTML = `✅ WA Aktif: <a href="https://wa.me/${normalized}" target="_blank" rel="noopener noreferrer" style="color:#fde68a;font-weight:800;text-decoration:underline">+${normalized}</a>`;
+  }).catch((err) => {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "⚠️ Gagal memuat WA: " + err.message;
   });
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  autoSetDates();
-  applyInitialMarketByTime();
-  refreshAllFormPreviews();
+function saveWaNumber() {
+  const user = firebase.auth().currentUser;
+  const statusEl = document.getElementById("waNumberStatus");
+  const inputEl = document.getElementById("inputWaNumber");
+  const btn = document.getElementById("btnSaveWaNumber");
 
-  let lastTrackedKey = document.getElementById("marketSelect")?.value || "";
+  if (!user) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "⚠️ Anda harus login terlebih dahulu!";
+    document.getElementById("adminLoginOverlay").style.display = "flex";
+    return;
+  }
 
-  setInterval(() => {
-    checkMissedScheduledMarkets();
-    if (isManualMarketSelection) return;
-    const activeMarket = getScheduledMarketByTime();
-    if (activeMarket.key !== lastTrackedKey) {
-      lastTrackedKey = activeMarket.key;
-      const selectEl = document.getElementById("marketSelect");
-      if (selectEl) {
-        selectEl.value = activeMarket.key;
-        refreshAllFormPreviews();
-      }
-    }
-  }, 15000);
+  const rawValue = inputEl ? inputEl.value.trim() : "";
+  const normalized = normalizeWaDigits(rawValue);
 
-  document.getElementById("marketSelect")?.addEventListener("change", (e) => {
-    isManualMarketSelection = true;
-    lastTrackedKey = e.target.value;
-    updateSelectionModeBadge();
-    refreshAllFormPreviews();
-  });
+  if (!normalized) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "⚠️ Format nomor WA tidak valid! Gunakan 08... atau 628... (9-16 digit).";
+    return;
+  }
 
-  // === AUTO-FOKUS KE KOLOM ANGKA SAAT KEMBALI DARI CEK RESULT ===
-  document.getElementById("cekResultButtonsBox")?.addEventListener("click", (e) => {
-    if (e.target.closest("a.btn-cek-result")) {
-      isCheckingResult = true;
-    }
-  });
+  btn.disabled = true;
+  btn.textContent = "MENYIMPAN...";
+  statusEl.style.color = "#fda4af";
+  statusEl.textContent = "⏳ Memperbarui nomor WA di seluruh halaman...";
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-      focusToInputNumbers();
-    }
-  });
-  window.addEventListener("focus", focusToInputNumbers);
-
-  // Tekan Enter di kolom angka langsung klik tombol Update (Shift+Enter untuk baris baru)
-  document.getElementById("inputNumbers")?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      saveDataPaito();
-    }
-  });
-
-  ["adminEmail", "adminPassword"].forEach((id) => {
-    document.getElementById(id)?.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        loginAdmin();
-      }
+  database.ref(WA_NUMBER_DB_PATH).set(normalized)
+    .then(() => {
+      if (inputEl) inputEl.value = normalized;
+      statusEl.style.color = "#6ee7b7";
+      statusEl.innerHTML = `✅ Nomor WA berhasil diperbarui ke <a href="https://wa.me/${normalized}" target="_blank" rel="noopener noreferrer" style="color:#fde68a;font-weight:800;text-decoration:underline">+${normalized}</a>!`;
+    })
+    .catch((err) => {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "❌ Gagal menyimpan nomor WA: " + err.message;
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.textContent = "📲 Simpan Nomor";
     });
+}
+
+function resetDefaultWaNumber() {
+  const inputEl = document.getElementById("inputWaNumber");
+  if (inputEl) inputEl.value = DEFAULT_WA_NUMBER;
+  saveWaNumber();
+}
+
+function parseLinkList(rawText) {
+  return String(rawText || "")
+    .split(/[\s,]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function isValidHttpUrl(str) {
+  try {
+    const parsed = new URL(str);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch (e) {
+    return false;
+  }
+}
+
+function normalizeUrlForCompare(str) {
+  return String(str || "").trim().replace(/\/+$/, "").toLowerCase();
+}
+
+function getValidatedLinksFromInput(statusEl) {
+  const inputEl = document.getElementById("inputBoBannerLink");
+  const rawValue = inputEl ? inputEl.value.trim() : "";
+
+  if (!rawValue) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "⚠️ Harap masukkan minimal 1 link tujuan terlebih dahulu!";
+    return null;
+  }
+
+  const parsedLinks = parseLinkList(rawValue);
+  if (parsedLinks.length === 0) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "⚠️ Tidak ada link valid yang ditemukan!";
+    return null;
+  }
+
+  const invalidLinks = parsedLinks.filter((link) => !isValidHttpUrl(link));
+  if (invalidLinks.length > 0) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = `⚠️ Format URL salah (${invalidLinks.join(", ")}). Wajib diawali https:// atau http://`;
+    return null;
+  }
+
+  const uniqueInputLinks = [];
+  const seen = new Set();
+  parsedLinks.forEach((link) => {
+    const norm = normalizeUrlForCompare(link);
+    if (!seen.has(norm)) {
+      seen.add(norm);
+      uniqueInputLinks.push(link);
+    }
   });
 
-  firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(() => {
-    firebase.auth().onAuthStateChanged((user) => {
-      const overlay = document.getElementById("adminLoginOverlay");
-      const statusBadge = document.getElementById("authStatusIndicator");
-      const logoutBtn = document.getElementById("btnLogout");
-      const errorEl = document.getElementById("loginErrorMsg");
+  return uniqueInputLinks;
+}
 
-      if (user) {
-        if (bypassLockOnce) {
-          bypassLockOnce = false;
-          return;
-        }
-        if (!claimEmailLock(user.email)) {
-          bypassLockOnce = true;
-          firebase.auth().signOut();
-          if (overlay) overlay.style.display = "flex";
-          if (errorEl) {
-            errorEl.style.color = "#fda4af";
-            errorEl.innerText = "❌ Email ini sedang dipakai di tab lain!";
+function renderBoLinksStatus(statusEl, links, prefixLabel) {
+  if (!links || links.length === 0) {
+    statusEl.style.color = "#8c7278";
+    statusEl.textContent = "ℹ️ Belum ada link banner tersimpan di Firebase.";
+    return;
+  }
+
+  const linksHtml = links
+    .map((url, idx) => `<span style="color:#fde68a;font-weight:700">[${idx + 1}]</span> <a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#ffffff;text-decoration:underline;word-break:break-all">${url}</a>`)
+    .join(" &nbsp;|&nbsp; ");
+
+  statusEl.style.color = "#6ee7b7";
+  statusEl.innerHTML = `${prefixLabel} (<b>${links.length} link</b>): ${linksHtml}`;
+}
+
+function loadCurrentBoBannerLink() {
+  const statusEl = document.getElementById("boLinkStatus");
+  if (!statusEl) return;
+
+  statusEl.style.color = "#fda4af";
+  statusEl.textContent = "⏳ Memuat link banner aktif...";
+
+  database.ref(BO_BANNER_DB_PATH).once("value").then((snapshot) => {
+    if (snapshot.exists() && snapshot.val()) {
+      const links = parseLinkList(snapshot.val());
+      renderBoLinksStatus(statusEl, links, "🔗 Link Aktif");
+    } else {
+      renderBoLinksStatus(statusEl, [], "");
+    }
+  }).catch((err) => {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "⚠️ Gagal memuat link banner: " + err.message;
+  });
+}
+
+function saveBoBannerLink(mode = "append") {
+  const user = firebase.auth().currentUser;
+  const statusEl = document.getElementById("boLinkStatus");
+  const inputEl = document.getElementById("inputBoBannerLink");
+  const btnAppend = document.getElementById("btnSaveBoLink");
+  const btnOverwrite = document.getElementById("btnOverwriteBoLink");
+  const btnDelete = document.getElementById("btnDeleteBoLink");
+
+  if (!user) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "⚠️ Anda harus login terlebih dahulu!";
+    document.getElementById("adminLoginOverlay").style.display = "flex";
+    return;
+  }
+
+  const inputLinks = getValidatedLinksFromInput(statusEl);
+  if (!inputLinks) return;
+
+  btnAppend.disabled = true;
+  btnOverwrite.disabled = true;
+  if (btnDelete) btnDelete.disabled = true;
+  statusEl.style.color = "#fda4af";
+  statusEl.textContent = mode === "append" ? "⏳ Menyambung link baru..." : "⏳ Menimpa daftar link...";
+
+  const dbRef = database.ref(BO_BANNER_DB_PATH);
+
+  const processPromise = mode === "overwrite"
+    ? dbRef.set(inputLinks.join(" ")).then(() => inputLinks)
+    : dbRef.once("value").then((snapshot) => {
+        const existingLinks = snapshot.exists() ? parseLinkList(snapshot.val()) : [];
+        const mergedLinks = [...existingLinks];
+        const existingNormalized = new Set(existingLinks.map(normalizeUrlForCompare));
+
+        inputLinks.forEach((link) => {
+          const norm = normalizeUrlForCompare(link);
+          if (!existingNormalized.has(norm)) {
+            existingNormalized.add(norm);
+            mergedLinks.push(link);
           }
-          return;
-        }
+        });
 
-        if (overlay) overlay.style.display = "none";
-        if (statusBadge) {
-          statusBadge.className = "auth-status-badge status-logged-in";
-          statusBadge.innerHTML = `🟢 Status : <b>LOGIN</b> (${user.email})`;
-        }
-        if (logoutBtn) logoutBtn.style.display = "inline-block";
-        shownMissedPopupSignature = "";
-        checkMissedScheduledMarkets();
-      } else {
-        releaseEmailLock(currentLockedEmail);
-        if (overlay) overlay.style.display = "flex";
-        if (statusBadge) {
-          statusBadge.className = "auth-status-badge status-logged-out";
-          statusBadge.innerHTML = "🔴 Status : <b>LOGOUT</b>";
-        }
-        if (logoutBtn) logoutBtn.style.display = "none";
-        closeMissedMarketModal();
-      }
+        return dbRef.set(mergedLinks.join(" ")).then(() => mergedLinks);
+      });
+
+  processPromise
+    .then((finalLinks) => {
+      if (inputEl) inputEl.value = "";
+      renderBoLinksStatus(
+        statusEl,
+        finalLinks,
+        mode === "append" ? "✅ Berhasil Disambung" : "✅ Berhasil Ditimpa"
+      );
+    })
+    .catch((err) => {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "❌ Gagal menyimpan link: " + err.message;
+    })
+    .finally(() => {
+      btnAppend.disabled = false;
+      btnOverwrite.disabled = false;
+      if (btnDelete) btnDelete.disabled = false;
     });
-  });
-});
+}
+
+function deleteBoBannerLinkByInput() {
+  const user = firebase.auth().currentUser;
+  const statusEl = document.getElementById("boLinkStatus");
+  const inputEl = document.getElementById("inputBoBannerLink");
+  const btnAppend = document.getElementById("btnSaveBoLink");
+  const btnOverwrite = document.getElementById("btnOverwriteBoLink");
+  const btnDelete = document.getElementById("btnDeleteBoLink");
+
+  if (!user) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "⚠️ Anda harus login terlebih dahulu!";
+    document.getElementById("adminLoginOverlay").style.display = "flex";
+    return;
+  }
+
+  const linksToDelete = getValidatedLinksFromInput(statusEl);
+  if (!linksToDelete) return;
+
+  btnAppend.disabled = true;
+  btnOverwrite.disabled = true;
+  btnDelete.disabled = true;
+  statusEl.style.color = "#fda4af";
+  statusEl.textContent = "⏳ Menghapus link yang dipilih...";
+
+  const dbRef = database.ref(BO_BANNER_DB_PATH);
+  const deleteSet = new Set(linksToDelete.map(normalizeUrlForCompare));
+
+  dbRef.once("value")
+    .then((snapshot) => {
+      if (!snapshot.exists() || !snapshot.val()) {
+        throw new Error("Daftar link banner di database masih kosong.");
+      }
+
+      const existingLinks = parseLinkList(snapshot.val());
+      const remainingLinks = existingLinks.filter(
+        (link) => !deleteSet.has(normalizeUrlForCompare(link))
+      );
+
+      if (remainingLinks.length === existingLinks.length) {
+        throw new Error("Link yang dimasukkan tidak ditemukan dalam daftar aktif.");
+      }
+
+      return dbRef.set(remainingLinks.join(" ")).then(() => remainingLinks);
+    })
+    .then((remainingLinks) => {
+      if (inputEl) inputEl.value = "";
+      renderBoLinksStatus(statusEl, remainingLinks, "🗑️ Berhasil Dihapus • Sisa");
+    })
+    .catch((err) => {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "⚠️ " + err.message;
+    })
+    .finally(() => {
+      btnAppend.disabled = false;
+      btnOverwrite.disabled = false;
+      btnDelete.disabled = false;
+    });
+}
 </script>
-<script>
-var _Hasync = _Hasync || [];
-_Hasync.push(["Histats.start", "1,5037448,4,600,110,30,00001001"]);
-_Hasync.push(["Histats.fasi", "1"]);
-_Hasync.push(["Histats.track_hits", ""]);
+<script>var _Hasync= _Hasync|| [];
+_Hasync.push(['Histats.start', '1,5006897,4,605,110,55,00011111']);
+_Hasync.push(['Histats.fasi', '1']);
+_Hasync.push(['Histats.track_hits', '']);
 (function() {
-  var s = document.createElement("script");
-  s.type = "text/javascript";
-  s.async = true;
-  s.src = "//s10.histats.com/js15_as.js";
-  (document.getElementsByTagName("head")[0] || document.getElementsByTagName("body")[0]).appendChild(s);
-})();
-</script>
-<noscript><a href="/" target="_blank"><img src="//sstatic1.histats.com/0.gif?5037448&101" alt="" border="0"></a></noscript>
+var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
+hs.src = ('//s10.histats.com/js15_as.js');
+(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+})();</script>
+<noscript><a href="/" target="_blank"><img src="//sstatic1.histats.com/0.gif?5006897&101" alt="web counter" border="0"></a></noscript>
 </body>
 </html>
