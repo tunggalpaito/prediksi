@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Member VIP Tunggal Paito</title>
+<title>Member VIP - Tunggal Paito</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -52,10 +52,6 @@
     font-weight: 800;
     letter-spacing: 0.4px;
     color: #fff;
-  }
-  .brand-sub {
-    font-size: 11.5px;
-    color: var(--text-muted);
   }
   .btn-nav {
     text-decoration: none;
@@ -382,7 +378,7 @@
         <div style="font-size:12px;font-weight:800;color:#fde68a;">Scan / Download QRIS Pembayaran</div>
         <img id="memberQrisImg" alt="QRIS Pembayaran">
         <a id="memberQrisDownloadLink" class="btn-dl-qris" download>⬇️ Download QRIS</a>
-        <div id="memberQrisHint" style="font-size:11.5px;color:#d4b5bc;margin-top:6px;">silahkan tunggu admin akan mengecek terlebih dahulu dan akan merespon secepatnya..</div>
+        <div id="memberQrisHint" style="font-size:11.5px;color:#d4b5bc;margin-top:6px;">Silakan tunggu, admin akan mengecek pembayaran terlebih dahulu dan merespons secepatnya.</div>
       </div>
 
       <button type="button" class="btn-primary" style="margin-top:10px;" onclick="handleMemberRegister()">KIRIM PENDAFTARAN VIP</button>
@@ -460,6 +456,18 @@ let dayRolloverTimer = null;
 
 function formatPlanLabel(plan) {
   return PLAN_LABEL_MAP[plan] || plan || "30 Hari";
+}
+
+function toFriendlyIndonesianError(err, fallbackMsg) {
+  const code = String(err?.code || "").toLowerCase();
+  const raw = String(err?.message || "").toLowerCase();
+  if (code.includes("permission_denied") || raw.includes("permission_denied") || raw.includes("permission denied")) {
+    return "Akses data akun ditolak oleh server. Silakan hubungi admin CS untuk memeriksa status akun Anda.";
+  }
+  if (code.includes("network") || raw.includes("network") || raw.includes("offline")) {
+    return "Koneksi internet terputus. Silakan periksa jaringan Anda lalu coba lagi.";
+  }
+  return fallbackMsg;
 }
 
 /* ================= HITUNG HARI SESUAI TANGGAL DAFTAR (WIB) ================= */
@@ -607,7 +615,7 @@ function startExpiryWatchers(session) {
   activeMemberRef = db.ref(`vip_members/${username}`);
   activeMemberRef.on("value", (snap) => {
     if (!snap.exists()) {
-      forceLogoutExpired(username, `Halo ${username}, akun VIP Anda sedang tidak aktif. Terima kasih telah menggunakan layanan Tunggal Paito.`);
+      forceLogoutExpired(username, `Halo ${username}, akun VIP Anda saat ini belum aktif atau telah dihapus. Terima kasih telah menggunakan layanan Tunggal Paito.`);
       return;
     }
     const remote = snap.val() || {};
@@ -712,7 +720,7 @@ async function handleMemberRegister() {
 
   if (!/^[a-zA-Z0-9_]{4,30}$/.test(username)) {
     statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Username harus 4-30 karakter (huruf, angka, atau underscore).";
+    statusEl.textContent = "Username harus 4-30 karakter (hanya huruf, angka, atau garis bawah _).";
     return;
   }
   if (!/^08[0-9]{1,10}$/.test(phone)) {
@@ -727,18 +735,20 @@ async function handleMemberRegister() {
   }
 
   statusEl.style.color = "#fde68a";
-  statusEl.textContent = "Menyimpan data pendaftaran...";
+  statusEl.textContent = "Sedang mengirim pendaftaran VIP...";
 
   try {
     const snap = await db.ref(`vip_members/${username}`).once("value");
     if (snap.exists()) {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Username sudah terdaftar, gunakan username lain.";
+      statusEl.textContent = "Username tersebut sudah terdaftar. Silakan gunakan username lain.";
       return;
     }
 
     const passwordHash = await hashPasswordSha256(password);
     const now = Date.now();
+    const days = PLAN_DAYS_MAP[plan] || 30;
+    const expiredAt = now + days * MS_PER_DAY;
     const win = calculateMembershipWindow({ plan, createdAt: now }, now);
 
     await db.ref(`vip_members/${username}`).set({
@@ -748,17 +758,17 @@ async function handleMemberRegister() {
       plan,
       price,
       status: "pending",
-      expiredAt: win.endMidnightWibTs,
+      expiredAt,
       createdAt: now
     });
 
     saveCredentialLocally(username, password);
 
     statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = `Sandi otomatis tersimpan! Terdaftar ${win.startDateStr} (berakhir ${win.endDateStr}). Silahkan tunggu admin akan mengecek terlebih dahulu dan akan merespon secepatnya..`;
+    statusEl.textContent = `Pendaftaran berhasil dikirim! Tanggal daftar: ${win.startDateStr} (estimasi berakhir ${win.endDateStr}). Silakan tunggu, admin akan mengecek pembayaran terlebih dahulu dan merespons secepatnya.`;
   } catch (err) {
     statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Gagal mendaftar: " + err.message;
+    statusEl.textContent = toFriendlyIndonesianError(err, "Gagal mengirim pendaftaran VIP. Silakan coba lagi.");
   }
 }
 
@@ -767,17 +777,24 @@ async function handleMemberLogin(silentAutoLogin = false) {
   const username = (document.getElementById("loginUsername").value || "").trim();
   const password = document.getElementById("loginPassword").value || "";
 
-  if (!/^[a-zA-Z0-9_]{4,30}$/.test(username) || password.length < 8) {
+  if (!/^[a-zA-Z0-9_]{4,30}$/.test(username)) {
     if (!silentAutoLogin && statusEl) {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Masukkan username dan kata sandi (min. 8 karakter) dengan benar.";
+      statusEl.textContent = "Format username tidak valid (gunakan 4-30 huruf, angka, atau _).";
+    }
+    return;
+  }
+  if (password.length < 8) {
+    if (!silentAutoLogin && statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Kata sandi minimal 8 karakter.";
     }
     return;
   }
 
   if (!silentAutoLogin && statusEl) {
     statusEl.style.color = "#fde68a";
-    statusEl.textContent = "Memeriksa akun member...";
+    statusEl.textContent = "Sedang memeriksa akun member...";
   }
 
   try {
@@ -785,7 +802,7 @@ async function handleMemberLogin(silentAutoLogin = false) {
     if (!snap.exists()) {
       if (!silentAutoLogin && statusEl) {
         statusEl.style.color = "#fda4af";
-        statusEl.textContent = "Akun member tidak ditemukan.";
+        statusEl.textContent = "Akun member tidak ditemukan. Silakan periksa kembali username Anda atau daftar VIP terlebih dahulu.";
       }
       return;
     }
@@ -795,7 +812,7 @@ async function handleMemberLogin(silentAutoLogin = false) {
     if (data.passwordHash !== inputHash && data.passwordHash !== password) {
       if (!silentAutoLogin && statusEl) {
         statusEl.style.color = "#fda4af";
-        statusEl.textContent = "Kata sandi salah.";
+        statusEl.textContent = "Kata sandi salah. Silakan coba masukkan kembali.";
       }
       return;
     }
@@ -807,7 +824,7 @@ async function handleMemberLogin(silentAutoLogin = false) {
     if (data.status !== "active") {
       if (!silentAutoLogin && statusEl) {
         statusEl.style.color = "#fde68a";
-        statusEl.textContent = "silahkan tunggu admin akan mengecek terlebih dahulu dan akan merespon secepatnya..";
+        statusEl.textContent = "Akun VIP Anda masih menunggu verifikasi admin. Silakan tunggu, admin akan mengecek terlebih dahulu dan merespons secepatnya.";
       }
       return;
     }
@@ -829,11 +846,12 @@ async function handleMemberLogin(silentAutoLogin = false) {
       expiredAt: win.endMidnightWibTs
     };
     localStorage.setItem(MEMBER_SESSION_KEY, JSON.stringify(sessionPayload));
+    if (statusEl) statusEl.textContent = "";
     showActiveMemberUI(sessionPayload);
   } catch (err) {
     if (!silentAutoLogin && statusEl) {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal login: " + err.message;
+      statusEl.textContent = toFriendlyIndonesianError(err, "Gagal masuk ke akun member. Silakan coba beberapa saat lagi.");
     }
   }
 }
