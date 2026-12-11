@@ -18,8 +18,8 @@
 <link rel="preconnect" href="https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
 <link rel="dns-prefetch" href="https://www.gstatic.com">
 
-<link rel="preload" href="/prediksi/bebas-iklan/style.css?v=20261211_v3" as="style">
-<link rel="stylesheet" href="/prediksi/bebas-iklan/style.css?v=20261211_v3">
+<link rel="preload" href="/prediksi/bebas-iklan/style.css?v=20261211_v4" as="style">
+<link rel="stylesheet" href="/prediksi/bebas-iklan/style.css?v=20261211_v4">
 
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -29,13 +29,12 @@
 </noscript>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
 
 <body class="bg-mesh modal-open">
 
-<!-- GERBANG KHUSUS MEMBER TERDAFTAR (LOGIN GOOGLE OTOMATIS) -->
+<!-- GERBANG KHUSUS MEMBER TERDAFTAR (USERNAME & EMAIL SAJA) -->
 <div id="vip-member-gate" role="dialog" aria-modal="true" aria-labelledby="vip-gate-title">
   <div class="vip-gate-card space-y-4">
     <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center border border-amber-400/50 text-2xl">
@@ -50,28 +49,38 @@
         Akses Halaman Bebas Iklan
       </h2>
       <p class="text-xs-custom text-warm-muted mt-1.5 leading-relaxed">
-        Cukup login menggunakan <strong class="text-warm-bright">Akun Google</strong> Anda. Setelah di-ACC Admin, akun langsung aktif otomatis tanpa perlu memasukkan kode apa pun.
+        Masukkan <strong class="text-warm-bright">Username</strong> dan <strong class="text-warm-bright">Email</strong> Anda. Setelah disetujui Admin, akses halaman bebas iklan langsung terbuka otomatis.
       </p>
     </div>
 
-    <div class="space-y-3">
-      <button type="button" id="vip-google-login-btn" class="tap-responsive vip-google-btn">
-        <i class="fa-brands fa-google text-base" style="color:#ea4335;" aria-hidden="true"></i>
-        <span>Login / Daftar VIP dengan Google</span>
-      </button>
-
-      <div id="vip-gate-status-box" class="vip-status-box">
-        Memeriksa status akun VIP...
+    <form id="vip-member-form" class="space-y-3" novalidate>
+      <div class="vip-field-group">
+        <label for="vip-username-input" class="vip-field-label">Username Member</label>
+        <input type="text" id="vip-username-input" class="vip-field-input" placeholder="Masukkan username Anda..." maxlength="40" autocomplete="username" required>
       </div>
 
-      <button type="button" id="vip-gate-switch-btn" class="hidden w-full text-xs-custom text-rose-300 hover:text-white py-2 px-3 rounded-xl bg-white/5 border border-rose-500/30 cursor-pointer">
-        <i class="fa-solid fa-right-from-bracket mr-1" aria-hidden="true"></i> Ganti / Keluar Akun Google
+      <div class="vip-field-group">
+        <label for="vip-email-input" class="vip-field-label">Alamat Email</label>
+        <input type="email" id="vip-email-input" class="vip-field-input" placeholder="contoh@gmail.com" maxlength="100" autocomplete="email" required>
+      </div>
+
+      <button type="submit" id="vip-submit-btn" class="tap-responsive vip-submit-btn">
+        <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+        <span>Masuk / Daftar VIP</span>
       </button>
+    </form>
+
+    <div id="vip-gate-status-box" class="vip-status-box">
+      Isi Username &amp; Email Anda untuk masuk atau mengajukan akses VIP.
     </div>
 
+    <button type="button" id="vip-gate-switch-btn" class="hidden w-full text-xs-custom text-rose-300 hover:text-white py-2 px-3 rounded-xl bg-white/5 border border-rose-500/30 cursor-pointer">
+      <i class="fa-solid fa-rotate-left mr-1" aria-hidden="true"></i> Ganti Username / Email Lain
+    </button>
+
     <div class="pt-3 border-t border-rose-500/25 space-y-2">
-      <p class="text-xs-custom text-warm-body">Sudah login? Konfirmasi ke Admin agar akun segera di-ACC:</p>
-      <a id="wa-vip-register-link" href="https://wa.me/6288970383950?text=Halo%20Admin%20Tunggal%20Paito,%20saya%20sudah%20daftar%20VIP%20via%20Login%20Google,%20mohon%20di-ACC." target="_blank" rel="noopener noreferrer" class="tap-responsive w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs-custom py-2.5 px-4 rounded-xl">
+      <p class="text-xs-custom text-warm-body">Sudah kirim Username &amp; Email? Konfirmasi agar segera di-ACC Admin:</p>
+      <a id="wa-vip-register-link" href="https://wa.me/6288970383950?text=Halo%20Admin%20Tunggal%20Paito,%20saya%20sudah%20daftar%20Member%20VIP,%20mohon%20di-ACC." target="_blank" rel="noopener noreferrer" class="tap-responsive w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs-custom py-2.5 px-4 rounded-xl">
         <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
         <span>Konfirmasi ACC VIP via WhatsApp</span>
       </a>
@@ -120,7 +129,7 @@
         </span>
       </div>
       <button type="button" data-action="logout-vip" class="text-xs-custom text-rose-300 hover:text-white px-2 py-0.5 rounded bg-white/5 border border-rose-500/30 cursor-pointer shrink-0">
-        Keluar Akun
+        Ganti Akun
       </button>
     </div>
   </div>
@@ -530,8 +539,9 @@
 (function() {
   "use strict";
 
-  const CACHE_BUILD_VERSION = "tp_prediksi_vip_adfree_2026_12_11_v3";
+  const CACHE_BUILD_VERSION = "tp_prediksi_vip_adfree_2026_12_11_v4";
   const STORAGE_LIVE_RESULTS_KEY = "tp_jitu_live_results_cache_v4";
+  const STORAGE_VIP_SESSION_KEY = "tp_vip_member_session_v1";
 
   const FIREBASE_FULL_CONFIG = window.TP_FIREBASE_CONFIG || {
     apiKey: "AIzaSyCUaQixhT9BARrtqM6roT73FbDihy8WLAA",
@@ -541,7 +551,6 @@
   };
 
   const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_FULL_CONFIG);
-  const auth = firebase.auth();
   const db = firebase.database();
 
   const FIREBASE_WA_PATH = "live/wa";
@@ -567,9 +576,12 @@
   function safeStorageSet(key, val) {
     try { window.localStorage.setItem(key, val); } catch (e) {}
   }
+  function safeStorageRemove(key) {
+    try { window.localStorage.removeItem(key); } catch (e) {}
+  }
 
   /* =====================================================================
-     0. SISTEM VIP OTOMATIS (LOGIN GOOGLE -> ACC ADMIN -> BLACKLIST EXPIRED)
+     0. SISTEM VIP SEDERHANA (USERNAME & EMAIL -> ACC ADMIN -> AUTO BLACKLIST)
      ===================================================================== */
   let vipUserListenerRef = null;
   let vipUserListenerCb = null;
@@ -580,6 +592,30 @@
     }
     vipUserListenerRef = null;
     vipUserListenerCb = null;
+  }
+
+  function emailToDbKey(email) {
+    return String(email || "")
+      .trim()
+      .toLowerCase()
+      .replace(/@/g, "_at_")
+      .replace(/[^a-z0-9_.-]/g, "_");
+  }
+
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim());
+  }
+
+  function updateVipWaLink(username, email) {
+    const waLink = document.getElementById("wa-vip-register-link");
+    if (!waLink) return;
+    const waText = encodeURIComponent(
+      "Halo Admin Tunggal Paito, saya sudah daftar Member VIP.\n" +
+      "Username: " + (username || "-") + "\n" +
+      "Email: " + (email || "-") + "\n" +
+      "Mohon segera di-ACC."
+    );
+    waLink.href = "https://wa.me/" + currentActiveWaNumber + "?text=" + waText;
   }
 
   function setGateStatus(messageHtml, modeClass, showSwitchBtn) {
@@ -611,134 +647,149 @@
         ? new Date(expTs).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
         : "-";
       const sisaHari = expTs ? Math.max(1, Math.ceil((expTs - Date.now()) / 86400000)) : 0;
-      const nama = String(userData.nama || userData.email || "Member VIP").trim();
-      infoEl.textContent = nama + " • Aktif s/d " + expDate + " (" + sisaHari + " hari lagi)";
+      const uname = String(userData.username || userData.email || "Member VIP").trim();
+      infoEl.textContent = uname + " • Aktif s/d " + expDate + " (" + sisaHari + " hari lagi)";
     }
   }
 
-  function loginWithGoogleVip() {
-    const btn = document.getElementById("vip-google-login-btn");
-    if (btn) btn.disabled = true;
-    const provider = new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
+  async function connectVipMemberSession(rawUsername, rawEmail) {
+    const username = String(rawUsername || "").trim().slice(0, 40);
+    const email = String(rawEmail || "").trim().toLowerCase().slice(0, 100);
+    const submitBtn = document.getElementById("vip-submit-btn");
 
-    auth.signInWithPopup(provider)
-      .catch(function(err) {
-        setGateStatus("Gagal login Google: " + (err && err.message ? err.message : "Coba lagi."), "is-blacklist", false);
-      })
-      .finally(function() {
-        if (btn) btn.disabled = false;
-      });
+    if (username.length < 2) {
+      setGateStatus("Username minimal 2 karakter.", "is-blacklist", false);
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setGateStatus("Format alamat email tidak valid.", "is-blacklist", false);
+      return;
+    }
+
+    const emailKey = emailToDbKey(email);
+    safeStorageSet(STORAGE_VIP_SESSION_KEY, JSON.stringify({ username: username, email: email }));
+    updateVipWaLink(username, email);
+
+    if (submitBtn) submitBtn.disabled = true;
+    setGateStatus("Memeriksa status <strong>" + username + "</strong> (" + email + ")...", "", true);
+
+    detachVipListener();
+    const userRef = db.ref("vip_users/" + emailKey);
+
+    try {
+      const initialSnap = await userRef.once("value");
+      if (!initialSnap.exists()) {
+        await userRef.set({
+          id: emailKey,
+          username: username,
+          email: email,
+          aktif: false,
+          blacklist: false,
+          expired_ts: 0,
+          daftar_ts: firebase.database.ServerValue.TIMESTAMP
+        });
+      }
+    } catch (err) {
+      if (submitBtn) submitBtn.disabled = false;
+      setGateStatus("Gagal memproses data: " + (err && err.message ? err.message : "Periksa koneksi."), "is-blacklist", true);
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = false;
+
+    vipUserListenerRef = userRef;
+    vipUserListenerCb = async function(snap) {
+      const data = snap.val();
+      if (!data || typeof data !== "object") {
+        setGateStatus("Data akun tidak ditemukan. Silakan isi ulang form di atas.", "is-blacklist", true);
+        return;
+      }
+
+      const sekarang = Date.now();
+      const expTs = Number(data.expired_ts || 0);
+
+      // 1. Jika sudah masuk blacklist -> kunci permanen sampai dibuka admin
+      if (data.blacklist === true) {
+        setGateStatus(
+          "<strong>AKUN DI-BLACKLIST!</strong><br>Akun <strong>" + data.username + "</strong> (" + data.email + ") telah melewati batas waktu masa aktif VIP. Hubungi Admin untuk perpanjangan.",
+          "is-blacklist",
+          true
+        );
+        return;
+      }
+
+      // 2. Jika aktif tapi waktu sudah melewati expired_ts -> OTOMATIS BLACKLIST
+      if (data.aktif === true && expTs > 0 && sekarang > expTs) {
+        try {
+          await userRef.update({
+            aktif: false,
+            blacklist: true
+          });
+        } catch (e) {}
+        setGateStatus(
+          "<strong>MASA AKTIF HABIS (AUTO-BLACKLIST)!</strong><br>Akun <strong>" + data.username + "</strong> otomatis diblokir karena melewati batas hari yang ditentukan.",
+          "is-blacklist",
+          true
+        );
+        return;
+      }
+
+      // 3. Jika aktif dan masih dalam batas waktu -> BUKA HALAMAN VIP OTOMATIS
+      if (data.aktif === true && expTs > sekarang) {
+        unlockVipPage(data);
+        return;
+      }
+
+      // 4. Status default setelah daftar: menunggu persetujuan Admin
+      setGateStatus(
+        "<strong>Menunggu Persetujuan Admin (Pending)</strong><br>Username <strong>" + data.username + "</strong> (" + data.email + ") sudah tercatat. Begitu di-ACC Admin, halaman ini langsung terbuka otomatis.",
+        "is-pending",
+        true
+      );
+    };
+
+    userRef.on("value", vipUserListenerCb);
   }
 
   function logoutFromVip() {
     detachVipListener();
-    auth.signOut().then(function() {
-      setGateStatus("Anda telah keluar. Silakan login dengan Akun Google terdaftar.", "", false);
-    });
+    safeStorageRemove(STORAGE_VIP_SESSION_KEY);
+    const uInput = document.getElementById("vip-username-input");
+    const eInput = document.getElementById("vip-email-input");
+    if (uInput) uInput.value = "";
+    if (eInput) eInput.value = "";
+    setGateStatus("Silakan masukkan Username &amp; Email Anda.", "", false);
   }
 
-  function initVipGoogleAuth() {
-    const loginBtn = document.getElementById("vip-google-login-btn");
+  function initVipMemberGate() {
+    const form = document.getElementById("vip-member-form");
     const switchBtn = document.getElementById("vip-gate-switch-btn");
-    if (loginBtn) loginBtn.addEventListener("click", loginWithGoogleVip);
-    if (switchBtn) switchBtn.addEventListener("click", logoutFromVip);
+    const uInput = document.getElementById("vip-username-input");
+    const eInput = document.getElementById("vip-email-input");
 
-    auth.onAuthStateChanged(async function(user) {
-      detachVipListener();
+    if (form) {
+      form.addEventListener("submit", function(e) {
+        e.preventDefault();
+        connectVipMemberSession(uInput ? uInput.value : "", eInput ? eInput.value : "");
+      });
+    }
 
-      if (!user) {
-        setGateStatus("Belum login. Klik tombol Google di atas untuk masuk atau mendaftar VIP.", "", false);
-        return;
+    if (switchBtn) {
+      switchBtn.addEventListener("click", logoutFromVip);
+    }
+
+    // Jika sebelumnya sudah pernah input username & email di browser ini, cek status otomatis
+    try {
+      const saved = JSON.parse(safeStorageGet(STORAGE_VIP_SESSION_KEY) || "null");
+      if (saved && saved.username && saved.email) {
+        if (uInput) uInput.value = saved.username;
+        if (eInput) eInput.value = saved.email;
+        connectVipMemberSession(saved.username, saved.email);
       }
-
-      const waLink = document.getElementById("wa-vip-register-link");
-      if (waLink && user.email) {
-        const waText = encodeURIComponent(
-          "Halo Admin Tunggal Paito, saya sudah daftar Member VIP via Login Google.\nNama: " +
-          (user.displayName || "-") + "\nEmail: " + user.email + "\nMohon segera di-ACC."
-        );
-        waLink.href = "https://wa.me/" + currentActiveWaNumber + "?text=" + waText;
-      }
-
-      setGateStatus("Memverifikasi status keanggotaan <strong>" + (user.email || "") + "</strong>...", "", true);
-
-      const userRef = db.ref("vip_users/" + user.uid);
-
-      try {
-        const initialSnap = await userRef.once("value");
-        if (!initialSnap.exists()) {
-          await userRef.set({
-            uid: user.uid,
-            nama: String(user.displayName || user.email || "Member").slice(0, 60),
-            email: String(user.email || ""),
-            aktif: false,
-            blacklist: false,
-            expired_ts: 0,
-            daftar_ts: firebase.database.ServerValue.TIMESTAMP
-          });
-        }
-      } catch (err) {
-        setGateStatus("Gagal mendaftarkan akun: " + (err && err.message ? err.message : "Periksa koneksi."), "is-blacklist", true);
-        return;
-      }
-
-      vipUserListenerRef = userRef;
-      vipUserListenerCb = async function(snap) {
-        const data = snap.val();
-        if (!data || typeof data !== "object") {
-          setGateStatus("Data akun tidak ditemukan. Silakan muat ulang halaman.", "is-blacklist", true);
-          return;
-        }
-
-        const sekarang = Date.now();
-        const expTs = Number(data.expired_ts || 0);
-
-        // 1. Jika sudah masuk blacklist -> kunci permanen sampai dibuka admin
-        if (data.blacklist === true) {
-          setGateStatus(
-            "<strong>AKUN DI-BLACKLIST!</strong><br>Akun <strong>" + data.email + "</strong> telah melewati batas waktu masa aktif VIP. Hubungi Admin untuk perpanjangan.",
-            "is-blacklist",
-            true
-          );
-          return;
-        }
-
-        // 2. Jika aktif tapi waktu sudah melewati expired_ts -> OTOMATIS BLACKLIST
-        if (data.aktif === true && expTs > 0 && sekarang > expTs) {
-          try {
-            await userRef.update({
-              aktif: false,
-              blacklist: true
-            });
-          } catch (e) {}
-          setGateStatus(
-            "<strong>MASA AKTIF HABIS (AUTO-BLACKLIST)!</strong><br>Akun <strong>" + data.email + "</strong> otomatis diblokir karena melewati batas hari yang ditentukan.",
-            "is-blacklist",
-            true
-          );
-          return;
-        }
-
-        // 3. Jika aktif dan masih dalam batas waktu -> BUKA HALAMAN VIP OTOMATIS
-        if (data.aktif === true && expTs > sekarang) {
-          unlockVipPage(data);
-          return;
-        }
-
-        // 4. Status default setelah daftar: menunggu persetujuan Admin
-        setGateStatus(
-          "<strong>Menunggu Persetujuan Admin (Pending)</strong><br>Akun <strong>" + data.email + "</strong> sudah tercatat otomatis. Klik tombol WhatsApp di bawah untuk konfirmasi ACC.",
-          "is-pending",
-          true
-        );
-      };
-
-      userRef.on("value", vipUserListenerCb);
-    });
+    } catch (e) {}
   }
 
-  initVipGoogleAuth();
+  initVipMemberGate();
 
   /* =====================================================================
      1. PARSING TANGGAL & RESULT LIVE DARI FIREBASE
