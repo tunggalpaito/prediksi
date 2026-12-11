@@ -1,920 +1,1638 @@
 <!doctype html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050508">
-<meta name="color-scheme" content="dark">
-<meta name="robots" content="noindex, nofollow">
-<title>Panel Admin CS & ACC Member VIP | Tunggal Paito</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Tunggal Paito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/style.css">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <style>
-  :root {
-    --bg-main: #050508;
-    --bg-card: #12080d;
-    --bg-input: #070407;
-    --border-rose: rgba(255, 77, 121, 0.32);
-    --border-gold: rgba(251, 191, 36, 0.45);
-    --text-bright: #ffffff;
-    --text-body: #e5e7eb;
-    --text-muted: #9ca3af;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  body {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: radial-gradient(circle at 50% 0%, rgba(255, 30, 86, 0.16) 0%, #050508 60%);
-    color: var(--text-body);
-    min-height: 100vh;
-    padding-bottom: 40px;
-  }
-
-  .font-cyber {
-    font-family: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
-  }
-
-  .font-mono-num {
-    font-family: 'JetBrains Mono', monospace;
-  }
-
-  .admin-container {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 16px;
-  }
-
-  /* HEADER */
-  .admin-topbar {
-    background: linear-gradient(145deg, rgba(26, 10, 18, 0.96), rgba(9, 4, 7, 0.98));
-    border: 1px solid var(--border-rose);
-    border-radius: 20px;
-    padding: 14px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 16px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
-  }
-
-  .admin-brand-title {
-    font-size: 1rem;
-    font-weight: 900;
-    color: #fff;
-    letter-spacing: 0.04em;
-  }
-
-  .admin-brand-sub {
-    font-size: 0.75rem;
-    color: #fda4af;
-    margin-top: 2px;
-  }
-
-  .btn-auth {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 14px;
-    border-radius: 12px;
-    font-size: 0.82rem;
-    font-weight: 800;
-    cursor: pointer;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    transition: transform 0.12s ease, filter 0.15s ease;
-  }
-
-  .btn-auth:active {
-    transform: scale(0.97);
-  }
-
-  .btn-google-admin {
-    background: #ffffff;
-    color: #111827;
-  }
-
-  .btn-logout-admin {
-    background: rgba(244, 63, 94, 0.18);
-    color: #fecdd3;
-    border-color: rgba(244, 63, 94, 0.45);
-  }
-
-  /* LOGIN GATE ADMIN */
-  .admin-login-box {
-    background: linear-gradient(155deg, rgba(24, 9, 16, 0.96), rgba(8, 4, 7, 0.98));
-    border: 1.5px solid var(--border-gold);
-    border-radius: 22px;
-    padding: 28px 20px;
-    text-align: center;
-    margin-top: 24px;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
-  }
-
-  /* SECTION & CARDS */
-  .section-title {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 0.88rem;
-    font-weight: 800;
-    color: #fde68a;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin: 20px 0 10px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .input-result-box {
-    background: linear-gradient(155deg, rgba(20, 9, 15, 0.95), rgba(8, 4, 7, 0.98));
-    border: 1px solid var(--border-rose);
-    border-radius: 20px;
-    padding: 16px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-  }
-
-  label {
-    display: block;
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: #fda4af;
-    margin-bottom: 5px;
-  }
-
-  input[type="text"],
-  input[type="email"],
-  input[type="number"],
-  select {
-    width: 100%;
-    background: var(--bg-input);
-    color: #ffffff;
-    border: 1px solid rgba(255, 77, 121, 0.35);
-    border-radius: 12px;
-    padding: 10px 12px;
-    font-family: inherit;
-    font-size: 0.88rem;
-    font-weight: 600;
-    outline: none;
-  }
-
-  input:focus,
-  select:focus {
-    border-color: #fbbf24;
-    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.14);
-  }
-
-  .btn-primary {
-    background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 12px;
-    padding: 10px 16px;
-    font-size: 0.84rem;
-    font-weight: 800;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .btn-gold {
-    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
-    color: #110d05;
-    border: 1px solid #fef08a;
-    border-radius: 12px;
-    padding: 10px 16px;
-    font-size: 0.84rem;
-    font-weight: 900;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .status-firebase {
-    font-size: 0.8rem;
-    font-weight: 700;
-    margin-top: 8px;
-    min-height: 18px;
-    color: #6ee7b7;
-  }
-
-  /* STATISTIK VIP */
   .vip-stats-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
     margin-bottom: 12px;
   }
-
   .vip-stat-card {
-    background: rgba(7, 4, 7, 0.9);
-    border: 1px solid rgba(255, 77, 121, 0.25);
-    border-radius: 14px;
-    padding: 10px;
+    background: rgba(14, 5, 9, 0.9);
+    border: 1px solid rgba(255, 77, 121, 0.28);
+    border-radius: 12px;
+    padding: 8px 6px;
     text-align: center;
   }
-
   .vip-stat-num {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 1.25rem;
+    font-size: 18px;
     font-weight: 800;
     color: #fff;
   }
-
   .vip-stat-label {
-    font-size: 0.72rem;
-    color: var(--text-muted);
+    font-size: 11px;
+    color: #d4b5bc;
     margin-top: 2px;
   }
-
-  /* FORM TAMBAH MANUAL */
   .vip-manual-box {
     background: rgba(251, 191, 36, 0.06);
-    border: 1px dashed rgba(251, 191, 36, 0.4);
-    border-radius: 14px;
-    padding: 12px;
+    border: 1px dashed rgba(251, 191, 36, 0.42);
+    border-radius: 12px;
+    padding: 10px;
     margin-bottom: 12px;
   }
-
-  /* LIST MEMBER VIP */
   .vip-admin-list {
     margin-top: 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    max-height: 520px;
+    gap: 8px;
+    max-height: 440px;
     overflow-y: auto;
     padding-right: 2px;
   }
-
   .vip-member-row {
-    background: rgba(7, 4, 7, 0.94);
-    border: 1px solid rgba(255, 77, 121, 0.28);
-    border-radius: 16px;
-    padding: 12px 14px;
+    background: rgba(10, 4, 7, 0.95);
+    border: 1px solid rgba(255, 77, 121, 0.3);
+    border-radius: 12px;
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
-
   .vip-member-top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
   }
-
   .vip-member-name {
-    font-size: 0.95rem;
+    font-size: 14px;
     font-weight: 800;
     color: #ffffff;
   }
-
   .vip-member-email {
-    font-size: 0.8rem;
+    font-size: 12px;
     color: #fda4af;
     word-break: break-all;
     margin-top: 2px;
   }
-
   .vip-member-meta {
-    font-size: 0.75rem;
-    color: #9ca3af;
+    font-size: 11.5px;
+    color: #a88991;
   }
-
   .vip-badge {
-    font-size: 0.72rem;
+    font-size: 11px;
     font-weight: 800;
-    padding: 4px 9px;
+    padding: 3px 8px;
     border-radius: 999px;
     white-space: nowrap;
     flex-shrink: 0;
   }
-
   .vip-badge-pending {
     background: rgba(245, 158, 11, 0.2);
     color: #fde68a;
     border: 1px solid rgba(251, 191, 36, 0.45);
   }
-
   .vip-badge-aktif {
     background: rgba(16, 185, 129, 0.2);
     color: #6ee7b7;
     border: 1px solid rgba(52, 211, 153, 0.45);
   }
-
   .vip-badge-ban {
     background: rgba(220, 38, 38, 0.24);
     color: #fecaca;
     border: 1px solid rgba(248, 113, 113, 0.5);
   }
-
   .vip-member-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    padding-top: 4px;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
-
   .vip-member-actions button {
     flex: 1;
-    min-width: 84px;
-    padding: 7px 10px;
-    border-radius: 10px;
-    font-size: 0.78rem;
+    min-width: 78px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 12px;
     font-weight: 800;
     cursor: pointer;
     border: 1px solid transparent;
+    font-family: inherit;
   }
-
   .btn-vip-acc {
     background: rgba(16, 185, 129, 0.22);
     color: #6ee7b7;
     border-color: rgba(52, 211, 153, 0.45) !important;
   }
-
   .btn-vip-ban {
     background: rgba(245, 158, 11, 0.2);
     color: #fde68a;
     border-color: rgba(251, 191, 36, 0.45) !important;
   }
-
   .btn-vip-del {
     background: rgba(239, 68, 68, 0.2);
     color: #fecaca;
     border-color: rgba(248, 113, 113, 0.45) !important;
   }
-
-  .hidden {
-    display: none !important;
-  }
 </style>
 </head>
 <body>
-
-<div class="admin-container">
-
-  <!-- TOPBAR -->
-  <header class="admin-topbar">
-    <div>
-      <div class="admin-brand-title font-cyber">TUNGGAL PAITO • PANEL CS</div>
-      <div id="adminEmailLabel" class="admin-brand-sub">Belum login sebagai Admin</div>
-    </div>
-
-    <div>
-      <button type="button" id="btnAdminLogin" class="btn-auth btn-google-admin" onclick="adminGoogleLogin()">
-        <i class="fa-brands fa-google" style="color:#ea4335;"></i>
-        <span>Login Admin</span>
-      </button>
-      <button type="button" id="btnAdminLogout" class="btn-auth btn-logout-admin hidden" onclick="adminGoogleLogout()">
-        <i class="fa-solid fa-right-from-bracket"></i>
-        <span>Keluar</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- GERBANG LOGIN KHUSUS ADMIN -->
-  <section id="adminLoginGate" class="admin-login-box">
-    <div style="font-size:2.2rem;color:#fbbf24;margin-bottom:10px;">
-      <i class="fa-solid fa-shield-halved"></i>
-    </div>
-    <h1 class="font-cyber" style="font-size:1.05rem;color:#fff;margin-bottom:8px;">OTORISASI ADMIN CS</h1>
-    <p style="font-size:0.84rem;color:#9ca3af;line-height:1.5;margin-bottom:18px;">
-      Login menggunakan email resmi Admin Tunggal Paito untuk mengelola ACC Member VIP, nomor WhatsApp CS, dan data keluaran pasaran.
-    </p>
-    <button type="button" class="btn-gold" onclick="adminGoogleLogin()">
-      <i class="fa-brands fa-google"></i>
-      <span>Masuk dengan Google Admin</span>
-    </button>
-    <div id="adminGateMsg" class="status-firebase" style="margin-top:12px;"></div>
-  </section>
-
-  <!-- KONTEN UTAMA PANEL ADMIN (TAMPIL SETELAH LOGIN ADMIN) -->
-  <main id="adminMainPanel" class="hidden">
-
-    <!-- 1. PANEL ACC MEMBER VIP (USERNAME & EMAIL) -->
-    <div class="section-title"><i class="fa-solid fa-crown" style="color:#fbbf24;"></i> ACC Member VIP (Username &amp; Email)</div>
-    <div class="input-result-box">
-
-      <!-- Ringkasan Jumlah Member -->
-      <div class="vip-stats-grid">
-        <div class="vip-stat-card">
-          <div id="statVipPending" class="vip-stat-num" style="color:#fde68a;">0</div>
-          <div class="vip-stat-label">Menunggu ACC</div>
-        </div>
-        <div class="vip-stat-card">
-          <div id="statVipAktif" class="vip-stat-num" style="color:#6ee7b7;">0</div>
-          <div class="vip-stat-label">VIP Aktif</div>
-        </div>
-        <div class="vip-stat-card">
-          <div id="statVipBan" class="vip-stat-num" style="color:#fca5a5;">0</div>
-          <div class="vip-stat-label">Blacklist</div>
-        </div>
-      </div>
-
-      <!-- Tambah / ACC Member VIP Manual oleh Admin -->
-      <div class="vip-manual-box">
-        <div style="font-size:0.78rem;font-weight:800;color:#fde68a;margin-bottom:8px;">
-          <i class="fa-solid fa-user-plus"></i> Tambah &amp; Langsung Aktifkan Member VIP Baru
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
-          <div style="flex:1;min-width:130px;">
-            <label for="manualVipUsername">Username Member</label>
-            <input type="text" id="manualVipUsername" placeholder="Contoh: budi88" maxlength="40">
-          </div>
-          <div style="flex:1.4;min-width:170px;">
-            <label for="manualVipEmail">Email Member</label>
-            <input type="email" id="manualVipEmail" placeholder="budi@gmail.com" maxlength="100">
-          </div>
-          <button type="button" class="btn-gold" onclick="addAndAccVipManual()">
-            <i class="fa-solid fa-check"></i> Simpan &amp; ACC
-          </button>
-        </div>
-      </div>
-
-      <!-- Pengaturan Durasi ACC & Pencarian -->
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
-        <div style="flex:1;min-width:110px;">
-          <label for="vipDefaultDays">Durasi Aktif (Hari)</label>
-          <input type="number" id="vipDefaultDays" value="30" min="1" max="3650">
-        </div>
-        <div style="flex:2;min-width:170px;">
-          <label for="vipSearchFilter">Cari Username / Email</label>
-          <input type="text" id="vipSearchFilter" placeholder="Ketik username atau email..." oninput="renderVipMembersList()">
-        </div>
-      </div>
-
-      <div id="vipAdminStatus" class="status-firebase"></div>
-
-      <!-- Daftar Pendaftar VIP -->
-      <div id="vipMembersListBox" class="vip-admin-list">
-        <div style="font-size:0.82rem;color:#9ca3af;text-align:center;padding:12px;">Memuat daftar pendaftar VIP...</div>
-      </div>
-    </div>
-
-    <!-- 2. PENGATURAN NOMOR WHATSAPP CS -->
-    <div class="section-title"><i class="fa-brands fa-whatsapp" style="color:#34d399;"></i> Nomor WhatsApp CS Aktif</div>
-    <div class="input-result-box">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
-        <div style="flex:2;min-width:180px;">
-          <label for="inputWaNumber">Nomor WA (Format 628...)</label>
-          <input type="text" id="inputWaNumber" placeholder="6288970383950">
-        </div>
-        <button type="button" class="btn-primary" onclick="saveWaNumber()">
-          <i class="fa-solid fa-floppy-disk"></i> Simpan WA
-        </button>
-      </div>
-      <div id="waAdminStatus" class="status-firebase"></div>
-    </div>
-
-    <!-- 3. UPDATE RESULT PASARAN CEPAT -->
-    <div class="section-title"><i class="fa-solid fa-trophy" style="color:#fb7185;"></i> Update Result Pasaran</div>
-    <div class="input-result-box">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
-        <div style="flex:1.4;min-width:150px;">
-          <label for="selectMarketPath">Pilih Pasaran</label>
-          <select id="selectMarketPath">
-            <option value="live/data-sdy">SYDNEY POOLS</option>
-            <option value="live/data-sdylotto">SYDNEY LOTTO</option>
-            <option value="live/data-sgp">SINGAPORE</option>
-            <option value="live/data-hk">HONGKONG POOLS</option>
-            <option value="live/data-hklotto">HONGKONG LOTTO</option>
-            <option value="live/data-cambodia">CAMBODIA</option>
-            <option value="live/data-china">CHINA</option>
-            <option value="live/data-japan">JAPAN</option>
-            <option value="live/data-taiwan">TAIWAN</option>
-            <option value="live/data-macau4d">MACAU 4D</option>
-            <option value="live/data-macau5d">MACAU 5D</option>
-          </select>
-        </div>
-        <div style="flex:1;min-width:120px;">
-          <label for="inputResultDate">Tanggal (DD-MM-YYYY)</label>
-          <input type="text" id="inputResultDate" placeholder="11-12-2026">
-        </div>
-        <div style="flex:1;min-width:110px;">
-          <label for="inputResultNumber">Angka Keluar</label>
-          <input type="text" id="inputResultNumber" placeholder="1234" maxlength="5">
-        </div>
-        <button type="button" class="btn-primary" onclick="saveMarketResult()">
-          <i class="fa-solid fa-paper-plane"></i> Kirim
-        </button>
-      </div>
-      <div id="resultAdminStatus" class="status-firebase"></div>
-    </div>
-
-  </main>
+<div id="adminLoginOverlay" class="login-overlay" style="display:flex">
+  <div class="login-box">
+    <h3>Login Staff / Admin CS</h3>
+    <input type="email" id="adminEmail" value="admintunggalpaito@gmail.com" placeholder="Email Staff">
+    <input type="password" id="adminPassword" placeholder="Kata Sandi Staff">
+    <button type="button" id="btnLoginSubmit" onclick="loginAdmin()">MASUK PANEL CS</button>
+    <div id="loginErrorMsg" class="login-error"></div>
+  </div>
 </div>
 
+<div id="missedMarketModal" class="missed-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="missedMarketText">
+  <div class="missed-modal-box">
+    <div id="missedMarketText" class="missed-modal-text"></div>
+    <div class="missed-modal-actions">
+      <button type="button" id="btnSelectMissedMarket" class="missed-modal-btn" onclick="focusMissedMarketAndClose()">Update Sekarang</button>
+      <button type="button" id="btnCloseMissedModal" class="missed-modal-btn" style="background:rgba(24,7,13,.95)" onclick="closeMissedMarketModal()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-container">
+  <div class="top-tracker">
+    <div id="histats_counter"></div>
+  </div>
+
+  <div class="header">
+    <h2>PANEL ADMIN CS</h2>
+    <div class="status-row">
+      <div id="authStatusIndicator" class="auth-status-badge status-logged-out">Memeriksa Status Login...</div>
+    </div>
+    <div>
+      <button type="button" id="btnLogout" class="btn-logout-admin" style="display:none" onclick="logoutAdmin()">🚪 LOGOUT AKUN</button>
+    </div>
+    <nav class="main-nav">
+      <a href="https://tunggalpaito.online/prediksi" class="btn-utama btn-menu-awal">🏠 MENU UTAMA</a>
+      <a href="https://indo200-live.com/my-referral" target="_blank" rel="noopener noreferrer" class="btn-sub c-white">BO</a>
+      <a href="https://gemini.google.com/app?_gl=1*190hejj*_gcl_au*MTQ1NDM4NDQxOC4xNzk1NjI3MjMw&pli=1" target="_blank" rel="noopener noreferrer" class="btn-sub c-white">Gemini</a>
+      <a href="https://beta.publishers.adsterra.com/payout-information" target="_blank" rel="noopener noreferrer" class="btn-sub c-top2d">Pembayaran Adsterra 1</a>
+      <a href="https://beta.publishers.adsterra.com/payouts" target="_blank" rel="noopener noreferrer" class="btn-sub c-top2d">Pembayaran Adsterra Status</a>
+      <a href="https://passport.web.money/asp/FormalPassport.asp" target="_blank" rel="noopener noreferrer" class="btn-sub c-top2d">Pembayaran Web Money</a>
+    </nav>
+  </div>
+
+  <div class="section-title">📡 Update Result</div>
+  <div class="input-result-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <label for="marketSelect" style="margin:0">Pilih Pasaran</label>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span id="selectionModeBadge" class="mode-badge mode-manual">Mode Manual</span>
+        <button type="button" id="btnResetAutoMarket" class="btn-reset-auto" onclick="resetToAutoMarket()">Ikut Jam WIB</button>
+      </div>
+    </div>
+    <select id="marketSelect">
+      <option value="data-macau4d-pt6">MACAU 4D PT6</option>
+      <option value="data-indiana-midday">INDIANA MIDDAY</option>
+      <option value="data-kentucky-midday">KENTUCKY MIDDAY</option>
+      <option value="data-florida-midday">FLORIDA MIDDAY</option>
+      <option value="data-cambodia">CAMBODIA</option>
+      <option value="data-bullseye">BULLSEYE</option>
+      <option value="data-macau4d-pt1">MACAU 4D PT1</option>
+      <option value="data-sdy">SDYPOL</option>
+      <option value="data-sdylotto">SDYLOT</option>
+      <option value="data-macau5d-pt1">MACAU 5D PT1</option>
+      <option value="data-china">CHINA</option>
+      <option value="data-macau4d-pt2">MACAU 4D PT2</option>
+      <option value="data-japan">JAPAN</option>
+      <option value="data-sgp">SGP</option>
+      <option value="data-macau4d-pt3">MACAU 4D PT3</option>
+      <option value="data-pcso">PCSO</option>
+      <option value="data-taiwan">TAIWAN</option>
+      <option value="data-macau5d-pt2">MACAU 5D PT2</option>
+      <option value="data-macau4d-pt4">MACAU 4D PT4</option>
+      <option value="data-hk">HKPOL</option>
+      <option value="data-macau4d-pt5">MACAU 4D PT5</option>
+      <option value="data-hklotto">HK LOT</option>
+    </select>
+
+    <label for="inputDate">Pilih Tanggal Pengeluaran</label>
+    <input type="date" id="inputDate">
+
+    <label for="inputNumbers">Masukkan Angka Mingguan<br>Pisahkan dengan koma</label>
+    <textarea id="inputNumbers" placeholder="Contoh 5D: 12345 atau 12345,67890 | Contoh 4D: 1234,5678"></textarea>
+
+    <button type="button" id="btnUpdatePaito" class="btn-kirim" onclick="saveDataPaito()">Update</button>
+    <div id="message" class="status-firebase"></div>
+
+    <div class="prediksi-panel">
+      <span class="prediksi-label">⚡ Prediksi</span>
+      <div id="prediksiButtonsBox" class="prediksi-btn-wrap"></div>
+    </div>
+
+    <div class="prediksi-panel">
+      <span class="prediksi-label">🔎 Cek Result</span>
+      <div id="cekResultButtonsBox" class="prediksi-btn-wrap"></div>
+    </div>
+  </div>
+
+  <!-- MODUL ACC MEMBER VIP (SESUAI RULES vip_users/$email_key) -->
+  <div class="section-title">👑 ACC Member VIP</div>
+  <div class="input-result-box">
+    <div class="vip-stats-grid">
+      <div class="vip-stat-card">
+        <div id="statVipPending" class="vip-stat-num" style="color:#fde68a">0</div>
+        <div class="vip-stat-label">Menunggu ACC</div>
+      </div>
+      <div class="vip-stat-card">
+        <div id="statVipAktif" class="vip-stat-num" style="color:#6ee7b7">0</div>
+        <div class="vip-stat-label">VIP Aktif</div>
+      </div>
+      <div class="vip-stat-card">
+        <div id="statVipBan" class="vip-stat-num" style="color:#fca5a5">0</div>
+        <div class="vip-stat-label">Blacklist</div>
+      </div>
+    </div>
+
+    <div class="vip-manual-box">
+      <div style="font-size:12px;font-weight:800;color:#fde68a;margin-bottom:6px">➕ Tambah &amp; Langsung ACC Member Baru</div>
+      <label for="manualVipUsername">Username Member (2 - 40 karakter)</label>
+      <input type="text" id="manualVipUsername" placeholder="Contoh: budi88" maxlength="40" autocomplete="off">
+
+      <label for="manualVipEmail">Email Member</label>
+      <input type="email" id="manualVipEmail" placeholder="Contoh: budi@gmail.com" maxlength="100" autocomplete="off">
+
+      <button type="button" id="btnAddManualVip" class="btn-kirim" onclick="addAndAccVipManual()">✅ Simpan &amp; ACC Member</button>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="flex:1;min-width:110px">
+        <label for="vipDefaultDays">Durasi ACC (Hari)</label>
+        <input type="number" id="vipDefaultDays" value="30" min="1" max="3650">
+      </div>
+      <div style="flex:2;min-width:160px">
+        <label for="vipSearchFilter">Cari Username / Email</label>
+        <input type="text" id="vipSearchFilter" placeholder="Ketik username atau email..." oninput="renderVipMembersList()">
+      </div>
+    </div>
+
+    <div id="vipAdminStatus" class="status-firebase"></div>
+
+    <div id="vipMembersListBox" class="vip-admin-list">
+      <div style="font-size:12.5px;color:#d4b5bc;text-align:center;padding:10px">Memuat daftar member VIP...</div>
+    </div>
+  </div>
+
+  <div class="section-title">📱 Nomor WhatsApp Aktif</div>
+  <div class="input-result-box">
+    <label for="inputWaNumber">Nomor WhatsApp Admin / CS (08... / 628...)</label>
+    <input type="tel" id="inputWaNumber" placeholder="Contoh: 088970383950 atau 6288970383950" autocomplete="off">
+    <div class="bo-btn-row">
+      <button type="button" id="btnSaveWaNumber" class="btn-kirim" style="flex:1;min-width:140px" onclick="saveWaNumber()">📲 Simpan Nomor</button>
+      <button type="button" id="btnResetWaNumber" class="btn-kirim btn-timpa" onclick="resetDefaultWaNumber()">♻️ Reset Default</button>
+    </div>
+    <div id="waNumberStatus" class="status-firebase"></div>
+  </div>
+
+  <div class="section-title">🔗 Link Iklan Banner</div>
+  <div class="input-result-box">
+    <label for="inputBoBannerLink">Teks Link Banner (pisah spasi / koma)</label>
+    <input type="text" id="inputBoBannerLink" placeholder="https://link1.com https://link2.com" autocomplete="off">
+    <div class="bo-btn-row">
+      <button type="button" id="btnSaveBoLink" class="btn-kirim" style="flex:1;min-width:130px" onclick="saveBoBannerLink('append')">➕ Sambung Link</button>
+      <button type="button" id="btnDeleteBoLink" class="btn-kirim btn-hapus-link" onclick="deleteBoBannerLinkByInput()">🗑️ Hapus Link</button>
+      <button type="button" id="btnOverwriteBoLink" class="btn-kirim btn-timpa" onclick="saveBoBannerLink('overwrite')">♻️ Timpa</button>
+    </div>
+    <div id="boLinkStatus" class="status-firebase"></div>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 <span>TUNGGAL PAITO</span>. All Rights Reserved.</p>
+</footer>
+
 <script>
-  const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyCUaQixhT9BARrtqM6roT73FbDihy8WLAA",
-    authDomain: "komentar-web-f9e2e.firebaseapp.com",
-    databaseURL: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "komentar-web-f9e2e"
-  };
+const firebaseConfig = {
+  apiKey: "AIzaSyCUaQixhT9BARrtqM6roT73FbDihy8WLAA",
+  authDomain: "komentar-web-f9e2e.firebaseapp.com",
+  databaseURL: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "komentar-web-f9e2e",
+  storageBucket: "komentar-web-f9e2e.firebasestorage.app",
+  messagingSenderId: "126095632925",
+  appId: "1:126095632925:web:77383efdc2daea2e7034f4",
+  measurementId: "G-C3CVJPFTMN"
+};
 
-  const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
-  const auth = firebase.auth();
-  const database = firebase.database();
+firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
 
-  const ALLOWED_ADMINS = [
-    "tunggalpaito@gmail.com",
-    "admintunggalpaito@gmail.com",
-    "motovlograhmat06@gmail.com"
-  ];
+const BO_BANNER_DB_PATH = "live/bo-rekomendasi";
+const WA_NUMBER_DB_PATH = "live/wa";
+const DEFAULT_WA_NUMBER = "6288970383950";
+const VIP_USERS_DB_PATH = "vip_users";
 
-  const VIP_USERS_DB_PATH = "vip_users";
-  const WA_DB_PATH = "live/wa";
+const ALLOWED_VIP_ADMINS = [
+  "tunggalpaito@gmail.com",
+  "admintunggalpaito@gmail.com",
+  "motovlograhmat06@gmail.com"
+];
 
-  let cachedVipMembers = [];
-  let vipUsersListenerAttached = false;
+let cachedVipMembers = [];
+let vipUsersListenerAttached = false;
 
-  /* =====================================================================
-     1. OTENTIKASI KHUSUS ADMIN CS
-     ===================================================================== */
-  function adminGoogleLogin() {
-    const gateMsg = document.getElementById("adminGateMsg");
-    if (gateMsg) {
-      gateMsg.style.color = "#fde68a";
-      gateMsg.textContent = "Membuka jendela login Google Admin...";
-    }
-    const provider = new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    auth.signInWithPopup(provider).catch((err) => {
-      if (gateMsg) {
-        gateMsg.style.color = "#fda4af";
-        gateMsg.textContent = "Login gagal: " + err.message;
+const TAB_ID = "tab_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now();
+const LOCK_STORAGE_KEY = "panel_cs_active_email_locks_v1";
+const LOCK_TTL_MS = 12000;
+let currentLockedEmail = "";
+let bypassLockOnce = false;
+
+function readEmailLocks() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LOCK_STORAGE_KEY) || "{}");
+    const now = Date.now();
+    const cleaned = {};
+    Object.keys(raw || {}).forEach((email) => {
+      const item = raw[email];
+      if (item && item.tabId && (now - Number(item.updatedAt || 0)) <= LOCK_TTL_MS) {
+        cleaned[email] = item;
       }
     });
+    localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(cleaned));
+    return cleaned;
+  } catch (e) {
+    return {};
   }
+}
 
-  function adminGoogleLogout() {
-    vipUsersListenerAttached = false;
-    database.ref(VIP_USERS_DB_PATH).off();
-    auth.signOut();
+function isEmailUsedInAnotherTab(email) {
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  if (!cleanEmail) return false;
+  const locks = readEmailLocks();
+  const existing = locks[cleanEmail];
+  return Boolean(existing && existing.tabId !== TAB_ID);
+}
+
+function claimEmailLock(email) {
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  if (!cleanEmail) return false;
+  if (isEmailUsedInAnotherTab(cleanEmail)) return false;
+
+  const locks = readEmailLocks();
+  locks[cleanEmail] = { tabId: TAB_ID, updatedAt: Date.now() };
+  localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(locks));
+  currentLockedEmail = cleanEmail;
+  return true;
+}
+
+function releaseEmailLock(email) {
+  const target = String(email || currentLockedEmail || "").trim().toLowerCase();
+  if (!target) return;
+  try {
+    const locks = readEmailLocks();
+    if (locks[target] && locks[target].tabId === TAB_ID) {
+      delete locks[target];
+      localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(locks));
+    }
+  } catch (e) {}
+  if (target === currentLockedEmail) currentLockedEmail = "";
+}
+
+setInterval(() => {
+  if (currentLockedEmail && firebase.auth().currentUser) {
+    claimEmailLock(currentLockedEmail);
   }
+}, 5000);
 
-  auth.onAuthStateChanged((user) => {
-    const loginGate = document.getElementById("adminLoginGate");
-    const mainPanel = document.getElementById("adminMainPanel");
-    const btnLogin = document.getElementById("btnAdminLogin");
-    const btnLogout = document.getElementById("btnAdminLogout");
-    const emailLabel = document.getElementById("adminEmailLabel");
-    const gateMsg = document.getElementById("adminGateMsg");
+window.addEventListener("beforeunload", () => {
+  releaseEmailLock(currentLockedEmail);
+});
 
-    if (!user) {
-      loginGate.classList.remove("hidden");
-      mainPanel.classList.add("hidden");
-      btnLogin.classList.remove("hidden");
-      btnLogout.classList.add("hidden");
-      emailLabel.textContent = "Belum login sebagai Admin";
-      return;
+const JADWAL_PASARAN = [
+  { key: "data-macau4d-pt6", dbKey: "data-macau4d", label: "MACAU 4D PT6", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 1, url: "https://tunggalpaito.online/bbfs2d-macau4d/" },
+  { key: "data-indiana-midday", dbKey: "data-indiana-midday", label: "INDIANA MIDDAY", checkLabel: "INDIANA MIDDAY", checkUrl: "https://indo200-live.com/togel?q=indiana+midday&sortBy=orderIndex", startMinute: 20, url: "https://tunggalpaito.online/bbfs2d-indiana-midday/" },
+  { key: "data-kentucky-midday", dbKey: "data-kentucky-midday", label: "KENTUCKY MIDDAY", checkLabel: "KENTUCKY MIDDAY", checkUrl: "https://indo200-live.com/togel?q=kentucky+midday&sortBy=orderIndex", startMinute: 20, url: "https://tunggalpaito.online/bbfs2d-kentucky-midday/" },
+  { key: "data-florida-midday", dbKey: "data-florida-midday", label: "FLORIDA MIDDAY", checkLabel: "FLORIDA MIDDAY", checkUrl: "https://indo200-live.com/togel?q=florida+midday&sortBy=orderIndex", startMinute: 30, url: "https://tunggalpaito.online/bbfs2d-florida-midday/" },
+  { key: "data-cambodia", dbKey: "data-cambodia", label: "CAMBODIA", checkLabel: "CAMBODIA", checkUrl: "https://indo200-live.com/togel?q=cambodia&sortBy=orderIndex", startMinute: 11 * 60 + 45, url: "https://tunggalpaito.online/bbfs2d-cambodia/" },
+  { key: "data-bullseye", dbKey: "data-bullseye", label: "BULLSEYE", checkLabel: "BULLSEYE", checkUrl: "https://indo200-live.com/togel?q=bullseye&sortBy=orderIndex", startMinute: 12 * 60 + 15, url: "https://tunggalpaito.online/bbfs2d-bullseye/" },
+  { key: "data-macau4d-pt1", dbKey: "data-macau4d", label: "MACAU 4D PT1", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 13 * 60, url: "https://tunggalpaito.online/bbfs2d-macau4d/" },
+  { key: "data-sdy", dbKey: "data-sdy", label: "SDYPOL", checkLabel: "SYDNEY", checkUrl: "https://indo200-live.com/togel?q=sydney&sortBy=orderIndex", startMinute: 13 * 60 + 45, url: "https://tunggalpaito.online/bbfs2d-sdy" },
+  { key: "data-sdylotto", dbKey: "data-sdylotto", label: "SDYLOT", checkLabel: "SYDNEY LOTTO", checkUrl: "https://indo200-live.com/togel?q=sydney+lotto&sortBy=orderIndex", startMinute: 14 * 60, url: "https://tunggalpaito.online/bbfs2d-sdylotto/" },
+  { key: "data-macau5d-pt1", dbKey: "data-macau5d", label: "MACAU 5D PT1", checkLabel: "MACAU 5D", checkUrl: "https://livedrawmacaupools.page/", startMinute: 15 * 60, url: "https://tunggalpaito.online/bbfs2d-macau5d/" },
+  { key: "data-china", dbKey: "data-china", label: "CHINA", checkLabel: "CHINA", checkUrl: "https://indo200-live.com/togel?q=china&sortBy=orderIndex", startMinute: 15 * 60 + 30, url: "https://tunggalpaito.online/bbfs2d-china/" },
+  { key: "data-macau4d-pt2", dbKey: "data-macau4d", label: "MACAU 4D PT2", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 16 * 60, url: "https://tunggalpaito.online/bbfs2d-macau4d/" },
+  { key: "data-japan", dbKey: "data-japan", label: "JAPAN", checkLabel: "JAPAN", checkUrl: "https://indo200-live.com/togel?q=japan&sortBy=orderIndex", startMinute: 17 * 60 + 25, url: "https://tunggalpaito.online/bbfs2d-japan/" },
+  { key: "data-sgp", dbKey: "data-sgp", label: "SGP", checkLabel: "SINGAPORE", checkUrl: "https://indo200-live.com/togel?q=singapore&sortBy=orderIndex", startMinute: 17 * 60 + 45, url: "https://tunggalpaito.online/bbfs2d-sgp", closedDays: [2, 5] },
+  { key: "data-macau4d-pt3", dbKey: "data-macau4d", label: "MACAU 4D PT3", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 19 * 60, url: "https://tunggalpaito.online/bbfs2d-macau4d/" },
+  { key: "data-pcso", dbKey: "data-pcso", label: "PCSO", checkLabel: "PCSO", checkUrl: "https://indo200-live.com/togel?q=pcso&sortBy=orderIndex", startMinute: 20 * 60 + 10, url: "https://tunggalpaito.online/bbfs2d-pcso/", closedDays: [0] },
+  { key: "data-taiwan", dbKey: "data-taiwan", label: "TAIWAN", checkLabel: "TAIWAN", checkUrl: "https://indo200-live.com/togel?q=taiwan&sortBy=orderIndex", startMinute: 20 * 60 + 45, url: "https://tunggalpaito.online/bbfs2d-taiwan/" },
+  { key: "data-macau5d-pt2", dbKey: "data-macau5d", label: "MACAU 5D PT2", checkLabel: "MACAU 5D", checkUrl: "https://livedrawmacaupools.page/", startMinute: 21 * 60, url: "https://tunggalpaito.online/bbfs2d-macau5d/" },
+  { key: "data-macau4d-pt4", dbKey: "data-macau4d", label: "MACAU 4D PT4", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 22 * 60, url: "https://tunggalpaito.online/bbfs2d-macau4d/" },
+  { key: "data-hk", dbKey: "data-hk", label: "HKPOL", checkLabel: "HONGKONG", checkUrl: "https://indo200-live.com/togel?q=hongkong&sortBy=orderIndex", startMinute: 23 * 60, url: "https://tunggalpaito.online/bbfs2d-hk" },
+  { key: "data-macau4d-pt5", dbKey: "data-macau4d", label: "MACAU 4D PT5", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 23 * 60 + 10, url: "https://tunggalpaito.online/bbfs2d-macau4d/" },
+  { key: "data-hklotto", dbKey: "data-hklotto", label: "HK LOT", checkLabel: "HONGKONG LOTTO", checkUrl: "https://indo200-live.com/togel?q=hongkong+lotto&sortBy=orderIndex", startMinute: 23 * 60 + 20, url: "https://tunggalpaito.online/bbfs2d-hklotto/" }
+];
+
+let isManualMarketSelection = true;
+let firstMissedMarketTarget = null;
+let shownMissedPopupSignature = "";
+let missedPopupCheckInFlight = false;
+let latestMissedTargets = [];
+let acknowledgedMissedMarketIds = new Set();
+let isCheckingResult = false;
+
+function updateSelectionModeBadge() {
+  const badge = document.getElementById("selectionModeBadge");
+  const resetBtn = document.getElementById("btnResetAutoMarket");
+  if (!badge) return;
+
+  if (isManualMarketSelection) {
+    badge.className = "mode-badge mode-manual";
+    badge.textContent = "Kunci";
+    if (resetBtn) resetBtn.style.display = "inline-block";
+  } else {
+    badge.className = "mode-badge mode-auto";
+    badge.textContent = "🕒 Auto";
+    if (resetBtn) resetBtn.style.display = "none";
+  }
+}
+
+function formatDbDateKeyFromUTCDate(utcDate) {
+  const y = utcDate.getUTCFullYear();
+  const m = String(utcDate.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(utcDate.getUTCDate()).padStart(2, "0");
+  return `${d}-${m}-${y}`;
+}
+
+function formatInputDateFromUTCDate(utcDate) {
+  const y = utcDate.getUTCFullYear();
+  const m = String(utcDate.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(utcDate.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getWIBTimeInfo() {
+  const now = new Date();
+  const wibFormatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+  const parts = wibFormatter.formatToParts(now);
+  const map = {};
+  parts.forEach((p) => { map[p.type] = p.value; });
+
+  const year = Number(map.year);
+  const month = Number(map.month);
+  const day = Number(map.day);
+  const hour = Number(map.hour === "24" ? "0" : map.hour);
+  const minute = Number(map.minute);
+
+  const todayUtc = new Date(Date.UTC(year, month - 1, day));
+  const yesterdayUtc = new Date(Date.UTC(year, month - 1, day - 1));
+
+  return {
+    dateStr: formatInputDateFromUTCDate(todayUtc),
+    prevDateStr: formatInputDateFromUTCDate(yesterdayUtc),
+    dbDateKey: formatDbDateKeyFromUTCDate(todayUtc),
+    prevDbDateKey: formatDbDateKeyFromUTCDate(yesterdayUtc),
+    totalMinutes: hour * 60 + minute,
+    dayOfWeek: todayUtc.getUTCDay(),
+    prevDayOfWeek: yesterdayUtc.getUTCDay()
+  };
+}
+
+function getTodayString() {
+  return getWIBTimeInfo().dateStr;
+}
+
+function getMarketConfig(marketKey) {
+  return JADWAL_PASARAN.find((item) => item.key === marketKey) || JADWAL_PASARAN[0];
+}
+
+function getScheduledMarketByTime() {
+  const { totalMinutes, dayOfWeek } = getWIBTimeInfo();
+  let activeMarket = JADWAL_PASARAN[JADWAL_PASARAN.length - 1];
+
+  for (let i = 0; i < JADWAL_PASARAN.length; i++) {
+    const item = JADWAL_PASARAN[i];
+    const isClosedToday = Array.isArray(item.closedDays) && item.closedDays.includes(dayOfWeek);
+    if (!isClosedToday && totalMinutes >= item.startMinute) {
+      activeMarket = item;
     }
+  }
+  return activeMarket;
+}
 
-    const email = String(user.email || "").toLowerCase();
-    if (!ALLOWED_ADMINS.includes(email)) {
-      auth.signOut();
-      if (gateMsg) {
-        gateMsg.style.color = "#fda4af";
-        gateMsg.textContent = "Akses ditolak! Email " + email + " bukan Admin terdaftar.";
-      }
-      return;
+function parsePaitoItems(rawData) {
+  return String(rawData || "")
+    .split(/[\s,]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function getSavedRoundCount(rawEntry) {
+  if (rawEntry === null || rawEntry === undefined) return 0;
+  const str = Array.isArray(rawEntry)
+    ? rawEntry.join(",")
+    : (typeof rawEntry === "object" ? Object.values(rawEntry).join(",") : String(rawEntry));
+  return parsePaitoItems(str).length;
+}
+
+function getDueCheckTargets() {
+  const { totalMinutes, dayOfWeek, prevDayOfWeek, dbDateKey, prevDbDateKey, dateStr, prevDateStr } = getWIBTimeInfo();
+  const targets = [];
+
+  JADWAL_PASARAN.forEach((item) => {
+    const isClosedYesterday = Array.isArray(item.closedDays) && item.closedDays.includes(prevDayOfWeek);
+    const isNightMarket = item.startMinute >= 20 * 60;
+    if (!isClosedYesterday && isNightMarket) {
+      targets.push({
+        id: `prev:${item.key}:${prevDbDateKey}`,
+        key: item.key,
+        dbKey: item.dbKey,
+        dbDateKey: prevDbDateKey,
+        inputDateStr: prevDateStr,
+        label: `${item.label} (Kemarin ${prevDbDateKey})`,
+        expectedMinRounds: 1
+      });
     }
-
-    loginGate.classList.add("hidden");
-    mainPanel.classList.remove("hidden");
-    btnLogin.classList.add("hidden");
-    btnLogout.classList.remove("hidden");
-    emailLabel.textContent = "Admin Aktif: " + email;
-
-    initDefaultDateInput();
-    initWaAdminListener();
-    initVipMembersAdminListener();
   });
 
-  /* =====================================================================
-     2. MANAJEMEN MEMBER VIP (USERNAME & EMAIL)
-     ===================================================================== */
-  function emailToDbKey(email) {
-    return String(email || "")
-      .trim()
-      .toLowerCase()
-      .replace(/@/g, "_at_")
-      .replace(/[^a-z0-9_.-]/g, "_");
-  }
+  const dueTodayItems = JADWAL_PASARAN.filter((item) => {
+    const isClosedToday = Array.isArray(item.closedDays) && item.closedDays.includes(dayOfWeek);
+    return !isClosedToday && totalMinutes >= item.startMinute;
+  });
 
-  function initVipMembersAdminListener() {
-    if (vipUsersListenerAttached || !auth.currentUser) return;
-    vipUsersListenerAttached = true;
+  const dueCountByDbKey = {};
+  dueTodayItems.forEach((item) => {
+    dueCountByDbKey[item.dbKey] = (dueCountByDbKey[item.dbKey] || 0) + 1;
+  });
 
-    database.ref(VIP_USERS_DB_PATH).on("value", (snap) => {
-      const list = [];
-      const sekarang = Date.now();
-
-      snap.forEach((child) => {
-        const val = child.val();
-        if (!val || typeof val !== "object") return;
-        const id = val.id || child.key;
-        const expTs = Number(val.expired_ts || 0);
-        const isExpired = expTs > 0 && sekarang > expTs;
-
-        if (val.aktif === true && isExpired) {
-          database.ref(`${VIP_USERS_DB_PATH}/${id}`).update({
-            aktif: false,
-            blacklist: true
-          });
-        }
-
-        list.push({
-          id,
-          username: String(val.username || val.nama || "Member"),
-          email: String(val.email || "-"),
-          aktif: Boolean(val.aktif) && !isExpired,
-          blacklist: Boolean(val.blacklist) || (Boolean(val.aktif) && isExpired),
-          expired_ts: expTs,
-          daftar_ts: Number(val.daftar_ts || 0)
-        });
+  const seenTodayDbKey = new Set();
+  dueTodayItems.forEach((item) => {
+    const isMultiRound = item.dbKey === "data-macau4d" || item.dbKey === "data-macau5d";
+    if (isMultiRound) {
+      if (seenTodayDbKey.has(item.dbKey)) return;
+      seenTodayDbKey.add(item.dbKey);
+      const expectedRounds = dueCountByDbKey[item.dbKey] || 1;
+      const baseLabel = item.dbKey === "data-macau4d" ? "MACAU 4D" : "MACAU 5D";
+      targets.push({
+        id: `today:${item.dbKey}:${dbDateKey}:r${expectedRounds}`,
+        key: item.key,
+        dbKey: item.dbKey,
+        dbDateKey,
+        inputDateStr: dateStr,
+        label: expectedRounds > 1 ? `${baseLabel} (Putaran ke-${expectedRounds})` : item.label,
+        expectedMinRounds: expectedRounds
       });
-
-      list.sort((a, b) => {
-        const rank = (u) => (!u.aktif && !u.blacklist ? 0 : (u.aktif ? 1 : 2));
-        if (rank(a) !== rank(b)) return rank(a) - rank(b);
-        return b.daftar_ts - a.daftar_ts;
+    } else {
+      targets.push({
+        id: `today:${item.key}:${dbDateKey}`,
+        key: item.key,
+        dbKey: item.dbKey,
+        dbDateKey,
+        inputDateStr: dateStr,
+        label: item.label,
+        expectedMinRounds: 1
       });
-
-      cachedVipMembers = list;
-      updateVipStats();
-      renderVipMembersList();
-    }, (err) => {
-      const box = document.getElementById("vipMembersListBox");
-      if (box) box.innerHTML = `<div style="color:#fda4af;font-size:12px;">Gagal memuat data VIP: ${err.message}</div>`;
-    });
-  }
-
-  function updateVipStats() {
-    let pending = 0;
-    let aktif = 0;
-    let ban = 0;
-
-    cachedVipMembers.forEach((u) => {
-      if (u.blacklist) ban++;
-      else if (u.aktif) aktif++;
-      else pending++;
-    });
-
-    const elPending = document.getElementById("statVipPending");
-    const elAktif = document.getElementById("statVipAktif");
-    const elBan = document.getElementById("statVipBan");
-    if (elPending) elPending.textContent = String(pending);
-    if (elAktif) elAktif.textContent = String(aktif);
-    if (elBan) elBan.textContent = String(ban);
-  }
-
-  function renderVipMembersList() {
-    const box = document.getElementById("vipMembersListBox");
-    if (!box) return;
-
-    const query = (document.getElementById("vipSearchFilter")?.value || "").trim().toLowerCase();
-    const filtered = cachedVipMembers.filter((u) => {
-      if (!query) return true;
-      return u.username.toLowerCase().includes(query) || u.email.toLowerCase().includes(query);
-    });
-
-    if (!filtered.length) {
-      box.innerHTML = `<div style="font-size:12.5px;color:#9ca3af;text-align:center;padding:12px;">Belum ada member VIP yang sesuai.</div>`;
-      return;
     }
+  });
 
-    const sekarang = Date.now();
-    box.innerHTML = filtered.map((u) => {
-      let badgeHtml = `<span class="vip-badge vip-badge-pending">⏳ Menunggu ACC</span>`;
-      let infoWaktu = "Belum diaktifkan";
+  return targets;
+}
 
-      if (u.blacklist) {
-        badgeHtml = `<span class="vip-badge vip-badge-ban">🚫 Blacklist (Expired)</span>`;
-        if (u.expired_ts) {
-          infoWaktu = "Habis pada: " + new Date(u.expired_ts).toLocaleString("id-ID");
+function openMissedMarketPopup(missedTargets) {
+  const modal = document.getElementById("missedMarketModal");
+  const textEl = document.getElementById("missedMarketText");
+  if (!modal || !textEl || !Array.isArray(missedTargets) || !missedTargets.length) return;
+
+  const unacknowledgedTargets = missedTargets.filter((m) => !acknowledgedMissedMarketIds.has(m.id));
+  if (!unacknowledgedTargets.length) {
+    closeMissedMarketModal();
+    return;
+  }
+
+  const signature = unacknowledgedTargets.map((m) => m.id).join("|");
+  if (signature === shownMissedPopupSignature && modal.classList.contains("is-open")) return;
+
+  shownMissedPopupSignature = signature;
+  firstMissedMarketTarget = unacknowledgedTargets[0];
+
+  const labelsText = unacknowledgedTargets.map((m) => m.label).join(", ");
+  textEl.textContent = `Hai Admin Maaf Mengganggu\nPasaran yang jadwalnya sudah terlewat dan belum ter-update adalah:\n(${labelsText}) 🙏`;
+  modal.classList.add("is-open");
+}
+
+function closeMissedMarketModal() {
+  const modal = document.getElementById("missedMarketModal");
+  if (modal) modal.classList.remove("is-open");
+}
+
+function focusToInputNumbers() {
+  if (!isCheckingResult) return;
+  isCheckingResult = false;
+
+  closeMissedMarketModal();
+
+  const inputNumbersEl = document.getElementById("inputNumbers");
+  if (inputNumbersEl) {
+    inputNumbersEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => {
+      inputNumbersEl.focus();
+    }, 150);
+  }
+}
+
+function focusMissedMarketAndClose() {
+  closeMissedMarketModal();
+  if (!firstMissedMarketTarget) return;
+
+  const targetMarket = firstMissedMarketTarget;
+  acknowledgedMissedMarketIds.add(targetMarket.id);
+
+  const selectEl = document.getElementById("marketSelect");
+  const inputDateEl = document.getElementById("inputDate");
+  const inputNumbersEl = document.getElementById("inputNumbers");
+
+  if (selectEl) {
+    selectEl.value = targetMarket.key;
+    isManualMarketSelection = true;
+    updateSelectionModeBadge();
+  }
+  if (inputDateEl && targetMarket.inputDateStr) {
+    inputDateEl.value = targetMarket.inputDateStr;
+  }
+
+  refreshAllFormPreviews();
+  selectEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+  inputNumbersEl?.focus();
+
+  const cfg = getMarketConfig(targetMarket.key);
+  if (cfg && cfg.checkUrl) {
+    isCheckingResult = true;
+    window.open(cfg.checkUrl, "_blank", "noopener,noreferrer");
+  }
+}
+
+function checkMissedScheduledMarkets(autoOpenNextOnSuccess = false) {
+  if (!firebase.auth().currentUser || missedPopupCheckInFlight) return;
+
+  const targets = getDueCheckTargets();
+  if (!targets.length) {
+    latestMissedTargets = [];
+    renderCekResultButtons(document.getElementById("marketSelect")?.value);
+    closeMissedMarketModal();
+    return;
+  }
+
+  missedPopupCheckInFlight = true;
+
+  Promise.all(
+    targets.map((target) =>
+      database
+        .ref(`live/${target.dbKey}/${target.dbDateKey}`)
+        .once("value")
+        .then((snap) => ({
+          target,
+          isUpdated: (snap.exists() ? getSavedRoundCount(snap.val()) : 0) >= target.expectedMinRounds
+        }))
+        .catch(() => ({ target, isUpdated: true }))
+    )
+  )
+    .then((results) => {
+      const missedTargets = results.filter((r) => !r.isUpdated).map((r) => r.target);
+      latestMissedTargets = missedTargets;
+      renderCekResultButtons(document.getElementById("marketSelect")?.value);
+
+      if (missedTargets.length > 0) {
+        if (autoOpenNextOnSuccess) {
+          firstMissedMarketTarget = missedTargets[0];
+          focusMissedMarketAndClose();
+        } else {
+          openMissedMarketPopup(missedTargets);
         }
-      } else if (u.aktif) {
-        const sisaHari = Math.max(1, Math.ceil((u.expired_ts - sekarang) / 86400000));
-        badgeHtml = `<span class="vip-badge vip-badge-aktif">✅ Aktif (${sisaHari} Hari)</span>`;
-        infoWaktu = "Berlaku s/d: " + new Date(u.expired_ts).toLocaleString("id-ID");
+      } else {
+        closeMissedMarketModal();
+      }
+    })
+    .finally(() => {
+      missedPopupCheckInFlight = false;
+    });
+}
+
+function renderPrediksiButtons(selectedKey) {
+  const box = document.getElementById("prediksiButtonsBox");
+  if (!box) return;
+
+  const { dayOfWeek } = getWIBTimeInfo();
+  const startIndex = JADWAL_PASARAN.findIndex((item) => item.key === selectedKey);
+  const safeStart = startIndex >= 0 ? startIndex : 0;
+
+  const picked = [];
+  const usedUrls = new Set();
+
+  for (let i = safeStart; i < JADWAL_PASARAN.length; i++) {
+    const item = JADWAL_PASARAN[i];
+    const isClosedToday = Array.isArray(item.closedDays) && item.closedDays.includes(dayOfWeek);
+    if (isClosedToday) continue;
+
+    if (!usedUrls.has(item.url)) {
+      usedUrls.add(item.url);
+      picked.push(item);
+    }
+    if (picked.length === 2 || item.key === "data-hklotto") break;
+  }
+
+  box.innerHTML = picked
+    .map((item) => `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="btn-prediksi-kecil">${item.label}</a>`)
+    .join("");
+}
+
+function renderCekResultButtons(selectedKey) {
+  const box = document.getElementById("cekResultButtonsBox");
+  if (!box) return;
+
+  const itemsToShow = [];
+  const usedUrls = new Set();
+
+  function addMarketCheckItem(marketItem) {
+    if (!marketItem || !marketItem.checkUrl || usedUrls.has(marketItem.checkUrl)) return;
+    usedUrls.add(marketItem.checkUrl);
+    itemsToShow.push({
+      label: marketItem.checkLabel || marketItem.label,
+      url: marketItem.checkUrl
+    });
+  }
+
+  if (Array.isArray(latestMissedTargets) && latestMissedTargets.length > 0) {
+    latestMissedTargets.forEach((missed) => {
+      const cfg = getMarketConfig(missed.key);
+      addMarketCheckItem(cfg);
+    });
+  }
+
+  const currentCfg = getMarketConfig(selectedKey);
+  addMarketCheckItem(currentCfg);
+
+  box.innerHTML = itemsToShow
+    .map((item) => `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="btn-cek-result">${item.label}</a>`)
+    .join("");
+}
+
+function autoSetDates() {
+  const inputDate = document.getElementById("inputDate");
+  if (inputDate) inputDate.value = getTodayString();
+}
+
+function applyInitialMarketByTime() {
+  const activeMarket = getScheduledMarketByTime();
+  const selectEl = document.getElementById("marketSelect");
+  if (selectEl) selectEl.value = activeMarket.key;
+  updateSelectionModeBadge();
+  renderPrediksiButtons(activeMarket.key);
+  renderCekResultButtons(activeMarket.key);
+}
+
+function resetToAutoMarket() {
+  isManualMarketSelection = false;
+  autoSetDates();
+  applyInitialMarketByTime();
+  refreshAllFormPreviews();
+}
+
+function getLatestEntryFromObject(obj) {
+  if (!obj) return { date: "", data: "" };
+  if (typeof obj !== "object") return { date: "", data: String(obj) };
+  const keys = Object.keys(obj);
+  if (keys.length === 0) return { date: "", data: "" };
+
+  keys.sort((a, b) => {
+    const partsA = a.split("-");
+    const partsB = b.split("-");
+    if (partsA.length === 3 && partsB.length === 3) {
+      const timeA = new Date(`${partsA[2]}-${partsA[1]}-${partsA[0]}`).getTime();
+      const timeB = new Date(`${partsB[2]}-${partsB[1]}-${partsB[0]}`).getTime();
+      if (!isNaN(timeA) && !isNaN(timeB)) return timeA - timeB;
+    }
+    return a.localeCompare(b);
+  });
+
+  const latestKey = keys[keys.length - 1];
+  const rawLatestVal = obj[latestKey];
+  const normalizedData = Array.isArray(rawLatestVal)
+    ? rawLatestVal.join(",")
+    : (rawLatestVal && typeof rawLatestVal === "object"
+        ? Object.values(rawLatestVal).join(",")
+        : String(rawLatestVal));
+
+  return { date: latestKey, data: normalizedData };
+}
+
+function showLatestDataPaito(marketKey) {
+  const msgEl = document.getElementById("message");
+  if (!msgEl) return;
+
+  const cfg = getMarketConfig(marketKey);
+  const dbPath = cfg.dbKey;
+
+  msgEl.style.color = "#fda4af";
+  msgEl.innerText = "⏳ Memuat data paito terakhir...";
+
+  database.ref(`live/${dbPath}`).once("value").then((snapshot) => {
+    if (snapshot.exists()) {
+      const latest = getLatestEntryFromObject(snapshot.val());
+      const items = parsePaitoItems(latest.data);
+      const lastValue = items.length > 0 ? items[items.length - 1] : latest.data;
+      const roundCount = items.length;
+      const hasRoundSystem = dbPath === "data-macau4d" || dbPath === "data-macau5d";
+      const roundInfo = hasRoundSystem
+        ? ` • <span style="color:${roundCount > 1 ? "#6ee7b7" : "#fde68a"};">putaran ke-${roundCount}</span>`
+        : "";
+      const dateInfo = latest.date ? ` • tgl <b>${latest.date}</b>` : "";
+
+      msgEl.style.color = "#d4b5bc";
+      msgEl.innerHTML = `📌<b>Data Terakhir ${cfg.label}:</b> <span style="color:#fde68a;font-size:14px;font-weight:800;">${lastValue}</span>${dateInfo}${roundInfo}`;
+    } else {
+      msgEl.style.color = "#9c7a82";
+      msgEl.innerText = `Belum ada data paito ${cfg.label}`;
+    }
+  }).catch(() => {
+    msgEl.innerText = "";
+  });
+}
+
+/* =====================================================================
+   MANAJEMEN MEMBER VIP (SESUAI RULES vip_users/$email_key)
+   ===================================================================== */
+function emailToDbKey(email) {
+  return String(email || "")
+    .trim()
+    .toLowerCase()
+    .replace(/@/g, "_at_")
+    .replace(/[^a-z0-9_.-]/g, "_");
+}
+
+function escapeHtmlSafe(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function initVipMembersAdminListener() {
+  const user = firebase.auth().currentUser;
+  const box = document.getElementById("vipMembersListBox");
+  if (!user || vipUsersListenerAttached) return;
+
+  const adminEmail = String(user.email || "").toLowerCase();
+  if (!ALLOWED_VIP_ADMINS.includes(adminEmail)) {
+    if (box) {
+      box.innerHTML = `<div style="color:#fda4af;font-size:12px;text-align:center;padding:10px">Akun ${escapeHtmlSafe(adminEmail)} tidak memiliki hak baca/tulis pada rules vip_users.</div>`;
+    }
+    return;
+  }
+
+  vipUsersListenerAttached = true;
+
+  database.ref(VIP_USERS_DB_PATH).on("value", (snap) => {
+    const list = [];
+    const sekarang = Date.now();
+
+    snap.forEach((child) => {
+      const val = child.val();
+      if (!val || typeof val !== "object") return;
+      const id = String(val.id || child.key);
+      const expTs = Number(val.expired_ts || 0);
+      const isExpired = expTs > 0 && sekarang > expTs;
+
+      if (val.aktif === true && isExpired) {
+        database.ref(`${VIP_USERS_DB_PATH}/${id}`).update({
+          aktif: false,
+          blacklist: true
+        }).catch(() => {});
       }
 
-      const safeLabel = `${u.username} (${u.email})`.replace(/'/g, "");
-      return `
-        <div class="vip-member-row">
-          <div class="vip-member-top">
-            <div>
-              <div class="vip-member-name">${u.username}</div>
-              <div class="vip-member-email">${u.email}</div>
-            </div>
-            ${badgeHtml}
+      list.push({
+        id,
+        username: String(val.username || val.nama || "Member"),
+        email: String(val.email || "-"),
+        aktif: Boolean(val.aktif) && !isExpired,
+        blacklist: Boolean(val.blacklist) || (Boolean(val.aktif) && isExpired),
+        expired_ts: expTs,
+        daftar_ts: Number(val.daftar_ts || 0)
+      });
+    });
+
+    list.sort((a, b) => {
+      const rank = (u) => (!u.aktif && !u.blacklist ? 0 : (u.aktif ? 1 : 2));
+      if (rank(a) !== rank(b)) return rank(a) - rank(b);
+      return b.daftar_ts - a.daftar_ts;
+    });
+
+    cachedVipMembers = list;
+    updateVipStats();
+    renderVipMembersList();
+  }, (err) => {
+    vipUsersListenerAttached = false;
+    if (box) {
+      box.innerHTML = `<div style="color:#fda4af;font-size:12px;text-align:center;padding:10px">Gagal memuat daftar VIP: ${escapeHtmlSafe(err.message)}</div>`;
+    }
+  });
+}
+
+function updateVipStats() {
+  let pending = 0;
+  let aktif = 0;
+  let ban = 0;
+
+  cachedVipMembers.forEach((u) => {
+    if (u.blacklist) ban++;
+    else if (u.aktif) aktif++;
+    else pending++;
+  });
+
+  const elPending = document.getElementById("statVipPending");
+  const elAktif = document.getElementById("statVipAktif");
+  const elBan = document.getElementById("statVipBan");
+  if (elPending) elPending.textContent = String(pending);
+  if (elAktif) elAktif.textContent = String(aktif);
+  if (elBan) elBan.textContent = String(ban);
+}
+
+function renderVipMembersList() {
+  const box = document.getElementById("vipMembersListBox");
+  if (!box) return;
+
+  const query = (document.getElementById("vipSearchFilter")?.value || "").trim().toLowerCase();
+  const filtered = cachedVipMembers.filter((u) => {
+    if (!query) return true;
+    return u.username.toLowerCase().includes(query) || u.email.toLowerCase().includes(query);
+  });
+
+  if (!filtered.length) {
+    box.innerHTML = `<div style="font-size:12.5px;color:#d4b5bc;text-align:center;padding:10px">Belum ada member VIP yang sesuai.</div>`;
+    return;
+  }
+
+  const sekarang = Date.now();
+  box.innerHTML = filtered.map((u) => {
+    let badgeHtml = `<span class="vip-badge vip-badge-pending">⏳ Menunggu ACC</span>`;
+    let infoWaktu = "Belum diaktifkan";
+
+    if (u.blacklist) {
+      badgeHtml = `<span class="vip-badge vip-badge-ban">🚫 Blacklist (Expired)</span>`;
+      if (u.expired_ts) {
+        infoWaktu = "Habis pada: " + new Date(u.expired_ts).toLocaleString("id-ID");
+      }
+    } else if (u.aktif) {
+      const sisaHari = Math.max(1, Math.ceil((u.expired_ts - sekarang) / 86400000));
+      badgeHtml = `<span class="vip-badge vip-badge-aktif">✅ Aktif (${sisaHari} Hari)</span>`;
+      infoWaktu = "Berlaku s/d: " + new Date(u.expired_ts).toLocaleString("id-ID");
+    }
+
+    const safeLabel = `${u.username} (${u.email})`.replace(/['"\\]/g, "");
+    return `
+      <div class="vip-member-row">
+        <div class="vip-member-top">
+          <div>
+            <div class="vip-member-name">${escapeHtmlSafe(u.username)}</div>
+            <div class="vip-member-email">${escapeHtmlSafe(u.email)}</div>
           </div>
-          <div class="vip-member-meta">${infoWaktu}</div>
-          <div class="vip-member-actions">
-            <button type="button" class="btn-vip-acc" onclick="accVipMember('${u.id}', '${safeLabel}')">✅ ACC</button>
-            <button type="button" class="btn-vip-ban" onclick="blacklistVipMember('${u.id}', '${safeLabel}')">🚫 Blacklist</button>
-            <button type="button" class="btn-vip-del" onclick="deleteVipMember('${u.id}', '${safeLabel}')">🗑️ Hapus</button>
-          </div>
+          ${badgeHtml}
         </div>
-      `;
-    }).join("");
+        <div class="vip-member-meta">${escapeHtmlSafe(infoWaktu)}</div>
+        <div class="vip-member-actions">
+          <button type="button" class="btn-vip-acc" onclick="accVipMember('${escapeHtmlSafe(u.id)}', '${safeLabel}')">✅ ACC</button>
+          <button type="button" class="btn-vip-ban" onclick="blacklistVipMember('${escapeHtmlSafe(u.id)}', '${safeLabel}')">🚫 Blacklist</button>
+          <button type="button" class="btn-vip-del" onclick="deleteVipMember('${escapeHtmlSafe(u.id)}', '${safeLabel}')">🗑️ Hapus</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function addAndAccVipManual() {
+  const statusEl = document.getElementById("vipAdminStatus");
+  const btnEl = document.getElementById("btnAddManualVip");
+  if (!firebase.auth().currentUser) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    document.getElementById("adminLoginOverlay").style.display = "flex";
+    return;
   }
 
-  function addAndAccVipManual() {
-    const statusEl = document.getElementById("vipAdminStatus");
-    if (!auth.currentUser) return;
+  const uInput = document.getElementById("manualVipUsername");
+  const eInput = document.getElementById("manualVipEmail");
+  const username = String(uInput?.value || "").trim().slice(0, 40);
+  const email = String(eInput?.value || "").trim().toLowerCase().slice(0, 100);
 
-    const uInput = document.getElementById("manualVipUsername");
-    const eInput = document.getElementById("manualVipEmail");
-    const username = String(uInput?.value || "").trim().slice(0, 40);
-    const email = String(eInput?.value || "").trim().toLowerCase().slice(0, 100);
+  if (username.length < 2 || username.length > 40) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Username member wajib 2 - 40 karakter.";
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Format email member tidak valid.";
+    return;
+  }
 
-    if (username.length < 2) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Username member minimal 2 karakter.";
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Format email member tidak valid.";
-      return;
-    }
+  const id = emailToDbKey(email);
+  if (!/^[a-z0-9_.-]{5,120}$/.test(id)) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Panjang kunci email harus 5 - 120 karakter.";
+    return;
+  }
 
-    const id = emailToDbKey(email);
-    const days = Math.max(1, parseInt(document.getElementById("vipDefaultDays")?.value || "30", 10) || 30);
-    const expiredTs = Date.now() + (days * 86400000);
+  const days = Math.max(1, parseInt(document.getElementById("vipDefaultDays")?.value || "30", 10) || 30);
+  const expiredTs = Date.now() + (days * 86400000);
 
+  if (btnEl) btnEl.disabled = true;
+  statusEl.style.color = "#fde68a";
+  statusEl.textContent = `Menambahkan & mengaktifkan ${username} (${email})...`;
+
+  database.ref(`${VIP_USERS_DB_PATH}/${id}`).set({
+    id,
+    username,
+    email,
+    aktif: true,
+    blacklist: false,
+    expired_ts: expiredTs,
+    daftar_ts: firebase.database.ServerValue.TIMESTAMP
+  }).then(() => {
+    if (uInput) uInput.value = "";
+    if (eInput) eInput.value = "";
+    statusEl.style.color = "#6ee7b7";
+    statusEl.innerHTML = `Berhasil ACC: <span style="color:#fde68a;">${escapeHtmlSafe(username)}</span> (${escapeHtmlSafe(email)}) selama <b>${days} hari</b>!`;
+  }).catch((err) => {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Gagal menambahkan member: " + err.message;
+  }).finally(() => {
+    if (btnEl) btnEl.disabled = false;
+  });
+}
+
+function accVipMember(id, label) {
+  const statusEl = document.getElementById("vipAdminStatus");
+  if (!firebase.auth().currentUser) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    document.getElementById("adminLoginOverlay").style.display = "flex";
+    return;
+  }
+
+  const days = Math.max(1, parseInt(document.getElementById("vipDefaultDays")?.value || "30", 10) || 30);
+  const expiredTs = Date.now() + (days * 86400000);
+
+  statusEl.style.color = "#fde68a";
+  statusEl.textContent = `Mengaktifkan VIP untuk ${label}...`;
+
+  database.ref(`${VIP_USERS_DB_PATH}/${id}`).update({
+    aktif: true,
+    blacklist: false,
+    expired_ts: expiredTs
+  }).then(() => {
+    statusEl.style.color = "#6ee7b7";
+    statusEl.innerHTML = `Berhasil ACC <span style="color:#fde68a;">${escapeHtmlSafe(label)}</span> selama <b>${days} hari</b>!`;
+  }).catch((err) => {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Gagal ACC member: " + err.message;
+  });
+}
+
+function blacklistVipMember(id, label) {
+  const statusEl = document.getElementById("vipAdminStatus");
+  if (!firebase.auth().currentUser) return;
+
+  database.ref(`${VIP_USERS_DB_PATH}/${id}`).update({
+    aktif: false,
+    blacklist: true
+  }).then(() => {
     statusEl.style.color = "#fde68a";
-    statusEl.textContent = `Menambahkan & mengaktifkan ${username} (${email})...`;
+    statusEl.textContent = `Akun ${label} telah dimasukkan ke daftar Blacklist.`;
+  }).catch((err) => {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Gagal blacklist: " + err.message;
+  });
+}
 
-    database.ref(`${VIP_USERS_DB_PATH}/${id}`).set({
-      id,
-      username,
-      email,
-      aktif: true,
-      blacklist: false,
-      expired_ts: expiredTs,
-      daftar_ts: firebase.database.ServerValue.TIMESTAMP
-    }).then(() => {
-      if (uInput) uInput.value = "";
-      if (eInput) eInput.value = "";
+function deleteVipMember(id, label) {
+  const statusEl = document.getElementById("vipAdminStatus");
+  if (!firebase.auth().currentUser) return;
+  if (!confirm(`Hapus data member ${label} dari daftar VIP?`)) return;
+
+  database.ref(`${VIP_USERS_DB_PATH}/${id}`).remove().then(() => {
+    statusEl.style.color = "#6ee7b7";
+    statusEl.textContent = `Data ${label} berhasil dihapus.`;
+  }).catch((err) => {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Gagal menghapus: " + err.message;
+  });
+}
+
+/* =====================================================================
+   NOMOR WHATSAPP & LINK BANNER
+   ===================================================================== */
+function normalizeWaNumber(rawInput) {
+  if (rawInput === null || rawInput === undefined) return "";
+  let digits = String(rawInput).replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+  else if (digits.startsWith("8")) digits = "62" + digits;
+  if (!digits.startsWith("62") || digits.length < 9 || digits.length > 16) return "";
+  return digits;
+}
+
+function setWaActionButtonsDisabled(disabled) {
+  ["btnSaveWaNumber", "btnResetWaNumber"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = Boolean(disabled);
+  });
+}
+
+function saveWaNumber() {
+  const inputEl = document.getElementById("inputWaNumber");
+  const statusEl = document.getElementById("waNumberStatus");
+
+  if (!firebase.auth().currentUser) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    document.getElementById("adminLoginOverlay").style.display = "flex";
+    return;
+  }
+
+  const normalized = normalizeWaNumber(inputEl.value);
+  if (!normalized) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Masukkan nomor WhatsApp valid (contoh: 088970383950 atau 6288970383950).";
+    return;
+  }
+
+  setWaActionButtonsDisabled(true);
+  statusEl.style.color = "#fda4af";
+  statusEl.textContent = "Menyimpan nomor WhatsApp ke Firebase...";
+
+  database.ref(WA_NUMBER_DB_PATH).set(normalized)
+    .then(() => {
+      inputEl.value = normalized;
       statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = `Member ${username} (${email}) berhasil ditambahkan & aktif selama ${days} hari!`;
-    }).catch((err) => {
+      statusEl.innerHTML = `Berhasil disimpan: <span style="color:#fde68a;">+${normalized}</span> (<span style="color:#fde68a;">wa.me/${normalized}</span>)`;
+    })
+    .catch((err) => {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal menambahkan member: " + err.message;
-    });
+      statusEl.textContent = "Gagal menyimpan nomor WA: " + err.message;
+    })
+    .finally(() => setWaActionButtonsDisabled(false));
+}
+
+function resetDefaultWaNumber() {
+  const inputEl = document.getElementById("inputWaNumber");
+  const statusEl = document.getElementById("waNumberStatus");
+
+  if (!firebase.auth().currentUser) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    document.getElementById("adminLoginOverlay").style.display = "flex";
+    return;
   }
 
-  function accVipMember(id, label) {
-    const statusEl = document.getElementById("vipAdminStatus");
-    if (!auth.currentUser) return;
+  setWaActionButtonsDisabled(true);
+  statusEl.style.color = "#fda4af";
+  statusEl.textContent = "Mengembalikan nomor WhatsApp ke default...";
 
-    const days = Math.max(1, parseInt(document.getElementById("vipDefaultDays")?.value || "30", 10) || 30);
-    const expiredTs = Date.now() + (days * 86400000);
-
-    statusEl.style.color = "#fde68a";
-    statusEl.textContent = `Mengaktifkan VIP untuk ${label}...`;
-
-    database.ref(`${VIP_USERS_DB_PATH}/${id}`).update({
-      aktif: true,
-      blacklist: false,
-      expired_ts: expiredTs
-    }).then(() => {
+  database.ref(WA_NUMBER_DB_PATH).set(DEFAULT_WA_NUMBER)
+    .then(() => {
+      if (inputEl) inputEl.value = DEFAULT_WA_NUMBER;
       statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = `Berhasil ACC ${label} selama ${days} hari!`;
-    }).catch((err) => {
+      statusEl.innerHTML = `Direset ke default: <span style="color:#fde68a;">+${DEFAULT_WA_NUMBER}</span>`;
+    })
+    .catch((err) => {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal ACC member: " + err.message;
-    });
-  }
+      statusEl.textContent = "Gagal reset nomor WA: " + err.message;
+    })
+    .finally(() => setWaActionButtonsDisabled(false));
+}
 
-  function blacklistVipMember(id, label) {
-    const statusEl = document.getElementById("vipAdminStatus");
-    if (!auth.currentUser) return;
+function normalizeBoLinks(rawText) {
+  return (rawText || "")
+    .split(/[\s,]+/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .map((url) => (/^https?:\/\//i.test(url) ? url : `https://${url}`));
+}
 
-    database.ref(`${VIP_USERS_DB_PATH}/${id}`).update({
-      aktif: false,
-      blacklist: true
-    }).then(() => {
-      statusEl.style.color = "#fde68a";
-      statusEl.textContent = `Akun ${label} telah dimasukkan ke daftar Blacklist.`;
-    }).catch((err) => {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal blacklist: " + err.message;
-    });
-  }
+function extractExistingBoLinks(val) {
+  const found = [];
+  const seen = new Set();
 
-  function deleteVipMember(id, label) {
-    const statusEl = document.getElementById("vipAdminStatus");
-    if (!auth.currentUser) return;
-    if (!confirm(`Hapus data member ${label} dari daftar VIP?`)) return;
-
-    database.ref(`${VIP_USERS_DB_PATH}/${id}`).remove().then(() => {
-      statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = `Data ${label} berhasil dihapus.`;
-    }).catch((err) => {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal menghapus: " + err.message;
-    });
-  }
-
-  /* =====================================================================
-     3. NOMOR WHATSAPP CS AKTIF
-     ===================================================================== */
-  function initWaAdminListener() {
-    database.ref(WA_DB_PATH).on("value", (snap) => {
-      const val = snap.val();
-      const input = document.getElementById("inputWaNumber");
-      if (input && val) input.value = String(val);
-    });
-  }
-
-  function saveWaNumber() {
-    const statusEl = document.getElementById("waAdminStatus");
-    if (!auth.currentUser) return;
-
-    let digits = String(document.getElementById("inputWaNumber")?.value || "").replace(/\D/g, "");
-    if (digits.startsWith("0")) digits = "62" + digits.slice(1);
-    else if (digits.startsWith("8")) digits = "62" + digits;
-
-    if (!digits.startsWith("62") || digits.length < 9) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Format nomor WhatsApp tidak valid (awali dengan 628...).";
-      return;
+  function addItem(raw) {
+    if (typeof raw === "string") {
+      normalizeBoLinks(raw).forEach((u) => {
+        if (!seen.has(u)) {
+          seen.add(u);
+          found.push(u);
+        }
+      });
+    } else if (raw && typeof raw === "object") {
+      const candidate = raw.url || raw.link || raw.href || "";
+      if (typeof candidate === "string") addItem(candidate);
     }
+  }
 
-    database.ref(WA_DB_PATH).set(digits).then(() => {
+  if (Array.isArray(val)) val.forEach(addItem);
+  else if (val && typeof val === "object") {
+    if (Array.isArray(val.links)) val.links.forEach(addItem);
+    Object.keys(val).forEach((k) => { if (k !== "links") addItem(val[k]); });
+  } else if (typeof val === "string") addItem(val);
+
+  return found;
+}
+
+function setBoActionButtonsDisabled(disabled) {
+  ["btnSaveBoLink", "btnDeleteBoLink", "btnOverwriteBoLink"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = Boolean(disabled);
+  });
+}
+
+function writeBoLinksPayload(links) {
+  const unique = Array.from(new Set((links || []).map((u) => String(u || "").trim()).filter(Boolean)));
+  const ref = database.ref(BO_BANNER_DB_PATH);
+  if (!unique.length) return ref.remove().then(() => []);
+  const payload = unique.length === 1 ? unique[0] : unique;
+  return ref.set(payload).then(() => unique);
+}
+
+function saveBoBannerLink(mode) {
+  const saveMode = mode === "overwrite" ? "overwrite" : "append";
+  const inputEl = document.getElementById("inputBoBannerLink");
+  const statusEl = document.getElementById("boLinkStatus");
+
+  if (!firebase.auth().currentUser) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    document.getElementById("adminLoginOverlay").style.display = "flex";
+    return;
+  }
+
+  const inputLinks = normalizeBoLinks(inputEl.value);
+  if (!inputLinks.length) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Masukkan minimal 1 link (pisah spasi jika lebih dari 1).";
+    return;
+  }
+
+  setBoActionButtonsDisabled(true);
+  statusEl.style.color = "#fda4af";
+  statusEl.textContent = saveMode === "overwrite" ? "Menimpa link di Firebase..." : "Menyambungkan link ke Firebase...";
+
+  const ref = database.ref(BO_BANNER_DB_PATH);
+  const task = saveMode === "overwrite"
+    ? Promise.resolve(Array.from(new Set(inputLinks)))
+    : ref.once("value").then((snap) => Array.from(new Set(extractExistingBoLinks(snap.val()).concat(inputLinks))));
+
+  task
+    .then((merged) => writeBoLinksPayload(merged))
+    .then((savedLinks) => {
+      inputEl.value = "";
       statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = "Nomor WhatsApp CS berhasil diperbarui ke " + digits;
-    }).catch((err) => {
+      statusEl.innerHTML = `${saveMode === "overwrite" ? "Berhasil ditimpa" : "Berhasil disambung"} (${savedLinks.length}): <span style="color:#fde68a;">${savedLinks.join(" • ")}</span>`;
+    })
+    .catch((err) => {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal menyimpan WA: " + err.message;
-    });
+      statusEl.textContent = "Gagal mengirim link: " + err.message;
+    })
+    .finally(() => setBoActionButtonsDisabled(false));
+}
+
+function deleteBoBannerLinkByInput() {
+  const inputEl = document.getElementById("inputBoBannerLink");
+  const statusEl = document.getElementById("boLinkStatus");
+
+  if (!firebase.auth().currentUser) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    document.getElementById("adminLoginOverlay").style.display = "flex";
+    return;
   }
 
-  /* =====================================================================
-     4. UPDATE RESULT PASARAN
-     ===================================================================== */
-  function initDefaultDateInput() {
-    const dateInput = document.getElementById("inputResultDate");
-    if (!dateInput || dateInput.value) return;
-    const now = new Date();
-    const dd = String(now.getDate()).padStart(2, "0");
-    const mm = String(now.getMonth() + 1).padStart(2, "0");
-    const yyyy = now.getFullYear();
-    dateInput.value = `${dd}-${mm}-${yyyy}`;
+  const targets = normalizeBoLinks(inputEl.value);
+  if (!targets.length) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Masukkan link usang yang ingin dihapus (pisah spasi jika lebih dari 1).";
+    return;
   }
 
-  function saveMarketResult() {
-    const statusEl = document.getElementById("resultAdminStatus");
-    if (!auth.currentUser) return;
+  const targetSet = new Set();
+  targets.forEach((u) => {
+    targetSet.add(u.toLowerCase());
+    targetSet.add(u.replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase());
+  });
 
-    const path = document.getElementById("selectMarketPath")?.value || "";
-    const dateKey = String(document.getElementById("inputResultDate")?.value || "").trim();
-    const resultNum = String(document.getElementById("inputResultNumber")?.value || "").replace(/\D/g, "");
+  function isTargetMatch(existingUrl) {
+    const cleanFull = existingUrl.trim().toLowerCase();
+    const cleanHostPath = existingUrl.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase();
+    return targetSet.has(cleanFull) || targetSet.has(cleanHostPath);
+  }
 
-    if (!/^\d{2}-\d{2}-20\d{2}$/.test(dateKey)) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Format tanggal harus DD-MM-YYYY (contoh: 11-12-2026).";
-      return;
-    }
+  setBoActionButtonsDisabled(true);
+  statusEl.style.color = "#fda4af";
+  statusEl.textContent = "Menghapus link usang...";
 
-    const is5D = path === "live/data-macau5d";
-    const expectedLen = is5D ? 5 : 4;
-    if (resultNum.length !== expectedLen) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = `Angka keluar pasaran ini harus ${expectedLen} digit.`;
-      return;
-    }
-
-    database.ref(`${path}/${dateKey}`).set(resultNum).then(() => {
-      document.getElementById("inputResultNumber").value = "";
+  const ref = database.ref(BO_BANNER_DB_PATH);
+  ref.once("value")
+    .then((snap) => {
+      const existing = extractExistingBoLinks(snap.val());
+      const removed = existing.filter(isTargetMatch);
+      const remaining = existing.filter((u) => !isTargetMatch(u));
+      if (!removed.length) return { notFound: true, remaining: existing, removed: [] };
+      return writeBoLinksPayload(remaining).then((savedLinks) => ({ notFound: false, remaining: savedLinks, removed }));
+    })
+    .then((res) => {
+      if (res.notFound) {
+        statusEl.style.color = "#fde68a";
+        statusEl.textContent = "Link tersebut tidak ditemukan di daftar aktif.";
+        return;
+      }
+      inputEl.value = "";
       statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = `Result ${resultNum} (${dateKey}) berhasil dikirim!`;
-    }).catch((err) => {
+      const sisaText = res.remaining.length ? res.remaining.join(" • ") : "Kosong (pakai link default)";
+      statusEl.innerHTML = `Dihapus: <span style="color:#fde68a;">${res.removed.join(", ")}</span> | Aktif: <span style="color:#fde68a;">${sisaText}</span>`;
+    })
+    .catch((err) => {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal mengirim result: " + err.message;
-    });
+      statusEl.textContent = "Gagal menghapus link: " + err.message;
+    })
+    .finally(() => setBoActionButtonsDisabled(false));
+}
+
+function refreshAllFormPreviews() {
+  const selectedMarket = document.getElementById("marketSelect")?.value;
+  if (selectedMarket) {
+    renderPrediksiButtons(selectedMarket);
+    renderCekResultButtons(selectedMarket);
+    showLatestDataPaito(selectedMarket);
   }
+}
+
+function loginAdmin() {
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value.trim();
+  const errorEl = document.getElementById("loginErrorMsg");
+  const submitBtn = document.getElementById("btnLoginSubmit");
+
+  if (!email || !password) {
+    errorEl.style.color = "#fda4af";
+    errorEl.innerText = "⚠️ Email dan Password wajib di isi!";
+    return;
+  }
+
+  if (isEmailUsedInAnotherTab(email)) {
+    errorEl.style.color = "#fda4af";
+    errorEl.innerText = "❌ Email ini sedang dipakai di tab lain!";
+    return;
+  }
+
+  submitBtn.disabled = true;
+  errorEl.style.color = "#fda4af";
+  errorEl.innerText = "⏳ Memverifikasi...";
+
+  firebase.auth().signInWithEmailAndPassword(email, password).then((cred) => {
+    const signedEmail = cred?.user?.email || email;
+    if (!claimEmailLock(signedEmail)) {
+      bypassLockOnce = true;
+      return firebase.auth().signOut().then(() => {
+        document.getElementById("adminLoginOverlay").style.display = "flex";
+        errorEl.style.color = "#fda4af";
+        errorEl.innerText = "❌ Email ini sedang dipakai di tab lain!";
+      });
+    }
+    document.getElementById("adminLoginOverlay").style.display = "none";
+    errorEl.innerText = "";
+    shownMissedPopupSignature = "";
+    checkMissedScheduledMarkets();
+    initVipMembersAdminListener();
+  }).catch((err) => {
+    errorEl.style.color = "#fda4af";
+    if (
+      err.code === "auth/wrong-password" ||
+      err.code === "auth/invalid-credential" ||
+      err.code === "auth/invalid-email"
+    ) {
+      errorEl.innerText = "❌ Kata sandi atau email salah!";
+    } else if (err.code === "auth/user-not-found") {
+      errorEl.innerText = "❌ Akun staff tidak ditemukan!";
+    } else {
+      errorEl.innerText = "❌ Gagal: " + err.message;
+    }
+  }).finally(() => {
+    submitBtn.disabled = false;
+  });
+}
+
+function logoutAdmin() {
+  const emailToRelease = currentLockedEmail || firebase.auth().currentUser?.email || "";
+  releaseEmailLock(emailToRelease);
+  vipUsersListenerAttached = false;
+  database.ref(VIP_USERS_DB_PATH).off();
+  firebase.auth().signOut().then(() => {
+    closeMissedMarketModal();
+    alert("Berhasil Logout dari Panel CS.");
+  }).catch((err) => {
+    alert("Gagal logout: " + err.message);
+  });
+}
+
+function saveDataPaito() {
+  const msgEl = document.getElementById("message");
+  const btnUpdate = document.getElementById("btnUpdatePaito");
+
+  if (!firebase.auth().currentUser) {
+    msgEl.style.color = "#fda4af";
+    msgEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    document.getElementById("adminLoginOverlay").style.display = "flex";
+    return;
+  }
+
+  const marketKey = document.getElementById("marketSelect").value;
+  const cfg = getMarketConfig(marketKey);
+  const dbPath = cfg.dbKey;
+  const rawDate = document.getElementById("inputDate").value || getTodayString();
+  const rawNumbers = document.getElementById("inputNumbers").value.trim();
+
+  if (!rawNumbers) {
+    msgEl.style.color = "#fda4af";
+    msgEl.textContent = "Angka tidak boleh kosong!";
+    return;
+  }
+
+  const dateParts = rawDate.split("-");
+  const formattedDate = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
+  const ref = database.ref("live/" + dbPath);
+
+  btnUpdate.disabled = true;
+  msgEl.style.color = "#fda4af";
+  msgEl.textContent = `Menyimpan data ${cfg.label}...`;
+
+  let currentRound = 1;
+
+  ref.once("value").then((snapshot) => {
+    const existingObj = snapshot.val();
+    let finalNumbers = rawNumbers;
+    if (existingObj && typeof existingObj === "object" && existingObj[formattedDate]) {
+      const prevData = existingObj[formattedDate];
+      const prevStr = Array.isArray(prevData)
+        ? prevData.join(",")
+        : (typeof prevData === "string" ? prevData.trim() : "");
+      if (prevStr !== "") finalNumbers = prevStr + "," + rawNumbers;
+    }
+    const items = parsePaitoItems(finalNumbers);
+    currentRound = items.length > 0 ? items.length : 1;
+    return ref.update({ [formattedDate]: finalNumbers });
+  }).then(() => {
+    const hasRoundSystem = dbPath === "data-macau4d" || dbPath === "data-macau5d";
+    const roundSuffix = hasRoundSystem ? ` (putaran ke-${currentRound})` : "";
+    msgEl.style.color = "#6ee7b7";
+    msgEl.textContent = `Berhasil menyimpan data ${cfg.label} tgl ${formattedDate}${roundSuffix}!`;
+    document.getElementById("inputNumbers").value = "";
+    shownMissedPopupSignature = "";
+    checkMissedScheduledMarkets(true);
+    setTimeout(() => showLatestDataPaito(document.getElementById("marketSelect").value), 2500);
+  }).catch((err) => {
+    msgEl.style.color = "#fda4af";
+    msgEl.textContent = "Gagal menyimpan: " + err.message;
+  }).finally(() => {
+    btnUpdate.disabled = false;
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  autoSetDates();
+  applyInitialMarketByTime();
+  refreshAllFormPreviews();
+
+  let lastTrackedKey = document.getElementById("marketSelect")?.value || "";
+
+  setInterval(() => {
+    checkMissedScheduledMarkets();
+    if (isManualMarketSelection) return;
+    const activeMarket = getScheduledMarketByTime();
+    if (activeMarket.key !== lastTrackedKey) {
+      lastTrackedKey = activeMarket.key;
+      const selectEl = document.getElementById("marketSelect");
+      if (selectEl) {
+        selectEl.value = activeMarket.key;
+        refreshAllFormPreviews();
+      }
+    }
+  }, 15000);
+
+  document.getElementById("marketSelect")?.addEventListener("change", (e) => {
+    isManualMarketSelection = true;
+    lastTrackedKey = e.target.value;
+    updateSelectionModeBadge();
+    refreshAllFormPreviews();
+  });
+
+  document.getElementById("cekResultButtonsBox")?.addEventListener("click", (e) => {
+    if (e.target.closest("a.btn-cek-result")) {
+      isCheckingResult = true;
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      focusToInputNumbers();
+    }
+  });
+  window.addEventListener("focus", focusToInputNumbers);
+
+  document.getElementById("inputNumbers")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      saveDataPaito();
+    }
+  });
+
+  ["adminEmail", "adminPassword"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        loginAdmin();
+      }
+    });
+  });
+
+  firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(() => {
+    firebase.auth().onAuthStateChanged((user) => {
+      const overlay = document.getElementById("adminLoginOverlay");
+      const statusBadge = document.getElementById("authStatusIndicator");
+      const logoutBtn = document.getElementById("btnLogout");
+      const errorEl = document.getElementById("loginErrorMsg");
+
+      if (user) {
+        if (bypassLockOnce) {
+          bypassLockOnce = false;
+          return;
+        }
+        if (!claimEmailLock(user.email)) {
+          bypassLockOnce = true;
+          firebase.auth().signOut();
+          if (overlay) overlay.style.display = "flex";
+          if (errorEl) {
+            errorEl.style.color = "#fda4af";
+            errorEl.innerText = "❌ Email ini sedang dipakai di tab lain!";
+          }
+          return;
+        }
+
+        if (overlay) overlay.style.display = "none";
+        if (statusBadge) {
+          statusBadge.className = "auth-status-badge status-logged-in";
+          statusBadge.innerHTML = `🟢 Status : <b>LOGIN</b> (${user.email})`;
+        }
+        if (logoutBtn) logoutBtn.style.display = "inline-block";
+        shownMissedPopupSignature = "";
+        checkMissedScheduledMarkets();
+        initVipMembersAdminListener();
+      } else {
+        releaseEmailLock(currentLockedEmail);
+        vipUsersListenerAttached = false;
+        database.ref(VIP_USERS_DB_PATH).off();
+        if (overlay) overlay.style.display = "flex";
+        if (statusBadge) {
+          statusBadge.className = "auth-status-badge status-logged-out";
+          statusBadge.innerHTML = "🔴 Status : <b>LOGOUT</b>";
+        }
+        if (logoutBtn) logoutBtn.style.display = "none";
+        closeMissedMarketModal();
+      }
+    });
+  });
+});
 </script>
+<script>
+var _Hasync = _Hasync || [];
+_Hasync.push(["Histats.start", "1,5037448,4,600,110,30,00001001"]);
+_Hasync.push(["Histats.fasi", "1"]);
+_Hasync.push(["Histats.track_hits", ""]);
+(function() {
+  var s = document.createElement("script");
+  s.type = "text/javascript";
+  s.async = true;
+  s.src = "//s10.histats.com/js15_as.js";
+  (document.getElementsByTagName("head")[0] || document.getElementsByTagName("body")[0]).appendChild(s);
+})();
+</script>
+<noscript><a href="/" target="_blank"><img src="//sstatic1.histats.com/0.gif?5037448&101" alt="" border="0"></a></noscript>
 </body>
 </html>
