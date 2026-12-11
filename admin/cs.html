@@ -422,6 +422,9 @@ const PLAN_DAYS_MAP = {
   "1y": 365
 };
 
+const MS_PER_DAY = 86400000;
+const WIB_OFFSET_MS = 7 * 3600000;
+
 let cachedVipMembers = [];
 let vipMembersListenerAttached = false;
 let qrisUrlsListenerAttached = false;
@@ -465,9 +468,13 @@ function claimEmailLock(email) {
 
   const locks = readEmailLocks();
   locks[cleanEmail] = { tabId: TAB_ID, updatedAt: Date.now() };
-  localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(locks));
+  localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(cleanedOrLocks(locks)));
   currentLockedEmail = cleanEmail;
   return true;
+}
+
+function cleanedOrLocks(locks) {
+  return locks;
 }
 
 function releaseEmailLock(email) {
@@ -971,6 +978,50 @@ function isSafeHttpUrl(raw) {
   }
 }
 
+/* ================= HITUNG MASA AKTIF BERDASAR TANGGAL DAFTAR ================= */
+function getWibDayIndex(ts = Date.now()) {
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  });
+  const p = {};
+  fmt.formatToParts(new Date(ts)).forEach((part) => { p[part.type] = part.value; });
+  return Math.floor(Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day)) / MS_PER_DAY);
+}
+
+function formatDayIndexId(dayIndex) {
+  const dt = new Date(dayIndex * MS_PER_DAY);
+  const dd = String(dt.getUTCDate()).padStart(2, "0");
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const yyyy = String(dt.getUTCFullYear());
+  return `${dd}-${mm}-${yyyy}`;
+}
+
+function getAdminMemberDateInfo(member, fallbackDays = 30, nowTs = Date.now()) {
+  const days = (!isNaN(fallbackDays) && fallbackDays > 0)
+    ? fallbackDays
+    : (PLAN_DAYS_MAP[member.plan] || 30);
+  const startDay = getWibDayIndex(Number(member.createdAt || nowTs));
+  const endDay = startDay + days;
+  const todayDay = getWibDayIndex(nowTs);
+  const remainingDays = endDay - todayDay;
+  const endMidnightWibTs = Date.UTC(
+    new Date(endDay * MS_PER_DAY).getUTCFullYear(),
+    new Date(endDay * MS_PER_DAY).getUTCMonth(),
+    new Date(endDay * MS_PER_DAY).getUTCDate()
+  ) - WIB_OFFSET_MS;
+
+  return {
+    days,
+    startStr: formatDayIndexId(startDay),
+    endStr: formatDayIndexId(endDay),
+    remainingDays,
+    endMidnightWibTs
+  };
+}
+
 /* ================= KONTROL MEMBER VIP ================= */
 function initVipMembersListener() {
   const user = firebase.auth().currentUser;
@@ -989,9 +1040,10 @@ function initVipMembersListener() {
       if (!val || typeof val !== "object") return;
       const key = String(child.key);
       const planKey = String(val.plan || "30d");
-      const expTs = Number(val.expiredAt || val.expired_ts || 0);
+      const createdAt = Number(val.createdAt || val.daftar_ts || now);
+      const info = getAdminMemberDateInfo({ plan: planKey, createdAt }, PLAN_DAYS_MAP[planKey] || 30, now);
       const rawStatus = String(val.status || "pending").toLowerCase();
-      const isExpired = rawStatus === "active" && expTs > 0 && now > expTs;
+      const isExpired = rawStatus === "active" && info.remainingDays <= 0;
 
       if (isExpired) {
         database.ref(`${VIP_MEMBERS_DB_PATH}/${key}`).update({
@@ -1008,8 +1060,8 @@ function initVipMembersListener() {
         plan: planKey,
         price: Number(val.price || 0),
         status: effectiveStatus,
-        expiredAt: expTs,
-        createdAt: Number(val.createdAt || val.daftar_ts || 0)
+        expiredAt: Number(val.expiredAt || info.endMidnightWibTs),
+        createdAt
       });
     });
 
@@ -1026,7 +1078,7 @@ function initVipMembersListener() {
     vipMembersListenerAttached = false;
     if (statusEl) {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Akses vip_members ditolak/gagal: " + err.message;
+      statusEl.textContent = "Akses daftar member ditolak atau gagal: " + err.message;
     }
     if (box) {
       box.innerHTML = `<div style="color:#fda4af;font-size:12px;text-align:center;padding:10px">Gagal memuat daftar member VIP (${escapeHtmlSafe(err.message)}).</div>`;
@@ -1070,16 +1122,17 @@ function renderVipMembersList() {
 
   const now = Date.now();
   box.innerHTML = filtered.map((u) => {
+    const info = getAdminMemberDateInfo(u, PLAN_DAYS_MAP[u.plan] || 30, now);
     let badgeHtml = `<span class="vip-badge vip-badge-pending">⏳ Pending</span>`;
-    let infoMasa = `Paket: ${escapeHtmlSafe(u.plan)} • Belum aktif`;
+    let infoMasa = `Paket: ${escapeHtmlSafe(u.plan)} • Daftar: ${info.startStr} • Berakhir: ${info.endStr}`;
 
     if (u.status === "active") {
-      const sisaHari = u.expiredAt > 0 ? Math.max(1, Math.ceil((u.expiredAt - now) / 86400000)) : 30;
+      const sisaHari = Math.max(0, info.remainingDays);
       badgeHtml = `<span class="vip-badge vip-badge-aktif">✅ Aktif (${sisaHari} Hari)</span>`;
-      infoMasa = `Paket: ${escapeHtmlSafe(u.plan)} • Habis: ${u.expiredAt > 0 ? new Date(u.expiredAt).toLocaleDateString("id-ID") : "-"}`;
+      infoMasa = `Paket: ${escapeHtmlSafe(u.plan)} • Daftar: ${info.startStr} • Berakhir: ${info.endStr}`;
     } else if (u.status === "inactive" || u.status === "expired") {
-      badgeHtml = `<span class="vip-badge vip-badge-nonaktif">⛔ ${u.status === "expired" ? "Expired" : "Nonaktif"}</span>`;
-      infoMasa = `Paket: ${escapeHtmlSafe(u.plan)} • Tidak aktif`;
+      badgeHtml = `<span class="vip-badge vip-badge-nonaktif">⛔ ${u.status === "expired" ? "Berakhir" : "Nonaktif"}</span>`;
+      infoMasa = `Paket: ${escapeHtmlSafe(u.plan)} • Daftar: ${info.startStr} • Berakhir: ${info.endStr}`;
     }
 
     const safeLabel = `${u.username} (${u.phone})`.replace(/['"\\]/g, "");
@@ -1114,24 +1167,26 @@ function activateVipMember(memberKey, planKey, label) {
     return;
   }
 
+  const memberObj = cachedVipMembers.find((m) => m.key === memberKey) || { plan: planKey, createdAt: Date.now() };
   const customDaysInput = parseInt(document.getElementById("vipDefaultDays")?.value || "", 10);
   const days = (!isNaN(customDaysInput) && customDaysInput > 0)
     ? customDaysInput
     : (PLAN_DAYS_MAP[planKey] || 30);
-  const expiredAt = Date.now() + (days * 86400000);
+
+  const info = getAdminMemberDateInfo(memberObj, days, Date.now());
 
   if (statusEl) {
     statusEl.style.color = "#fde68a";
-    statusEl.textContent = `Mengaktifkan member ${label} (${days} hari)...`;
+    statusEl.textContent = `Mengaktifkan member ${label} (${days} hari, berakhir ${info.endStr})...`;
   }
 
   database.ref(`${VIP_MEMBERS_DB_PATH}/${memberKey}`).update({
     status: "active",
-    expiredAt: expiredAt
+    expiredAt: info.endMidnightWibTs
   }).then(() => {
     if (statusEl) {
       statusEl.style.color = "#6ee7b7";
-      statusEl.innerHTML = `Member <span style="color:#fde68a;">${escapeHtmlSafe(label)}</span> aktif selama <b>${days} hari</b>.`;
+      statusEl.innerHTML = `Member <span style="color:#fde68a;">${escapeHtmlSafe(label)}</span> aktif s/d <b>${info.endStr}</b> (${days} hari).`;
     }
   }).catch((err) => {
     if (statusEl) {
