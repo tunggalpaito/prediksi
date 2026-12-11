@@ -53,9 +53,14 @@
   }
   .vip-stats-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 8px;
     margin-bottom: 12px;
+  }
+  @media (max-width: 520px) {
+    .vip-stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
   }
   .vip-stat-card {
     background: rgba(14, 5, 9, 0.9);
@@ -365,7 +370,7 @@
   </div>
 
   <!-- KONTROL MEMBER VIP -->
-  <div class="section-title">👑 Kontrol Member VIP</div>
+  <div class="section-title">👑 Kontrol Member VIP & Progres Reset</div>
   <div class="input-result-box">
     <div class="vip-stats-grid">
       <div class="vip-stat-card">
@@ -380,12 +385,24 @@
         <div id="statVipNonaktif" class="vip-stat-num" style="color:#fca5a5">0</div>
         <div class="vip-stat-label">Nonaktif</div>
       </div>
+      <div class="vip-stat-card">
+        <div id="statVipReset" class="vip-stat-num" style="color:#7dd3fc">0</div>
+        <div class="vip-stat-label">Proses Reset</div>
+      </div>
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <div style="flex:1;min-width:120px">
         <label for="vipDefaultDays">Durasi Aktif (Hari)</label>
         <input type="number" id="vipDefaultDays" value="30" min="1" max="3650">
+      </div>
+      <div style="flex:1;min-width:130px">
+        <label for="vipResetFilter">Filter Progres Reset</label>
+        <select id="vipResetFilter" onchange="renderVipMembersList()">
+          <option value="all">Semua Member</option>
+          <option value="active_reset">Sedang Reset / Cocok HP</option>
+          <option value="completed">Selesai Ganti Sandi</option>
+        </select>
       </div>
       <div style="flex:2;min-width:160px">
         <label for="vipSearchFilter">Cari Username / No. HP</label>
@@ -567,9 +584,13 @@ function claimEmailLock(email) {
 
   const locks = readEmailLocks();
   locks[cleanEmail] = { tabId: TAB_ID, updatedAt: Date.now() };
-  localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(locks));
+  localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(cleanedLocksSafe(locks)));
   currentLockedEmail = cleanEmail;
   return true;
+}
+
+function cleanedLocksSafe(locks) {
+  return locks;
 }
 
 function releaseEmailLock(email) {
@@ -1173,6 +1194,17 @@ function formatWibDateTimeNow() {
   return `${tanggal} ${jam} WIB`;
 }
 
+function formatWibClockFromTs(ts) {
+  if (!ts || Number(ts) <= 0) return "";
+  return new Date(Number(ts)).toLocaleString("id-ID", {
+    timeZone: "Asia/Jakarta",
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
 function loadVipPredictionPreview() {
   const statusEl = document.getElementById("vipPredStatus");
   const marketKey = document.getElementById("vipPredMarketSelect")?.value;
@@ -1312,7 +1344,7 @@ function getAdminMemberDateInfo(member, fallbackDays = 30, nowTs = Date.now()) {
   };
 }
 
-/* ================= KONTROL MEMBER VIP + PERMINTAAN RESET ================= */
+/* ================= KONTROL MEMBER VIP + PERKEMBANGAN RESET ================= */
 function initVipMembersListener() {
   const user = firebase.auth().currentUser;
   const box = document.getElementById("vipMembersListBox");
@@ -1353,15 +1385,22 @@ function initVipMembersListener() {
         status: effectiveStatus,
         resetStatus,
         resetRequestedAt: Number(val.resetRequestedAt || 0),
+        resetVerifiedAt: Number(val.resetVerifiedAt || 0),
+        resetCompletedAt: Number(val.resetCompletedAt || 0),
+        resetAttemptCount: Number(val.resetAttemptCount || 0),
         expiredAt: Number(val.expiredAt || info.endMidnightWibTs),
         createdAt
       });
     });
 
     list.sort((a, b) => {
-      const aNeedsReset = a.resetStatus === "requested" ? 0 : 1;
-      const bNeedsReset = b.resetStatus === "requested" ? 0 : 1;
+      const aNeedsReset = (a.resetStatus === "requested" || a.resetStatus === "verified" || a.resetStatus === "approved") ? 0 : 1;
+      const bNeedsReset = (b.resetStatus === "requested" || b.resetStatus === "verified" || b.resetStatus === "approved") ? 0 : 1;
       if (aNeedsReset !== bNeedsReset) return aNeedsReset - bNeedsReset;
+
+      const latestResetA = Math.max(a.resetCompletedAt, a.resetVerifiedAt, a.resetRequestedAt);
+      const latestResetB = Math.max(b.resetCompletedAt, b.resetVerifiedAt, b.resetRequestedAt);
+      if (latestResetA !== latestResetB) return latestResetB - latestResetA;
 
       const rank = (u) => (u.status === "pending" ? 0 : (u.status === "active" ? 1 : 2));
       if (rank(a) !== rank(b)) return rank(a) - rank(b);
@@ -1387,19 +1426,26 @@ function updateVipStats() {
   let pending = 0;
   let aktif = 0;
   let nonaktif = 0;
+  let prosesReset = 0;
 
   cachedVipMembers.forEach((u) => {
     if (u.status === "active") aktif++;
     else if (u.status === "pending") pending++;
     else nonaktif++;
+
+    if (u.resetStatus === "requested" || u.resetStatus === "verified" || u.resetStatus === "approved") {
+      prosesReset++;
+    }
   });
 
   const elPending = document.getElementById("statVipPending");
   const elAktif = document.getElementById("statVipAktif");
   const elNonaktif = document.getElementById("statVipNonaktif");
+  const elReset = document.getElementById("statVipReset");
   if (elPending) elPending.textContent = String(pending);
   if (elAktif) elAktif.textContent = String(aktif);
   if (elNonaktif) elNonaktif.textContent = String(nonaktif);
+  if (elReset) elReset.textContent = String(prosesReset);
 }
 
 function renderVipMembersList() {
@@ -1407,13 +1453,21 @@ function renderVipMembersList() {
   if (!box) return;
 
   const q = (document.getElementById("vipSearchFilter")?.value || "").trim().toLowerCase();
+  const resetFilter = document.getElementById("vipResetFilter")?.value || "all";
+
   const filtered = cachedVipMembers.filter((u) => {
+    if (resetFilter === "active_reset") {
+      if (!["requested", "verified", "approved"].includes(u.resetStatus)) return false;
+    } else if (resetFilter === "completed") {
+      if (u.resetStatus !== "completed") return false;
+    }
+
     if (!q) return true;
     return u.username.toLowerCase().includes(q) || u.phone.toLowerCase().includes(q);
   });
 
   if (!filtered.length) {
-    box.innerHTML = `<div style="font-size:12.5px;color:#d4b5bc;text-align:center;padding:10px">Belum ada data member VIP.</div>`;
+    box.innerHTML = `<div style="font-size:12.5px;color:#d4b5bc;text-align:center;padding:10px">Tidak ada data member VIP yang cocok dengan filter.</div>`;
     return;
   }
 
@@ -1421,7 +1475,7 @@ function renderVipMembersList() {
   box.innerHTML = filtered.map((u) => {
     const info = getAdminMemberDateInfo(u, PLAN_DAYS_MAP[u.plan] || 30, now);
     let badgeHtml = `<span class="vip-badge vip-badge-pending">⏳ Pending</span>`;
-    let infoMasa = `Paket: ${escapeHtmlSafe(u.plan)} • Daftar: ${info.startStr} • Berakhir: ${info.endStr}`;
+    const infoMasa = `Paket: ${escapeHtmlSafe(u.plan)} • Daftar: ${info.startStr} • Berakhir: ${info.endStr}`;
 
     if (u.status === "active") {
       const sisaHari = Math.max(0, info.remainingDays);
@@ -1432,19 +1486,30 @@ function renderVipMembersList() {
 
     let resetBadgeHtml = "";
     let resetNoteHtml = "";
+    let isHighlighted = false;
+
     if (u.resetStatus === "requested") {
-      resetBadgeHtml = `<span class="vip-badge vip-badge-reset">🔄 Minta Reset</span>`;
-      const reqTimeStr = u.resetRequestedAt
-        ? new Date(u.resetRequestedAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })
-        : "";
-      resetNoteHtml = `<div style="font-size:11.5px;color:#7dd3fc;font-weight:700;">⚠️ Member mengajukan reset username/sandi${reqTimeStr ? ` (${escapeHtmlSafe(reqTimeStr)} WIB)` : ""}.</div>`;
+      isHighlighted = true;
+      resetBadgeHtml = `<span class="vip-badge vip-badge-reset">🔄 Mulai Reset</span>`;
+      const reqTime = formatWibClockFromTs(u.resetRequestedAt);
+      resetNoteHtml = `<div style="font-size:11.5px;color:#7dd3fc;font-weight:700;">Progres: Member membuka reset via no. HP${reqTime ? ` (${escapeHtmlSafe(reqTime)} WIB)` : ""}${u.resetAttemptCount > 0 ? ` • Percobaan #${u.resetAttemptCount}` : ""}.</div>`;
+    } else if (u.resetStatus === "verified") {
+      isHighlighted = true;
+      resetBadgeHtml = `<span class="vip-badge vip-badge-reset">📱 No. HP Cocok</span>`;
+      const verTime = formatWibClockFromTs(u.resetVerifiedAt);
+      resetNoteHtml = `<div style="font-size:11.5px;color:#7dd3fc;font-weight:700;">Progres: No. HP terverifikasi di halaman VIP${verTime ? ` (${escapeHtmlSafe(verTime)} WIB)` : ""} — menunggu input sandi baru.</div>`;
     } else if (u.resetStatus === "approved") {
-      resetBadgeHtml = `<span class="vip-badge vip-badge-reset">🔓 Reset Diizinkan</span>`;
-      resetNoteHtml = `<div style="font-size:11.5px;color:#bae6fd;">Menunggu member memasukkan username/sandi baru di halaman member.</div>`;
+      isHighlighted = true;
+      resetBadgeHtml = `<span class="vip-badge vip-badge-reset">Reset Diizinkan</span>`;
+      resetNoteHtml = `<div style="font-size:11.5px;color:#bae6fd;">Menunggu member memasukkan sandi baru di halaman VIP.</div>`;
+    } else if (u.resetStatus === "completed") {
+      resetBadgeHtml = `<span class="vip-badge vip-badge-aktif">✔️ Sandi Baru Tersimpan</span>`;
+      const doneTime = formatWibClockFromTs(u.resetCompletedAt);
+      resetNoteHtml = `<div style="font-size:11.5px;color:#6ee7b7;">Progres: Reset sandi selesai${doneTime ? ` pada ${escapeHtmlSafe(doneTime)} WIB` : ""}.</div>`;
     }
 
     const safeLabel = `${u.username} (${u.phone})`.replace(/['"\\]/g, "");
-    const rowClass = u.resetStatus === "requested" ? "vip-member-row is-reset-requested" : "vip-member-row";
+    const rowClass = isHighlighted ? "vip-member-row is-reset-requested" : "vip-member-row";
 
     return `
       <div class="${rowClass}">
@@ -1462,7 +1527,7 @@ function renderVipMembersList() {
         <div class="vip-member-meta">${escapeHtmlSafe(infoMasa)}</div>
         <div class="vip-member-actions">
           <button type="button" class="btn-vip-acc" onclick="activateVipMember('${escapeHtmlSafe(u.key)}', '${escapeHtmlSafe(u.plan)}', '${safeLabel}')">✅ Aktifkan</button>
-          <button type="button" class="btn-vip-reset" onclick="allowVipMemberReset('${escapeHtmlSafe(u.key)}', '${safeLabel}')">🔄 Izinkan Reset</button>
+          <button type="button" class="btn-vip-reset" onclick="allowVipMemberReset('${escapeHtmlSafe(u.key)}', '${safeLabel}')">Izinkan Reset</button>
           <button type="button" class="btn-vip-nonaktif" onclick="deactivateVipMember('${escapeHtmlSafe(u.key)}', '${safeLabel}')">⛔ Nonaktifkan</button>
           <button type="button" class="btn-vip-del" onclick="deleteVipMember('${escapeHtmlSafe(u.key)}', '${safeLabel}')">🗑️ Hapus</button>
         </div>
@@ -1489,7 +1554,7 @@ function allowVipMemberReset(memberKey, label) {
   }).then(() => {
     if (statusEl) {
       statusEl.style.color = "#7dd3fc";
-      statusEl.innerHTML = `Izin reset akun <span style="color:#fde68a;">${escapeHtmlSafe(label)}</span> telah dibuka. Member sekarang bisa input username/sandi baru di form member.`;
+      statusEl.innerHTML = `Izin reset akun <span style="color:#fde68a;">${escapeHtmlSafe(label)}</span> telah dibuka. Member sekarang bisa input sandi baru di halaman VIP.`;
     }
   }).catch((err) => {
     if (statusEl) {
