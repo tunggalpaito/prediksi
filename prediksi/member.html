@@ -29,14 +29,15 @@
     background: radial-gradient(circle at top, #280814 0%, var(--bg-dark) 62%);
     color: var(--text-main);
     min-height: 100vh;
-    padding-bottom: 48px;
+    padding-bottom: 0;
   }
   .wrap {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 14px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
   }
-  /* TOP BAR STICKY / TIDAK BERGERAK SAAT SCROLL */
+  /* TOP BAR STICKY / NYATU DENGAN ATAS & BINGKAI */
   .top-bar {
     position: sticky;
     top: 0;
@@ -48,11 +49,14 @@
     flex-wrap: wrap;
     background: rgba(20, 7, 13, 0.96);
     backdrop-filter: blur(12px);
-    border: 1px solid var(--border);
-    border-radius: 14px;
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
     padding: 10px 12px;
-    margin-bottom: 14px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    margin-bottom: 0;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
   }
   .brand-title {
     font-size: 14.5px;
@@ -89,11 +93,14 @@
   }
   .card {
     background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 14px;
-    margin-bottom: 14px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    padding: 14px 12px;
+    margin-bottom: 0;
+    box-shadow: none;
   }
   .section-head {
     display: flex;
@@ -333,11 +340,14 @@
   /* SLOT IKLAN 1 (468x60) DI PALING BAWAH */
   .bottom-ad-card {
     background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 10px;
-    margin-top: 14px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-radius: 0;
+    padding: 10px 12px;
+    margin-top: 0;
+    box-shadow: none;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -368,7 +378,7 @@
     </div>
   </div>
 
-  <!-- AREA PREDIKSI MEMBER (TAMPIL DI ATAS SETELAH LOGIN AKTIF) -->
+  <!-- AREA MEMBER (TAMPIL DI ATAS SETELAH LOGIN AKTIF) -->
   <div id="vipPredictionSection" class="card" style="display:none;">
     <div class="member-banner">
       <div>
@@ -379,7 +389,6 @@
     </div>
 
     <div class="form-group">
-      <label for="memberMarketSelect">Pilih Pasaran Member</label>
       <select id="memberMarketSelect" onchange="loadMemberPrediction()">
         <option value="data-cambodia">CAMBODIA</option>
         <option value="data-bullseye">BULLSEYE</option>
@@ -411,7 +420,7 @@
         <div class="pred-row-val" id="predBbfs">-</div>
       </div>
       <div class="pred-row">
-        <div class="pred-row-title">2D (Versus Bolak-Balik)</div>
+        <div class="pred-row-title">LINE 2D</div>
         <div class="pred-row-val" id="pred2d">-</div>
       </div>
       <div class="pred-row">
@@ -485,13 +494,13 @@
   <!-- KETERANGAN RESULT TERBARU (4 KOTAK MENYAMPING SEPERTI TOGEL JITU) -->
   <div class="card">
     <div class="tj-board-title">TOGEL JITU</div>
-    <div class="tj-board-hint">Klik kotak pasaran untuk langsung melihat prediksi VIP</div>
+    <div class="tj-board-hint">Klik kotak pasaran untuk langsung melihat Angka VIP</div>
     <div id="latestResultsBoard" class="tj-board">
       <div style="grid-column:1 / -1;font-size:12px;color:#c9a7b0;text-align:center;padding:8px;">Memuat result pasaran...</div>
     </div>
   </div>
 
-  <!-- SLOT IKLAN 1 DARI HALAMAN PREDIKSI (PALING BAWAH) -->
+  <!-- SLOT IKLAN 1 DARI HALAMAN (PALING BAWAH) -->
   <div id="bottom-slot-1-ad" class="bottom-ad-card">
     <div id="slot-banner-468-top" class="ad-slot-box"></div>
   </div>
@@ -648,7 +657,7 @@ function buildPoliteExpiredMessage(username, win) {
   const nameText = username ? `Kak ${username}` : "Kak";
   const tglDaftar = win?.startDateStr ? ` (terdaftar ${win.startDateStr})` : "";
   const tglBerakhir = win?.endDateStr ? ` pada tanggal ${win.endDateStr}` : "";
-  return `Halo ${nameText}, terima kasih telah bergabung bersama Member VIP Tunggal Paito. Masa aktif paket Anda${tglDaftar} telah berakhir${tglBerakhir}. Silakan perpanjang paket VIP apabila ingin kembali mengakses prediksi.`;
+  return `Halo ${nameText}, terima kasih telah bergabung bersama Member VIP Tunggal Paito. Masa aktif paket Anda${tglDaftar} telah berakhir${tglBerakhir}. Silakan perpanjang paket VIP apabila ingin kembali mengakses Angka Jitu.`;
 }
 
 function stopExpiryWatchers() {
@@ -1035,7 +1044,7 @@ function selectMarketFromJituBoard(marketKey) {
     const loginStatus = document.getElementById("loginStatusMsg");
     if (loginStatus) {
       loginStatus.style.color = "#fde68a";
-      loginStatus.textContent = "Silakan login akun VIP terlebih dahulu untuk membuka prediksi pasaran yang dipilih.";
+      loginStatus.textContent = "Silakan login akun VIP terlebih dahulu untuk membuka Angka pasaran yang dipilih.";
     }
     return;
   }
@@ -1044,7 +1053,7 @@ function selectMarketFromJituBoard(marketKey) {
   loadMemberPrediction();
 
   const topBar = document.querySelector(".top-bar");
-  const topOffset = (topBar ? topBar.getBoundingClientRect().height : 56) + 14;
+  const topOffset = topBar ? topBar.getBoundingClientRect().height : 56;
   const targetY = Math.max(0, predSection.getBoundingClientRect().top + window.scrollY - topOffset);
   window.scrollTo({ top: targetY, behavior: "smooth" });
 }
@@ -1136,7 +1145,7 @@ function initRealtimeResultsBoard() {
   });
 }
 
-/* ================= IKLAN SLOT 1 DARI HALAMAN PREDIKSI ================= */
+/* ================= IKLAN SLOT 1 DARI HALAMAN  ================= */
 function syncBottomSlot1Scale() {
   const slotBox = document.getElementById("slot-banner-468-top");
   if (!slotBox) return;
