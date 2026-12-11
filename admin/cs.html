@@ -36,13 +36,6 @@
     color: #d4b5bc;
     margin-top: 2px;
   }
-  .vip-manual-box {
-    background: rgba(251, 191, 36, 0.06);
-    border: 1px dashed rgba(251, 191, 36, 0.42);
-    border-radius: 12px;
-    padding: 10px;
-    margin-bottom: 12px;
-  }
   .vip-admin-list {
     margin-top: 12px;
     display: flex;
@@ -238,7 +231,7 @@
     </div>
   </div>
 
-  <!-- MODUL ACC MEMBER VIP (SESUAI RULES vip_users/$email_key) -->
+  <!-- MODUL ACC MEMBER VIP (KHUSUS ACC / BLACKLIST / HAPUS) -->
   <div class="section-title">👑 ACC Member VIP</div>
   <div class="input-result-box">
     <div class="vip-stats-grid">
@@ -254,17 +247,6 @@
         <div id="statVipBan" class="vip-stat-num" style="color:#fca5a5">0</div>
         <div class="vip-stat-label">Blacklist</div>
       </div>
-    </div>
-
-    <div class="vip-manual-box">
-      <div style="font-size:12px;font-weight:800;color:#fde68a;margin-bottom:6px">➕ Tambah &amp; Langsung ACC Member Baru</div>
-      <label for="manualVipUsername">Username Member (2 - 40 karakter)</label>
-      <input type="text" id="manualVipUsername" placeholder="Contoh: budi88" maxlength="40" autocomplete="off">
-
-      <label for="manualVipEmail">Email Member</label>
-      <input type="email" id="manualVipEmail" placeholder="Contoh: budi@gmail.com" maxlength="100" autocomplete="off">
-
-      <button type="button" id="btnAddManualVip" class="btn-kirim" onclick="addAndAccVipManual()">✅ Simpan &amp; ACC Member</button>
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -381,9 +363,13 @@ function claimEmailLock(email) {
 
   const locks = readEmailLocks();
   locks[cleanEmail] = { tabId: TAB_ID, updatedAt: Date.now() };
-  localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(locks));
+  localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(cleanedLocksSafe(locks)));
   currentLockedEmail = cleanEmail;
   return true;
+}
+
+function cleanedLocksSafe(obj) {
+  return obj || {};
 }
 
 function releaseEmailLock(email) {
@@ -867,17 +853,6 @@ function showLatestDataPaito(marketKey) {
   });
 }
 
-/* =====================================================================
-   MANAJEMEN MEMBER VIP (SESUAI RULES vip_users/$email_key)
-   ===================================================================== */
-function emailToDbKey(email) {
-  return String(email || "")
-    .trim()
-    .toLowerCase()
-    .replace(/@/g, "_at_")
-    .replace(/[^a-z0-9_.-]/g, "_");
-}
-
 function escapeHtmlSafe(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
@@ -978,7 +953,7 @@ function renderVipMembersList() {
   });
 
   if (!filtered.length) {
-    box.innerHTML = `<div style="font-size:12.5px;color:#d4b5bc;text-align:center;padding:10px">Belum ada member VIP yang sesuai.</div>`;
+    box.innerHTML = `<div style="font-size:12.5px;color:#d4b5bc;text-align:center;padding:10px">Belum ada permintaan member VIP yang sesuai.</div>`;
     return;
   }
 
@@ -1017,67 +992,6 @@ function renderVipMembersList() {
       </div>
     `;
   }).join("");
-}
-
-function addAndAccVipManual() {
-  const statusEl = document.getElementById("vipAdminStatus");
-  const btnEl = document.getElementById("btnAddManualVip");
-  if (!firebase.auth().currentUser) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
-    document.getElementById("adminLoginOverlay").style.display = "flex";
-    return;
-  }
-
-  const uInput = document.getElementById("manualVipUsername");
-  const eInput = document.getElementById("manualVipEmail");
-  const username = String(uInput?.value || "").trim().slice(0, 40);
-  const email = String(eInput?.value || "").trim().toLowerCase().slice(0, 100);
-
-  if (username.length < 2 || username.length > 40) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Username member wajib 2 - 40 karakter.";
-    return;
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Format email member tidak valid.";
-    return;
-  }
-
-  const id = emailToDbKey(email);
-  if (!/^[a-z0-9_.-]{5,120}$/.test(id)) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Panjang kunci email harus 5 - 120 karakter.";
-    return;
-  }
-
-  const days = Math.max(1, parseInt(document.getElementById("vipDefaultDays")?.value || "30", 10) || 30);
-  const expiredTs = Date.now() + (days * 86400000);
-
-  if (btnEl) btnEl.disabled = true;
-  statusEl.style.color = "#fde68a";
-  statusEl.textContent = `Menambahkan & mengaktifkan ${username} (${email})...`;
-
-  database.ref(`${VIP_USERS_DB_PATH}/${id}`).set({
-    id,
-    username,
-    email,
-    aktif: true,
-    blacklist: false,
-    expired_ts: expiredTs,
-    daftar_ts: firebase.database.ServerValue.TIMESTAMP
-  }).then(() => {
-    if (uInput) uInput.value = "";
-    if (eInput) eInput.value = "";
-    statusEl.style.color = "#6ee7b7";
-    statusEl.innerHTML = `Berhasil ACC: <span style="color:#fde68a;">${escapeHtmlSafe(username)}</span> (${escapeHtmlSafe(email)}) selama <b>${days} hari</b>!`;
-  }).catch((err) => {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Gagal menambahkan member: " + err.message;
-  }).finally(() => {
-    if (btnEl) btnEl.disabled = false;
-  });
 }
 
 function accVipMember(id, label) {
@@ -1138,9 +1052,6 @@ function deleteVipMember(id, label) {
   });
 }
 
-/* =====================================================================
-   NOMOR WHATSAPP & LINK BANNER
-   ===================================================================== */
 function normalizeWaNumber(rawInput) {
   if (rawInput === null || rawInput === undefined) return "";
   let digits = String(rawInput).replace(/\D/g, "");
