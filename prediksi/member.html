@@ -496,49 +496,39 @@
       </div>
       <button type="button" class="btn-primary" onclick="handleMemberLogin()">MASUK AKUN MEMBER</button>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn-link-reset" onclick="toggleRecoveryBox()">Lupa Username / Kata Sandi?</button>
+        <button type="button" class="btn-link-reset" onclick="toggleRecoveryBox()">Lupa Kata Sandi? (Reset via No. HP)</button>
       </div>
       <div id="loginStatusMsg" class="status-msg"></div>
 
-      <!-- PANEL RESET / GANTI USERNAME & SANDI -->
+      <!-- PANEL RESET KATA SANDI LANGSUNG VIA NOMOR HP TERAKHIR -->
       <div id="recoveryBox" class="recovery-box" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-          <div class="recovery-title">Reset Akun VIP</div>
+          <div class="recovery-title">Reset Sandi Langsung (No. HP Terdaftar)</div>
           <button type="button" class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="toggleRecoveryBox(false)">Tutup</button>
         </div>
         <div class="recovery-hint">
-          Masukkan <b>Username</b> (jika lupa, ketik ulang
-          <b>Nomor HP terdaftar</b> untuk mengajukan reset ke Admin
+          Masukkan <b>Nomor HP Terdaftar</b> terakhir Anda. Jika cocok dengan data di Firebase, form <b>Kata Sandi Baru</b> langsung terbuka tanpa menunggu persetujuan admin.
         </div>
 
-        <div class="form-group">
-          <label for="recUsername">Username Terdaftar</label>
-          <input type="text" id="recUsername" placeholder="contoh: member_jitu01">
-        </div>
         <div class="form-group">
           <label for="recPhone">Nomor HP Terdaftar</label>
-          <input type="tel" id="recPhone" placeholder="contoh: 08897038395">
+          <input type="tel" id="recPhone" placeholder="contoh: 08897038395" autocomplete="tel" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyPhoneForDirectReset();}">
         </div>
 
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn-secondary" style="flex:1;min-width:140px;background:rgba(253,230,138,0.16);color:#fde68a;border-color:rgba(253,230,138,0.45);" onclick="requestAccountReset()">Ajukan ke Admin</button>
-          <button type="button" class="btn-secondary" style="flex:1;min-width:130px;" onclick="checkResetApproval()">Cek Akun</button>
-        </div>
+        <button type="button" class="btn-secondary" style="width:100%;background:rgba(253,230,138,0.16);color:#fde68a;border-color:rgba(253,230,138,0.45);" onclick="verifyPhoneForDirectReset()">
+          Cek Nomor HP & Buka Form Sandi Baru
+        </button>
 
-        <!-- FORM INPUT USERNAME BARU / SANDI BARU (MUNCUL SAAT DISETUJUI ADMIN) -->
+        <!-- FORM INPUT KATA SANDI BARU (MUNCUL OTOMATIS JIKA NO. HP COCOK) -->
         <div id="newCredentialsForm" style="display:none;margin-top:12px;padding-top:10px;border-top:1px dashed rgba(253,230,138,0.35);">
-          <div style="font-size:12px;font-weight:800;color:#6ee7b7;margin-bottom:8px;">
-            Reset Diizinkan Admin — Masukkan Username Baru & Kata Sandi Baru
-          </div>
-          <div class="form-group">
-            <label for="newUsername">Username Baru</label>
-            <input type="text" id="newUsername" placeholder="4-30 huruf, angka, atau _">
+          <div id="verifiedResetAccountInfo" style="font-size:12px;font-weight:800;color:#6ee7b7;margin-bottom:8px;">
+            Nomor HP cocok — Masukkan Kata Sandi Baru
           </div>
           <div class="form-group">
             <label for="newPassword">Kata Sandi Baru</label>
-            <input type="password" id="newPassword" placeholder="Minimal 8 karakter">
+            <input type="password" id="newPassword" placeholder="Minimal 8 karakter" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitNewCredentials();}">
           </div>
-          <button type="button" class="btn-primary" onclick="submitNewCredentials()">SIMPAN USERNAME & SANDI BARU</button>
+          <button type="button" class="btn-primary" onclick="submitNewCredentials()">SIMPAN SANDI BARU & LANJUT LOGIN</button>
         </div>
 
         <div id="recoveryStatusMsg" class="status-msg"></div>
@@ -616,6 +606,7 @@ const db = firebase.database();
 
 const MEMBER_SESSION_KEY = "tp_vip_member_session_v1";
 const LAST_USERNAME_KEY = "tp_vip_last_username_v1";
+const LAST_PHONE_KEY = "tp_vip_last_phone_v1";
 const PENDING_MARKET_KEY = "tp_vip_pending_market_v1";
 const PLAN_PRICE_MAP = { "30d": 10000, "60d": 20000, "120d": 50000, "1y": 100000 };
 const PLAN_DAYS_MAP = { "30d": 30, "60d": 60, "120d": 120, "1y": 365 };
@@ -660,7 +651,7 @@ let activeMemberRef = null;
 let expiryTimeout = null;
 let dayRolloverTimer = null;
 let resultListeners = [];
-let verifiedResetOldUsername = "";
+let verifiedResetTarget = null;
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -878,152 +869,125 @@ function toggleRecoveryBox(forceState) {
   box.style.display = nextShow ? "block" : "none";
 
   if (nextShow) {
-    const recUser = document.getElementById("recUsername");
-    const loginUser = document.getElementById("loginUsername");
-    if (recUser && !recUser.value && loginUser?.value) {
-      recUser.value = loginUser.value.trim();
-    }
+    const recPhoneEl = document.getElementById("recPhone");
+    try {
+      const savedPhone = localStorage.getItem(LAST_PHONE_KEY) || "";
+      if (recPhoneEl && !recPhoneEl.value && savedPhone) {
+        recPhoneEl.value = savedPhone;
+      }
+    } catch (_) {}
+    recPhoneEl?.focus();
   }
 }
 
-/* ================= RESET / LUPA USERNAME & SANDI ================= */
-async function requestAccountReset() {
-  const statusEl = document.getElementById("recoveryStatusMsg");
-  const username = (document.getElementById("recUsername")?.value || "").trim();
-  const phone = (document.getElementById("recPhone")?.value || "").trim();
+/* ================= RESET KATA SANDI LANGSUNG VIA NO. HP TERAKHIR ================= */
+function normalizePhoneInput(rawPhone) {
+  let digits = String(rawPhone || "").replace(/\D/g, "");
+  if (digits.startsWith("62")) digits = "0" + digits.slice(2);
+  return digits.trim();
+}
 
-  if (!/^[a-zA-Z0-9_]{4,30}$/.test(username)) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Masukkan username lama Anda (4-30 huruf, angka, atau _).";
-    return;
-  }
-  if (!/^08[0-9]{1,10}$/.test(phone)) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Masukkan nomor HP terdaftar (diawali 08, maksimal 12 digit).";
-    return;
+async function findLatestMemberByPhone(rawPhone) {
+  const normalizedPhone = normalizePhoneInput(rawPhone);
+  if (!/^08[0-9]{1,10}$/.test(normalizedPhone)) {
+    return { error: "Masukkan nomor HP terdaftar yang valid (diawali 08, maksimal 12 digit)." };
   }
 
-  statusEl.style.color = "#fde68a";
-  statusEl.textContent = "Memeriksa data akun dan mengirim permintaan reset ke Admin CS...";
+  let matched = [];
 
   try {
-    const snap = await db.ref(`vip_members/${username}`).once("value");
-    if (!snap.exists()) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Akun dengan username tersebut tidak ditemukan.";
-      return;
+    const querySnap = await db.ref("vip_members")
+      .orderByChild("phone")
+      .equalTo(normalizedPhone)
+      .once("value");
+
+    if (querySnap.exists()) {
+      querySnap.forEach((child) => {
+        const val = child.val();
+        if (val && typeof val === "object") {
+          matched.push({ key: String(child.key), data: val });
+        }
+      });
     }
-
-    const data = snap.val() || {};
-    if (String(data.phone || "").trim() !== phone) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Nomor HP tidak cocok dengan data akun tersebut.";
-      return;
-    }
-
-    if (data.resetStatus === "approved") {
-      verifiedResetOldUsername = username;
-      document.getElementById("newCredentialsForm").style.display = "block";
-      const newUserInput = document.getElementById("newUsername");
-      if (newUserInput && !newUserInput.value) newUserInput.value = username;
-      statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = "Admin sudah menyetujui reset akun ini! Silakan masukkan Username Baru dan Kata Sandi Baru di bawah.";
-      return;
-    }
-
-    await db.ref(`vip_members/${username}`).update({
-      resetRequest: true,
-      resetStatus: "requested",
-      resetRequestedAt: Date.now()
-    });
-
-    verifiedResetOldUsername = "";
-    document.getElementById("newCredentialsForm").style.display = "none";
-    statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = "Permintaan reset akun berhasil dikirim ke Admin CS! Silakan tunggu admin menyetujui, lalu klik 'Cek Izin Reset'.";
-  } catch (err) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = toFriendlyIndonesianError(err, "Gagal mengirim permintaan reset. Silakan coba lagi.");
+  } catch (_) {
+    // Fallback jika index belum diaktifkan di Realtime Database
   }
+
+  if (!matched.length) {
+    const allSnap = await db.ref("vip_members").once("value");
+    if (!allSnap.exists()) {
+      return { error: "Belum ada data member terdaftar di Firebase." };
+    }
+    allSnap.forEach((child) => {
+      const val = child.val();
+      if (!val || typeof val !== "object") return;
+      const storedPhone = normalizePhoneInput(val.phone || "");
+      if (storedPhone === normalizedPhone) {
+        matched.push({ key: String(child.key), data: val });
+      }
+    });
+  }
+
+  if (!matched.length) {
+    return { error: `Nomor HP ${normalizedPhone} tidak ditemukan pada data member di Firebase.` };
+  }
+
+  // Ambil pendaftaran/data paling terakhir berdasarkan createdAt
+  matched.sort((a, b) => Number(b.data?.createdAt || 0) - Number(a.data?.createdAt || 0));
+  const latest = matched[0];
+  const username = String(latest.data?.username || latest.key);
+
+  return {
+    key: latest.key,
+    username,
+    phone: normalizedPhone,
+    data: latest.data || {}
+  };
 }
 
-async function checkResetApproval() {
+async function verifyPhoneForDirectReset() {
   const statusEl = document.getElementById("recoveryStatusMsg");
   const formNew = document.getElementById("newCredentialsForm");
-  const username = (document.getElementById("recUsername")?.value || "").trim();
-  const phone = (document.getElementById("recPhone")?.value || "").trim();
-
-  if (!/^[a-zA-Z0-9_]{4,30}$/.test(username)) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Masukkan username terdaftar terlebih dahulu.";
-    return;
-  }
-  if (!/^08[0-9]{1,10}$/.test(phone)) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Masukkan nomor HP terdaftar terlebih dahulu.";
-    return;
-  }
+  const infoEl = document.getElementById("verifiedResetAccountInfo");
+  const phoneRaw = document.getElementById("recPhone")?.value || "";
 
   statusEl.style.color = "#fde68a";
-  statusEl.textContent = "Mengecek status izin reset dari Admin CS...";
+  statusEl.textContent = "Mencocokkan nomor HP terakhir dengan data Firebase...";
 
   try {
-    const snap = await db.ref(`vip_members/${username}`).once("value");
-    if (!snap.exists()) {
+    const found = await findLatestMemberByPhone(phoneRaw);
+    if (found.error) {
+      verifiedResetTarget = null;
+      if (formNew) formNew.style.display = "none";
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Akun tidak ditemukan.";
+      statusEl.textContent = found.error;
       return;
     }
 
-    const data = snap.val() || {};
-    if (String(data.phone || "").trim() !== phone) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Nomor HP tidak cocok dengan akun tersebut.";
-      return;
-    }
+    verifiedResetTarget = found;
+    saveMemberIdentityLocally(found.username, found.phone);
 
-    if (data.resetStatus === "approved") {
-      verifiedResetOldUsername = username;
-      formNew.style.display = "block";
-      const newUserInput = document.getElementById("newUsername");
-      if (newUserInput && !newUserInput.value) newUserInput.value = username;
-      statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = "Reset sudah diizinkan Admin! Silakan isi Username Baru dan Kata Sandi Baru lalu simpan.";
-      return;
+    if (formNew) formNew.style.display = "block";
+    if (infoEl) {
+      infoEl.textContent = `Nomor HP ${found.phone} cocok dengan akun terakhir "${found.username}". Masukkan Kata Sandi Baru di bawah.`;
     }
+    document.getElementById("newPassword")?.focus();
 
-    formNew.style.display = "none";
-    verifiedResetOldUsername = "";
-    if (data.resetStatus === "requested") {
-      statusEl.style.color = "#fde68a";
-      statusEl.textContent = "Permintaan reset masih menunggu persetujuan Admin CS. Silakan cek kembali sebentar lagi.";
-    } else {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Belum ada izin reset untuk akun ini. Klik 'Ajukan Reset ke Admin' terlebih dahulu.";
-    }
+    statusEl.style.color = "#6ee7b7";
+    statusEl.textContent = "Nomor HP cocok! Form Kata Sandi Baru langsung terbuka tanpa menunggu admin.";
   } catch (err) {
+    verifiedResetTarget = null;
+    if (formNew) formNew.style.display = "none";
     statusEl.style.color = "#fda4af";
-    statusEl.textContent = toFriendlyIndonesianError(err, "Gagal mengecek status reset.");
+    statusEl.textContent = toFriendlyIndonesianError(err, "Gagal memeriksa nomor HP ke Firebase.");
   }
 }
 
 async function submitNewCredentials() {
   const statusEl = document.getElementById("recoveryStatusMsg");
-  const oldUsername = verifiedResetOldUsername || (document.getElementById("recUsername")?.value || "").trim();
-  const phone = (document.getElementById("recPhone")?.value || "").trim();
-  const nextUsername = (document.getElementById("newUsername")?.value || "").trim();
+  const phoneRaw = document.getElementById("recPhone")?.value || "";
   const nextPassword = document.getElementById("newPassword")?.value || "";
 
-  if (!/^[a-zA-Z0-9_]{4,30}$/.test(oldUsername)) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Username lama tidak valid.";
-    return;
-  }
-  if (!/^[a-zA-Z0-9_]{4,30}$/.test(nextUsername)) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Username baru harus 4-30 karakter (huruf, angka, atau _).";
-    return;
-  }
   if (nextPassword.length < 8) {
     statusEl.style.color = "#fda4af";
     statusEl.textContent = "Kata sandi baru minimal 8 karakter.";
@@ -1031,78 +995,44 @@ async function submitNewCredentials() {
   }
 
   statusEl.style.color = "#fde68a";
-  statusEl.textContent = "Menyimpan username dan kata sandi baru...";
+  statusEl.textContent = "Menyimpan kata sandi baru ke Firebase...";
 
   try {
-    const oldSnap = await db.ref(`vip_members/${oldUsername}`).once("value");
-    if (!oldSnap.exists()) {
+    const target = await findLatestMemberByPhone(phoneRaw);
+    if (target.error) {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Akun lama tidak ditemukan.";
+      statusEl.textContent = target.error;
       return;
-    }
-
-    const oldData = oldSnap.val() || {};
-    if (String(oldData.phone || "").trim() !== phone) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Nomor HP tidak cocok.";
-      return;
-    }
-    if (oldData.resetStatus !== "approved") {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Reset belum diizinkan oleh Admin";
-      return;
-    }
-
-    if (nextUsername !== oldUsername) {
-      const targetSnap = await db.ref(`vip_members/${nextUsername}`).once("value");
-      if (targetSnap.exists()) {
-        statusEl.style.color = "#fda4af";
-        statusEl.textContent = "Username baru sudah digunakan akun lain. Pilih username baru yang berbeda.";
-        return;
-      }
     }
 
     const newPasswordHash = await hashPasswordSha256(nextPassword);
-    const updatedRecord = {
-      username: nextUsername,
+    await db.ref(`vip_members/${target.key}`).update({
       passwordHash: newPasswordHash,
-      phone: oldData.phone,
-      plan: oldData.plan || "30d",
-      price: Number(oldData.price || PLAN_PRICE_MAP[oldData.plan || "30d"] || 10000),
-      status: oldData.status || "pending",
-      expiredAt: Number(oldData.expiredAt || (Date.now() + 30 * MS_PER_DAY)),
-      createdAt: Number(oldData.createdAt || Date.now()),
       resetRequest: false,
       resetStatus: "completed",
       resetCompletedAt: Date.now()
-    };
+    });
 
-    if (nextUsername === oldUsername) {
-      await db.ref(`vip_members/${oldUsername}`).update({
-        passwordHash: newPasswordHash,
-        resetRequest: false,
-        resetStatus: "completed",
-        resetCompletedAt: Date.now()
-      });
-    } else {
-      await db.ref(`vip_members/${nextUsername}`).set(updatedRecord);
-      await db.ref(`vip_members/${oldUsername}`).remove();
-    }
+    saveMemberIdentityLocally(target.username, target.phone);
 
-    saveUsernameLocally(nextUsername);
     const loginUserEl = document.getElementById("loginUsername");
     const loginPassEl = document.getElementById("loginPassword");
-    if (loginUserEl) loginUserEl.value = nextUsername;
-    if (loginPassEl) loginPassEl.value = "";
-    document.getElementById("newPassword").value = "";
-    document.getElementById("newCredentialsForm").style.display = "none";
-    verifiedResetOldUsername = "";
+    if (loginUserEl) loginUserEl.value = target.username;
+    if (loginPassEl) loginPassEl.value = nextPassword;
+
+    const newPassEl = document.getElementById("newPassword");
+    if (newPassEl) newPassEl.value = "";
+    const formNew = document.getElementById("newCredentialsForm");
+    if (formNew) formNew.style.display = "none";
+    verifiedResetTarget = null;
 
     statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = `Berhasil! Username aktif Anda sekarang "${nextUsername}" dan kata sandi baru telah disimpan. Silakan login.`;
+    statusEl.textContent = `Kata sandi baru untuk akun "${target.username}" berhasil disimpan. Melanjutkan login...`;
+
+    await handleMemberLogin();
   } catch (err) {
     statusEl.style.color = "#fda4af";
-    statusEl.textContent = toFriendlyIndonesianError(err, "Gagal menyimpan username / kata sandi baru.");
+    statusEl.textContent = toFriendlyIndonesianError(err, "Gagal menyimpan kata sandi baru.");
   }
 }
 
@@ -1180,12 +1110,18 @@ async function hashPasswordSha256(plainText) {
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function saveUsernameLocally(username) {
+function saveMemberIdentityLocally(username, phone) {
   try {
-    if (username) localStorage.setItem(LAST_USERNAME_KEY, username);
-    const loginUserEl = document.getElementById("loginUsername");
-    if (loginUserEl && username) {
-      loginUserEl.value = username;
+    if (username) {
+      localStorage.setItem(LAST_USERNAME_KEY, username);
+      const loginUserEl = document.getElementById("loginUsername");
+      if (loginUserEl) loginUserEl.value = username;
+    }
+    const cleanPhone = normalizePhoneInput(phone);
+    if (cleanPhone) {
+      localStorage.setItem(LAST_PHONE_KEY, cleanPhone);
+      const recPhoneEl = document.getElementById("recPhone");
+      if (recPhoneEl) recPhoneEl.value = cleanPhone;
     }
   } catch (_) {}
 }
@@ -1197,6 +1133,11 @@ function fillSavedUsernameIfAvailable() {
     if (savedUser && loginUserEl && !loginUserEl.value) {
       loginUserEl.value = savedUser;
     }
+    const savedPhone = localStorage.getItem(LAST_PHONE_KEY) || "";
+    const recPhoneEl = document.getElementById("recPhone");
+    if (savedPhone && recPhoneEl && !recPhoneEl.value) {
+      recPhoneEl.value = savedPhone;
+    }
     return savedUser;
   } catch (_) {
     return "";
@@ -1206,7 +1147,7 @@ function fillSavedUsernameIfAvailable() {
 async function handleMemberRegister() {
   const statusEl = document.getElementById("registerStatusMsg");
   const username = (document.getElementById("regUsername").value || "").trim();
-  const phone = (document.getElementById("regPhone").value || "").trim();
+  const phone = normalizePhoneInput(document.getElementById("regPhone").value || "");
   const password = document.getElementById("regPassword").value || "";
   const plan = document.getElementById("regPlan").value || "30d";
   const price = PLAN_PRICE_MAP[plan] || 10000;
@@ -1257,7 +1198,7 @@ async function handleMemberRegister() {
       resetStatus: "none"
     });
 
-    saveUsernameLocally(username);
+    saveMemberIdentityLocally(username, phone);
 
     statusEl.style.color = "#6ee7b7";
     statusEl.textContent = `Pendaftaran berhasil dikirim! Tanggal daftar: ${win.startDateStr} (estimasi berakhir ${win.endDateStr}). Silakan tunggu, admin akan mengecek pembayaran terlebih dahulu dan merespons secepatnya.`;
@@ -1307,7 +1248,7 @@ async function handleMemberLogin() {
     if (data.passwordHash !== inputHash && data.passwordHash !== password) {
       if (statusEl) {
         statusEl.style.color = "#fda4af";
-        statusEl.textContent = "Kata sandi salah. Klik 'Lupa Username / Kata Sandi?' jika Anda ingin mereset akun.";
+        statusEl.textContent = "Kata sandi salah. Klik 'Lupa Kata Sandi? (Reset via No. HP)' untuk reset sandi langsung.";
       }
       return;
     }
@@ -1332,7 +1273,7 @@ async function handleMemberLogin() {
       return;
     }
 
-    saveUsernameLocally(username);
+    saveMemberIdentityLocally(username, data.phone || "");
     const sessionPayload = {
       username: data.username || username,
       plan: data.plan || "30d",
