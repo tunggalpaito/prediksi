@@ -496,27 +496,24 @@
       </div>
       <button type="button" class="btn-primary" onclick="handleMemberLogin()">MASUK AKUN MEMBER</button>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn-link-reset" onclick="toggleRecoveryBox()">Lupa Kata Sandi? (Reset via No. HP)</button>
+        <button type="button" class="btn-link-reset" onclick="toggleRecoveryBox()">Lupa Kata Sandi?</button>
       </div>
       <div id="loginStatusMsg" class="status-msg"></div>
 
       <!-- PANEL RESET KATA SANDI LANGSUNG VIA NOMOR HP TERAKHIR -->
       <div id="recoveryBox" class="recovery-box" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-          <div class="recovery-title">Reset Sandi Langsung (No. HP Terdaftar)</div>
+    
           <button type="button" class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="toggleRecoveryBox(false)">Tutup</button>
-        </div>
-        <div class="recovery-hint">
-          Masukkan <b>Nomor HP Terdaftar</b> terakhir Anda. Jika cocok dengan data di Firebase, form <b>Kata Sandi Baru</b> langsung terbuka tanpa menunggu persetujuan admin.
         </div>
 
         <div class="form-group">
-          <label for="recPhone">Nomor HP Terdaftar</label>
+          <label for="recPhone">(Wajib) Nomor HP Terdaftar</label>
           <input type="tel" id="recPhone" placeholder="contoh: 08897038395" autocomplete="tel" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyPhoneForDirectReset();}">
         </div>
 
         <button type="button" class="btn-secondary" style="width:100%;background:rgba(253,230,138,0.16);color:#fde68a;border-color:rgba(253,230,138,0.45);" onclick="verifyPhoneForDirectReset()">
-          Cek Nomor HP & Buka Form Sandi Baru
+          Reset
         </button>
 
         <!-- FORM INPUT KATA SANDI BARU (MUNCUL OTOMATIS JIKA NO. HP COCOK) -->
@@ -679,10 +676,10 @@ function toFriendlyIndonesianError(err, fallbackMsg) {
   const code = String(err?.code || "").toLowerCase();
   const raw = String(err?.message || "").toLowerCase();
   if (code.includes("permission_denied") || raw.includes("permission_denied") || raw.includes("permission denied")) {
-    return "Akses data ditolak oleh server. Pastikan data sesuai atau hubungi admin CS.";
+    return "Nomor tidak terdaftar!.";
   }
   if (code.includes("network") || raw.includes("network") || raw.includes("offline")) {
-    return "Koneksi internet terputus. Silakan periksa jaringan Anda lalu coba lagi.";
+    return "Koneksi internet terputus. Silakan periksa jaringan / wifi Anda lalu coba lagi.";
   }
   return fallbackMsg;
 }
