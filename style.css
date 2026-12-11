@@ -279,6 +279,7 @@ a, button, .bento-card {
   border: 1.5px solid #d4af37;
   border-radius: 18px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75), inset 0 0 18px rgba(212, 175, 55, 0.14);
+  contain: layout style;
 }
 
 .gold-search-bar {
@@ -320,7 +321,7 @@ a, button, .bento-card {
 .jitu-gold-grid-4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
+  gap: 5px;
 }
 
 .gold-market-card {
@@ -332,9 +333,9 @@ a, button, .bento-card {
   overflow: hidden;
   text-decoration: none;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 232, 158, 0.12);
-  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
   cursor: pointer;
-  min-height: 76px;
+  min-height: 74px;
 }
 
 .gold-market-card:hover,
@@ -349,11 +350,11 @@ a, button, .bento-card {
   background: linear-gradient(180deg, #f8dc88 0%, #d4a638 52%, #a67c1e 100%);
   color: #110d05;
   font-weight: 900;
-  font-size: 9.5px;
+  font-size: 8.4px;
   line-height: 1.15;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
-  padding: 5px 3px;
+  padding: 5px 2px;
   text-align: center;
   border-bottom: 1px solid #856112;
   white-space: nowrap;
@@ -367,17 +368,18 @@ a, button, .bento-card {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 5px 3px 6px;
+  padding: 5px 2px 6px;
   gap: 2px;
 }
 
 .gold-card-sub {
   color: #f3f4f6;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 8.5px;
+  font-size: 8px;
   font-weight: 700;
   line-height: 1.1;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
+  white-space: nowrap;
 }
 
 .gold-card-main {
@@ -391,7 +393,7 @@ a, button, .bento-card {
 }
 
 .gold-card-main.is-5d {
-  font-size: 11.5px;
+  font-size: 11px;
   letter-spacing: 0.01em;
 }
 
@@ -408,26 +410,42 @@ a, button, .bento-card {
 
 .gold-market-card.apk-highlight-card .gold-card-main {
   color: #4ade80;
-  font-size: 12px;
+  font-size: 11.5px;
   text-shadow: 0 0 8px rgba(74, 222, 128, 0.45);
 }
 
-@media (min-width: 420px) {
+@media (min-width: 400px) {
   .jitu-gold-grid-4 {
-    gap: 9px;
+    gap: 8px;
   }
   .gold-card-header {
-    font-size: 10.5px;
+    font-size: 10px;
+    letter-spacing: 0.01em;
     padding: 6px 4px;
   }
   .gold-card-sub {
-    font-size: 9.5px;
+    font-size: 9px;
   }
   .gold-card-main {
     font-size: 14.5px;
   }
   .gold-card-main.is-5d {
-    font-size: 13px;
+    font-size: 12.5px;
+  }
+}
+
+@media (min-width: 640px) {
+  .gold-card-header {
+    font-size: 11px;
+  }
+  .gold-card-sub {
+    font-size: 10px;
+  }
+  .gold-card-main {
+    font-size: 16px;
+  }
+  .gold-card-main.is-5d {
+    font-size: 14.5px;
   }
 }
 
@@ -446,6 +464,7 @@ a, button, .bento-card {
     0 14px 30px -12px rgba(255, 30, 86, 0.36),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
   overflow: hidden;
+  contain: layout style;
 }
 
 .jitu-hub-frame::before {
@@ -495,6 +514,7 @@ a, button, .bento-card {
   display: flex;
   width: max-content;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .tunggal-track-right {
@@ -690,6 +710,7 @@ a, button, .bento-card {
   padding-left: 100%;
   animation: marqueeScroll 32s linear infinite;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .sticky-notice-ticker:hover .ticker-marquee-track,
