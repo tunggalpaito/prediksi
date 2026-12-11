@@ -12,6 +12,45 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <style>
+  .vip-pred-box,
+  .vip-pred-box label,
+  .vip-pred-box input,
+  .vip-pred-box select,
+  .vip-pred-box .status-firebase,
+  .input-result-box,
+  .input-result-box label,
+  .input-result-box input,
+  .input-result-box textarea,
+  .input-result-box select,
+  .input-result-box .status-firebase {
+    text-align: center !important;
+  }
+  .vip-auto-preview {
+    margin-top: 4px;
+    margin-bottom: 6px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: rgba(14, 5, 9, 0.88);
+    border: 1px dashed rgba(255, 77, 121, 0.35);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fde68a;
+    text-align: center;
+    word-break: break-word;
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .vip-auto-label {
+    font-size: 10.5px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #fda4af;
+    font-weight: 700;
+    margin-bottom: 2px;
+    text-align: center;
+  }
   .vip-stats-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -214,12 +253,10 @@
 
   <div class="section-title">📡 Update Result</div>
   <div class="input-result-box">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap">
       <label for="marketSelect" style="margin:0">Pilih Pasaran</label>
-      <div style="display:flex;align-items:center;gap:6px">
-        <span id="selectionModeBadge" class="mode-badge mode-manual">Mode Manual</span>
-        <button type="button" id="btnResetAutoMarket" class="btn-reset-auto" onclick="resetToAutoMarket()">Ikut Jam WIB</button>
-      </div>
+      <span id="selectionModeBadge" class="mode-badge mode-manual">Mode Manual</span>
+      <button type="button" id="btnResetAutoMarket" class="btn-reset-auto" onclick="resetToAutoMarket()">Ikut Jam WIB</button>
     </div>
     <select id="marketSelect">
       <option value="data-macau4d-pt6">MACAU 4D PT6</option>
@@ -264,6 +301,53 @@
       <span class="prediksi-label">🔎 Cek Result</span>
       <div id="cekResultButtonsBox" class="prediksi-btn-wrap"></div>
     </div>
+  </div>
+
+  <!-- UPDATE PREDIKSI VIP -->
+  <div class="section-title">🎯 Update Prediksi VIP</div>
+  <div class="input-result-box vip-pred-box">
+    <label for="vipPredMarketSelect">Pilih Pasaran Prediksi</label>
+    <select id="vipPredMarketSelect" onchange="loadVipPredictionPreview()">
+      <option value="data-cambodia">CAMBODIA</option>
+      <option value="data-bullseye">BULLSEYE</option>
+      <option value="data-sdy">SDYPOL</option>
+      <option value="data-sdylotto">SDYLOT</option>
+      <option value="data-china">CHINA</option>
+      <option value="data-japan">JAPAN</option>
+      <option value="data-sgp">SGP</option>
+      <option value="data-pcso">PCSO</option>
+      <option value="data-taiwan">TAIWAN</option>
+      <option value="data-hk">HKPOL</option>
+      <option value="data-hklotto">HK LOT</option>
+      <option value="data-macau4d">MACAU 4D</option>
+      <option value="data-macau5d">MACAU 5D</option>
+      <option value="data-indiana-midday">INDIANA MIDDAY</option>
+      <option value="data-kentucky-midday">KENTUCKY MIDDAY</option>
+      <option value="data-florida-midday">FLORIDA MIDDAY</option>
+    </select>
+
+    <label for="vipPredBbfs">BBFS</label>
+    <input type="text" id="vipPredBbfs" placeholder="12345" autocomplete="off" oninput="updateVipFormatPreviews()">
+    <div class="vip-auto-label">Hasil BBFS</div>
+    <div id="previewVipBbfs" class="vip-auto-preview">-</div>
+
+    <label for="vipPred2d">LINE 2D (OTOMATIS VERSUS)</label>
+    <input type="text" id="vipPred2d" placeholder="1234" autocomplete="off" oninput="updateVipFormatPreviews()">
+    <div class="vip-auto-label">Hasil Versus 2D</div>
+    <div id="previewVip2d" class="vip-auto-preview">-</div>
+
+    <label for="vipPredCb">COLOK BEBAS (OTOMATIS GARING /)</label>
+    <input type="text" id="vipPredCb" placeholder="12" autocomplete="off" oninput="updateVipFormatPreviews()">
+    <div class="vip-auto-label">Hasil Colok Bebas</div>
+    <div id="previewVipCb" class="vip-auto-preview">-</div>
+
+    <label for="vipPredTunggal">ANGKA TUNGGAL (OTOMATIS 4 DIGIT)</label>
+    <input type="text" id="vipPredTunggal" placeholder="1" autocomplete="off" oninput="updateVipFormatPreviews()">
+    <div class="vip-auto-label">Hasil Angka Tunggal</div>
+    <div id="previewVipTunggal" class="vip-auto-preview">-</div>
+
+    <button type="button" id="btnSaveVipPred" class="btn-kirim" onclick="saveVipPrediction()">Simpan Prediksi VIP</button>
+    <div id="vipPredStatus" class="status-firebase"></div>
   </div>
 
   <!-- KONTROL MEMBER VIP -->
@@ -414,6 +498,7 @@ const WA_NUMBER_DB_PATH = "live/wa";
 const DEFAULT_WA_NUMBER = "6288970383950";
 const VIP_MEMBERS_DB_PATH = "vip_members";
 const VIP_QRIS_URLS_DB_PATH = "vip_config/qris_urls";
+const VIP_PREDICTIONS_DB_PATH = "vip_predictions";
 
 const PLAN_DAYS_MAP = {
   "30d": 30,
@@ -976,6 +1061,213 @@ function isSafeHttpUrl(raw) {
   } catch (_) {
     return false;
   }
+}
+
+/* ================= FORMAT OTOMATIS PREDIKSI VIP ================= */
+function extractUniqueDigits(raw) {
+  const digits = String(raw || "").match(/\d/g) || [];
+  const seen = new Set();
+  const out = [];
+  digits.forEach((d) => {
+    if (!seen.has(d)) {
+      seen.add(d);
+      out.push(d);
+    }
+  });
+  return out;
+}
+
+function formatAutoBbfs(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  const uniq = extractUniqueDigits(s);
+  return uniq.length ? uniq.join("") : s;
+}
+
+function formatAutoVersus2d(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (s.includes("*") && /\d{2}/.test(s)) {
+    return s.replace(/\s+/g, "");
+  }
+  const uniq = extractUniqueDigits(s);
+  if (uniq.length < 2) return uniq.join("");
+  const pairs = [];
+  for (let i = 0; i < uniq.length; i++) {
+    for (let j = i + 1; j < uniq.length; j++) {
+      pairs.push(`${uniq[i]}${uniq[j]}`);
+      pairs.push(`${uniq[j]}${uniq[i]}`);
+    }
+  }
+  return pairs.join("*");
+}
+
+function formatAutoColokBebas(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  const uniq = extractUniqueDigits(s);
+  if (!uniq.length) return s;
+  return uniq.join(" / ");
+}
+
+function formatAutoAngkaTunggal(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  const digits = s.match(/\d/g) || [];
+  if (!digits.length) return s;
+  if (digits.length === 1) {
+    return digits[0].repeat(4);
+  }
+  return digits.join("");
+}
+
+function updateVipFormatPreviews() {
+  const bbfsFormatted = formatAutoBbfs(document.getElementById("vipPredBbfs")?.value || "");
+  const line2dFormatted = formatAutoVersus2d(document.getElementById("vipPred2d")?.value || "");
+  const cbFormatted = formatAutoColokBebas(document.getElementById("vipPredCb")?.value || "");
+  const tunggalFormatted = formatAutoAngkaTunggal(document.getElementById("vipPredTunggal")?.value || "");
+
+  const pBbfs = document.getElementById("previewVipBbfs");
+  const p2d = document.getElementById("previewVip2d");
+  const pCb = document.getElementById("previewVipCb");
+  const pTunggal = document.getElementById("previewVipTunggal");
+
+  if (pBbfs) pBbfs.textContent = bbfsFormatted || "-";
+  if (p2d) p2d.textContent = line2dFormatted || "-";
+  if (pCb) pCb.textContent = cbFormatted || "-";
+  if (pTunggal) pTunggal.textContent = tunggalFormatted || "-";
+
+  return {
+    bbfs: bbfsFormatted,
+    line2d: line2dFormatted,
+    colokBebas: cbFormatted,
+    angkaTunggal: tunggalFormatted
+  };
+}
+
+/* ================= UPDATE PREDIKSI VIP ================= */
+function formatWibDateTimeNow() {
+  const now = new Date();
+  const fmt = new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+  const parts = {};
+  fmt.formatToParts(now).forEach((p) => { parts[p.type] = p.value; });
+  const tanggal = `${parts.day || "00"}-${parts.month || "00"}-${parts.year || "0000"}`;
+  const jam = `${parts.hour || "00"}:${parts.minute || "00"}`;
+  return `${tanggal} ${jam} WIB`;
+}
+
+function loadVipPredictionPreview() {
+  const statusEl = document.getElementById("vipPredStatus");
+  const marketKey = document.getElementById("vipPredMarketSelect")?.value;
+  if (!marketKey || !isAllowedAdminUser(firebase.auth().currentUser)) return;
+
+  if (statusEl) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Memuat prediksi tersimpan...";
+  }
+
+  database.ref(`${VIP_PREDICTIONS_DB_PATH}/${marketKey}`).once("value").then((snap) => {
+    const val = snap.exists() ? (snap.val() || {}) : {};
+    const bbfsEl = document.getElementById("vipPredBbfs");
+    const line2dEl = document.getElementById("vipPred2d");
+    const cbEl = document.getElementById("vipPredCb");
+    const tunggalEl = document.getElementById("vipPredTunggal");
+
+    if (bbfsEl && document.activeElement !== bbfsEl) bbfsEl.value = val.bbfs || "";
+    if (line2dEl && document.activeElement !== line2dEl) line2dEl.value = val.line2d || "";
+    if (cbEl && document.activeElement !== cbEl) cbEl.value = val.colokBebas || "";
+    if (tunggalEl && document.activeElement !== tunggalEl) tunggalEl.value = val.angkaTunggal || "";
+
+    updateVipFormatPreviews();
+
+    if (statusEl) {
+      statusEl.style.color = "#d4b5bc";
+      statusEl.textContent = val.updatedAtStr
+        ? `Terakhir diupdate: ${val.updatedAtStr}`
+        : "Belum ada prediksi tersimpan untuk pasaran ini.";
+    }
+  }).catch((err) => {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal memuat prediksi: " + err.message;
+    }
+  });
+}
+
+function saveVipPrediction() {
+  const statusEl = document.getElementById("vipPredStatus");
+  const btn = document.getElementById("btnSaveVipPred");
+
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
+    }
+    document.getElementById("adminLoginOverlay").style.display = "flex";
+    return;
+  }
+
+  const marketSelect = document.getElementById("vipPredMarketSelect");
+  const marketKey = marketSelect?.value || "";
+  const marketLabel = marketSelect?.options[marketSelect.selectedIndex]?.textContent || marketKey;
+
+  const formatted = updateVipFormatPreviews();
+  const { bbfs, line2d, colokBebas, angkaTunggal } = formatted;
+
+  if (!bbfs && !line2d && !colokBebas && !angkaTunggal) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Isi minimal salah satu kolom prediksi sebelum menyimpan.";
+    }
+    return;
+  }
+
+  const bbfsEl = document.getElementById("vipPredBbfs");
+  const line2dEl = document.getElementById("vipPred2d");
+  const cbEl = document.getElementById("vipPredCb");
+  const tunggalEl = document.getElementById("vipPredTunggal");
+
+  if (bbfsEl) bbfsEl.value = bbfs;
+  if (line2dEl) line2dEl.value = line2d;
+  if (cbEl) cbEl.value = colokBebas;
+  if (tunggalEl) tunggalEl.value = angkaTunggal;
+
+  const updatedAtStr = formatWibDateTimeNow();
+
+  if (btn) btn.disabled = true;
+  if (statusEl) {
+    statusEl.style.color = "#fde68a";
+    statusEl.textContent = `Menyimpan prediksi ${marketLabel}...`;
+  }
+
+  database.ref(`${VIP_PREDICTIONS_DB_PATH}/${marketKey}`).set({
+    bbfs,
+    line2d,
+    colokBebas,
+    angkaTunggal,
+    updatedAt: Date.now(),
+    updatedAtStr
+  }).then(() => {
+    if (statusEl) {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = `Prediksi ${marketLabel} berhasil disimpan (${updatedAtStr}).`;
+    }
+  }).catch((err) => {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal menyimpan prediksi: " + err.message;
+    }
+  }).finally(() => {
+    if (btn) btn.disabled = false;
+  });
 }
 
 /* ================= HITUNG MASA AKTIF BERDASAR TANGGAL DAFTAR ================= */
@@ -1630,6 +1922,7 @@ function loginAdmin() {
     checkMissedScheduledMarkets();
     initVipMembersListener();
     initQrisUrlsListener();
+    loadVipPredictionPreview();
   }).catch((err) => {
     errorEl.style.color = "#fda4af";
     if (
@@ -1730,6 +2023,7 @@ document.addEventListener("DOMContentLoaded", () => {
   autoSetDates();
   applyInitialMarketByTime();
   refreshAllFormPreviews();
+  updateVipFormatPreviews();
 
   let lastTrackedKey = document.getElementById("marketSelect")?.value || "";
 
@@ -1772,6 +2066,15 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       saveDataPaito();
     }
+  });
+
+  ["vipPredBbfs", "vipPred2d", "vipPredCb", "vipPredTunggal"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveVipPrediction();
+      }
+    });
   });
 
   ["adminEmail", "adminPassword"].forEach((id) => {
@@ -1832,6 +2135,7 @@ document.addEventListener("DOMContentLoaded", () => {
         checkMissedScheduledMarkets();
         initVipMembersListener();
         initQrisUrlsListener();
+        loadVipPredictionPreview();
       } else {
         releaseEmailLock(currentLockedEmail);
         vipMembersListenerAttached = false;
