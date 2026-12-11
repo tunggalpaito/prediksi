@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Member VIP - Tunggal Paito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<style>
+  :root {
+    --bg-dark: #090306;
+    --bg-card: #14070d;
+    --bg-card-2: #1d0a13;
+    --accent: #ff3b6b;
+    --accent-soft: rgba(255, 59, 107, 0.22);
+    --gold: #fde68a;
+    --green: #6ee7b7;
+    --text-main: #fff5f7;
+    --text-muted: #c9a7b0;
+    --border: rgba(255, 77, 121, 0.28);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: radial-gradient(circle at top, #280814 0%, var(--bg-dark) 62%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 48px;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #fff;
+  }
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .btn-nav {
+    text-decoration: none;
+    background: rgba(255, 59, 107, 0.16);
+    color: #ffd1dc;
+    border: 1px solid var(--border);
+    padding: 7px 11px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    padding: 9px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-card-2);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .form-group {
+    margin-bottom: 10px;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fbcfe8;
+    margin-bottom: 4px;
+  }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 77, 121, 0.35);
+    background: #0b0307;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13.5px;
+  }
+  .btn-primary {
+    width: 100%;
+    padding: 11px 14px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ff3b6b, #e11d48);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    padding: 7px 11px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .status-msg {
+    margin-top: 8px;
+    font-size: 12px;
+    min-height: 18px;
+    line-height: 1.5;
+  }
+  .qris-box {
+    margin-top: 12px;
+    background: var(--bg-card-2);
+    border: 1px dashed rgba(253, 230, 138, 0.45);
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .qris-box img {
+    width: 116px;
+    height: 116px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 8px;
+    padding: 4px;
+    margin: 6px auto;
+    display: block;
+  }
+  .btn-dl-qris {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(253, 230, 138, 0.16);
+    color: var(--gold);
+    border: 1px solid rgba(253, 230, 138, 0.45);
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+  .member-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .pred-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pred-row {
+    background: #0c0408;
+    border: 1px solid rgba(255, 77, 121, 0.25);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .pred-row-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #fda4af;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .pred-row-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--gold);
+    word-break: break-word;
+  }
+  /* Gaya Result Togel Jitu (Non-clickable / Static) */
+  .tj-board {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tj-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #0c0408;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 11px;
+    padding: 9px 12px;
+    user-select: none;
+  }
+  .tj-market-info {
+    display: flex;
+    flex-direction: column;
+  }
+  .tj-market-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .tj-market-date {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .tj-result-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--green);
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    padding: 5px 10px;
+    border-radius: 8px;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <div>
+      <div class="brand-title">👑 MEMBER VIP TUNGGAL PAITO</div>
+    </div>
+    <a href="https://tunggalpaito.online/prediksi" class="btn-nav">Menu Utama</a>
+  </div>
+
+  <!-- AREA PREDIKSI MEMBER (TAMPIL DI ATAS SETELAH LOGIN AKTIF) -->
+  <div id="vipPredictionSection" class="card" style="display:none;">
+    <div class="member-banner">
+      <div>
+        <div style="font-size:13px;font-weight:800;color:#6ee7b7;" id="activeMemberGreeting">Member VIP Aktif</div>
+        <div style="font-size:11.5px;color:#d4b5bc;" id="activeMemberExpiry">Masa aktif terverifikasi</div>
+      </div>
+      <button type="button" class="btn-secondary" onclick="logoutMember()">Keluar</button>
+    </div>
+
+    <div class="form-group">
+      <label for="memberMarketSelect">Pilih Pasaran Member</label>
+      <select id="memberMarketSelect" onchange="loadMemberPrediction()">
+        <option value="data-cambodia">CAMBODIA</option>
+        <option value="data-bullseye">BULLSEYE</option>
+        <option value="data-sdy">SDYPOL</option>
+        <option value="data-sdylotto">SDYLOT</option>
+        <option value="data-china">CHINA</option>
+        <option value="data-japan">JAPAN</option>
+        <option value="data-sgp">SGP</option>
+        <option value="data-pcso">PCSO</option>
+        <option value="data-taiwan">TAIWAN</option>
+        <option value="data-hk">HKPOL</option>
+        <option value="data-hklotto">HK LOT</option>
+        <option value="data-macau4d">MACAU 4D</option>
+        <option value="data-macau5d">MACAU 5D</option>
+        <option value="data-indiana-midday">INDIANA MIDDAY</option>
+        <option value="data-kentucky-midday">KENTUCKY MIDDAY</option>
+        <option value="data-florida-midday">FLORIDA MIDDAY</option>
+      </select>
+    </div>
+
+    <div class="section-head">
+      <span id="predMarketHeading">PASARAN</span>
+      <span id="predUpdatedLabel" style="font-size:11px;color:#d4b5bc;font-weight:600;">Realtime</span>
+    </div>
+
+    <div class="pred-grid">
+      <div class="pred-row">
+        <div class="pred-row-title">BBFS</div>
+        <div class="pred-row-val" id="predBbfs">-</div>
+      </div>
+      <div class="pred-row">
+        <div class="pred-row-title">2D (Versus Bolak-Balik)</div>
+        <div class="pred-row-val" id="pred2d">-</div>
+      </div>
+      <div class="pred-row">
+        <div class="pred-row-title">COLOK BEBAS</div>
+        <div class="pred-row-val" id="predCb">-</div>
+      </div>
+      <div class="pred-row">
+        <div class="pred-row-title">ANGKA TUNGGAL</div>
+        <div class="pred-row-val" id="predTunggal">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AREA LOGIN / DAFTAR MEMBER -->
+  <div id="authSection" class="card">
+    <div class="tabs">
+      <button type="button" id="tabLoginBtn" class="tab-btn active" onclick="switchAuthTab('login')">Login</button>
+      <button type="button" id="tabRegisterBtn" class="tab-btn" onclick="switchAuthTab('register')">Daftar VIP</button>
+    </div>
+
+    <!-- FORM LOGIN -->
+    <div id="loginFormBox">
+      <div class="form-group">
+        <label for="loginUsername">Username</label>
+        <input type="text" id="loginUsername" placeholder="4-30 huruf, angka, atau _" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Kata Sandi</label>
+        <input type="password" id="loginPassword" placeholder="Minimal 8 karakter" autocomplete="current-password">
+      </div>
+      <button type="button" class="btn-primary" onclick="handleMemberLogin()">MASUK AKUN MEMBER</button>
+      <div id="loginStatusMsg" class="status-msg"></div>
+    </div>
+
+    <!-- FORM DAFTAR -->
+    <div id="registerFormBox" style="display:none;">
+      <div class="form-group">
+        <label for="regUsername">Username</label>
+        <input type="text" id="regUsername" placeholder="contoh: member_jitu01" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="regPhone">Hp</label>
+        <input type="tel" id="regPhone" placeholder="contoh: 08897038395">
+      </div>
+      <div class="form-group">
+        <label for="regPassword">Kata Sandi</label>
+        <input type="password" id="regPassword" placeholder="Buat kata sandi minimal 8 karakter" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label for="regPlan">Pilih Paket VIP</label>
+        <select id="regPlan" onchange="updatePlanQrisPreview()">
+          <option value="30d" data-price="10000">30 Hari - Rp10.000</option>
+          <option value="60d" data-price="20000">60 Hari - Rp20.000</option>
+          <option value="120d" data-price="50000">120 Hari - Rp50.000</option>
+          <option value="1y" data-price="100000">1 Tahun - Rp100.000</option>
+        </select>
+      </div>
+
+      <div class="qris-box">
+        <div style="font-size:12px;font-weight:800;color:#fde68a;">Scan / Download QRIS Pembayaran</div>
+        <img id="memberQrisImg" alt="QRIS Pembayaran">
+        <a id="memberQrisDownloadLink" class="btn-dl-qris" download>⬇️ Download QRIS</a>
+        <div id="memberQrisHint" style="font-size:11.5px;color:#d4b5bc;margin-top:6px;">silahkan tunggu admin akan mengecek terlebih dahulu dan akan merespon secepatnya..</div>
+      </div>
+
+      <button type="button" class="btn-primary" style="margin-top:10px;" onclick="handleMemberRegister()">KIRIM PENDAFTARAN VIP</button>
+      <div id="registerStatusMsg" class="status-msg"></div>
+    </div>
+  </div>
+
+  <!-- KETERANGAN RESULT TERBARU (TAMPILAN TOGEL JITU, TANPA LINK / TIDAK BISA DIKLIK) -->
+  <div class="card">
+    <div id="latestResultsBoard" class="tj-board">
+      <div style="font-size:12px;color:#c9a7b0;text-align:center;padding:8px;">Memuat result pasaran...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCUaQixhT9BARrtqM6roT73FbDihy8WLAA",
+  authDomain: "komentar-web-f9e2e.firebaseapp.com",
+  databaseURL: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "komentar-web-f9e2e",
+  storageBucket: "komentar-web-f9e2e.firebasestorage.app",
+  messagingSenderId: "126095632925",
+  appId: "1:126095632925:web:77383efdc2daea2e7034f4",
+  measurementId: "G-C3CVJPFTMN"
+};
+
+firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const MEMBER_SESSION_KEY = "tp_vip_member_session_v1";
+const SAVED_CREDENTIAL_KEY = "tp_vip_member_saved_cred_v1";
+const PLAN_PRICE_MAP = { "30d": 10000, "60d": 20000, "120d": 50000, "1y": 100000 };
+const PLAN_DAYS_MAP = { "30d": 30, "60d": 60, "120d": 120, "1y": 365 };
+const PLAN_LABEL_MAP = {
+  "30d": "30 Hari",
+  "60d": "60 Hari",
+  "120d": "120 Hari",
+  "1y": "1 Tahun"
+};
+
+const DEFAULT_QRIS_URLS = {
+  "30d": "https://tunggalpaito.online/qris-30h",
+  "60d": "https://tunggalpaito.online/qris-60h",
+  "120d": "https://tunggalpaito.online/qris-120h",
+  "1y": "https://tunggalpaito.online/qris-1th"
+};
+
+const RESULT_MARKETS = [
+  { dbKey: "data-cambodia", label: "CAMBODIA" },
+  { dbKey: "data-bullseye", label: "BULLSEYE" },
+  { dbKey: "data-sdy", label: "SDYPOL" },
+  { dbKey: "data-sdylotto", label: "SDYLOT" },
+  { dbKey: "data-china", label: "CHINA" },
+  { dbKey: "data-japan", label: "JAPAN" },
+  { dbKey: "data-sgp", label: "SGP" },
+  { dbKey: "data-pcso", label: "PCSO" },
+  { dbKey: "data-taiwan", label: "TAIWAN" },
+  { dbKey: "data-hk", label: "HKPOL" },
+  { dbKey: "data-hklotto", label: "HK LOT" },
+  { dbKey: "data-macau4d", label: "MACAU 4D" },
+  { dbKey: "data-macau5d", label: "MACAU 5D" },
+  { dbKey: "data-indiana-midday", label: "INDIANA MIDDAY" },
+  { dbKey: "data-kentucky-midday", label: "KENTUCKY MIDDAY" },
+  { dbKey: "data-florida-midday", label: "FLORIDA MIDDAY" }
+];
+
+let qrisUrlsCache = { ...DEFAULT_QRIS_URLS };
+let activePredRef = null;
+
+function formatPlanLabel(plan) {
+  return PLAN_LABEL_MAP[plan] || plan || "30 Hari";
+}
+
+function switchAuthTab(tab) {
+  const isLogin = tab === "login";
+  document.getElementById("tabLoginBtn").classList.toggle("active", isLogin);
+  document.getElementById("tabRegisterBtn").classList.toggle("active", !isLogin);
+  document.getElementById("loginFormBox").style.display = isLogin ? "block" : "none";
+  document.getElementById("registerFormBox").style.display = isLogin ? "none" : "block";
+  if (!isLogin) updatePlanQrisPreview();
+}
+
+function getQrisUrlForPlan(plan) {
+  const customUrl = qrisUrlsCache && qrisUrlsCache[plan] ? String(qrisUrlsCache[plan]).trim() : "";
+  if (/^https?:\/\//i.test(customUrl)) return customUrl;
+  return DEFAULT_QRIS_URLS[plan] || DEFAULT_QRIS_URLS["30d"];
+}
+
+function updatePlanQrisPreview() {
+  const plan = document.getElementById("regPlan")?.value || "30d";
+  const img = document.getElementById("memberQrisImg");
+  const dlLink = document.getElementById("memberQrisDownloadLink");
+  const hint = document.getElementById("memberQrisHint");
+  const url = getQrisUrlForPlan(plan);
+  const label = formatPlanLabel(plan);
+
+  if (img) {
+    img.src = url;
+    img.style.display = "block";
+  }
+  if (dlLink) {
+    dlLink.href = url;
+    dlLink.setAttribute("download", `qris-vip-${label.toLowerCase().replace(/\s+/g, "-")}.jpg`);
+  }
+  if (hint) {
+    hint.textContent = `Paket ${label} (Rp${(PLAN_PRICE_MAP[plan] || 0).toLocaleString("id-ID")})`;
+  }
+}
+
+function initQrisListener() {
+  db.ref("vip_config/qris_urls").on("value", (snap) => {
+    const remote = snap.exists() ? (snap.val() || {}) : {};
+    qrisUrlsCache = { ...DEFAULT_QRIS_URLS, ...remote };
+    updatePlanQrisPreview();
+  });
+}
+
+async function hashPasswordSha256(plainText) {
+  const enc = new TextEncoder().encode(plainText);
+  const buf = await crypto.subtle.digest("SHA-256", enc);
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function saveCredentialLocally(username, password) {
+  try {
+    localStorage.setItem(SAVED_CREDENTIAL_KEY, JSON.stringify({ username, password }));
+    const loginUserEl = document.getElementById("loginUsername");
+    const loginPassEl = document.getElementById("loginPassword");
+    if (loginUserEl) loginUserEl.value = username;
+    if (loginPassEl) loginPassEl.value = password;
+  } catch (_) {}
+}
+
+function fillSavedCredentialIfAvailable() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVED_CREDENTIAL_KEY) || "null");
+    if (saved && saved.username && saved.password) {
+      const loginUserEl = document.getElementById("loginUsername");
+      const loginPassEl = document.getElementById("loginPassword");
+      if (loginUserEl && !loginUserEl.value) loginUserEl.value = saved.username;
+      if (loginPassEl && !loginPassEl.value) loginPassEl.value = saved.password;
+      return saved;
+    }
+  } catch (_) {}
+  return null;
+}
+
+async function handleMemberRegister() {
+  const statusEl = document.getElementById("registerStatusMsg");
+  const username = (document.getElementById("regUsername").value || "").trim();
+  const phone = (document.getElementById("regPhone").value || "").trim();
+  const password = document.getElementById("regPassword").value || "";
+  const plan = document.getElementById("regPlan").value || "30d";
+  const price = PLAN_PRICE_MAP[plan] || 10000;
+
+  if (!/^[a-zA-Z0-9_]{4,30}$/.test(username)) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Username harus 4-30 karakter (huruf, angka, atau underscore).";
+    return;
+  }
+  if (!/^08[0-9]{1,10}$/.test(phone)) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Nomor HP harus diawali 08 dan maksimal 12 digit.";
+    return;
+  }
+  if (password.length < 8) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Kata sandi minimal 8 karakter.";
+    return;
+  }
+
+  statusEl.style.color = "#fde68a";
+  statusEl.textContent = "Menyimpan data pendaftaran...";
+
+  try {
+    const snap = await db.ref(`vip_members/${username}`).once("value");
+    if (snap.exists()) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Username sudah terdaftar, gunakan username lain.";
+      return;
+    }
+
+    const passwordHash = await hashPasswordSha256(password);
+    const now = Date.now();
+    const expiredAt = now + (PLAN_DAYS_MAP[plan] || 30) * 86400000;
+
+    await db.ref(`vip_members/${username}`).set({
+      username,
+      passwordHash,
+      phone,
+      plan,
+      price,
+      status: "pending",
+      expiredAt,
+      createdAt: now
+    });
+
+    saveCredentialLocally(username, password);
+
+    statusEl.style.color = "#6ee7b7";
+    statusEl.textContent = "Sandi otomatis tersimpan! silahkan tunggu admin akan mengecek terlebih dahulu dan akan merespon secepatnya..";
+  } catch (err) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Gagal mendaftar: " + err.message;
+  }
+}
+
+async function handleMemberLogin(silentAutoLogin = false) {
+  const statusEl = document.getElementById("loginStatusMsg");
+  const username = (document.getElementById("loginUsername").value || "").trim();
+  const password = document.getElementById("loginPassword").value || "";
+
+  if (!/^[a-zA-Z0-9_]{4,30}$/.test(username) || password.length < 8) {
+    if (!silentAutoLogin && statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Masukkan username dan kata sandi (min. 8 karakter) dengan benar.";
+    }
+    return;
+  }
+
+  if (!silentAutoLogin && statusEl) {
+    statusEl.style.color = "#fde68a";
+    statusEl.textContent = "Memeriksa akun member...";
+  }
+
+  try {
+    const snap = await db.ref(`vip_members/${username}`).once("value");
+    if (!snap.exists()) {
+      if (!silentAutoLogin && statusEl) {
+        statusEl.style.color = "#fda4af";
+        statusEl.textContent = "Akun member tidak ditemukan.";
+      }
+      return;
+    }
+
+    const data = snap.val() || {};
+    const inputHash = await hashPasswordSha256(password);
+    if (data.passwordHash !== inputHash && data.passwordHash !== password) {
+      if (!silentAutoLogin && statusEl) {
+        statusEl.style.color = "#fda4af";
+        statusEl.textContent = "Kata sandi salah.";
+      }
+      return;
+    }
+
+    const now = Date.now();
+    const expTs = Number(data.expiredAt || 0);
+    if (data.status !== "active") {
+      if (!silentAutoLogin && statusEl) {
+        statusEl.style.color = "#fde68a";
+        statusEl.textContent = "silahkan tunggu admin akan mengecek terlebih dahulu dan akan merespon secepatnya..";
+      }
+      return;
+    }
+    if (expTs > 0 && now > expTs) {
+      if (!silentAutoLogin && statusEl) {
+        statusEl.style.color = "#fda4af";
+        statusEl.textContent = "Masa aktif VIP sudah berakhir.";
+      }
+      return;
+    }
+
+    saveCredentialLocally(username, password);
+    const sessionPayload = {
+      username: data.username || username,
+      plan: data.plan || "30d",
+      expiredAt: expTs
+    };
+    localStorage.setItem(MEMBER_SESSION_KEY, JSON.stringify(sessionPayload));
+    showActiveMemberUI(sessionPayload);
+  } catch (err) {
+    if (!silentAutoLogin && statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal login: " + err.message;
+    }
+  }
+}
+
+function logoutMember() {
+  localStorage.removeItem(MEMBER_SESSION_KEY);
+  if (activePredRef) {
+    activePredRef.off();
+    activePredRef = null;
+  }
+  fillSavedCredentialIfAvailable();
+  document.getElementById("vipPredictionSection").style.display = "none";
+  document.getElementById("authSection").style.display = "block";
+}
+
+function showActiveMemberUI(session) {
+  document.getElementById("authSection").style.display = "none";
+  document.getElementById("vipPredictionSection").style.display = "block";
+  document.getElementById("activeMemberGreeting").textContent = `✅ Member VIP: ${session.username}`;
+  const label = formatPlanLabel(session.plan);
+  const expText = session.expiredAt
+    ? `Paket ${label} • Aktif s/d ${new Date(session.expiredAt).toLocaleDateString("id-ID")}`
+    : `Paket ${label}`;
+  document.getElementById("activeMemberExpiry").textContent = expText;
+  loadMemberPrediction();
+}
+
+function loadMemberPrediction() {
+  const selectEl = document.getElementById("memberMarketSelect");
+  const marketKey = selectEl.value;
+  const marketLabel = selectEl.options[selectEl.selectedIndex]?.textContent || marketKey;
+  document.getElementById("predMarketHeading").textContent = `🎯 PREDIKSI ${marketLabel}`;
+
+  if (activePredRef) {
+    activePredRef.off();
+    activePredRef = null;
+  }
+
+  activePredRef = db.ref(`vip_predictions/${marketKey}`);
+  activePredRef.on("value", (snap) => {
+    const val = snap.exists() ? (snap.val() || {}) : {};
+    document.getElementById("predBbfs").textContent = val.bbfs || "-";
+    document.getElementById("pred2d").textContent = val.line2d || "-";
+    document.getElementById("predCb").textContent = val.colokBebas || "-";
+    document.getElementById("predTunggal").textContent = val.angkaTunggal || "-";
+    document.getElementById("predUpdatedLabel").textContent = val.updatedAtStr || "Belum diupdate";
+  });
+}
+
+function getLatestResultFromSnapshotVal(obj) {
+  if (!obj || typeof obj !== "object") return { date: "-", latestNum: "-" };
+  const keys = Object.keys(obj);
+  if (!keys.length) return { date: "-", latestNum: "-" };
+
+  keys.sort((a, b) => {
+    const pA = a.split("-");
+    const pB = b.split("-");
+    if (pA.length === 3 && pB.length === 3) {
+      const tA = new Date(`${pA[2]}-${pA[1]}-${pA[0]}`).getTime();
+      const tB = new Date(`${pB[2]}-${pB[1]}-${pB[0]}`).getTime();
+      if (!isNaN(tA) && !isNaN(tB)) return tA - tB;
+    }
+    return a.localeCompare(b);
+  });
+
+  const latestDate = keys[keys.length - 1];
+  const rawVal = obj[latestDate];
+  const str = Array.isArray(rawVal) ? rawVal.join(",") : String(rawVal || "");
+  const parts = str.split(/[\s,]+/).map((s) => s.trim()).filter(Boolean);
+  const latestNum = parts.length ? parts[parts.length - 1] : "-";
+  return { date: latestDate, latestNum };
+}
+
+function renderLatestResultsBoard() {
+  const board = document.getElementById("latestResultsBoard");
+  Promise.all(
+    RESULT_MARKETS.map((m) =>
+      db.ref(`live/${m.dbKey}`).once("value")
+        .then((snap) => ({ ...m, ...getLatestResultFromSnapshotVal(snap.exists() ? snap.val() : null) }))
+        .catch(() => ({ ...m, date: "-", latestNum: "-" }))
+    )
+  ).then((rows) => {
+    board.innerHTML = rows.map((r) => `
+      <div class="tj-item" aria-disabled="true">
+        <div class="tj-market-info">
+          <span class="tj-market-name">${r.label}</span>
+          <span class="tj-market-date">Update: ${r.date}</span>
+        </div>
+        <span class="tj-result-num">${r.latestNum}</span>
+      </div>
+    `).join("");
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  updatePlanQrisPreview();
+  initQrisListener();
+  renderLatestResultsBoard();
+
+  const savedCred = fillSavedCredentialIfAvailable();
+
+  try {
+    const savedSession = JSON.parse(localStorage.getItem(MEMBER_SESSION_KEY) || "null");
+    if (savedSession && savedSession.username && (!savedSession.expiredAt || Date.now() <= Number(savedSession.expiredAt))) {
+      showActiveMemberUI(savedSession);
+      return;
+    }
+  } catch (_) {}
+
+  if (savedCred && savedCred.username && savedCred.password) {
+    handleMemberLogin(true);
+  }
+});
+</script>
+</body>
+</html>
