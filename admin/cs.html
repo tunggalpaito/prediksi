@@ -169,8 +169,11 @@
 <div id="adminLoginOverlay" class="login-overlay" style="display:flex">
   <div class="login-box">
     <h3>Login Staff / Admin CS</h3>
-    <input type="email" id="adminEmail" value="admintunggalpaito@gmail.com" placeholder="Email Staff">
-    <input type="password" id="adminPassword" placeholder="Kata Sandi Staff">
+    <select id="adminEmail" aria-label="Email Admin">
+      <option value="tunggalpaito@gmail.com">tunggalpaito@gmail.com</option>
+      <option value="admintunggalpaito@gmail.com">admintunggalpaito@gmail.com</option>
+    </select>
+    <input type="password" id="adminPassword" placeholder="Kata Sandi Admin">
     <button type="button" id="btnLoginSubmit" onclick="loginAdmin()">MASUK PANEL CS</button>
     <div id="loginErrorMsg" class="login-error"></div>
   </div>
@@ -389,6 +392,23 @@ const firebaseConfig = {
 firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
 const database = firebase.database();
 
+const ALLOWED_ADMIN_EMAILS = [
+  "tunggalpaito@gmail.com",
+  "admintunggalpaito@gmail.com"
+];
+
+function normalizeEmail(raw) {
+  return String(raw || "").trim().toLowerCase();
+}
+
+function isAllowedAdminEmail(email) {
+  return ALLOWED_ADMIN_EMAILS.includes(normalizeEmail(email));
+}
+
+function isAllowedAdminUser(user) {
+  return Boolean(user && isAllowedAdminEmail(user.email));
+}
+
 const BO_BANNER_DB_PATH = "live/bo-rekomendasi";
 const WA_NUMBER_DB_PATH = "live/wa";
 const DEFAULT_WA_NUMBER = "6288970383950";
@@ -431,7 +451,7 @@ function readEmailLocks() {
 }
 
 function isEmailUsedInAnotherTab(email) {
-  const cleanEmail = String(email || "").trim().toLowerCase();
+  const cleanEmail = normalizeEmail(email);
   if (!cleanEmail) return false;
   const locks = readEmailLocks();
   const existing = locks[cleanEmail];
@@ -439,8 +459,8 @@ function isEmailUsedInAnotherTab(email) {
 }
 
 function claimEmailLock(email) {
-  const cleanEmail = String(email || "").trim().toLowerCase();
-  if (!cleanEmail) return false;
+  const cleanEmail = normalizeEmail(email);
+  if (!cleanEmail || !isAllowedAdminEmail(cleanEmail)) return false;
   if (isEmailUsedInAnotherTab(cleanEmail)) return false;
 
   const locks = readEmailLocks();
@@ -451,7 +471,7 @@ function claimEmailLock(email) {
 }
 
 function releaseEmailLock(email) {
-  const target = String(email || currentLockedEmail || "").trim().toLowerCase();
+  const target = normalizeEmail(email || currentLockedEmail);
   if (!target) return;
   try {
     const locks = readEmailLocks();
@@ -464,7 +484,7 @@ function releaseEmailLock(email) {
 }
 
 setInterval(() => {
-  if (currentLockedEmail && firebase.auth().currentUser) {
+  if (currentLockedEmail && isAllowedAdminUser(firebase.auth().currentUser)) {
     claimEmailLock(currentLockedEmail);
   }
 }, 5000);
@@ -745,7 +765,7 @@ function focusMissedMarketAndClose() {
 }
 
 function checkMissedScheduledMarkets(autoOpenNextOnSuccess = false) {
-  if (!firebase.auth().currentUser || missedPopupCheckInFlight) return;
+  if (!isAllowedAdminUser(firebase.auth().currentUser) || missedPopupCheckInFlight) return;
 
   const targets = getDueCheckTargets();
   if (!targets.length) {
@@ -956,7 +976,7 @@ function initVipMembersListener() {
   const user = firebase.auth().currentUser;
   const box = document.getElementById("vipMembersListBox");
   const statusEl = document.getElementById("vipAdminStatus");
-  if (!user || vipMembersListenerAttached) return;
+  if (!isAllowedAdminUser(user) || vipMembersListenerAttached) return;
 
   vipMembersListenerAttached = true;
 
@@ -1085,10 +1105,10 @@ function renderVipMembersList() {
 
 function activateVipMember(memberKey, planKey, label) {
   const statusEl = document.getElementById("vipAdminStatus");
-  if (!firebase.auth().currentUser) {
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
     if (statusEl) {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+      statusEl.textContent = "Hanya admin resmi yang dapat mengaktifkan member.";
     }
     document.getElementById("adminLoginOverlay").style.display = "flex";
     return;
@@ -1123,7 +1143,7 @@ function activateVipMember(memberKey, planKey, label) {
 
 function deactivateVipMember(memberKey, label) {
   const statusEl = document.getElementById("vipAdminStatus");
-  if (!firebase.auth().currentUser) return;
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) return;
 
   database.ref(`${VIP_MEMBERS_DB_PATH}/${memberKey}`).update({
     status: "inactive"
@@ -1142,7 +1162,7 @@ function deactivateVipMember(memberKey, label) {
 
 function deleteVipMember(memberKey, label) {
   const statusEl = document.getElementById("vipAdminStatus");
-  if (!firebase.auth().currentUser) return;
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) return;
   if (!confirm(`Hapus akun member ${label} secara permanen?`)) return;
 
   database.ref(`${VIP_MEMBERS_DB_PATH}/${memberKey}`).remove().then(() => {
@@ -1182,7 +1202,7 @@ function updateQrisPreviews(urlsObj) {
 }
 
 function initQrisUrlsListener() {
-  if (!firebase.auth().currentUser || qrisUrlsListenerAttached) return;
+  if (!isAllowedAdminUser(firebase.auth().currentUser) || qrisUrlsListenerAttached) return;
   qrisUrlsListenerAttached = true;
 
   database.ref(VIP_QRIS_URLS_DB_PATH).on("value", (snap) => {
@@ -1212,10 +1232,10 @@ function saveQrisUrlsToFirebase() {
   const statusEl = document.getElementById("qrisUrlsStatus");
   const btn = document.getElementById("btnSaveQrisUrls");
 
-  if (!firebase.auth().currentUser) {
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
     if (statusEl) {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+      statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
     }
     document.getElementById("adminLoginOverlay").style.display = "flex";
     return;
@@ -1282,9 +1302,9 @@ function saveWaNumber() {
   const inputEl = document.getElementById("inputWaNumber");
   const statusEl = document.getElementById("waNumberStatus");
 
-  if (!firebase.auth().currentUser) {
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
     statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
     document.getElementById("adminLoginOverlay").style.display = "flex";
     return;
   }
@@ -1317,9 +1337,9 @@ function resetDefaultWaNumber() {
   const inputEl = document.getElementById("inputWaNumber");
   const statusEl = document.getElementById("waNumberStatus");
 
-  if (!firebase.auth().currentUser) {
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
     statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
     document.getElementById("adminLoginOverlay").style.display = "flex";
     return;
   }
@@ -1396,9 +1416,9 @@ function saveBoBannerLink(mode) {
   const inputEl = document.getElementById("inputBoBannerLink");
   const statusEl = document.getElementById("boLinkStatus");
 
-  if (!firebase.auth().currentUser) {
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
     statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
     document.getElementById("adminLoginOverlay").style.display = "flex";
     return;
   }
@@ -1437,9 +1457,9 @@ function deleteBoBannerLinkByInput() {
   const inputEl = document.getElementById("inputBoBannerLink");
   const statusEl = document.getElementById("boLinkStatus");
 
-  if (!firebase.auth().currentUser) {
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
     statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
     document.getElementById("adminLoginOverlay").style.display = "flex";
     return;
   }
@@ -1504,14 +1524,20 @@ function refreshAllFormPreviews() {
 }
 
 function loginAdmin() {
-  const email = document.getElementById("adminEmail").value.trim();
+  const email = normalizeEmail(document.getElementById("adminEmail")?.value);
   const password = document.getElementById("adminPassword").value.trim();
   const errorEl = document.getElementById("loginErrorMsg");
   const submitBtn = document.getElementById("btnLoginSubmit");
 
   if (!email || !password) {
     errorEl.style.color = "#fda4af";
-    errorEl.innerText = "⚠️ Email dan Password wajib di isi!";
+    errorEl.innerText = "⚠️ Email dan Kata Sandi wajib di isi!";
+    return;
+  }
+
+  if (!isAllowedAdminEmail(email)) {
+    errorEl.style.color = "#fda4af";
+    errorEl.innerText = "❌ Hanya tunggalpaito@gmail.com dan admintunggalpaito@gmail.com yang diizinkan!";
     return;
   }
 
@@ -1526,7 +1552,15 @@ function loginAdmin() {
   errorEl.innerText = "⏳ Memverifikasi...";
 
   firebase.auth().signInWithEmailAndPassword(email, password).then((cred) => {
-    const signedEmail = cred?.user?.email || email;
+    const signedEmail = normalizeEmail(cred?.user?.email || email);
+    if (!isAllowedAdminEmail(signedEmail)) {
+      bypassLockOnce = true;
+      return firebase.auth().signOut().then(() => {
+        document.getElementById("adminLoginOverlay").style.display = "flex";
+        errorEl.style.color = "#fda4af";
+        errorEl.innerText = "❌ Hanya tunggalpaito@gmail.com dan admintunggalpaito@gmail.com yang diizinkan!";
+      });
+    }
     if (!claimEmailLock(signedEmail)) {
       bypassLockOnce = true;
       return firebase.auth().signOut().then(() => {
@@ -1550,7 +1584,7 @@ function loginAdmin() {
     ) {
       errorEl.innerText = "❌ Kata sandi atau email salah!";
     } else if (err.code === "auth/user-not-found") {
-      errorEl.innerText = "❌ Akun staff tidak ditemukan!";
+      errorEl.innerText = "❌ Akun admin tidak ditemukan!";
     } else {
       errorEl.innerText = "❌ Gagal: " + err.message;
     }
@@ -1578,9 +1612,9 @@ function saveDataPaito() {
   const msgEl = document.getElementById("message");
   const btnUpdate = document.getElementById("btnUpdatePaito");
 
-  if (!firebase.auth().currentUser) {
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
     msgEl.style.color = "#fda4af";
-    msgEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    msgEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
     document.getElementById("adminLoginOverlay").style.display = "flex";
     return;
   }
@@ -1704,6 +1738,22 @@ document.addEventListener("DOMContentLoaded", () => {
       if (user) {
         if (bypassLockOnce) {
           bypassLockOnce = false;
+          return;
+        }
+        if (!isAllowedAdminUser(user)) {
+          bypassLockOnce = true;
+          releaseEmailLock(currentLockedEmail);
+          firebase.auth().signOut();
+          if (overlay) overlay.style.display = "flex";
+          if (logoutBtn) logoutBtn.style.display = "none";
+          if (statusBadge) {
+            statusBadge.className = "auth-status-badge status-logged-out";
+            statusBadge.innerHTML = "🔴 Status : <b>DITOLAK</b>";
+          }
+          if (errorEl) {
+            errorEl.style.color = "#fda4af";
+            errorEl.innerText = "❌ Hanya tunggalpaito@gmail.com dan admintunggalpaito@gmail.com yang diizinkan!";
+          }
           return;
         }
         if (!claimEmailLock(user.email)) {
