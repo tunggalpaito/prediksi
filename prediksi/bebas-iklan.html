@@ -18,8 +18,8 @@
 <link rel="preconnect" href="https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
 <link rel="dns-prefetch" href="https://www.gstatic.com">
 
-<link rel="preload" href="/prediksi/bebas-iklan/style.css?v=20261211_v2" as="style">
-<link rel="stylesheet" href="/prediksi/bebas-iklan/style.css?v=20261211_v2">
+<link rel="preload" href="/prediksi/bebas-iklan/style.css?v=20261211_v3" as="style">
+<link rel="stylesheet" href="/prediksi/bebas-iklan/style.css?v=20261211_v3">
 
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -27,54 +27,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </noscript>
-
-<style>
-  /* Gerbang Khusus Member VIP */
-  #vip-member-gate {
-    position: fixed;
-    inset: 0;
-    z-index: 2147483646;
-    background: radial-gradient(circle at 50% 0%, rgba(255, 30, 86, 0.24) 0%, rgba(11, 5, 9, 0.98) 60%, #050508 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    overflow-y: auto;
-  }
-  #vip-member-gate.is-unlocked {
-    display: none !important;
-  }
-  .vip-gate-card {
-    width: 100%;
-    max-width: 420px;
-    background: linear-gradient(155deg, rgba(24, 10, 16, 0.98), rgba(9, 4, 7, 1));
-    border: 1.5px solid rgba(251, 191, 36, 0.55);
-    border-radius: 24px;
-    padding: 22px 18px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-    text-align: center;
-  }
-  .vip-gate-input {
-    width: 100%;
-    background: #ffffff;
-    color: #000000;
-    border: 2px solid #fbbf24;
-    border-radius: 12px;
-    padding: 12px 14px;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 15px;
-    font-weight: 800;
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    outline: none;
-  }
-</style>
 </head>
 
 <body class="bg-mesh modal-open">
 
-<!-- GERBANG KHUSUS MEMBER TERDAFTAR (VERIFIKASI KODE VIP) -->
+<!-- GERBANG KHUSUS MEMBER TERDAFTAR (LOGIN KODE VIP & PENDAFTARAN BERLANGGANAN) -->
 <div id="vip-member-gate" role="dialog" aria-modal="true" aria-labelledby="vip-gate-title">
   <div class="vip-gate-card space-y-4">
     <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center border border-amber-400/50 text-2xl">
@@ -88,12 +45,23 @@
       <h2 id="vip-gate-title" class="font-cyber font-extrabold text-warm-bright text-lg uppercase tracking-wide">
         Akses Halaman Bebas Iklan
       </h2>
-      <p class="text-xs-custom text-warm-muted mt-1.5 leading-relaxed">
-        Halaman ini khusus untuk member terdaftar <strong class="text-warm-bright">Tunggal Paito</strong>. Masukkan Kode VIP Anda untuk membuka akses penuh tanpa iklan.
+      <p class="text-xs-custom text-warm-muted mt-1 leading-relaxed">
+        Silakan login dengan <strong class="text-warm-bright">Kode VIP</strong> Anda atau daftar berlangganan baru.
       </p>
     </div>
 
-    <div class="space-y-2.5 text-left">
+    <!-- TAB SWITCHER: LOGIN VIP vs DAFTAR BERLANGGANAN -->
+    <div class="vip-tab-bar" role="tablist">
+      <button type="button" id="tab-btn-login" class="vip-tab-btn is-active" role="tab" aria-selected="true">
+        <i class="fa-solid fa-key mr-1" aria-hidden="true"></i> Login Kode VIP
+      </button>
+      <button type="button" id="tab-btn-register" class="vip-tab-btn" role="tab" aria-selected="false">
+        <i class="fa-solid fa-cart-shopping mr-1" aria-hidden="true"></i> Langganan Baru
+      </button>
+    </div>
+
+    <!-- PANEL 1: LOGIN KODE VIP (SETELAH DI-ACC ADMIN) -->
+    <div id="vip-panel-login" class="space-y-2.5 text-left">
       <label for="vip-code-input" class="block text-xs-custom font-bold text-rose-200">
         Kode Akses Member VIP *
       </label>
@@ -104,14 +72,60 @@
       <p id="vip-gate-feedback" class="text-xs-custom font-bold text-center min-h-[18px]"></p>
     </div>
 
-    <div class="pt-3 border-t border-rose-500/25 space-y-2">
-      <p class="text-xs-custom text-warm-body">Belum punya Kode VIP? Daftar berlangganan bebas iklan:</p>
-      <a id="wa-vip-register-link" href="https://wa.me/6288970383950?text=Halo%20Admin%20Tunggal%20Paito,%20saya%20ingin%20daftar%20Member%20VIP%20Bebas%20Iklan." target="_blank" rel="noopener noreferrer" class="tap-responsive w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs-custom py-2.5 px-4 rounded-xl">
+    <!-- PANEL 2: PEMBAYARAN BERLANGGANAN & KONFIRMASI ADMIN -->
+    <div id="vip-panel-register" class="space-y-3 text-left hidden">
+      <div class="vip-flow-steps">
+        <span>1. Pilih Paket</span>
+        <i class="fa-solid fa-chevron-right text-amber-400" aria-hidden="true"></i>
+        <span>2. Bayar</span>
+        <i class="fa-solid fa-chevron-right text-amber-400" aria-hidden="true"></i>
+        <span>3. ACC Admin</span>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs-custom font-bold text-amber-200">Pilih Paket Berlangganan *</label>
+        <div class="grid grid-cols-3 gap-1.5" id="vip-plan-grid">
+          <button type="button" class="vip-plan-card is-selected" data-plan="1 Bulan (30 Hari)" data-price="Rp 25.000">
+            <span class="vip-plan-dur">1 BULAN</span>
+            <span class="vip-plan-price">Rp 25rb</span>
+          </button>
+          <button type="button" class="vip-plan-card" data-plan="3 Bulan (90 Hari)" data-price="Rp 65.000">
+            <span class="vip-plan-dur">3 BULAN</span>
+            <span class="vip-plan-price">Rp 65rb</span>
+          </button>
+          <button type="button" class="vip-plan-card" data-plan="1 Tahun (365 Hari)" data-price="Rp 200.000">
+            <span class="vip-plan-dur">1 TAHUN</span>
+            <span class="vip-plan-price">Rp 200rb</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div>
+          <label for="vip-reg-name" class="block text-xs-custom font-bold text-rose-200 mb-1">Nama / Username Anda *</label>
+          <input type="text" id="vip-reg-name" maxlength="32" placeholder="Masukkan nama Anda" class="vip-reg-input">
+        </div>
+        <div>
+          <label for="vip-reg-wa" class="block text-xs-custom font-bold text-rose-200 mb-1">Nomor WhatsApp Aktif *</label>
+          <input type="tel" id="vip-reg-wa" maxlength="20" placeholder="Contoh: 081234567890" class="vip-reg-input">
+        </div>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/35 text-xs-custom text-amber-200 leading-relaxed">
+        <i class="fa-solid fa-circle-info mr-1" aria-hidden="true"></i>
+        Klik tombol di bawah untuk meminta nomor rekening / QRIS pembayaran. Setelah bukti transfer dikirim, <strong>Admin akan langsung mengaktifkan Kode VIP Anda</strong>.
+      </div>
+
+      <button type="button" id="vip-submit-order-btn" class="tap-responsive w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs-custom py-3 px-4 rounded-xl cursor-pointer">
         <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
-        <span>Daftar Member VIP via WhatsApp</span>
-      </a>
-      <a href="https://tunggalpaito.online/prediksi/" class="block text-xs-custom text-warm-muted hover:text-rose-200 pt-1">
-        &larr; Kembali ke Halaman Gratis
+        <span>Bayar &amp; Minta ACC Admin via WA</span>
+      </button>
+      <p id="vip-reg-feedback" class="text-xs-custom font-bold text-center text-rose-300 min-h-[16px]"></p>
+    </div>
+
+    <div class="pt-2.5 border-t border-rose-500/25">
+      <a href="https://tunggalpaito.online/prediksi/" class="block text-xs-custom text-warm-muted hover:text-rose-200">
+        &larr; Kembali ke Halaman Gratis (Dengan Iklan)
       </a>
     </div>
   </div>
@@ -572,7 +586,7 @@
 (function() {
   "use strict";
 
-  const CACHE_BUILD_VERSION = "tp_prediksi_vip_adfree_2026_12_11_v2";
+  const CACHE_BUILD_VERSION = "tp_prediksi_vip_adfree_2026_12_11_v3";
   const STORAGE_LIVE_RESULTS_KEY = "tp_jitu_live_results_cache_v4";
   const STORAGE_VIP_CODE_KEY = "tp_vip_code";
   const STORAGE_VIP_EXP_KEY = "tp_vip_expired";
@@ -602,16 +616,6 @@
     "live/data-macau5d"
   ];
 
-  /* Helper memastikan seluruh URL halaman tunggalpaito.online berakhiran /bebas-iklan */
-  function toAdFreeUrl(rawUrl) {
-    const str = String(rawUrl || "").trim();
-    if (!str) return str;
-    if (!str.startsWith("https://tunggalpaito.online/")) return str;
-    if (str.endsWith(".apk")) return str;
-    if (str.endsWith("/bebas-iklan")) return str;
-    return str.replace(/\/+$/, "") + "/bebas-iklan";
-  }
-
   function safeStorageGet(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
   }
@@ -623,9 +627,10 @@
   }
 
   /* =====================================================================
-     0. SISTEM VERIFIKASI MEMBER VIP (KHUSUS MEMBER TERDAFTAR)
+     0. SISTEM VERIFIKASI MEMBER VIP & PENDAFTARAN BERLANGGANAN
      ===================================================================== */
   const dbBaseUrl = String(FIREBASE_FULL_CONFIG.databaseURL || "").trim().replace(/\/+$/, "");
+  let currentActiveWaNumber = DEFAULT_WA_NUMBER;
 
   function lockVipGate(message) {
     const gate = document.getElementById("vip-member-gate");
@@ -680,7 +685,7 @@
         safeStorageRemove(STORAGE_VIP_CODE_KEY);
         safeStorageRemove(STORAGE_VIP_EXP_KEY);
         safeStorageRemove(STORAGE_VIP_NAME_KEY);
-        lockVipGate(isAutoCheck ? "" : "Kode VIP tidak terdaftar. Silakan hubungi admin.");
+        lockVipGate(isAutoCheck ? "" : "Kode VIP tidak terdaftar atau belum di-ACC admin.");
         return false;
       }
 
@@ -742,6 +747,83 @@
       verifyVipCodeWithFirebase(savedCode, true);
     } else {
       lockVipGate("");
+    }
+
+    // Tab Switcher Login vs Langganan Baru
+    const tabLogin = document.getElementById("tab-btn-login");
+    const tabReg = document.getElementById("tab-btn-register");
+    const panelLogin = document.getElementById("vip-panel-login");
+    const panelReg = document.getElementById("vip-panel-register");
+
+    if (tabLogin && tabReg && panelLogin && panelReg) {
+      tabLogin.addEventListener("click", function() {
+        tabLogin.classList.add("is-active");
+        tabLogin.setAttribute("aria-selected", "true");
+        tabReg.classList.remove("is-active");
+        tabReg.setAttribute("aria-selected", "false");
+        panelLogin.classList.remove("hidden");
+        panelReg.classList.add("hidden");
+      });
+
+      tabReg.addEventListener("click", function() {
+        tabReg.classList.add("is-active");
+        tabReg.setAttribute("aria-selected", "true");
+        tabLogin.classList.remove("is-active");
+        tabLogin.setAttribute("aria-selected", "false");
+        panelReg.classList.remove("hidden");
+        panelLogin.classList.add("hidden");
+      });
+    }
+
+    // Pilihan Paket Berlangganan
+    let selectedPlan = "1 Bulan (30 Hari)";
+    let selectedPrice = "Rp 25.000";
+    document.querySelectorAll("#vip-plan-grid .vip-plan-card").forEach(function(card) {
+      card.addEventListener("click", function() {
+        document.querySelectorAll("#vip-plan-grid .vip-plan-card").forEach(function(c) {
+          c.classList.remove("is-selected");
+        });
+        card.classList.add("is-selected");
+        selectedPlan = card.getAttribute("data-plan") || selectedPlan;
+        selectedPrice = card.getAttribute("data-price") || selectedPrice;
+      });
+    });
+
+    // Submit Order Berlangganan ke WhatsApp Admin
+    const submitOrderBtn = document.getElementById("vip-submit-order-btn");
+    if (submitOrderBtn) {
+      submitOrderBtn.addEventListener("click", function() {
+        const nameEl = document.getElementById("vip-reg-name");
+        const waEl = document.getElementById("vip-reg-wa");
+        const regFb = document.getElementById("vip-reg-feedback");
+
+        const regName = (nameEl ? nameEl.value : "").trim();
+        const regWa = (waEl ? waEl.value : "").trim();
+
+        if (!regName || regName.length < 2) {
+          if (regFb) regFb.textContent = "Isi Nama / Username Anda terlebih dahulu.";
+          if (nameEl) nameEl.focus();
+          return;
+        }
+        if (!regWa || regWa.replace(/\D/g, "").length < 9) {
+          if (regFb) regFb.textContent = "Isi Nomor WhatsApp aktif dengan benar.";
+          if (waEl) waEl.focus();
+          return;
+        }
+
+        if (regFb) regFb.textContent = "";
+
+        const msg =
+          "Halo Admin Tunggal Paito,\n" +
+          "Saya ingin berlangganan *Member VIP Bebas Iklan*:\n\n" +
+          "• Nama: *" + regName + "*\n" +
+          "• No. WA: *" + regWa + "*\n" +
+          "• Paket: *" + selectedPlan + "* (" + selectedPrice + ")\n\n" +
+          "Mohon info pembayaran (QRIS / Rekening) agar Kode VIP saya segera di-ACC. Terima kasih.";
+
+        const waUrl = "https://wa.me/" + currentActiveWaNumber + "?text=" + encodeURIComponent(msg);
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      });
     }
 
     const inputEl = document.getElementById("vip-code-input");
@@ -1070,8 +1152,8 @@
       links: [
         { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-sdy/bebas-iklan" },
         { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dsdy/bebas-iklan" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-sdy.html/bebas-iklan" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-sdy.html/bebas-iklan" },
+        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-sdy/bebas-iklan" },
+        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-sdy/bebas-iklan" },
         { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-sdy/bebas-iklan" },
         { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-sdy/bebas-iklan" },
         { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-sdy/bebas-iklan", fullWidth: true }
@@ -1083,8 +1165,8 @@
       links: [
         { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-sgp/bebas-iklan" },
         { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dsgp/bebas-iklan" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-sgp.html/bebas-iklan" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-sgp.html/bebas-iklan" },
+        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-sgp/bebas-iklan" },
+        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-sgp/bebas-iklan" },
         { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-sgp/bebas-iklan" },
         { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-sgp/bebas-iklan" },
         { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-sgp/bebas-iklan", fullWidth: true }
@@ -1096,8 +1178,8 @@
       links: [
         { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-hk/bebas-iklan" },
         { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dhk/bebas-iklan" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-hk.html/bebas-iklan" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-hk.html/bebas-iklan" },
+        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-hk/bebas-iklan" },
+        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-hk/bebas-iklan" },
         { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-hk/bebas-iklan" },
         { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-hk/bebas-iklan" },
         { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-hk/bebas-iklan", fullWidth: true }
@@ -1110,8 +1192,8 @@
         { label: "AM 2D", url: "https://tunggalpaito.online/prediksi/sdy-lotto/bebas-iklan" },
         { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-sdy-lotto/bebas-iklan" },
         { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dsdy-lotto/bebas-iklan" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-sdy-lotto.html/bebas-iklan" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-sdy-lotto.html/bebas-iklan" },
+        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-sdy-lotto/bebas-iklan" },
+        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-sdy-lotto/bebas-iklan" },
         { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-sdy-lotto/bebas-iklan" },
         { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-sdy-lotto/bebas-iklan" },
         { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-sdy-lotto/bebas-iklan" }
@@ -1124,8 +1206,8 @@
         { label: "AM 2D", url: "https://tunggalpaito.online/prediksi/hk-lotto/bebas-iklan" },
         { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-hk-lotto/bebas-iklan" },
         { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dhk-lotto/bebas-iklan" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-hk-lotto.html/bebas-iklan" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-hk-lotto.html/bebas-iklan" },
+        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-hk-lotto/bebas-iklan" },
+        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-hk-lotto/bebas-iklan" },
         { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-hk-lotto/bebas-iklan" },
         { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-hk-lotto/bebas-iklan" },
         { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-hk-lotto/bebas-iklan" }
@@ -1137,8 +1219,8 @@
       links: [
         { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-cmb/bebas-iklan" },
         { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dcmb/bebas-iklan" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-cmb.html/bebas-iklan" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-cmb.html/bebas-iklan" },
+        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-cmb/bebas-iklan" },
+        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-cmb/bebas-iklan" },
         { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-cmb/bebas-iklan" },
         { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-cmb/bebas-iklan" },
         { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-cmb/bebas-iklan", fullWidth: true }
@@ -1150,8 +1232,8 @@
       links: [
         { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-chn/bebas-iklan" },
         { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dchn/bebas-iklan" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-chn.html/bebas-iklan" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-chn.html/bebas-iklan" },
+        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-chn/bebas-iklan" },
+        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-chn/bebas-iklan" },
         { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-chn/bebas-iklan" },
         { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-chn/bebas-iklan" },
         { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-chn/bebas-iklan", fullWidth: true }
@@ -1163,8 +1245,8 @@
       links: [
         { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-jpn/bebas-iklan" },
         { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2djpn/bebas-iklan" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-jpn.html/bebas-iklan" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-jpn.html/bebas-iklan" },
+        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-jpn/bebas-iklan" },
+        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-jpn/bebas-iklan" },
         { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-jpn/bebas-iklan" },
         { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-jpn/bebas-iklan" },
         { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-jpn/bebas-iklan", fullWidth: true }
@@ -1176,8 +1258,8 @@
       links: [
         { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-twn/bebas-iklan" },
         { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dtwn/bebas-iklan" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-twn.html/bebas-iklan" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-twn.html/bebas-iklan" },
+        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-twn/bebas-iklan" },
+        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-twn/bebas-iklan" },
         { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-twn/bebas-iklan" },
         { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-twn/bebas-iklan" },
         { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-twn/bebas-iklan", fullWidth: true }
@@ -1189,8 +1271,8 @@
       links: [
         { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-macau-4d/bebas-iklan" },
         { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dmacau-4d/bebas-iklan" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-macau-4d.html/bebas-iklan" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-macau-4d.html/bebas-iklan" },
+        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-macau-4d/bebas-iklan" },
+        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-macau-4d/bebas-iklan" },
         { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-macau-4d/bebas-iklan" },
         { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-macau-4d/bebas-iklan" },
         { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-macau-4d/bebas-iklan", fullWidth: true }
@@ -1202,8 +1284,8 @@
       links: [
         { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-macau-5d/bebas-iklan" },
         { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dmacau-5d/bebas-iklan" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-macau-5d.html/bebas-iklan" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-macau-5d.html/bebas-iklan" },
+        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-macau-5d/bebas-iklan" },
+        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-macau-5d/bebas-iklan" },
         { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-macau-5d/bebas-iklan" },
         { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-macau-5d/bebas-iklan" },
         { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-macau-5d/bebas-iklan", fullWidth: true }
@@ -1229,7 +1311,7 @@
           ? '<i class="fa-solid fa-arrow-down mr-1.5 text-rose-300" aria-hidden="true"></i>'
           : "";
         return (
-          '<a href="' + toAdFreeUrl(lk.url) + '" class="tap-responsive text-sm-custom ' + spanClass + 'flex items-center justify-between bg-[#0b060a]/85 hover:bg-rose-500/15 border border-rose-500/20 hover:border-rose-500/50 p-2.5 rounded-xl">' +
+          '<a href="' + lk.url + '" class="tap-responsive text-sm-custom ' + spanClass + 'flex items-center justify-between bg-[#0b060a]/85 hover:bg-rose-500/15 border border-rose-500/20 hover:border-rose-500/50 p-2.5 rounded-xl">' +
             '<span class="text-warm-body font-medium">' + iconHtml + lk.label + '</span>' +
             '<i class="fa-solid fa-chevron-right text-rose-400" aria-hidden="true"></i>' +
           '</a>'
@@ -1247,7 +1329,7 @@
           '<span class="text-xs-custom font-mono-num font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-200 border border-rose-500/30 shrink-0">' + m.badge + '</span>' +
         '</div>' +
         '<div class="grid grid-cols-2 gap-2">' +
-          '<a href="' + toAdFreeUrl(m.primary.url) + '" class="tap-responsive col-span-2 flex items-center justify-between bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 p-3 rounded-xl">' +
+          '<a href="' + m.primary.url + '" class="tap-responsive col-span-2 flex items-center justify-between bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 p-3 rounded-xl">' +
             '<span class="text-rose-200 font-bold"><i class="fa-solid fa-chart-pie mr-2 text-rose-300" aria-hidden="true"></i>' + m.primary.label + '</span>' +
             '<i class="fa-solid fa-chevron-right text-rose-300" aria-hidden="true"></i>' +
           '</a>' +
@@ -1265,7 +1347,6 @@
   /* =====================================================================
      4. FIREBASE REALTIME SYNC (WHATSAPP & LIVE RESULT PASARAN SAJA)
      ===================================================================== */
-  let currentActiveWaNumber = DEFAULT_WA_NUMBER;
   let sdkRealtimeActive = false;
 
   function isSafeHttpUrl(rawUrl) {
@@ -1447,14 +1528,13 @@
 
     function addItem(title, subtitle, href, actionType, marketCode) {
       const cleanTitle = String(title || "").replace(/\s+/g, " ").trim();
-      const finalHref = toAdFreeUrl(href || "");
-      const key = cleanTitle + "|" + finalHref + "|" + (actionType || "");
+      const key = cleanTitle + "|" + (href || "") + "|" + (actionType || "");
       if (!cleanTitle || seen.has(key)) return;
       seen.add(key);
       items.push({
         title: cleanTitle,
         subtitle: String(subtitle || "").replace(/\s+/g, " ").trim(),
-        href: finalHref,
+        href: href || "",
         actionType: actionType || "link",
         marketCode: marketCode || ""
       });
