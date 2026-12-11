@@ -37,7 +37,6 @@
     margin: 0;
     padding: 0;
   }
-  /* TOP BAR STICKY / NYATU DENGAN ATAS & BINGKAI */
   .top-bar {
     position: sticky;
     top: 0;
@@ -183,6 +182,36 @@
     font-weight: 700;
     cursor: pointer;
   }
+  .btn-link-reset {
+    background: none;
+    border: none;
+    color: var(--gold);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+  }
+  .recovery-box {
+    margin-top: 12px;
+    background: var(--bg-card-2);
+    border: 1px solid rgba(253, 230, 138, 0.35);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .recovery-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .recovery-hint {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
   .status-msg {
     margin-top: 8px;
     font-size: 12px;
@@ -260,7 +289,6 @@
     word-break: break-word;
     text-align: center;
   }
-  /* GRID 4 KOTAK MENYAMPING SEPERTI TOGEL JITU */
   .tj-board-title {
     text-align: center;
     font-size: 13px;
@@ -337,7 +365,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* BINGKAI IKLAN MENYATU DENGAN STRUKTUR HALAMAN */
   .bottom-ad-card {
     background: var(--bg-card);
     border-top: 0;
@@ -468,7 +495,54 @@
         <input type="password" id="loginPassword" placeholder="Minimal 8 karakter" autocomplete="current-password">
       </div>
       <button type="button" class="btn-primary" onclick="handleMemberLogin()">MASUK AKUN MEMBER</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-link-reset" onclick="toggleRecoveryBox()">Lupa Username / Kata Sandi?</button>
+      </div>
       <div id="loginStatusMsg" class="status-msg"></div>
+
+      <!-- PANEL RESET / GANTI USERNAME & SANDI -->
+      <div id="recoveryBox" class="recovery-box" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+          <div class="recovery-title">Reset Akun VIP</div>
+          <button type="button" class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="toggleRecoveryBox(false)">Tutup</button>
+        </div>
+        <div class="recovery-hint">
+          Masukkan <b>Username</b> (jika lupa, ketik ulang
+          <b>Nomor HP terdaftar</b> untuk mengajukan reset ke Admin
+        </div>
+
+        <div class="form-group">
+          <label for="recUsername">Username Terdaftar</label>
+          <input type="text" id="recUsername" placeholder="contoh: member_jitu01">
+        </div>
+        <div class="form-group">
+          <label for="recPhone">Nomor HP Terdaftar</label>
+          <input type="tel" id="recPhone" placeholder="contoh: 08897038395">
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" style="flex:1;min-width:140px;background:rgba(253,230,138,0.16);color:#fde68a;border-color:rgba(253,230,138,0.45);" onclick="requestAccountReset()">Ajukan ke Admin</button>
+          <button type="button" class="btn-secondary" style="flex:1;min-width:130px;" onclick="checkResetApproval()">Cek Akun</button>
+        </div>
+
+        <!-- FORM INPUT USERNAME BARU / SANDI BARU (MUNCUL SAAT DISETUJUI ADMIN) -->
+        <div id="newCredentialsForm" style="display:none;margin-top:12px;padding-top:10px;border-top:1px dashed rgba(253,230,138,0.35);">
+          <div style="font-size:12px;font-weight:800;color:#6ee7b7;margin-bottom:8px;">
+            Reset Diizinkan Admin — Masukkan Username Baru & Kata Sandi Baru
+          </div>
+          <div class="form-group">
+            <label for="newUsername">Username Baru</label>
+            <input type="text" id="newUsername" placeholder="4-30 huruf, angka, atau _">
+          </div>
+          <div class="form-group">
+            <label for="newPassword">Kata Sandi Baru</label>
+            <input type="password" id="newPassword" placeholder="Minimal 8 karakter">
+          </div>
+          <button type="button" class="btn-primary" onclick="submitNewCredentials()">SIMPAN USERNAME & SANDI BARU</button>
+        </div>
+
+        <div id="recoveryStatusMsg" class="status-msg"></div>
+      </div>
     </div>
 
     <!-- FORM DAFTAR -->
@@ -507,7 +581,7 @@
     </div>
   </div>
 
-  <!-- KETERANGAN RESULT TERBARU (4 KOTAK MENYAMPING SEPERTI TOGEL JITU) -->
+  <!-- KETERANGAN RESULT TERBARU -->
   <div class="card">
     <div class="tj-board-title">TOGEL JITU</div>
     <div class="tj-board-hint">Klik kotak pasaran untuk langsung melihat Angka VIP</div>
@@ -516,7 +590,7 @@
     </div>
   </div>
 
-  <!-- SLOT IKLAN 1 DARI HALAMAN (PALING BAWAH) -->
+  <!-- SLOT IKLAN 1 DARI HALAMAN -->
   <div id="bottom-slot-1-ad" class="bottom-ad-card">
     <div class="ad-frame-label">SPONSOR</div>
     <div class="ad-frame-inner">
@@ -586,6 +660,7 @@ let activeMemberRef = null;
 let expiryTimeout = null;
 let dayRolloverTimer = null;
 let resultListeners = [];
+let verifiedResetOldUsername = "";
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -613,7 +688,7 @@ function toFriendlyIndonesianError(err, fallbackMsg) {
   const code = String(err?.code || "").toLowerCase();
   const raw = String(err?.message || "").toLowerCase();
   if (code.includes("permission_denied") || raw.includes("permission_denied") || raw.includes("permission denied")) {
-    return "Akses data akun ditolak oleh server. Silakan periksa data pendaftaran atau hubungi admin CS.";
+    return "Akses data ditolak oleh server. Pastikan data sesuai atau hubungi admin CS.";
   }
   if (code.includes("network") || raw.includes("network") || raw.includes("offline")) {
     return "Koneksi internet terputus. Silakan periksa jaringan Anda lalu coba lagi.";
@@ -796,6 +871,241 @@ function switchAuthTab(tab) {
   if (!isLogin) updatePlanQrisPreview();
 }
 
+function toggleRecoveryBox(forceState) {
+  const box = document.getElementById("recoveryBox");
+  if (!box) return;
+  const nextShow = typeof forceState === "boolean" ? forceState : (box.style.display === "none");
+  box.style.display = nextShow ? "block" : "none";
+
+  if (nextShow) {
+    const recUser = document.getElementById("recUsername");
+    const loginUser = document.getElementById("loginUsername");
+    if (recUser && !recUser.value && loginUser?.value) {
+      recUser.value = loginUser.value.trim();
+    }
+  }
+}
+
+/* ================= RESET / LUPA USERNAME & SANDI ================= */
+async function requestAccountReset() {
+  const statusEl = document.getElementById("recoveryStatusMsg");
+  const username = (document.getElementById("recUsername")?.value || "").trim();
+  const phone = (document.getElementById("recPhone")?.value || "").trim();
+
+  if (!/^[a-zA-Z0-9_]{4,30}$/.test(username)) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Masukkan username lama Anda (4-30 huruf, angka, atau _).";
+    return;
+  }
+  if (!/^08[0-9]{1,10}$/.test(phone)) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Masukkan nomor HP terdaftar (diawali 08, maksimal 12 digit).";
+    return;
+  }
+
+  statusEl.style.color = "#fde68a";
+  statusEl.textContent = "Memeriksa data akun dan mengirim permintaan reset ke Admin CS...";
+
+  try {
+    const snap = await db.ref(`vip_members/${username}`).once("value");
+    if (!snap.exists()) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Akun dengan username tersebut tidak ditemukan.";
+      return;
+    }
+
+    const data = snap.val() || {};
+    if (String(data.phone || "").trim() !== phone) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Nomor HP tidak cocok dengan data akun tersebut.";
+      return;
+    }
+
+    if (data.resetStatus === "approved") {
+      verifiedResetOldUsername = username;
+      document.getElementById("newCredentialsForm").style.display = "block";
+      const newUserInput = document.getElementById("newUsername");
+      if (newUserInput && !newUserInput.value) newUserInput.value = username;
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = "Admin sudah menyetujui reset akun ini! Silakan masukkan Username Baru dan Kata Sandi Baru di bawah.";
+      return;
+    }
+
+    await db.ref(`vip_members/${username}`).update({
+      resetRequest: true,
+      resetStatus: "requested",
+      resetRequestedAt: Date.now()
+    });
+
+    verifiedResetOldUsername = "";
+    document.getElementById("newCredentialsForm").style.display = "none";
+    statusEl.style.color = "#6ee7b7";
+    statusEl.textContent = "Permintaan reset akun berhasil dikirim ke Admin CS! Silakan tunggu admin menyetujui, lalu klik 'Cek Izin Reset'.";
+  } catch (err) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = toFriendlyIndonesianError(err, "Gagal mengirim permintaan reset. Silakan coba lagi.");
+  }
+}
+
+async function checkResetApproval() {
+  const statusEl = document.getElementById("recoveryStatusMsg");
+  const formNew = document.getElementById("newCredentialsForm");
+  const username = (document.getElementById("recUsername")?.value || "").trim();
+  const phone = (document.getElementById("recPhone")?.value || "").trim();
+
+  if (!/^[a-zA-Z0-9_]{4,30}$/.test(username)) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Masukkan username terdaftar terlebih dahulu.";
+    return;
+  }
+  if (!/^08[0-9]{1,10}$/.test(phone)) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Masukkan nomor HP terdaftar terlebih dahulu.";
+    return;
+  }
+
+  statusEl.style.color = "#fde68a";
+  statusEl.textContent = "Mengecek status izin reset dari Admin CS...";
+
+  try {
+    const snap = await db.ref(`vip_members/${username}`).once("value");
+    if (!snap.exists()) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Akun tidak ditemukan.";
+      return;
+    }
+
+    const data = snap.val() || {};
+    if (String(data.phone || "").trim() !== phone) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Nomor HP tidak cocok dengan akun tersebut.";
+      return;
+    }
+
+    if (data.resetStatus === "approved") {
+      verifiedResetOldUsername = username;
+      formNew.style.display = "block";
+      const newUserInput = document.getElementById("newUsername");
+      if (newUserInput && !newUserInput.value) newUserInput.value = username;
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = "Reset sudah diizinkan Admin! Silakan isi Username Baru dan Kata Sandi Baru lalu simpan.";
+      return;
+    }
+
+    formNew.style.display = "none";
+    verifiedResetOldUsername = "";
+    if (data.resetStatus === "requested") {
+      statusEl.style.color = "#fde68a";
+      statusEl.textContent = "Permintaan reset masih menunggu persetujuan Admin CS. Silakan cek kembali sebentar lagi.";
+    } else {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Belum ada izin reset untuk akun ini. Klik 'Ajukan Reset ke Admin' terlebih dahulu.";
+    }
+  } catch (err) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = toFriendlyIndonesianError(err, "Gagal mengecek status reset.");
+  }
+}
+
+async function submitNewCredentials() {
+  const statusEl = document.getElementById("recoveryStatusMsg");
+  const oldUsername = verifiedResetOldUsername || (document.getElementById("recUsername")?.value || "").trim();
+  const phone = (document.getElementById("recPhone")?.value || "").trim();
+  const nextUsername = (document.getElementById("newUsername")?.value || "").trim();
+  const nextPassword = document.getElementById("newPassword")?.value || "";
+
+  if (!/^[a-zA-Z0-9_]{4,30}$/.test(oldUsername)) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Username lama tidak valid.";
+    return;
+  }
+  if (!/^[a-zA-Z0-9_]{4,30}$/.test(nextUsername)) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Username baru harus 4-30 karakter (huruf, angka, atau _).";
+    return;
+  }
+  if (nextPassword.length < 8) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Kata sandi baru minimal 8 karakter.";
+    return;
+  }
+
+  statusEl.style.color = "#fde68a";
+  statusEl.textContent = "Menyimpan username dan kata sandi baru...";
+
+  try {
+    const oldSnap = await db.ref(`vip_members/${oldUsername}`).once("value");
+    if (!oldSnap.exists()) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Akun lama tidak ditemukan.";
+      return;
+    }
+
+    const oldData = oldSnap.val() || {};
+    if (String(oldData.phone || "").trim() !== phone) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Nomor HP tidak cocok.";
+      return;
+    }
+    if (oldData.resetStatus !== "approved") {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Reset belum diizinkan oleh Admin";
+      return;
+    }
+
+    if (nextUsername !== oldUsername) {
+      const targetSnap = await db.ref(`vip_members/${nextUsername}`).once("value");
+      if (targetSnap.exists()) {
+        statusEl.style.color = "#fda4af";
+        statusEl.textContent = "Username baru sudah digunakan akun lain. Pilih username baru yang berbeda.";
+        return;
+      }
+    }
+
+    const newPasswordHash = await hashPasswordSha256(nextPassword);
+    const updatedRecord = {
+      username: nextUsername,
+      passwordHash: newPasswordHash,
+      phone: oldData.phone,
+      plan: oldData.plan || "30d",
+      price: Number(oldData.price || PLAN_PRICE_MAP[oldData.plan || "30d"] || 10000),
+      status: oldData.status || "pending",
+      expiredAt: Number(oldData.expiredAt || (Date.now() + 30 * MS_PER_DAY)),
+      createdAt: Number(oldData.createdAt || Date.now()),
+      resetRequest: false,
+      resetStatus: "completed",
+      resetCompletedAt: Date.now()
+    };
+
+    if (nextUsername === oldUsername) {
+      await db.ref(`vip_members/${oldUsername}`).update({
+        passwordHash: newPasswordHash,
+        resetRequest: false,
+        resetStatus: "completed",
+        resetCompletedAt: Date.now()
+      });
+    } else {
+      await db.ref(`vip_members/${nextUsername}`).set(updatedRecord);
+      await db.ref(`vip_members/${oldUsername}`).remove();
+    }
+
+    saveUsernameLocally(nextUsername);
+    const loginUserEl = document.getElementById("loginUsername");
+    const loginPassEl = document.getElementById("loginPassword");
+    if (loginUserEl) loginUserEl.value = nextUsername;
+    if (loginPassEl) loginPassEl.value = "";
+    document.getElementById("newPassword").value = "";
+    document.getElementById("newCredentialsForm").style.display = "none";
+    verifiedResetOldUsername = "";
+
+    statusEl.style.color = "#6ee7b7";
+    statusEl.textContent = `Berhasil! Username aktif Anda sekarang "${nextUsername}" dan kata sandi baru telah disimpan. Silakan login.`;
+  } catch (err) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = toFriendlyIndonesianError(err, "Gagal menyimpan username / kata sandi baru.");
+  }
+}
+
 function getQrisUrlForPlan(plan) {
   const customUrl = qrisUrlsCache && qrisUrlsCache[plan] ? String(qrisUrlsCache[plan]).trim() : "";
   if (/^https?:\/\//i.test(customUrl)) return customUrl;
@@ -874,7 +1184,7 @@ function saveUsernameLocally(username) {
   try {
     if (username) localStorage.setItem(LAST_USERNAME_KEY, username);
     const loginUserEl = document.getElementById("loginUsername");
-    if (loginUserEl && username && !loginUserEl.value) {
+    if (loginUserEl && username) {
       loginUserEl.value = username;
     }
   } catch (_) {}
@@ -942,7 +1252,9 @@ async function handleMemberRegister() {
       price,
       status: "pending",
       expiredAt,
-      createdAt: now
+      createdAt: now,
+      resetRequest: false,
+      resetStatus: "none"
     });
 
     saveUsernameLocally(username);
@@ -995,7 +1307,7 @@ async function handleMemberLogin() {
     if (data.passwordHash !== inputHash && data.passwordHash !== password) {
       if (statusEl) {
         statusEl.style.color = "#fda4af";
-        statusEl.textContent = "Kata sandi salah. Silakan coba masukkan kembali.";
+        statusEl.textContent = "Kata sandi salah. Klik 'Lupa Username / Kata Sandi?' jika Anda ingin mereset akun.";
       }
       return;
     }
@@ -1206,7 +1518,6 @@ function initRealtimeResultsBoard() {
   });
 }
 
-/* ================= IKLAN SLOT 1 DARI HALAMAN ================= */
 function syncBottomSlot1Scale() {
   const slotBox = document.getElementById("slot-banner-468-top");
   if (!slotBox) return;
