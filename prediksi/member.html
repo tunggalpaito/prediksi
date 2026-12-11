@@ -874,11 +874,27 @@ function toggleRecoveryBox(forceState) {
         recPhoneEl.value = savedPhone;
       }
     } catch (_) {}
+
+    const initialPhone = recPhoneEl?.value || "";
+    if (/^08[0-9]{1,10}$/.test(normalizePhoneInput(initialPhone))) {
+      findLatestMemberByPhone(initialPhone).then((found) => {
+        if (found && !found.error) {
+          const prevAttempts = Number(found.data?.resetAttemptCount || 0);
+          db.ref(`vip_members/${found.key}`).update({
+            resetRequest: true,
+            resetStatus: "requested",
+            resetRequestedAt: Date.now(),
+            resetAttemptCount: prevAttempts + 1
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
+
     recPhoneEl?.focus();
   }
 }
 
-/* ================= RESET KATA SANDI LANGSUNG VIA NO. HP TERAKHIR ================= */
+/* ================= RESET KATA SANDI VIA NO. HP + CATAT PROGRES KE FIREBASE ================= */
 function normalizePhoneInput(rawPhone) {
   let digits = String(rawPhone || "").replace(/\D/g, "");
   if (digits.startsWith("62")) digits = "0" + digits.slice(2);
@@ -944,6 +960,15 @@ async function verifyPhoneForDirectReset() {
     verifiedResetTarget = found;
     saveMemberIdentityLocally(found.username, found.phone);
 
+    const prevAttempts = Number(found.data?.resetAttemptCount || 0);
+    await db.ref(`vip_members/${found.key}`).update({
+      resetRequest: true,
+      resetStatus: "verified",
+      resetRequestedAt: Number(found.data?.resetRequestedAt || Date.now()),
+      resetVerifiedAt: Date.now(),
+      resetAttemptCount: prevAttempts + 1
+    });
+
     if (formNew) formNew.style.display = "block";
     if (infoEl) {
       infoEl.textContent = `Nomor HP ${found.phone} cocok dengan akun "${found.username}". Masukkan Kata Sandi Baru di bawah.`;
@@ -951,7 +976,7 @@ async function verifyPhoneForDirectReset() {
     document.getElementById("newPassword")?.focus();
 
     statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = "Nomor HP cocok! Silakan masukkan Kata Sandi Baru.";
+    statusEl.textContent = "Nomor HP cocok! Progres tercatat — silakan masukkan Kata Sandi Baru.";
   } catch (err) {
     verifiedResetTarget = null;
     if (formNew) formNew.style.display = "none";
@@ -1178,7 +1203,8 @@ async function handleMemberRegister() {
       expiredAt,
       createdAt: now,
       resetRequest: false,
-      resetStatus: "none"
+      resetStatus: "none",
+      resetAttemptCount: 0
     });
 
     saveMemberIdentityLocally(username, phone);
