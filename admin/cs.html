@@ -6,594 +6,611 @@
 <meta name="theme-color" content="#050508">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex, nofollow">
-<meta name="author" content="Tunggal Paito">
-
-<title>Prediksi VIP Bebas Iklan - Khusus Member | Tunggal Paito</title>
-<meta name="description" content="Halaman khusus member VIP Tunggal Paito bebas iklan untuk analisa angka main, live draw, paito warna, BBFS, dan line 2D.">
-<link rel="canonical" href="https://tunggalpaito.online/prediksi/bebas-iklan">
+<title>Panel Admin CS & ACC Member VIP | Tunggal Paito</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="preconnect" href="https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
-<link rel="dns-prefetch" href="https://www.gstatic.com">
-
-<link rel="preload" href="/prediksi/bebas-iklan/style.css?v=20261211_v4" as="style">
-<link rel="stylesheet" href="/prediksi/bebas-iklan/style.css?v=20261211_v4">
-
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" crossorigin="anonymous" referrerpolicy="no-referrer">
-<noscript>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-</noscript>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<style>
+  :root {
+    --bg-main: #050508;
+    --bg-card: #12080d;
+    --bg-input: #070407;
+    --border-rose: rgba(255, 77, 121, 0.32);
+    --border-gold: rgba(251, 191, 36, 0.45);
+    --text-bright: #ffffff;
+    --text-body: #e5e7eb;
+    --text-muted: #9ca3af;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: radial-gradient(circle at 50% 0%, rgba(255, 30, 86, 0.16) 0%, #050508 60%);
+    color: var(--text-body);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  .font-cyber {
+    font-family: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .admin-container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* HEADER */
+  .admin-topbar {
+    background: linear-gradient(145deg, rgba(26, 10, 18, 0.96), rgba(9, 4, 7, 0.98));
+    border: 1px solid var(--border-rose);
+    border-radius: 20px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  }
+
+  .admin-brand-title {
+    font-size: 1rem;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 0.04em;
+  }
+
+  .admin-brand-sub {
+    font-size: 0.75rem;
+    color: #fda4af;
+    margin-top: 2px;
+  }
+
+  .btn-auth {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+
+  .btn-auth:active {
+    transform: scale(0.97);
+  }
+
+  .btn-google-admin {
+    background: #ffffff;
+    color: #111827;
+  }
+
+  .btn-logout-admin {
+    background: rgba(244, 63, 94, 0.18);
+    color: #fecdd3;
+    border-color: rgba(244, 63, 94, 0.45);
+  }
+
+  /* LOGIN GATE ADMIN */
+  .admin-login-box {
+    background: linear-gradient(155deg, rgba(24, 9, 16, 0.96), rgba(8, 4, 7, 0.98));
+    border: 1.5px solid var(--border-gold);
+    border-radius: 22px;
+    padding: 28px 20px;
+    text-align: center;
+    margin-top: 24px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+  }
+
+  /* SECTION & CARDS */
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #fde68a;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 20px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-result-box {
+    background: linear-gradient(155deg, rgba(20, 9, 15, 0.95), rgba(8, 4, 7, 0.98));
+    border: 1px solid var(--border-rose);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  }
+
+  label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #fda4af;
+    margin-bottom: 5px;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="number"],
+  select {
+    width: 100%;
+    background: var(--bg-input);
+    color: #ffffff;
+    border: 1px solid rgba(255, 77, 121, 0.35);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    outline: none;
+  }
+
+  input:focus,
+  select:focus {
+    border-color: #fbbf24;
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.14);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+    color: #110d05;
+    border: 1px solid #fef08a;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 0.84rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .status-firebase {
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-top: 8px;
+    min-height: 18px;
+    color: #6ee7b7;
+  }
+
+  /* STATISTIK VIP */
+  .vip-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .vip-stat-card {
+    background: rgba(7, 4, 7, 0.9);
+    border: 1px solid rgba(255, 77, 121, 0.25);
+    border-radius: 14px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .vip-stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .vip-stat-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* FORM TAMBAH MANUAL */
+  .vip-manual-box {
+    background: rgba(251, 191, 36, 0.06);
+    border: 1px dashed rgba(251, 191, 36, 0.4);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  /* LIST MEMBER VIP */
+  .vip-admin-list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .vip-member-row {
+    background: rgba(7, 4, 7, 0.94);
+    border: 1px solid rgba(255, 77, 121, 0.28);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .vip-member-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .vip-member-name {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .vip-member-email {
+    font-size: 0.8rem;
+    color: #fda4af;
+    word-break: break-all;
+    margin-top: 2px;
+  }
+
+  .vip-member-meta {
+    font-size: 0.75rem;
+    color: #9ca3af;
+  }
+
+  .vip-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .vip-badge-pending {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fde68a;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+  }
+
+  .vip-badge-aktif {
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+  }
+
+  .vip-badge-ban {
+    background: rgba(220, 38, 38, 0.24);
+    color: #fecaca;
+    border: 1px solid rgba(248, 113, 113, 0.5);
+  }
+
+  .vip-member-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .vip-member-actions button {
+    flex: 1;
+    min-width: 84px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+
+  .btn-vip-acc {
+    background: rgba(16, 185, 129, 0.22);
+    color: #6ee7b7;
+    border-color: rgba(52, 211, 153, 0.45) !important;
+  }
+
+  .btn-vip-ban {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fde68a;
+    border-color: rgba(251, 191, 36, 0.45) !important;
+  }
+
+  .btn-vip-del {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fecaca;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
 </head>
+<body>
 
-<body class="bg-mesh modal-open">
+<div class="admin-container">
 
-<!-- GERBANG KHUSUS MEMBER TERDAFTAR (USERNAME & EMAIL SAJA) -->
-<div id="vip-member-gate" role="dialog" aria-modal="true" aria-labelledby="vip-gate-title">
-  <div class="vip-gate-card space-y-4">
-    <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center border border-amber-400/50 text-2xl">
-      <i class="fa-solid fa-crown" aria-hidden="true"></i>
+  <!-- TOPBAR -->
+  <header class="admin-topbar">
+    <div>
+      <div class="admin-brand-title font-cyber">TUNGGAL PAITO • PANEL CS</div>
+      <div id="adminEmailLabel" class="admin-brand-sub">Belum login sebagai Admin</div>
     </div>
 
     <div>
-      <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/45 text-amber-300 font-cyber text-xs-custom font-extrabold uppercase tracking-wider mb-2">
-        KHUSUS MEMBER VIP • 0% IKLAN
-      </span>
-      <h2 id="vip-gate-title" class="font-cyber font-extrabold text-warm-bright text-lg uppercase tracking-wide">
-        Akses Halaman Bebas Iklan
-      </h2>
-      <p class="text-xs-custom text-warm-muted mt-1.5 leading-relaxed">
-        Masukkan <strong class="text-warm-bright">Username</strong> dan <strong class="text-warm-bright">Email</strong> Anda. Setelah disetujui Admin, akses halaman bebas iklan langsung terbuka otomatis.
-      </p>
-    </div>
-
-    <form id="vip-member-form" class="space-y-3" novalidate>
-      <div class="vip-field-group">
-        <label for="vip-username-input" class="vip-field-label">Username Member</label>
-        <input type="text" id="vip-username-input" class="vip-field-input" placeholder="Masukkan username Anda..." maxlength="40" autocomplete="username" required>
-      </div>
-
-      <div class="vip-field-group">
-        <label for="vip-email-input" class="vip-field-label">Alamat Email</label>
-        <input type="email" id="vip-email-input" class="vip-field-input" placeholder="contoh@gmail.com" maxlength="100" autocomplete="email" required>
-      </div>
-
-      <button type="submit" id="vip-submit-btn" class="tap-responsive vip-submit-btn">
-        <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
-        <span>Masuk / Daftar VIP</span>
+      <button type="button" id="btnAdminLogin" class="btn-auth btn-google-admin" onclick="adminGoogleLogin()">
+        <i class="fa-brands fa-google" style="color:#ea4335;"></i>
+        <span>Login Admin</span>
       </button>
-    </form>
-
-    <div id="vip-gate-status-box" class="vip-status-box">
-      Isi Username &amp; Email Anda untuk masuk atau mengajukan akses VIP.
+      <button type="button" id="btnAdminLogout" class="btn-auth btn-logout-admin hidden" onclick="adminGoogleLogout()">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Keluar</span>
+      </button>
     </div>
+  </header>
 
-    <button type="button" id="vip-gate-switch-btn" class="hidden w-full text-xs-custom text-rose-300 hover:text-white py-2 px-3 rounded-xl bg-white/5 border border-rose-500/30 cursor-pointer">
-      <i class="fa-solid fa-rotate-left mr-1" aria-hidden="true"></i> Ganti Username / Email Lain
+  <!-- GERBANG LOGIN KHUSUS ADMIN -->
+  <section id="adminLoginGate" class="admin-login-box">
+    <div style="font-size:2.2rem;color:#fbbf24;margin-bottom:10px;">
+      <i class="fa-solid fa-shield-halved"></i>
+    </div>
+    <h1 class="font-cyber" style="font-size:1.05rem;color:#fff;margin-bottom:8px;">OTORISASI ADMIN CS</h1>
+    <p style="font-size:0.84rem;color:#9ca3af;line-height:1.5;margin-bottom:18px;">
+      Login menggunakan email resmi Admin Tunggal Paito untuk mengelola ACC Member VIP, nomor WhatsApp CS, dan data keluaran pasaran.
+    </p>
+    <button type="button" class="btn-gold" onclick="adminGoogleLogin()">
+      <i class="fa-brands fa-google"></i>
+      <span>Masuk dengan Google Admin</span>
     </button>
+    <div id="adminGateMsg" class="status-firebase" style="margin-top:12px;"></div>
+  </section>
 
-    <div class="pt-3 border-t border-rose-500/25 space-y-2">
-      <p class="text-xs-custom text-warm-body">Sudah kirim Username &amp; Email? Konfirmasi agar segera di-ACC Admin:</p>
-      <a id="wa-vip-register-link" href="https://wa.me/6288970383950?text=Halo%20Admin%20Tunggal%20Paito,%20saya%20sudah%20daftar%20Member%20VIP,%20mohon%20di-ACC." target="_blank" rel="noopener noreferrer" class="tap-responsive w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs-custom py-2.5 px-4 rounded-xl">
-        <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
-        <span>Konfirmasi ACC VIP via WhatsApp</span>
-      </a>
-      <a href="https://tunggalpaito.online/prediksi/" class="block text-xs-custom text-warm-muted hover:text-rose-200 pt-1">
-        &larr; Kembali ke Halaman Gratis
-      </a>
+  <!-- KONTEN UTAMA PANEL ADMIN (TAMPIL SETELAH LOGIN ADMIN) -->
+  <main id="adminMainPanel" class="hidden">
+
+    <!-- 1. PANEL ACC MEMBER VIP (USERNAME & EMAIL) -->
+    <div class="section-title"><i class="fa-solid fa-crown" style="color:#fbbf24;"></i> ACC Member VIP (Username &amp; Email)</div>
+    <div class="input-result-box">
+
+      <!-- Ringkasan Jumlah Member -->
+      <div class="vip-stats-grid">
+        <div class="vip-stat-card">
+          <div id="statVipPending" class="vip-stat-num" style="color:#fde68a;">0</div>
+          <div class="vip-stat-label">Menunggu ACC</div>
+        </div>
+        <div class="vip-stat-card">
+          <div id="statVipAktif" class="vip-stat-num" style="color:#6ee7b7;">0</div>
+          <div class="vip-stat-label">VIP Aktif</div>
+        </div>
+        <div class="vip-stat-card">
+          <div id="statVipBan" class="vip-stat-num" style="color:#fca5a5;">0</div>
+          <div class="vip-stat-label">Blacklist</div>
+        </div>
+      </div>
+
+      <!-- Tambah / ACC Member VIP Manual oleh Admin -->
+      <div class="vip-manual-box">
+        <div style="font-size:0.78rem;font-weight:800;color:#fde68a;margin-bottom:8px;">
+          <i class="fa-solid fa-user-plus"></i> Tambah &amp; Langsung Aktifkan Member VIP Baru
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+          <div style="flex:1;min-width:130px;">
+            <label for="manualVipUsername">Username Member</label>
+            <input type="text" id="manualVipUsername" placeholder="Contoh: budi88" maxlength="40">
+          </div>
+          <div style="flex:1.4;min-width:170px;">
+            <label for="manualVipEmail">Email Member</label>
+            <input type="email" id="manualVipEmail" placeholder="budi@gmail.com" maxlength="100">
+          </div>
+          <button type="button" class="btn-gold" onclick="addAndAccVipManual()">
+            <i class="fa-solid fa-check"></i> Simpan &amp; ACC
+          </button>
+        </div>
+      </div>
+
+      <!-- Pengaturan Durasi ACC & Pencarian -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:1;min-width:110px;">
+          <label for="vipDefaultDays">Durasi Aktif (Hari)</label>
+          <input type="number" id="vipDefaultDays" value="30" min="1" max="3650">
+        </div>
+        <div style="flex:2;min-width:170px;">
+          <label for="vipSearchFilter">Cari Username / Email</label>
+          <input type="text" id="vipSearchFilter" placeholder="Ketik username atau email..." oninput="renderVipMembersList()">
+        </div>
+      </div>
+
+      <div id="vipAdminStatus" class="status-firebase"></div>
+
+      <!-- Daftar Pendaftar VIP -->
+      <div id="vipMembersListBox" class="vip-admin-list">
+        <div style="font-size:0.82rem;color:#9ca3af;text-align:center;padding:12px;">Memuat daftar pendaftar VIP...</div>
+      </div>
     </div>
-  </div>
+
+    <!-- 2. PENGATURAN NOMOR WHATSAPP CS -->
+    <div class="section-title"><i class="fa-brands fa-whatsapp" style="color:#34d399;"></i> Nomor WhatsApp CS Aktif</div>
+    <div class="input-result-box">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:2;min-width:180px;">
+          <label for="inputWaNumber">Nomor WA (Format 628...)</label>
+          <input type="text" id="inputWaNumber" placeholder="6288970383950">
+        </div>
+        <button type="button" class="btn-primary" onclick="saveWaNumber()">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan WA
+        </button>
+      </div>
+      <div id="waAdminStatus" class="status-firebase"></div>
+    </div>
+
+    <!-- 3. UPDATE RESULT PASARAN CEPAT -->
+    <div class="section-title"><i class="fa-solid fa-trophy" style="color:#fb7185;"></i> Update Result Pasaran</div>
+    <div class="input-result-box">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:1.4;min-width:150px;">
+          <label for="selectMarketPath">Pilih Pasaran</label>
+          <select id="selectMarketPath">
+            <option value="live/data-sdy">SYDNEY POOLS</option>
+            <option value="live/data-sdylotto">SYDNEY LOTTO</option>
+            <option value="live/data-sgp">SINGAPORE</option>
+            <option value="live/data-hk">HONGKONG POOLS</option>
+            <option value="live/data-hklotto">HONGKONG LOTTO</option>
+            <option value="live/data-cambodia">CAMBODIA</option>
+            <option value="live/data-china">CHINA</option>
+            <option value="live/data-japan">JAPAN</option>
+            <option value="live/data-taiwan">TAIWAN</option>
+            <option value="live/data-macau4d">MACAU 4D</option>
+            <option value="live/data-macau5d">MACAU 5D</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:120px;">
+          <label for="inputResultDate">Tanggal (DD-MM-YYYY)</label>
+          <input type="text" id="inputResultDate" placeholder="11-12-2026">
+        </div>
+        <div style="flex:1;min-width:110px;">
+          <label for="inputResultNumber">Angka Keluar</label>
+          <input type="text" id="inputResultNumber" placeholder="1234" maxlength="5">
+        </div>
+        <button type="button" class="btn-primary" onclick="saveMarketResult()">
+          <i class="fa-solid fa-paper-plane"></i> Kirim
+        </button>
+      </div>
+      <div id="resultAdminStatus" class="status-firebase"></div>
+    </div>
+
+  </main>
 </div>
-
-<div id="screen-frame-border" aria-hidden="true"></div>
-<div id="top-nav-progress" aria-hidden="true"></div>
-
-<!-- NAVBAR + STATUS MEMBER VIP -->
-<nav class="sticky top-0 z-50 w-full glass-panel border-b border-rose-500/25 shrink-0" aria-label="Navigasi Utama">
-  <div class="container-mobile px-4 py-2.5 flex items-center justify-between gap-2">
-    <a href="https://tunggalpaito.online/prediksi/bebas-iklan" class="tap-responsive flex items-center gap-1.5 min-w-0">
-      <span class="brand-title-elegant truncate">TUNGGAL PAITO</span>
-      <span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 font-cyber text-[10px] font-extrabold shrink-0">VIP</span>
-    </a>
-
-    <div class="flex items-center gap-1.5 shrink-0">
-      <a href="https://tunggalpaito.online/ruang-obrolan/kendala-keluhan" class="tap-responsive text-xs-custom inline-flex items-center gap-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-extrabold py-1.5 px-2.5 rounded-full border border-amber-400/45">
-        <i class="fa-solid fa-comments" aria-hidden="true"></i>
-        <span>Ruang Obrolan</span>
-      </a>
-      <button type="button" data-action="open-search" aria-label="Cari daftar isi halaman" class="tap-responsive text-sm-custom inline-flex items-center gap-1.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 font-extrabold py-1.5 px-3 rounded-full border border-rose-500/40 cursor-pointer">
-        <i class="fa-solid fa-magnifying-glass text-rose-300" aria-hidden="true"></i>
-        <span>Cari</span>
-      </button>
-      <a href="https://tunggalpaito.online/top-10-line/" class="tap-responsive text-sm-custom cyber-btn-red inline-flex items-center gap-1 font-cyber font-extrabold py-1.5 px-3 rounded-full tracking-wide uppercase">
-        <span>TOP 10</span>
-      </a>
-    </div>
-  </div>
-
-  <!-- BAR STATUS MEMBER VIP -->
-  <div class="sticky-notice-ticker w-full" role="region" aria-label="Status Keanggotaan VIP">
-    <div class="container-mobile px-3 py-1.5 flex items-center justify-between gap-2 text-xs-custom">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 font-cyber font-extrabold uppercase shrink-0">
-          <i class="fa-solid fa-crown" aria-hidden="true"></i> VIP AKTIF
-        </span>
-        <span id="vip-member-info-text" class="text-warm-bright font-semibold truncate">
-          Mode Bebas Iklan Aktif — Akses Cepat Tanpa Gangguan
-        </span>
-      </div>
-      <button type="button" data-action="logout-vip" class="text-xs-custom text-rose-300 hover:text-white px-2 py-0.5 rounded bg-white/5 border border-rose-500/30 cursor-pointer shrink-0">
-        Ganti Akun
-      </button>
-    </div>
-  </div>
-</nav>
-
-<!-- HEADER: HERO SELAMAT DATANG + LOMPAT CEPAT (TANPA IKLAN) -->
-<header class="relative z-10 w-full container-mobile px-4 pt-3 space-y-3">
-
-  <div class="hero-pro-card rounded-3xl p-4 relative overflow-hidden space-y-2.5">
-    <div class="flex items-center justify-between pb-2 border-b border-rose-500/20 gap-2">
-      <div class="inline-flex items-center gap-2 text-emerald-300 text-xs-custom font-bold">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span id="live-status-text">Update Harian</span>
-      </div>
-      <span class="text-xs-custom font-mono-num font-bold px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/40 shrink-0">MEMBER VIP • BEBAS IKLAN</span>
-    </div>
-
-    <div>
-      <h1 class="font-extrabold tracking-tight text-warm-bright">
-        Prediksi Jitu VIP — <span class="hero-brand-display">TUNGGAL PAITO</span>
-      </h1>
-      <p class="text-sm-custom text-warm-body mt-1.5 leading-relaxed">
-        Selamat datang di area khusus member <strong class="text-warm-bright">Tunggal Paito Bebas Iklan</strong>. Pusat analisa angka main, line 2D, BBFS, live draw, dan paito warna lengkap untuk pasaran <strong class="text-rose-200">SYDNEY, SINGAPORE, HONGKONG, CAMBODIA, CHINA, JAPAN, TAIWAN, MACAU 4D &amp; 5D</strong> — <span class="text-amber-300 font-bold">Salam hoki satu hati!</span>
-      </p>
-    </div>
-  </div>
-
-  <!-- Bar Lompat Cepat -->
-  <div class="scroll-fade-wrap">
-    <div class="top-jump-bar no-scrollbar" role="navigation" aria-label="Lompat Cepat">
-      <button type="button" data-action="jump-market" data-market="all" class="quick-jump-btn active-jump" data-jump="all">Semua</button>
-      <button type="button" data-action="jump-market" data-market="sdy" class="quick-jump-btn" data-jump="sdy">🇦🇺 SYDNEY</button>
-      <button type="button" data-action="jump-market" data-market="sgp" class="quick-jump-btn" data-jump="sgp">🇸🇬 SINGAPORE</button>
-      <button type="button" data-action="jump-market" data-market="hk" class="quick-jump-btn" data-jump="hk">🇭🇰 HONGKONG</button>
-      <button type="button" data-action="jump-market" data-market="cmb" class="quick-jump-btn" data-jump="cmb">🇰🇭 CAMBODIA</button>
-      <button type="button" data-action="jump-market" data-market="chn" class="quick-jump-btn" data-jump="chn">🇨🇳 CHINA</button>
-      <button type="button" data-action="jump-market" data-market="jpn" class="quick-jump-btn" data-jump="jpn">🇯🇵 JAPAN</button>
-      <button type="button" data-action="jump-market" data-market="twn" class="quick-jump-btn" data-jump="twn">🇹🇼 TAIWAN</button>
-      <button type="button" data-action="jump-market" data-market="mc4d" class="quick-jump-btn" data-jump="mc4d">🇲🇴 MACAU 4D</button>
-      <button type="button" data-action="jump-market" data-market="mc5d" class="quick-jump-btn" data-jump="mc5d">🇲🇴 MACAU 5D</button>
-      <a href="https://tunggalpaito.online/live-draw/" class="quick-jump-btn">Live Draw</a>
-      <a href="https://tunggalpaito.online/paito-warna/" class="quick-jump-btn">Paito</a>
-      <a href="https://tunggalpaito.online/apk-line-2d/" class="quick-jump-btn">Line 2D</a>
-    </div>
-  </div>
-</header>
-
-<!-- KONTEN UTAMA (BERSIH TANPA SLOT IKLAN APAPUN) -->
-<main class="relative z-10 w-full container-mobile px-4 py-4 flex-grow space-y-4">
-
-  <!-- BINGKAI TOGEL JITU -->
-  <section id="jitu-pasaran-frame" class="gold-board-wrapper p-3 sm:p-3.5 text-center space-y-2.5" aria-label="TOGEL JITU">
-    <h2 class="section-heading text-center">
-      <span class="jitu-title-display" style="color:#ffd700;text-shadow:0 2px 10px rgba(255,215,0,0.4);">TOGEL JITU</span>
-    </h2>
-
-    <div class="gold-search-bar">
-      <i class="fa-solid fa-magnifying-glass gold-search-icon" aria-hidden="true"></i>
-      <input type="text" id="jitu-gold-search" class="gold-search-input" placeholder="Cari Pasaran..." autocomplete="off">
-    </div>
-
-    <div id="jitu-gold-grid" class="jitu-gold-grid-4">
-      <a href="https://tunggalpaito.online/togel/sydney-pools" data-jitu-name="SYDNEY POOLS" data-live-path="live/data-sdy" class="tap-responsive gold-market-card jitu-pill-btn">
-        <div class="gold-card-header">SYDNEY POOLS</div>
-        <div class="gold-card-body">
-          <span class="gold-card-sub jitu-live-date"></span>
-          <span class="gold-card-main jitu-live-result">----</span>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/togel/singapore" data-jitu-name="SINGAPORE" data-live-path="live/data-sgp" class="tap-responsive gold-market-card jitu-pill-btn">
-        <div class="gold-card-header">SINGAPORE</div>
-        <div class="gold-card-body">
-          <span class="gold-card-sub jitu-live-date"></span>
-          <span class="gold-card-main jitu-live-result">----</span>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/togel/hongkong-pools" data-jitu-name="HONGKONG POOLS" data-live-path="live/data-hk" class="tap-responsive gold-market-card jitu-pill-btn">
-        <div class="gold-card-header">HONGKONG POOLS</div>
-        <div class="gold-card-body">
-          <span class="gold-card-sub jitu-live-date"></span>
-          <span class="gold-card-main jitu-live-result">----</span>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/tunggalpaito.apk"
-         download="tunggalpaito.apk"
-         data-jitu-name="DOWNLOAD APK TUNGGAL PAITO"
-         class="tap-responsive gold-market-card apk-highlight-card jitu-pill-btn">
-        <div class="gold-card-header">DOWNLOAD APK</div>
-        <div class="gold-card-body">
-          <span class="gold-card-sub">LANGSUNG VIP</span>
-          <span class="gold-card-main"><i class="fa-solid fa-cloud-arrow-down mr-1" aria-hidden="true"></i>APK</span>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/togel/cambodia" data-jitu-name="CAMBODIA" data-live-path="live/data-cambodia" class="tap-responsive gold-market-card jitu-pill-btn">
-        <div class="gold-card-header">CAMBODIA</div>
-        <div class="gold-card-body">
-          <span class="gold-card-sub jitu-live-date"></span>
-          <span class="gold-card-main jitu-live-result">----</span>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/togel/china" data-jitu-name="CHINA" data-live-path="live/data-china" class="tap-responsive gold-market-card jitu-pill-btn">
-        <div class="gold-card-header">CHINA</div>
-        <div class="gold-card-body">
-          <span class="gold-card-sub jitu-live-date"></span>
-          <span class="gold-card-main jitu-live-result">----</span>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/togel/japan" data-jitu-name="JAPAN" data-live-path="live/data-japan" class="tap-responsive gold-market-card jitu-pill-btn">
-        <div class="gold-card-header">JAPAN</div>
-        <div class="gold-card-body">
-          <span class="gold-card-sub jitu-live-date"></span>
-          <span class="gold-card-main jitu-live-result">----</span>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/togel/taiwan" data-jitu-name="TAIWAN" data-live-path="live/data-taiwan" class="tap-responsive gold-market-card jitu-pill-btn">
-        <div class="gold-card-header">TAIWAN</div>
-        <div class="gold-card-body">
-          <span class="gold-card-sub jitu-live-date"></span>
-          <span class="gold-card-main jitu-live-result">----</span>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/togel/sydney-lotto" data-jitu-name="SDY LOTTO SYDNEY LOTTO" data-live-path="live/data-sdylotto" class="tap-responsive gold-market-card jitu-pill-btn">
-        <div class="gold-card-header">SDY LOTTO</div>
-        <div class="gold-card-body">
-          <span class="gold-card-sub jitu-live-date"></span>
-          <span class="gold-card-main jitu-live-result">----</span>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/togel/hongkong-lotto" data-jitu-name="HKG LOTTO HONGKONG LOTTO" data-live-path="live/data-hklotto" class="tap-responsive gold-market-card jitu-pill-btn">
-        <div class="gold-card-header">HKG LOTTO</div>
-        <div class="gold-card-body">
-          <span class="gold-card-sub jitu-live-date"></span>
-          <span class="gold-card-main jitu-live-result">----</span>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/togel/macau-4d" data-jitu-name="MACAU 4D" data-live-path="live/data-macau4d" class="tap-responsive gold-market-card jitu-pill-btn">
-        <div class="gold-card-header">MACAU 4D</div>
-        <div class="gold-card-body">
-          <span class="gold-card-sub jitu-live-date"></span>
-          <span class="gold-card-main jitu-live-result">----</span>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/togel/macau-5d" data-jitu-name="MACAU 5D" data-live-path="live/data-macau5d" class="tap-responsive gold-market-card jitu-pill-btn">
-        <div class="gold-card-header">MACAU 5D</div>
-        <div class="gold-card-body">
-          <span class="gold-card-sub jitu-live-date"></span>
-          <span class="gold-card-main jitu-live-result is-5d">-----</span>
-        </div>
-      </a>
-    </div>
-  </section>
-
-  <!-- MENU ANGKA TUNGGAL -->
-  <section id="angka-tunggal-frame" class="jitu-hub-frame p-3.5 sm:p-4 text-center space-y-2.5" aria-label="ANGKA TUNGGAL">
-    <div id="tunggal-flags-rows" class="tunggal-rows-stack"></div>
-  </section>
-
-  <!-- SECTION PASARAN -->
-  <section id="market-section" class="space-y-3.5" aria-label="Pilih Pasaran">
-    <div id="market-filter-status" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs-custom">
-      <span id="market-filter-label" class="text-rose-200 font-semibold"></span>
-      <button type="button" data-action="reset-filter" class="text-amber-300 font-bold hover:underline cursor-pointer shrink-0">Tampilkan Semua</button>
-    </div>
-
-    <div id="markets-feed-container" class="space-y-4"></div>
-  </section>
-
-  <!-- PERLENGKAPAN -->
-  <section class="bento-card rounded-3xl p-4 space-y-3" aria-label="Alat Racik & Aplikasi">
-    <h2 class="section-heading font-cyber font-extrabold text-rose-300 uppercase tracking-wide">PERLENGKAPAN</h2>
-
-    <div class="grid grid-cols-2 gap-2.5">
-      <a href="https://tunggalpaito.online/live-draw/" class="tap-responsive tool-card-item">
-        <div class="tool-card-icon"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i></div>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm-custom font-bold text-warm-bright truncate">Live Draw</div>
-          <div class="text-xs-custom text-warm-muted truncate">Siaran langsung</div>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/paito-warna/" class="tap-responsive tool-card-item">
-        <div class="tool-card-icon"><i class="fa-solid fa-palette" aria-hidden="true"></i></div>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm-custom font-bold text-warm-bright truncate">Paito Warna</div>
-          <div class="text-xs-custom text-warm-muted truncate">Data keluaran</div>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/prediksi/generator" class="tap-responsive tool-card-item">
-        <div class="tool-card-icon"><i class="fa-solid fa-shuffle" aria-hidden="true"></i></div>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm-custom font-bold text-warm-bright truncate">Generator BBFS</div>
-          <div class="text-xs-custom text-warm-muted truncate">Kombinasi angka</div>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/rumus/" class="tap-responsive tool-card-item">
-        <div class="tool-card-icon"><i class="fa-solid fa-calculator" aria-hidden="true"></i></div>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm-custom font-bold text-warm-bright truncate">APK VS 2D</div>
-          <div class="text-xs-custom text-warm-muted truncate">Racikan otomatis</div>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/apk/bbfs/" class="tap-responsive tool-card-item">
-        <div class="tool-card-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm-custom font-bold text-warm-bright truncate">Aplikasi BBFS</div>
-          <div class="text-xs-custom text-warm-muted truncate">Bolak-balik full</div>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/apk-line-2d/" class="tap-responsive tool-card-item">
-        <div class="tool-card-icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></div>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm-custom font-bold text-warm-bright truncate">APK Line 2D</div>
-          <div class="text-xs-custom text-warm-muted truncate">Pangkas line jitu</div>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/apk/colok-bebas/" class="tap-responsive tool-card-item">
-        <div class="tool-card-icon"><i class="fa-solid fa-star" aria-hidden="true"></i></div>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm-custom font-bold text-warm-bright truncate">Colok Bebas</div>
-          <div class="text-xs-custom text-warm-muted truncate">Analisa CB akurat</div>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/prediksi/angka-main/" class="tap-responsive tool-card-item">
-        <div class="tool-card-icon"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i></div>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm-custom font-bold text-warm-bright truncate">Angka Favorit</div>
-          <div class="text-xs-custom text-warm-muted truncate">Rekap angka main</div>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/apk/master-pembunuh-angka/" class="tap-responsive tool-card-item">
-        <div class="tool-card-icon"><i class="fa-solid fa-skull-crossbones" aria-hidden="true"></i></div>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm-custom font-bold text-warm-bright truncate">Pembunuh Angka</div>
-          <div class="text-xs-custom text-warm-muted truncate">Eliminasi angka mati</div>
-        </div>
-      </a>
-
-      <a href="https://tunggalpaito.online/apk/ruang-tenang/angka-hoki/" class="tap-responsive tool-card-item">
-        <div class="tool-card-icon"><i class="fa-solid fa-spa" aria-hidden="true"></i></div>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm-custom font-bold text-warm-bright truncate">Ruang Tenang</div>
-          <div class="text-xs-custom text-warm-muted truncate">Fokus angka hoki</div>
-        </div>
-      </a>
-    </div>
-
-    <div class="grid grid-cols-2 gap-2.5 pt-0.5">
-      <button type="button" data-action="open-webdev" class="tap-responsive tool-card-item text-left cursor-pointer border-amber-400/40">
-        <div class="tool-card-icon" style="background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.42); color: #fcd34d;">
-          <i class="fa-solid fa-laptop-code" aria-hidden="true"></i>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm-custom font-extrabold text-amber-300 truncate">Custom Web</div>
-          <div class="text-xs-custom text-warm-muted truncate">Jasa web &amp; APK</div>
-        </div>
-      </button>
-
-      <a href="https://tunggalpaito.online/tunggalpaito.apk" download="tunggalpaito.apk" class="tap-responsive cyber-btn-red rounded-2xl p-3 flex items-center gap-2.5 text-left min-h-[62px]">
-        <div class="w-9 h-9 rounded-xl bg-black/30 border border-white/20 flex items-center justify-center shrink-0">
-          <i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm-custom font-extrabold text-warm-bright truncate">Download APK</div>
-          <div class="text-xs-custom text-rose-100/90 truncate">Langsung VIP (0s)</div>
-        </div>
-      </a>
-    </div>
-  </section>
-
-  <!-- KOMUNITAS FACEBOOK -->
-  <section class="bento-card rounded-3xl p-3.5" aria-label="Komunitas Facebook">
-    <a href="https://www.facebook.com/share/1FkwuwQHpw/" target="_blank" rel="noopener noreferrer" class="tap-responsive bg-[#0b060a]/90 hover:border-rose-500/50 border border-rose-500/25 flex items-center justify-between gap-3 p-3 rounded-2xl">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#ff1e56] to-red-800 flex items-center justify-center text-rose-100/90 shrink-0">
-          <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
-        </div>
-        <div class="min-w-0">
-          <div class="font-bold text-warm-bright truncate">Kembali ke Halaman Facebook</div>
-        </div>
-      </div>
-      <i class="fa-solid fa-arrow-up-right-from-square text-rose-300 shrink-0" aria-hidden="true"></i>
-    </a>
-  </section>
-</main>
-
-<!-- SEARCH MODAL -->
-<div id="search-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="search-modal-title" class="fixed inset-0 z-[2147483640] bg-black/85 flex items-center justify-center p-4 hidden">
-  <div class="bg-gradient-to-br from-[#160a10] via-[#0b060a] to-[#050508] border border-rose-500/50 rounded-3xl w-full max-w-sm p-4 relative animate-popup text-left flex flex-col max-h-[82vh]">
-    <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-rose-500/20">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center border border-rose-500/35">
-          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-        </div>
-        <div>
-          <h3 id="search-modal-title" class="modal-title font-cyber font-extrabold text-warm-bright uppercase tracking-wider">Daftar Isi &amp; Cari Cepat</h3>
-          <p class="text-xs-custom text-warm-muted">Ketik kata kunci atau pilih tag pasaran</p>
-        </div>
-      </div>
-      <button type="button" data-action="close-modal" data-target="search-modal" aria-label="Tutup pencarian" class="tap-responsive bg-[#1d0e16] hover:bg-rose-600 text-warm-body hover:text-rose-100/90 w-8 h-8 rounded-full flex items-center justify-center border border-rose-500/30 cursor-pointer">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-      </button>
-    </div>
-
-    <div class="relative mb-2.5">
-      <i class="fa-solid fa-magnifying-glass text-rose-300/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
-      <input id="toc-search-input" type="text" autocomplete="off" placeholder="Cari SYDNEY, SINGAPORE, HONGKONG, MACAU..." class="text-sm-custom w-full bg-[#070407]/95 text-warm-bright rounded-xl pl-9 pr-8 py-2.5 border border-rose-500/25 focus:border-rose-500/80 focus:outline-none">
-      <button type="button" id="clear-search-btn" data-action="clear-search" aria-label="Hapus kata kunci" class="hidden text-warm-muted hover:text-rose-200 absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer px-1">
-        <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
-      </button>
-    </div>
-
-    <div id="quick-search-tags" class="flex flex-wrap gap-1.5 mb-3">
-      <button type="button" data-q="" class="quick-tag text-xs-custom active-tag tap-responsive font-bold px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-warm-body border border-rose-500/20 cursor-pointer">Semua</button>
-      <button type="button" data-q="SYDNEY" class="quick-tag text-xs-custom tap-responsive font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 cursor-pointer">🇦🇺 SYDNEY</button>
-      <button type="button" data-q="SINGAPORE" class="quick-tag text-xs-custom tap-responsive font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 cursor-pointer">🇸🇬 SINGAPORE</button>
-      <button type="button" data-q="HONGKONG" class="quick-tag text-xs-custom tap-responsive font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 cursor-pointer">🇭🇰 HONGKONG</button>
-      <button type="button" data-q="CAMBODIA" class="quick-tag text-xs-custom tap-responsive font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 cursor-pointer">🇰🇭 CAMBODIA</button>
-      <button type="button" data-q="CHINA" class="quick-tag text-xs-custom tap-responsive font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 cursor-pointer">🇨🇳 CHINA</button>
-      <button type="button" data-q="JAPAN" class="quick-tag text-xs-custom tap-responsive font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 cursor-pointer">🇯🇵 JAPAN</button>
-      <button type="button" data-q="TAIWAN" class="quick-tag text-xs-custom tap-responsive font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 cursor-pointer">🇹🇼 TAIWAN</button>
-      <button type="button" data-q="MACAU" class="quick-tag text-xs-custom tap-responsive font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 cursor-pointer">🇲🇴 MACAU</button>
-      <button type="button" data-q="LOTTO" class="quick-tag text-xs-custom tap-responsive font-bold px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-warm-body border border-rose-500/20 cursor-pointer">LOTTO</button>
-    </div>
-
-    <div id="toc-results-list" class="space-y-1.5 overflow-y-auto pr-1 flex-1"></div>
-  </div>
-</div>
-
-<!-- WEBDEV MODAL -->
-<div id="webdev-popup" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="webdev-modal-title" class="fixed inset-0 z-[2147483640] bg-black/85 flex items-center justify-center p-4 hidden">
-  <div class="bg-gradient-to-br from-[#160a10] via-[#0b060a] to-[#050508] border border-rose-500/50 rounded-3xl w-full max-w-sm p-5 relative animate-popup text-left">
-    <button type="button" data-action="close-modal" data-target="webdev-popup" aria-label="Tutup modal" class="tap-responsive absolute top-3.5 right-3.5 bg-[#1d0e16] hover:bg-rose-600 text-warm-body hover:text-rose-100/90 w-8 h-8 rounded-full flex items-center justify-center border border-rose-500/30 cursor-pointer">
-      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-    </button>
-    <div class="flex items-center space-x-3 mb-4 pb-3 border-b border-rose-500/20">
-      <div class="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0 border border-rose-500/35">
-        <i class="fa-solid fa-laptop-code" aria-hidden="true"></i>
-      </div>
-      <div>
-        <h3 id="webdev-modal-title" class="modal-title font-cyber font-bold text-warm-bright uppercase tracking-wider">Jasa Pembuatan Website</h3>
-        <p class="text-xs-custom text-rose-300 font-medium">Custom profesional masa kini, Murah &amp; Cepat!</p>
-      </div>
-    </div>
-    <div class="text-sm-custom text-warm-body space-y-2.5 mb-5 max-h-[60vh] overflow-y-auto pr-1 leading-relaxed">
-      <p class="font-semibold text-rose-200 bg-rose-500/15 p-3 rounded-xl border border-rose-500/30">Kami melayani pembuatan berbagai macam jenis aplikasi &amp; website profesional sesuai kebutuhan Anda:</p>
-      <ul class="space-y-2 text-warm-body pl-1">
-        <li><i class="fa-solid fa-check text-rose-400 mr-1.5" aria-hidden="true"></i> <strong class="text-warm-bright">APK:</strong> Semua jenis aplikasi (bisa pakai key/rumus Anda sendiri).</li>
-        <li><i class="fa-solid fa-check text-rose-400 mr-1.5" aria-hidden="true"></i> <strong class="text-warm-bright">Web Toko Pakan Ternak &amp; Pertanian:</strong> Katalog produk, pemesanan grosir/eceran pakan, bibit, pupuk, &amp; obat hewan.</li>
-        <li><i class="fa-solid fa-check text-rose-400 mr-1.5" aria-hidden="true"></i> <strong class="text-warm-bright">Web Toko Online / E-Commerce:</strong> Sistem keranjang belanja, checkout WhatsApp/Midtrans, multi-kategori produk.</li>
-        <li><i class="fa-solid fa-check text-rose-400 mr-1.5" aria-hidden="true"></i> <strong class="text-warm-bright">Landing Page Produk &amp; Jasa:</strong> Optimal untuk iklan FB Ads, TikTok Ads, &amp; Google Ads dengan konversi tinggi.</li>
-        <li><i class="fa-solid fa-check text-rose-400 mr-1.5" aria-hidden="true"></i> <strong class="text-warm-bright">Web Company Profile:</strong> Profil perusahaan, CV, PT, pabrik, instansi, atau yayasan resmi.</li>
-        <li><i class="fa-solid fa-check text-rose-400 mr-1.5" aria-hidden="true"></i> <strong class="text-warm-bright">Web PPOB, Pulsa &amp; Top Up Game:</strong> Sistem agen pulsa, kuota internet, token listrik, &amp; voucher game otomatis.</li>
-        <li><i class="fa-solid fa-check text-rose-400 mr-1.5" aria-hidden="true"></i> <strong class="text-warm-bright">Web Portal Berita &amp; Blog:</strong> Website informasi, majalah online, atau media publikasi artikel SEO.</li>
-        <li><i class="fa-solid fa-check text-rose-400 mr-1.5" aria-hidden="true"></i> <strong class="text-warm-bright">Web Booking &amp; Reservasi:</strong> Hotel, villa, travel, salon, lapangan olahraga, hingga konsultasi online.</li>
-        <li><i class="fa-solid fa-check text-rose-400 mr-1.5" aria-hidden="true"></i> <strong class="text-warm-bright">Web Portofolio &amp; CV Kreatif:</strong> Personal branding untuk fotografer, desainer, freelancer, &amp; profesional.</li>
-        <li><i class="fa-solid fa-check text-rose-400 mr-1.5" aria-hidden="true"></i> <strong class="text-warm-bright">Web Sekolah &amp; Lembaga Kursus:</strong> Sistem PPDB online, e-learning, dan informasi akademik.</li>
-        <li><i class="fa-solid fa-check text-rose-400 mr-1.5" aria-hidden="true"></i> <strong class="text-warm-bright">Web Custom Sesuai Request:</strong> Sistem manajemen data khusus, dashboard admin, API integrasi, dll.</li>
-      </ul>
-      <div class="pt-2.5 border-t border-rose-500/20 space-y-1 text-warm-muted">
-        <p><i class="fa-solid fa-star text-amber-300 mr-1" aria-hidden="true"></i> Desain modern, elegan &amp; 100% keren sesuai pemesanan</p>
-        <p><i class="fa-solid fa-star text-amber-300 mr-1" aria-hidden="true"></i> Pengerjaan kilat, aman &amp; bergaransi</p>
-        <p><i class="fa-solid fa-star text-amber-300 mr-1" aria-hidden="true"></i> Harga bersahabat, CS profesional</p>
-      </div>
-    </div>
-    <a id="wa-webdev-link" href="https://wa.me/6288970383950?text=Halo%20Admin,%20saya%20tertarik%20ingin%20memesan%20Jasa%20Pembuatan%20Website%20Custom." target="_blank" rel="noopener noreferrer" data-action="close-modal" data-target="webdev-popup" class="tap-responsive cyber-btn-red w-full flex items-center justify-center space-x-2 font-extrabold py-3 px-4 rounded-2xl">
-      <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <span>Konsultasi / Pesan Sekarang</span>
-    </a>
-  </div>
-</div>
-
-<!-- FLOATING SCROLL TOP -->
-<button type="button" id="scroll-top-btn" data-action="scroll-top" aria-label="Kembali ke atas" style="bottom:14px;" class="tap-responsive w-9 h-9 rounded-full bg-[#160a10]/95 hover:bg-rose-600 text-rose-200 border border-rose-500/45 flex items-center justify-center cursor-pointer">
-  <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
-</button>
-
-<!-- FOOTER BERSIH TANPA IKLAN -->
-<footer class="relative z-10 w-full container-mobile px-4 py-6 text-center text-warm-bright border-t border-rose-500/20 mt-3 bg-black/50 space-y-3">
-  <div class="footer-unified-card rounded-3xl p-3 sm:p-3.5">
-    <a href="https://tunggalpaito.online/prediksi/bebas-iklan" class="tap-responsive footer-thankyou-pill">
-      <span class="footer-thankyou-text">Terima kasih telah menjadi Member VIP Tunggal Paito</span>
-      <i class="fa-solid fa-crown footer-thankyou-sparkle" aria-hidden="true"></i>
-    </a>
-  </div>
-
-  <p class="text-xs-custom">&copy; <span id="current-year"></span> <strong class="font-cyber text-rose-400 tracking-wider">Tunggal Paito</strong>. <span class="text-warm-muted">VIP Ad-Free Edition.</span></p>
-</footer>
 
 <script>
-(function() {
-  "use strict";
-
-  const CACHE_BUILD_VERSION = "tp_prediksi_vip_adfree_2026_12_11_v4";
-  const STORAGE_LIVE_RESULTS_KEY = "tp_jitu_live_results_cache_v4";
-  const STORAGE_VIP_SESSION_KEY = "tp_vip_member_session_v1";
-
-  const FIREBASE_FULL_CONFIG = window.TP_FIREBASE_CONFIG || {
+  const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCUaQixhT9BARrtqM6roT73FbDihy8WLAA",
     authDomain: "komentar-web-f9e2e.firebaseapp.com",
-    databaseURL: window.TP_FIREBASE_DB_URL || "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app",
+    databaseURL: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app",
     projectId: "komentar-web-f9e2e"
   };
 
-  const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_FULL_CONFIG);
-  const db = firebase.database();
+  const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+  const auth = firebase.auth();
+  const database = firebase.database();
 
-  const FIREBASE_WA_PATH = "live/wa";
-  const DEFAULT_WA_NUMBER = "6288970383950";
-
-  const LIVE_RESULT_PATHS = [
-    "live/data-sdy",
-    "live/data-sgp",
-    "live/data-hk",
-    "live/data-cambodia",
-    "live/data-china",
-    "live/data-japan",
-    "live/data-taiwan",
-    "live/data-sdylotto",
-    "live/data-hklotto",
-    "live/data-macau4d",
-    "live/data-macau5d"
+  const ALLOWED_ADMINS = [
+    "tunggalpaito@gmail.com",
+    "admintunggalpaito@gmail.com",
+    "motovlograhmat06@gmail.com"
   ];
 
-  function safeStorageGet(key) {
-    try { return window.localStorage.getItem(key); } catch (e) { return null; }
-  }
-  function safeStorageSet(key, val) {
-    try { window.localStorage.setItem(key, val); } catch (e) {}
-  }
-  function safeStorageRemove(key) {
-    try { window.localStorage.removeItem(key); } catch (e) {}
-  }
+  const VIP_USERS_DB_PATH = "vip_users";
+  const WA_DB_PATH = "live/wa";
+
+  let cachedVipMembers = [];
+  let vipUsersListenerAttached = false;
 
   /* =====================================================================
-     0. SISTEM VIP SEDERHANA (USERNAME & EMAIL -> ACC ADMIN -> AUTO BLACKLIST)
+     1. OTENTIKASI KHUSUS ADMIN CS
      ===================================================================== */
-  let vipUserListenerRef = null;
-  let vipUserListenerCb = null;
-
-  function detachVipListener() {
-    if (vipUserListenerRef && vipUserListenerCb) {
-      vipUserListenerRef.off("value", vipUserListenerCb);
+  function adminGoogleLogin() {
+    const gateMsg = document.getElementById("adminGateMsg");
+    if (gateMsg) {
+      gateMsg.style.color = "#fde68a";
+      gateMsg.textContent = "Membuka jendela login Google Admin...";
     }
-    vipUserListenerRef = null;
-    vipUserListenerCb = null;
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    auth.signInWithPopup(provider).catch((err) => {
+      if (gateMsg) {
+        gateMsg.style.color = "#fda4af";
+        gateMsg.textContent = "Login gagal: " + err.message;
+      }
+    });
   }
 
+  function adminGoogleLogout() {
+    vipUsersListenerAttached = false;
+    database.ref(VIP_USERS_DB_PATH).off();
+    auth.signOut();
+  }
+
+  auth.onAuthStateChanged((user) => {
+    const loginGate = document.getElementById("adminLoginGate");
+    const mainPanel = document.getElementById("adminMainPanel");
+    const btnLogin = document.getElementById("btnAdminLogin");
+    const btnLogout = document.getElementById("btnAdminLogout");
+    const emailLabel = document.getElementById("adminEmailLabel");
+    const gateMsg = document.getElementById("adminGateMsg");
+
+    if (!user) {
+      loginGate.classList.remove("hidden");
+      mainPanel.classList.add("hidden");
+      btnLogin.classList.remove("hidden");
+      btnLogout.classList.add("hidden");
+      emailLabel.textContent = "Belum login sebagai Admin";
+      return;
+    }
+
+    const email = String(user.email || "").toLowerCase();
+    if (!ALLOWED_ADMINS.includes(email)) {
+      auth.signOut();
+      if (gateMsg) {
+        gateMsg.style.color = "#fda4af";
+        gateMsg.textContent = "Akses ditolak! Email " + email + " bukan Admin terdaftar.";
+      }
+      return;
+    }
+
+    loginGate.classList.add("hidden");
+    mainPanel.classList.remove("hidden");
+    btnLogin.classList.add("hidden");
+    btnLogout.classList.remove("hidden");
+    emailLabel.textContent = "Admin Aktif: " + email;
+
+    initDefaultDateInput();
+    initWaAdminListener();
+    initVipMembersAdminListener();
+  });
+
+  /* =====================================================================
+     2. MANAJEMEN MEMBER VIP (USERNAME & EMAIL)
+     ===================================================================== */
   function emailToDbKey(email) {
     return String(email || "")
       .trim()
@@ -602,1024 +619,302 @@
       .replace(/[^a-z0-9_.-]/g, "_");
   }
 
-  function isValidEmail(email) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim());
-  }
+  function initVipMembersAdminListener() {
+    if (vipUsersListenerAttached || !auth.currentUser) return;
+    vipUsersListenerAttached = true;
 
-  function updateVipWaLink(username, email) {
-    const waLink = document.getElementById("wa-vip-register-link");
-    if (!waLink) return;
-    const waText = encodeURIComponent(
-      "Halo Admin Tunggal Paito, saya sudah daftar Member VIP.\n" +
-      "Username: " + (username || "-") + "\n" +
-      "Email: " + (email || "-") + "\n" +
-      "Mohon segera di-ACC."
-    );
-    waLink.href = "https://wa.me/" + currentActiveWaNumber + "?text=" + waText;
-  }
-
-  function setGateStatus(messageHtml, modeClass, showSwitchBtn) {
-    const gate = document.getElementById("vip-member-gate");
-    const box = document.getElementById("vip-gate-status-box");
-    const switchBtn = document.getElementById("vip-gate-switch-btn");
-
-    if (gate) gate.classList.remove("is-unlocked");
-    document.body.classList.add("modal-open");
-
-    if (box) {
-      box.className = "vip-status-box" + (modeClass ? " " + modeClass : "");
-      box.innerHTML = messageHtml;
-    }
-    if (switchBtn) {
-      switchBtn.classList.toggle("hidden", !showSwitchBtn);
-    }
-  }
-
-  function unlockVipPage(userData) {
-    const gate = document.getElementById("vip-member-gate");
-    const infoEl = document.getElementById("vip-member-info-text");
-    if (gate) gate.classList.add("is-unlocked");
-    document.body.classList.remove("modal-open");
-
-    if (infoEl && userData) {
-      const expTs = Number(userData.expired_ts || 0);
-      const expDate = expTs
-        ? new Date(expTs).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
-        : "-";
-      const sisaHari = expTs ? Math.max(1, Math.ceil((expTs - Date.now()) / 86400000)) : 0;
-      const uname = String(userData.username || userData.email || "Member VIP").trim();
-      infoEl.textContent = uname + " • Aktif s/d " + expDate + " (" + sisaHari + " hari lagi)";
-    }
-  }
-
-  async function connectVipMemberSession(rawUsername, rawEmail) {
-    const username = String(rawUsername || "").trim().slice(0, 40);
-    const email = String(rawEmail || "").trim().toLowerCase().slice(0, 100);
-    const submitBtn = document.getElementById("vip-submit-btn");
-
-    if (username.length < 2) {
-      setGateStatus("Username minimal 2 karakter.", "is-blacklist", false);
-      return;
-    }
-    if (!isValidEmail(email)) {
-      setGateStatus("Format alamat email tidak valid.", "is-blacklist", false);
-      return;
-    }
-
-    const emailKey = emailToDbKey(email);
-    safeStorageSet(STORAGE_VIP_SESSION_KEY, JSON.stringify({ username: username, email: email }));
-    updateVipWaLink(username, email);
-
-    if (submitBtn) submitBtn.disabled = true;
-    setGateStatus("Memeriksa status <strong>" + username + "</strong> (" + email + ")...", "", true);
-
-    detachVipListener();
-    const userRef = db.ref("vip_users/" + emailKey);
-
-    try {
-      const initialSnap = await userRef.once("value");
-      if (!initialSnap.exists()) {
-        await userRef.set({
-          id: emailKey,
-          username: username,
-          email: email,
-          aktif: false,
-          blacklist: false,
-          expired_ts: 0,
-          daftar_ts: firebase.database.ServerValue.TIMESTAMP
-        });
-      }
-    } catch (err) {
-      if (submitBtn) submitBtn.disabled = false;
-      setGateStatus("Gagal memproses data: " + (err && err.message ? err.message : "Periksa koneksi."), "is-blacklist", true);
-      return;
-    }
-
-    if (submitBtn) submitBtn.disabled = false;
-
-    vipUserListenerRef = userRef;
-    vipUserListenerCb = async function(snap) {
-      const data = snap.val();
-      if (!data || typeof data !== "object") {
-        setGateStatus("Data akun tidak ditemukan. Silakan isi ulang form di atas.", "is-blacklist", true);
-        return;
-      }
-
+    database.ref(VIP_USERS_DB_PATH).on("value", (snap) => {
+      const list = [];
       const sekarang = Date.now();
-      const expTs = Number(data.expired_ts || 0);
 
-      // 1. Jika sudah masuk blacklist -> kunci permanen sampai dibuka admin
-      if (data.blacklist === true) {
-        setGateStatus(
-          "<strong>AKUN DI-BLACKLIST!</strong><br>Akun <strong>" + data.username + "</strong> (" + data.email + ") telah melewati batas waktu masa aktif VIP. Hubungi Admin untuk perpanjangan.",
-          "is-blacklist",
-          true
-        );
-        return;
-      }
+      snap.forEach((child) => {
+        const val = child.val();
+        if (!val || typeof val !== "object") return;
+        const id = val.id || child.key;
+        const expTs = Number(val.expired_ts || 0);
+        const isExpired = expTs > 0 && sekarang > expTs;
 
-      // 2. Jika aktif tapi waktu sudah melewati expired_ts -> OTOMATIS BLACKLIST
-      if (data.aktif === true && expTs > 0 && sekarang > expTs) {
-        try {
-          await userRef.update({
+        if (val.aktif === true && isExpired) {
+          database.ref(`${VIP_USERS_DB_PATH}/${id}`).update({
             aktif: false,
             blacklist: true
           });
-        } catch (e) {}
-        setGateStatus(
-          "<strong>MASA AKTIF HABIS (AUTO-BLACKLIST)!</strong><br>Akun <strong>" + data.username + "</strong> otomatis diblokir karena melewati batas hari yang ditentukan.",
-          "is-blacklist",
-          true
-        );
-        return;
-      }
-
-      // 3. Jika aktif dan masih dalam batas waktu -> BUKA HALAMAN VIP OTOMATIS
-      if (data.aktif === true && expTs > sekarang) {
-        unlockVipPage(data);
-        return;
-      }
-
-      // 4. Status default setelah daftar: menunggu persetujuan Admin
-      setGateStatus(
-        "<strong>Menunggu Persetujuan Admin (Pending)</strong><br>Username <strong>" + data.username + "</strong> (" + data.email + ") sudah tercatat. Begitu di-ACC Admin, halaman ini langsung terbuka otomatis.",
-        "is-pending",
-        true
-      );
-    };
-
-    userRef.on("value", vipUserListenerCb);
-  }
-
-  function logoutFromVip() {
-    detachVipListener();
-    safeStorageRemove(STORAGE_VIP_SESSION_KEY);
-    const uInput = document.getElementById("vip-username-input");
-    const eInput = document.getElementById("vip-email-input");
-    if (uInput) uInput.value = "";
-    if (eInput) eInput.value = "";
-    setGateStatus("Silakan masukkan Username &amp; Email Anda.", "", false);
-  }
-
-  function initVipMemberGate() {
-    const form = document.getElementById("vip-member-form");
-    const switchBtn = document.getElementById("vip-gate-switch-btn");
-    const uInput = document.getElementById("vip-username-input");
-    const eInput = document.getElementById("vip-email-input");
-
-    if (form) {
-      form.addEventListener("submit", function(e) {
-        e.preventDefault();
-        connectVipMemberSession(uInput ? uInput.value : "", eInput ? eInput.value : "");
-      });
-    }
-
-    if (switchBtn) {
-      switchBtn.addEventListener("click", logoutFromVip);
-    }
-
-    // Jika sebelumnya sudah pernah input username & email di browser ini, cek status otomatis
-    try {
-      const saved = JSON.parse(safeStorageGet(STORAGE_VIP_SESSION_KEY) || "null");
-      if (saved && saved.username && saved.email) {
-        if (uInput) uInput.value = saved.username;
-        if (eInput) eInput.value = saved.email;
-        connectVipMemberSession(saved.username, saved.email);
-      }
-    } catch (e) {}
-  }
-
-  initVipMemberGate();
-
-  /* =====================================================================
-     1. PARSING TANGGAL & RESULT LIVE DARI FIREBASE
-     ===================================================================== */
-  function parseDateKeyInfo(rawKey) {
-    const str = String(rawKey || "").trim();
-    let m = str.match(/^(\d{1,2})[-\/\.](\d{1,2})[-\/\.](20\d{2})$/);
-    if (m) {
-      const dd = parseInt(m[1], 10);
-      const mm = parseInt(m[2], 10);
-      const yyyy = parseInt(m[3], 10);
-      if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) {
-        return {
-          ts: Date.UTC(yyyy, mm - 1, dd),
-          formatted: String(dd).padStart(2, "0") + "-" + String(mm).padStart(2, "0") + "-" + yyyy
-        };
-      }
-    }
-    m = str.match(/^(20\d{2})[-\/\.](\d{1,2})[-\/\.](\d{1,2})$/);
-    if (m) {
-      const yyyy = parseInt(m[1], 10);
-      const mm = parseInt(m[2], 10);
-      const dd = parseInt(m[3], 10);
-      if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) {
-        return {
-          ts: Date.UTC(yyyy, mm - 1, dd),
-          formatted: String(dd).padStart(2, "0") + "-" + String(mm).padStart(2, "0") + "-" + yyyy
-        };
-      }
-    }
-    return null;
-  }
-
-  function pickRightmostDigits(rawStr, is5D) {
-    const fallback = is5D ? "-----" : "----";
-    if (rawStr === null || rawStr === undefined) return fallback;
-    const str = String(rawStr).trim();
-    if (!str) return fallback;
-
-    const segments = str.split(/[,;|\/\s]+/).filter(Boolean);
-    for (let i = segments.length - 1; i >= 0; i--) {
-      const digitsOnly = segments[i].replace(/\D/g, "");
-      if (is5D && digitsOnly.length >= 5) return digitsOnly.slice(-5);
-      if (!is5D && digitsOnly.length >= 4) return digitsOnly.slice(-4);
-    }
-
-    const allMatches = str.match(is5D ? /\d{5}/g : /\d{4}/g);
-    if (allMatches && allMatches.length) {
-      return allMatches[allMatches.length - 1];
-    }
-    return fallback;
-  }
-
-  function extractLiveResultPayload(rawVal, is5D) {
-    const fallbackDigits = is5D ? "-----" : "----";
-    if (rawVal === null || rawVal === undefined) {
-      return { result: fallbackDigits, subText: "" };
-    }
-
-    if (typeof rawVal === "object" && !Array.isArray(rawVal)) {
-      const entries = Object.entries(rawVal);
-      let latestDated = null;
-
-      for (let i = 0; i < entries.length; i++) {
-        const key = entries[i][0];
-        const val = entries[i][1];
-        if (val === null || val === undefined || String(val).trim() === "") continue;
-
-        const dateInfo = parseDateKeyInfo(key);
-        if (dateInfo) {
-          if (!latestDated || dateInfo.ts >= latestDated.ts) {
-            latestDated = { ts: dateInfo.ts, formatted: dateInfo.formatted, val: val };
-          }
         }
-      }
 
-      if (latestDated) {
-        let rawResultText = "";
-        if (typeof latestDated.val === "string" || typeof latestDated.val === "number") {
-          rawResultText = String(latestDated.val);
-        } else if (typeof latestDated.val === "object") {
-          rawResultText = String(
-            latestDated.val.result || latestDated.val.hasil || latestDated.val.angka ||
-            latestDated.val.nomor || latestDated.val.value || Object.values(latestDated.val).pop() || ""
-          );
-        }
-        return {
-          result: pickRightmostDigits(rawResultText, is5D),
-          subText: latestDated.formatted
-        };
-      }
-
-      const rawDate = rawVal.tanggal || rawVal.tgl || rawVal.date || rawVal.periode || "";
-      const dateParsed = parseDateKeyInfo(rawDate);
-      const rawNum = rawVal.result || rawVal.hasil || rawVal.angka || rawVal.nomor || rawVal.value || "";
-      return {
-        result: pickRightmostDigits(rawNum, is5D),
-        subText: dateParsed ? dateParsed.formatted : String(rawDate || "").trim()
-      };
-    }
-
-    if (typeof rawVal === "string" || typeof rawVal === "number") {
-      return { result: pickRightmostDigits(rawVal, is5D), subText: "" };
-    }
-
-    return { result: fallbackDigits, subText: "" };
-  }
-
-  let liveResultsCache = (function() {
-    try {
-      const parsed = JSON.parse(safeStorageGet(STORAGE_LIVE_RESULTS_KEY) || "{}");
-      return (parsed && typeof parsed === "object") ? parsed : {};
-    } catch (e) {
-      return {};
-    }
-  })();
-
-  function renderParsedLiveToDom(livePath, parsed) {
-    const cards = document.querySelectorAll('.gold-market-card[data-live-path="' + livePath + '"]');
-    if (!cards.length) return;
-
-    cards.forEach(function(card) {
-      const resEl = card.querySelector(".jitu-live-result");
-      const subEl = card.querySelector(".jitu-live-date");
-      if (resEl && parsed.result) {
-        resEl.textContent = parsed.result;
-        resEl.classList.toggle("is-5d", parsed.result.length >= 5);
-      }
-      if (subEl && parsed.subText) {
-        subEl.textContent = parsed.subText;
-      }
-    });
-  }
-
-  function hydrateLiveCardsFromCache() {
-    Object.keys(liveResultsCache).forEach(function(path) {
-      if (liveResultsCache[path]) renderParsedLiveToDom(path, liveResultsCache[path]);
-    });
-  }
-
-  function applyLiveResultToCard(livePath, rawVal) {
-    const is5D = livePath === "live/data-macau5d";
-    const parsed = extractLiveResultPayload(rawVal, is5D);
-    renderParsedLiveToDom(livePath, parsed);
-
-    if (parsed.result && !/^-+$/.test(parsed.result)) {
-      liveResultsCache[livePath] = parsed;
-      safeStorageSet(STORAGE_LIVE_RESULTS_KEY, JSON.stringify(liveResultsCache));
-    }
-  }
-
-  function initJituGoldSearch() {
-    const searchInput = document.getElementById("jitu-gold-search");
-    const grid = document.getElementById("jitu-gold-grid");
-    if (!searchInput || !grid) return;
-
-    searchInput.addEventListener("input", function() {
-      const q = (searchInput.value || "").trim().toUpperCase();
-      grid.querySelectorAll(".gold-market-card").forEach(function(card) {
-        const name = (card.getAttribute("data-jitu-name") || card.textContent || "").toUpperCase();
-        card.style.display = (!q || name.includes(q)) ? "" : "none";
-      });
-    });
-  }
-
-  function initJituActiveOnClick() {
-    const containers = [
-      document.getElementById("jitu-pasaran-frame"),
-      document.getElementById("angka-tunggal-frame")
-    ].filter(Boolean);
-    if (!containers.length) return;
-
-    function clearActive() {
-      containers.forEach(function(box) {
-        box.querySelectorAll(".jitu-pill-btn.is-active, .tunggal-flag-card.is-active").forEach(function(el) {
-          el.classList.remove("is-active");
+        list.push({
+          id,
+          username: String(val.username || val.nama || "Member"),
+          email: String(val.email || "-"),
+          aktif: Boolean(val.aktif) && !isExpired,
+          blacklist: Boolean(val.blacklist) || (Boolean(val.aktif) && isExpired),
+          expired_ts: expTs,
+          daftar_ts: Number(val.daftar_ts || 0)
         });
       });
-    }
 
-    containers.forEach(function(box) {
-      box.addEventListener("pointerdown", function(e) {
-        const btn = e.target.closest(".jitu-pill-btn, .tunggal-flag-card");
-        if (!btn) return;
-        clearActive();
-        btn.classList.add("is-active");
-      }, { passive: true });
+      list.sort((a, b) => {
+        const rank = (u) => (!u.aktif && !u.blacklist ? 0 : (u.aktif ? 1 : 2));
+        if (rank(a) !== rank(b)) return rank(a) - rank(b);
+        return b.daftar_ts - a.daftar_ts;
+      });
+
+      cachedVipMembers = list;
+      updateVipStats();
+      renderVipMembersList();
+    }, (err) => {
+      const box = document.getElementById("vipMembersListBox");
+      if (box) box.innerHTML = `<div style="color:#fda4af;font-size:12px;">Gagal memuat data VIP: ${err.message}</div>`;
+    });
+  }
+
+  function updateVipStats() {
+    let pending = 0;
+    let aktif = 0;
+    let ban = 0;
+
+    cachedVipMembers.forEach((u) => {
+      if (u.blacklist) ban++;
+      else if (u.aktif) aktif++;
+      else pending++;
     });
 
-    window.addEventListener("pageshow", clearActive);
+    const elPending = document.getElementById("statVipPending");
+    const elAktif = document.getElementById("statVipAktif");
+    const elBan = document.getElementById("statVipBan");
+    if (elPending) elPending.textContent = String(pending);
+    if (elAktif) elAktif.textContent = String(aktif);
+    if (elBan) elBan.textContent = String(ban);
   }
 
-  /* =====================================================================
-     2. ANGKA TUNGGAL: 16 BENDERA PASARAN
-     ===================================================================== */
-  const ANGKA_TUNGGAL_TOP_8 = [
-    { name: "CAMBODIA", slug: "cambodia", flag: "🇰🇭", label: "Bendera Kamboja" },
-    { name: "SYDNEY", slug: "sydney", flag: "🇦🇺", label: "Bendera Australia" },
-    { name: "SDY LOTTO", slug: "sydney-lotto", flag: "🇦🇺", label: "Bendera Australia" },
-    { name: "CHINA", slug: "china", flag: "🇨🇳", label: "Bendera China" },
-    { name: "JAPAN", slug: "japan", flag: "🇯🇵", label: "Bendera Jepang" },
-    { name: "INDIANA MIDDAY", slug: "indiana-midday", flag: "🇺🇸", label: "Bendera Amerika Serikat" },
-    { name: "PCSO", slug: "pcso", flag: "🇵🇭", label: "Bendera Filipina" },
-    { name: "BULLSEYE", slug: "bullseye", flag: "🇬🇧", label: "Bendera Inggris" }
-  ];
+  function renderVipMembersList() {
+    const box = document.getElementById("vipMembersListBox");
+    if (!box) return;
 
-  const ANGKA_TUNGGAL_BOTTOM_8 = [
-    { name: "SINGAPORE", slug: "singapore", flag: "🇸🇬", label: "Bendera Singapura" },
-    { name: "TAIWAN", slug: "taiwan", flag: "🇹🇼", label: "Bendera Taiwan" },
-    { name: "HONGKONG", slug: "hongkong", flag: "🇭🇰", label: "Bendera Hong Kong" },
-    { name: "HKG LOTTO", slug: "hongkong-lotto", flag: "🇭🇰", label: "Bendera Hong Kong" },
-    { name: "MACAU 4D", slug: "macau-4d", flag: "🇲🇴", label: "Bendera Macau" },
-    { name: "MACAU 5D", slug: "macau-5d", flag: "🇲🇴", label: "Bendera Macau" },
-    { name: "KENTUCKY MIDDAY", slug: "kentucky-midday", flag: "🇺🇸", label: "Bendera Amerika Serikat" },
-    { name: "FLORIDA MIDDAY", slug: "florida-midday", flag: "🇺🇸", label: "Bendera Amerika Serikat" }
-  ];
+    const query = (document.getElementById("vipSearchFilter")?.value || "").trim().toLowerCase();
+    const filtered = cachedVipMembers.filter((u) => {
+      if (!query) return true;
+      return u.username.toLowerCase().includes(query) || u.email.toLowerCase().includes(query);
+    });
 
-  function buildTunggalGroupHtml(items) {
-    return (
-      '<div class="tunggal-group">' +
-        items.map(function(it) {
-          const url = "https://tunggalpaito.online/angka-tunggal/" + it.slug;
-          const longClass = it.name.length >= 13 ? " is-long-name" : "";
-          return (
-            '<a href="' + url + '" class="tap-responsive tunggal-flag-card" title="Angka Tunggal ' + it.name + '" aria-label="Angka Tunggal ' + it.name + ' (' + it.label + ')">' +
-              '<span class="tunggal-flag-emoji" role="img" aria-label="' + it.label + '">' + it.flag + '</span>' +
-              '<span class="tunggal-market-name' + longClass + '">' + it.name + '</span>' +
-            '</a>'
-          );
-        }).join("") +
-      '</div>'
-    );
-  }
+    if (!filtered.length) {
+      box.innerHTML = `<div style="font-size:12.5px;color:#9ca3af;text-align:center;padding:12px;">Belum ada member VIP yang sesuai.</div>`;
+      return;
+    }
 
-  function syncTunggalTracksLoop() {
-    const container = document.getElementById("tunggal-flags-rows");
-    if (!container) return;
+    const sekarang = Date.now();
+    box.innerHTML = filtered.map((u) => {
+      let badgeHtml = `<span class="vip-badge vip-badge-pending">⏳ Menunggu ACC</span>`;
+      let infoWaktu = "Belum diaktifkan";
 
-    container.querySelectorAll(".tunggal-track").forEach(function(track) {
-      const firstGroup = track.querySelector(".tunggal-group");
-      if (!firstGroup) return;
-      const groupWidth = firstGroup.getBoundingClientRect().width;
-      if (!groupWidth) return;
-
-      const halfWidth = -(groupWidth * 0.5);
-      const fullWidth = -groupWidth;
-
-      if (track.classList.contains("tunggal-track-right")) {
-        track.style.setProperty("--tunggal-start", fullWidth + "px");
-        track.style.setProperty("--tunggal-mid", halfWidth + "px");
-        track.style.setProperty("--tunggal-end", "0px");
-      } else {
-        track.style.setProperty("--tunggal-start", "0px");
-        track.style.setProperty("--tunggal-mid", halfWidth + "px");
-        track.style.setProperty("--tunggal-end", fullWidth + "px");
+      if (u.blacklist) {
+        badgeHtml = `<span class="vip-badge vip-badge-ban">🚫 Blacklist (Expired)</span>`;
+        if (u.expired_ts) {
+          infoWaktu = "Habis pada: " + new Date(u.expired_ts).toLocaleString("id-ID");
+        }
+      } else if (u.aktif) {
+        const sisaHari = Math.max(1, Math.ceil((u.expired_ts - sekarang) / 86400000));
+        badgeHtml = `<span class="vip-badge vip-badge-aktif">✅ Aktif (${sisaHari} Hari)</span>`;
+        infoWaktu = "Berlaku s/d: " + new Date(u.expired_ts).toLocaleString("id-ID");
       }
+
+      const safeLabel = `${u.username} (${u.email})`.replace(/'/g, "");
+      return `
+        <div class="vip-member-row">
+          <div class="vip-member-top">
+            <div>
+              <div class="vip-member-name">${u.username}</div>
+              <div class="vip-member-email">${u.email}</div>
+            </div>
+            ${badgeHtml}
+          </div>
+          <div class="vip-member-meta">${infoWaktu}</div>
+          <div class="vip-member-actions">
+            <button type="button" class="btn-vip-acc" onclick="accVipMember('${u.id}', '${safeLabel}')">✅ ACC</button>
+            <button type="button" class="btn-vip-ban" onclick="blacklistVipMember('${u.id}', '${safeLabel}')">🚫 Blacklist</button>
+            <button type="button" class="btn-vip-del" onclick="deleteVipMember('${u.id}', '${safeLabel}')">🗑️ Hapus</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function addAndAccVipManual() {
+    const statusEl = document.getElementById("vipAdminStatus");
+    if (!auth.currentUser) return;
+
+    const uInput = document.getElementById("manualVipUsername");
+    const eInput = document.getElementById("manualVipEmail");
+    const username = String(uInput?.value || "").trim().slice(0, 40);
+    const email = String(eInput?.value || "").trim().toLowerCase().slice(0, 100);
+
+    if (username.length < 2) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Username member minimal 2 karakter.";
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Format email member tidak valid.";
+      return;
+    }
+
+    const id = emailToDbKey(email);
+    const days = Math.max(1, parseInt(document.getElementById("vipDefaultDays")?.value || "30", 10) || 30);
+    const expiredTs = Date.now() + (days * 86400000);
+
+    statusEl.style.color = "#fde68a";
+    statusEl.textContent = `Menambahkan & mengaktifkan ${username} (${email})...`;
+
+    database.ref(`${VIP_USERS_DB_PATH}/${id}`).set({
+      id,
+      username,
+      email,
+      aktif: true,
+      blacklist: false,
+      expired_ts: expiredTs,
+      daftar_ts: firebase.database.ServerValue.TIMESTAMP
+    }).then(() => {
+      if (uInput) uInput.value = "";
+      if (eInput) eInput.value = "";
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = `Member ${username} (${email}) berhasil ditambahkan & aktif selama ${days} hari!`;
+    }).catch((err) => {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal menambahkan member: " + err.message;
     });
   }
 
-  function renderAngkaTunggalRows() {
-    const container = document.getElementById("tunggal-flags-rows");
-    if (!container) return;
+  function accVipMember(id, label) {
+    const statusEl = document.getElementById("vipAdminStatus");
+    if (!auth.currentUser) return;
 
-    const topGroup = buildTunggalGroupHtml(ANGKA_TUNGGAL_TOP_8);
-    const bottomGroup = buildTunggalGroupHtml(ANGKA_TUNGGAL_BOTTOM_8);
+    const days = Math.max(1, parseInt(document.getElementById("vipDefaultDays")?.value || "30", 10) || 30);
+    const expiredTs = Date.now() + (days * 86400000);
 
-    container.innerHTML =
-      '<div class="tunggal-lane" aria-label="Pasaran Angka Tunggal Jalur Atas ke Kanan">' +
-        '<div class="tunggal-track tunggal-track-right">' + topGroup + topGroup + '</div>' +
-      '</div>' +
-      '<div class="tunggal-lane" aria-label="Pasaran Angka Tunggal Jalur Bawah ke Kiri">' +
-        '<div class="tunggal-track tunggal-track-left">' + bottomGroup + bottomGroup + '</div>' +
-      '</div>';
+    statusEl.style.color = "#fde68a";
+    statusEl.textContent = `Mengaktifkan VIP untuk ${label}...`;
 
-    requestAnimationFrame(syncTunggalTracksLoop);
-  }
-
-  hydrateLiveCardsFromCache();
-  renderAngkaTunggalRows();
-  initJituGoldSearch();
-  initJituActiveOnClick();
-  window.addEventListener("resize", syncTunggalTracksLoop, { passive: true });
-  window.addEventListener("load", syncTunggalTracksLoop, { passive: true });
-
-  /* =====================================================================
-     3. DATA PASARAN
-     ===================================================================== */
-  const MARKETS_DATA = [
-    {
-      code: "sdy", name: "SYDNEY", badge: "POOLS", flag: "🇦🇺", flagLabel: "Bendera Australia",
-      primary: { label: "AM 2D", url: "https://tunggalpaito.online/prediksi/sdy" },
-      links: [
-        { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-sdy/" },
-        { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dsdy" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-sdy.html" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-sdy.html" },
-        { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-sdy" },
-        { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-sdy" },
-        { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-sdy", fullWidth: true }
-      ]
-    },
-    {
-      code: "sgp", name: "SINGAPORE", badge: "SGP", flag: "🇸🇬", flagLabel: "Bendera Singapura",
-      primary: { label: "AM 2D", url: "https://tunggalpaito.online/prediksi/sgp" },
-      links: [
-        { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-sgp/" },
-        { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dsgp" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-sgp.html" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-sgp.html" },
-        { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-sgp" },
-        { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-sgp" },
-        { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-sgp", fullWidth: true }
-      ]
-    },
-    {
-      code: "hk", name: "HONGKONG", badge: "POOLS", flag: "🇭🇰", flagLabel: "Bendera Hong Kong",
-      primary: { label: "AM 2D", url: "https://tunggalpaito.online/prediksi/hk" },
-      links: [
-        { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-hk/" },
-        { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dhk" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-hk.html" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-hk.html" },
-        { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-hk" },
-        { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-hk" },
-        { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-hk", fullWidth: true }
-      ]
-    },
-    {
-      code: "sdy", name: "SYDNEY", badge: "LOTTO", flag: "🇦🇺", flagLabel: "Bendera Australia",
-      primary: { label: "AM 4D", url: "https://tunggalpaito.online/prediksi/angka-main/sdy-lotto/" },
-      links: [
-        { label: "AM 2D", url: "https://tunggalpaito.online/prediksi/sdy-lotto" },
-        { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-sdy-lotto/" },
-        { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dsdy-lotto" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-sdy-lotto.html" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-sdy-lotto.html" },
-        { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-sdy-lotto" },
-        { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-sdy-lotto" },
-        { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-sdy-lotto" }
-      ]
-    },
-    {
-      code: "hk", name: "HONGKONG", badge: "LOTTO", flag: "🇭🇰", flagLabel: "Bendera Hong Kong",
-      primary: { label: "AM 4D", url: "https://tunggalpaito.online/prediksi/angka-main/hk-lotto/" },
-      links: [
-        { label: "AM 2D", url: "https://tunggalpaito.online/prediksi/hk-lotto" },
-        { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-hk-lotto/" },
-        { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dhk-lotto" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-hk-lotto.html" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-hk-lotto.html" },
-        { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-hk-lotto" },
-        { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-hk-lotto" },
-        { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-hk-lotto" }
-      ]
-    },
-    {
-      code: "cmb", name: "CAMBODIA", badge: "CMB", flag: "🇰🇭", flagLabel: "Bendera Kamboja",
-      primary: { label: "AM 2D", url: "https://tunggalpaito.online/prediksi/cmb" },
-      links: [
-        { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-cmb/" },
-        { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dcmb" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-cmb.html" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-cmb.html" },
-        { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-cmb" },
-        { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-cmb" },
-        { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-cmb", fullWidth: true }
-      ]
-    },
-    {
-      code: "chn", name: "CHINA", badge: "CHN", flag: "🇨🇳", flagLabel: "Bendera China",
-      primary: { label: "AM 2D", url: "https://tunggalpaito.online/prediksi/chn" },
-      links: [
-        { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-chn/" },
-        { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dchn" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-chn.html" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-chn.html" },
-        { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-chn" },
-        { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-chn" },
-        { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-chn", fullWidth: true }
-      ]
-    },
-    {
-      code: "jpn", name: "JAPAN", badge: "JPN", flag: "🇯🇵", flagLabel: "Bendera Jepang",
-      primary: { label: "AM 2D", url: "https://tunggalpaito.online/prediksi/jpn" },
-      links: [
-        { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-jpn/" },
-        { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2djpn" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-jpn.html" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-jpn.html" },
-        { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-jpn" },
-        { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-jpn" },
-        { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-jpn", fullWidth: true }
-      ]
-    },
-    {
-      code: "twn", name: "TAIWAN", badge: "TWN", flag: "🇹🇼", flagLabel: "Bendera Taiwan",
-      primary: { label: "AM 2D", url: "https://tunggalpaito.online/prediksi/twn" },
-      links: [
-        { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-twn/" },
-        { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dtwn" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-twn.html" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-twn.html" },
-        { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-twn" },
-        { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-twn" },
-        { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-twn", fullWidth: true }
-      ]
-    },
-    {
-      code: "mc4d", name: "MACAU", badge: "4D", flag: "🇲🇴", flagLabel: "Bendera Macau",
-      primary: { label: "AM 2D", url: "https://tunggalpaito.online/prediksi/macau-4d" },
-      links: [
-        { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-macau-4d/" },
-        { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dmacau-4d" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-macau-4d.html" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-macau-4d.html" },
-        { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-macau-4d" },
-        { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-macau-4d" },
-        { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-macau-4d", fullWidth: true }
-      ]
-    },
-    {
-      code: "mc5d", name: "MACAU", badge: "5D", flag: "🇲🇴", flagLabel: "Bendera Macau",
-      primary: { label: "AM 2D", url: "https://tunggalpaito.online/prediksi/macau-5d" },
-      links: [
-        { label: "ANALISA", url: "https://tunggalpaito.online/prediksi-macau-5d/" },
-        { label: "LINE 2D", url: "https://tunggalpaito.online/prediksi/2dmacau-5d" },
-        { label: "BBFS 2D", url: "https://tunggalpaito.online/bbfs2d-macau-5d.html" },
-        { label: "KUMAT 2D", url: "https://tunggalpaito.online/kumat-macau-5d.html" },
-        { label: "LK", url: "https://tunggalpaito.online/angka-lemah/kepala-macau-5d" },
-        { label: "LE", url: "https://tunggalpaito.online/angka-lemah/ekor-macau-5d" },
-        { label: "LEMAH 2D", url: "https://tunggalpaito.online/angka-lemah/2d-macau-5d", fullWidth: true }
-      ]
-    }
-  ];
-
-  function renderMarketsFeed() {
-    const container = document.getElementById("markets-feed-container");
-    if (!container) return;
-
-    const frag = document.createDocumentFragment();
-
-    MARKETS_DATA.forEach(function(m) {
-      const card = document.createElement("div");
-      card.setAttribute("data-market", m.code);
-      card.setAttribute("data-market-title", m.name + " " + m.badge);
-      card.className = "market-block bento-card rounded-3xl p-4";
-
-      const linksHtml = m.links.map(function(lk) {
-        const spanClass = lk.fullWidth ? "col-span-2 " : "";
-        const iconHtml = lk.label === "LEMAH 2D"
-          ? '<i class="fa-solid fa-arrow-down mr-1.5 text-rose-300" aria-hidden="true"></i>'
-          : "";
-        return (
-          '<a href="' + lk.url + '" class="tap-responsive text-sm-custom ' + spanClass + 'flex items-center justify-between bg-[#0b060a]/85 hover:bg-rose-500/15 border border-rose-500/20 hover:border-rose-500/50 p-2.5 rounded-xl">' +
-            '<span class="text-warm-body font-medium">' + iconHtml + lk.label + '</span>' +
-            '<i class="fa-solid fa-chevron-right text-rose-400" aria-hidden="true"></i>' +
-          '</a>'
-        );
-      }).join("");
-
-      card.innerHTML =
-        '<div class="flex items-center justify-between mb-3 pb-2.5 border-b border-rose-500/20 gap-2">' +
-          '<div class="flex items-center gap-3 min-w-0">' +
-            '<div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-300 flex items-center justify-center border border-rose-500/35 shrink-0" role="img" aria-label="' + m.flagLabel + '">' +
-              '<span class="flag-badge">' + m.flag + '</span>' +
-            '</div>' +
-            '<div class="font-cyber font-extrabold text-rose-300 truncate">' + m.name + '</div>' +
-          '</div>' +
-          '<span class="text-xs-custom font-mono-num font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-200 border border-rose-500/30 shrink-0">' + m.badge + '</span>' +
-        '</div>' +
-        '<div class="grid grid-cols-2 gap-2">' +
-          '<a href="' + m.primary.url + '" class="tap-responsive col-span-2 flex items-center justify-between bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 p-3 rounded-xl">' +
-            '<span class="text-rose-200 font-bold"><i class="fa-solid fa-chart-pie mr-2 text-rose-300" aria-hidden="true"></i>' + m.primary.label + '</span>' +
-            '<i class="fa-solid fa-chevron-right text-rose-300" aria-hidden="true"></i>' +
-          '</a>' +
-          linksHtml +
-        '</div>';
-
-      frag.appendChild(card);
+    database.ref(`${VIP_USERS_DB_PATH}/${id}`).update({
+      aktif: true,
+      blacklist: false,
+      expired_ts: expiredTs
+    }).then(() => {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = `Berhasil ACC ${label} selama ${days} hari!`;
+    }).catch((err) => {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal ACC member: " + err.message;
     });
-
-    container.appendChild(frag);
   }
 
-  renderMarketsFeed();
+  function blacklistVipMember(id, label) {
+    const statusEl = document.getElementById("vipAdminStatus");
+    if (!auth.currentUser) return;
+
+    database.ref(`${VIP_USERS_DB_PATH}/${id}`).update({
+      aktif: false,
+      blacklist: true
+    }).then(() => {
+      statusEl.style.color = "#fde68a";
+      statusEl.textContent = `Akun ${label} telah dimasukkan ke daftar Blacklist.`;
+    }).catch((err) => {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal blacklist: " + err.message;
+    });
+  }
+
+  function deleteVipMember(id, label) {
+    const statusEl = document.getElementById("vipAdminStatus");
+    if (!auth.currentUser) return;
+    if (!confirm(`Hapus data member ${label} dari daftar VIP?`)) return;
+
+    database.ref(`${VIP_USERS_DB_PATH}/${id}`).remove().then(() => {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = `Data ${label} berhasil dihapus.`;
+    }).catch((err) => {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal menghapus: " + err.message;
+    });
+  }
 
   /* =====================================================================
-     4. FIREBASE REALTIME SYNC (WHATSAPP & LIVE RESULT PASARAN)
+     3. NOMOR WHATSAPP CS AKTIF
      ===================================================================== */
-  let currentActiveWaNumber = DEFAULT_WA_NUMBER;
-
-  function isSafeHttpUrl(rawUrl) {
-    if (!rawUrl || typeof rawUrl !== "string") return false;
-    try {
-      const parsed = new URL(rawUrl.trim(), window.location.href);
-      return parsed.protocol === "https:" || parsed.protocol === "http:";
-    } catch (e) {
-      return false;
-    }
+  function initWaAdminListener() {
+    database.ref(WA_DB_PATH).on("value", (snap) => {
+      const val = snap.val();
+      const input = document.getElementById("inputWaNumber");
+      if (input && val) input.value = String(val);
+    });
   }
 
-  function normalizeWaDigits(rawInput) {
-    if (rawInput === null || rawInput === undefined) return "";
-    let digits = String(rawInput).replace(/\D/g, "");
-    if (!digits) return "";
-    if (digits.startsWith("00")) digits = digits.slice(2);
+  function saveWaNumber() {
+    const statusEl = document.getElementById("waAdminStatus");
+    if (!auth.currentUser) return;
+
+    let digits = String(document.getElementById("inputWaNumber")?.value || "").replace(/\D/g, "");
     if (digits.startsWith("0")) digits = "62" + digits.slice(1);
     else if (digits.startsWith("8")) digits = "62" + digits;
-    if (!digits.startsWith("62") || digits.length < 9 || digits.length > 16) return "";
-    return digits;
-  }
 
-  function applyWaNumberToAllLinks(rawVal) {
-    let rawStr = "";
-    if (typeof rawVal === "string" || typeof rawVal === "number") rawStr = String(rawVal);
-    else if (rawVal && typeof rawVal === "object") rawStr = String(rawVal.wa || rawVal.number || rawVal.nomor || rawVal.phone || "");
+    if (!digits.startsWith("62") || digits.length < 9) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Format nomor WhatsApp tidak valid (awali dengan 628...).";
+      return;
+    }
 
-    const normalized = normalizeWaDigits(rawStr) || DEFAULT_WA_NUMBER;
-    currentActiveWaNumber = normalized;
-
-    document.querySelectorAll('a[href*="wa.me/"], a[href*="api.whatsapp.com"]').forEach(function(anchor) {
-      const href = anchor.getAttribute("href") || "";
-      if (href.includes("wa.me/")) {
-        anchor.setAttribute("href", href.replace(/(https?:\/\/wa\.me\/)\d+/i, "$1" + currentActiveWaNumber));
-      } else if (href.includes("api.whatsapp.com")) {
-        anchor.setAttribute("href", href.replace(/([?&]phone=)\d+/i, "$1" + currentActiveWaNumber));
-      }
-    });
-  }
-
-  function initFirebaseSyncListeners() {
-    db.ref(FIREBASE_WA_PATH).on("value", function(snap) {
-      applyWaNumberToAllLinks(snap && typeof snap.val === "function" ? snap.val() : null);
-    });
-    LIVE_RESULT_PATHS.forEach(function(path) {
-      db.ref(path).on("value", function(snap) {
-        applyLiveResultToCard(path, snap && typeof snap.val === "function" ? snap.val() : null);
-      });
+    database.ref(WA_DB_PATH).set(digits).then(() => {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = "Nomor WhatsApp CS berhasil diperbarui ke " + digits;
+    }).catch((err) => {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal menyimpan WA: " + err.message;
     });
   }
 
   /* =====================================================================
-     5. FILTER PASARAN, SEARCH & EVENT DELEGATION
+     4. UPDATE RESULT PASARAN
      ===================================================================== */
-  let activeMarketFilter = "all";
-  const marketFilterNames = {
-    sdy: "SYDNEY POOLS & SYDNEY LOTTO",
-    sgp: "SINGAPORE",
-    hk: "HONGKONG POOLS & HK LOTTO",
-    cmb: "CAMBODIA (CMB)",
-    chn: "CHINA (CHN)",
-    jpn: "JAPAN (JPN)",
-    twn: "TAIWAN (TWN)",
-    mc4d: "MACAU 4D",
-    mc5d: "MACAU 5D"
-  };
-
-  function filterMarket(market) {
-    activeMarketFilter = market || "all";
-    document.querySelectorAll(".quick-jump-btn[data-jump]").forEach(function(jb) {
-      jb.classList.toggle("active-jump", jb.getAttribute("data-jump") === activeMarketFilter);
-    });
-    document.querySelectorAll(".market-block").forEach(function(block) {
-      block.classList.toggle("hidden", !(activeMarketFilter === "all" || block.getAttribute("data-market") === activeMarketFilter));
-    });
-
-    const statusBox = document.getElementById("market-filter-status");
-    const statusLabel = document.getElementById("market-filter-label");
-    if (statusBox && statusLabel) {
-      if (activeMarketFilter === "all") {
-        statusBox.classList.add("hidden");
-        statusLabel.textContent = "";
-      } else {
-        statusLabel.textContent = "𖢖   " + (marketFilterNames[activeMarketFilter] || activeMarketFilter.toUpperCase());
-        statusBox.classList.remove("hidden");
-      }
-    }
-
-    const searchModal = document.getElementById("search-modal");
-    if (searchModal && !searchModal.classList.contains("hidden")) renderSearchResults();
+  function initDefaultDateInput() {
+    const dateInput = document.getElementById("inputResultDate");
+    if (!dateInput || dateInput.value) return;
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, "0");
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const yyyy = now.getFullYear();
+    dateInput.value = `${dd}-${mm}-${yyyy}`;
   }
 
-  function instantJump(market) {
-    filterMarket(market);
-    const target = document.getElementById("market-section");
-    if (!target) return;
-    const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 88);
-    window.scrollTo({ top: y, behavior: "auto" });
-  }
+  function saveMarketResult() {
+    const statusEl = document.getElementById("resultAdminStatus");
+    if (!auth.currentUser) return;
 
-  let cachedTocItems = null;
-  function buildTocItems() {
-    if (cachedTocItems) return cachedTocItems;
-    const items = [];
-    const seen = new Set();
+    const path = document.getElementById("selectMarketPath")?.value || "";
+    const dateKey = String(document.getElementById("inputResultDate")?.value || "").trim();
+    const resultNum = String(document.getElementById("inputResultNumber")?.value || "").replace(/\D/g, "");
 
-    function addItem(title, subtitle, href, actionType, marketCode) {
-      const cleanTitle = String(title || "").replace(/\s+/g, " ").trim();
-      const key = cleanTitle + "|" + (href || "") + "|" + (actionType || "");
-      if (!cleanTitle || seen.has(key)) return;
-      seen.add(key);
-      items.push({
-        title: cleanTitle,
-        subtitle: String(subtitle || "").replace(/\s+/g, " ").trim(),
-        href: href || "",
-        actionType: actionType || "link",
-        marketCode: marketCode || ""
-      });
-    }
-
-    addItem("Ruang Obrolan", "Obrolan Santai, Kendala & Request", "https://tunggalpaito.online/ruang-obrolan/kendala-keluhan", "link", "");
-    addItem("Download APK Tunggal Paito", "Unduhan Langsung Member VIP (Tanpa Jeda)", "https://tunggalpaito.online/tunggalpaito.apk", "link", "");
-    addItem("Jasa Buat Website", "Web & APK Profesional Custom", "", "webdev-popup", "");
-
-    document.querySelectorAll("nav a[href], header a[href], main a[href]").forEach(function(a) {
-      const href = (a.getAttribute("href") || "").trim();
-      if (!href || !isSafeHttpUrl(href) || href.startsWith("https://www.facebook.com")) return;
-      const rawText = (a.textContent || "").replace(/\s+/g, " ").trim();
-      if (!rawText) return;
-
-      let category = "Menu & Fitur";
-      let mCode = "";
-      const marketBlock = a.closest("[data-market]");
-      if (marketBlock) {
-        mCode = (marketBlock.getAttribute("data-market") || "").toLowerCase();
-        category = marketBlock.getAttribute("data-market-title") || mCode.toUpperCase();
-      } else if (a.closest("#angka-tunggal-frame")) {
-        category = "Angka Tunggal";
-      } else if (a.closest("#jitu-pasaran-frame")) {
-        category = "Togel Jitu";
-      } else if (href.includes("/ruang-obrolan/") || href.includes("top-10-line")) {
-        category = "Unggulan";
-      } else if (href.includes("/apk/") || href.includes("/apk-line-2d/") || href.includes("/rumus/")) {
-        category = "Perlengkapan & APK";
-      }
-      addItem(rawText, category, href, "link", mCode);
-    });
-
-    cachedTocItems = items;
-    return items;
-  }
-
-  function syncQuickTagState() {
-    const input = document.getElementById("toc-search-input");
-    if (!input) return;
-    const current = (input.value || "").trim().toUpperCase();
-    document.querySelectorAll("#quick-search-tags .quick-tag").forEach(function(btn) {
-      btn.classList.toggle("active-tag", (btn.getAttribute("data-q") || "").trim().toUpperCase() === current);
-    });
-  }
-
-  function renderSearchResults() {
-    const input = document.getElementById("toc-search-input");
-    const listEl = document.getElementById("toc-results-list");
-    const clearBtn = document.getElementById("clear-search-btn");
-    if (!input || !listEl) return;
-
-    const query = (input.value || "").trim().toLowerCase();
-    if (clearBtn) clearBtn.classList.toggle("hidden", query.length === 0);
-
-    const filtered = buildTocItems().filter(function(item) {
-      if (activeMarketFilter !== "all" && item.marketCode && item.marketCode !== activeMarketFilter) return false;
-      if (!query) return true;
-      return item.title.toLowerCase().includes(query) || item.subtitle.toLowerCase().includes(query) || item.href.toLowerCase().includes(query);
-    });
-
-    listEl.textContent = "";
-    if (!filtered.length) {
-      const emptyBox = document.createElement("div");
-      emptyBox.className = "text-sm-custom text-warm-muted text-center py-6 px-3 rounded-2xl bg-[#0b060a]/80 border border-rose-500/20";
-      emptyBox.textContent = query ? 'Tidak ditemukan menu untuk "' + input.value + '".' : "Belum ada menu tersedia.";
-      listEl.appendChild(emptyBox);
+    if (!/^\d{2}-\d{2}-20\d{2}$/.test(dateKey)) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Format tanggal harus DD-MM-YYYY (contoh: 11-12-2026).";
       return;
     }
 
-    const fragment = document.createDocumentFragment();
-    filtered.forEach(function(item) {
-      if (item.actionType !== "link") {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.setAttribute("data-action", "open-modal-from-search");
-        btn.setAttribute("data-target", item.actionType);
-        btn.className = "tap-responsive w-full flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#0b060a]/90 hover:bg-rose-500/15 border border-rose-500/20 hover:border-rose-500/50 text-left cursor-pointer";
-        btn.innerHTML =
-          '<div class="min-w-0">' +
-            '<div class="text-sm-custom font-bold text-warm-bright truncate">' + item.title + '</div>' +
-            '<div class="text-xs-custom text-rose-300 truncate">' + item.subtitle + '</div>' +
-          '</div>' +
-          '<i class="fa-solid fa-up-right-from-square text-rose-400 shrink-0" aria-hidden="true"></i>';
-        fragment.appendChild(btn);
-        return;
-      }
-
-      if (!isSafeHttpUrl(item.href)) return;
-      const a = document.createElement("a");
-      a.href = item.href;
-      a.className = "tap-responsive flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#0b060a]/90 hover:bg-rose-500/15 border border-rose-500/20 hover:border-rose-500/50";
-      a.innerHTML =
-        '<div class="min-w-0">' +
-          '<div class="text-sm-custom font-bold text-warm-bright truncate">' + item.title + '</div>' +
-          '<div class="text-xs-custom text-warm-muted truncate">' + item.subtitle + '</div>' +
-        '</div>' +
-        '<i class="fa-solid fa-chevron-right text-rose-400 shrink-0" aria-hidden="true"></i>';
-      fragment.appendChild(a);
-    });
-    listEl.appendChild(fragment);
-  }
-
-  let lastFocusedEl = null;
-  function setModalState(modalId, isOpen) {
-    const modal = document.getElementById(modalId);
-    if (!modal) return;
-    if (isOpen) {
-      lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      modal.classList.remove("hidden");
-      modal.setAttribute("aria-hidden", "false");
-      document.body.classList.add("modal-open");
-      const closeBtn = modal.querySelector('button[aria-label*="Tutup"]');
-      if (closeBtn) closeBtn.focus();
-    } else {
-      modal.classList.add("hidden");
-      modal.setAttribute("aria-hidden", "true");
-      if (!document.querySelector('[role="dialog"]:not(.hidden):not(.is-unlocked)')) {
-        document.body.classList.remove("modal-open");
-      }
-      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
-        lastFocusedEl.focus();
-        lastFocusedEl = null;
-      }
-    }
-  }
-
-  document.addEventListener("click", function(e) {
-    const qTag = e.target.closest("#quick-search-tags .quick-tag");
-    if (qTag) {
-      const input = document.getElementById("toc-search-input");
-      if (input) {
-        input.value = qTag.getAttribute("data-q") || "";
-        syncQuickTagState();
-        renderSearchResults();
-      }
+    const is5D = path === "live/data-macau5d";
+    const expectedLen = is5D ? 5 : 4;
+    if (resultNum.length !== expectedLen) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = `Angka keluar pasaran ini harus ${expectedLen} digit.`;
       return;
     }
 
-    const actionEl = e.target.closest("[data-action]");
-    if (actionEl) {
-      const action = actionEl.getAttribute("data-action");
-      const target = actionEl.getAttribute("data-target");
-
-      if (action === "logout-vip") {
-        logoutFromVip();
-      } else if (action === "jump-market") {
-        instantJump(actionEl.getAttribute("data-market") || "all");
-      } else if (action === "reset-filter") {
-        filterMarket("all");
-      } else if (action === "open-search") {
-        setModalState("search-modal", true);
-        syncQuickTagState();
-        renderSearchResults();
-        const input = document.getElementById("toc-search-input");
-        if (input) input.focus();
-      } else if (action === "clear-search") {
-        const input = document.getElementById("toc-search-input");
-        if (input) { input.value = ""; syncQuickTagState(); renderSearchResults(); input.focus(); }
-      } else if (action === "open-webdev") {
-        setModalState("webdev-popup", true);
-      } else if (action === "close-modal" && target) {
-        setModalState(target, false);
-      } else if (action === "open-modal-from-search" && target) {
-        setModalState("search-modal", false);
-        setModalState(target, true);
-      } else if (action === "scroll-top") {
-        window.scrollTo({ top: 0, behavior: "auto" });
-      }
-      return;
-    }
-
-    const dialogBackdrop = e.target.closest('[role="dialog"]');
-    if (dialogBackdrop && e.target === dialogBackdrop && dialogBackdrop.id !== "vip-member-gate") {
-      setModalState(dialogBackdrop.id, false);
-    }
-  });
-
-  const searchInputEl = document.getElementById("toc-search-input");
-  if (searchInputEl) {
-    searchInputEl.addEventListener("input", function() {
-      syncQuickTagState();
-      renderSearchResults();
+    database.ref(`${path}/${dateKey}`).set(resultNum).then(() => {
+      document.getElementById("inputResultNumber").value = "";
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = `Result ${resultNum} (${dateKey}) berhasil dikirim!`;
+    }).catch((err) => {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal mengirim result: " + err.message;
     });
   }
-
-  document.addEventListener("keydown", function(ev) {
-    if (ev.key === "Escape") {
-      document.querySelectorAll('[role="dialog"]:not(.hidden)').forEach(function(el) {
-        if (el.id !== "vip-member-gate") setModalState(el.id, false);
-      });
-    }
-  });
-
-  const yearEl = document.getElementById("current-year");
-  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
-
-  const statusTextEl = document.getElementById("live-status-text");
-  const now = new Date();
-  const tgl = now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-  if (statusTextEl) statusTextEl.textContent = "Update " + tgl;
-
-  const scrollTopBtn = document.getElementById("scroll-top-btn");
-  if (scrollTopBtn) {
-    let scrollRaf = null;
-    window.addEventListener("scroll", function() {
-      if (scrollRaf) return;
-      scrollRaf = requestAnimationFrame(function() {
-        scrollRaf = null;
-        scrollTopBtn.classList.toggle("visible", window.scrollY > 360);
-      });
-    }, { passive: true });
-  }
-
-  if (typeof window !== "undefined" && "caches" in window && typeof caches.keys === "function") {
-    caches.keys().then(function(keys) {
-      keys.forEach(function(k) {
-        if (!String(k).includes(CACHE_BUILD_VERSION)) caches.delete(k).catch(function() {});
-      });
-    }).catch(function() {});
-  }
-
-  applyWaNumberToAllLinks(DEFAULT_WA_NUMBER);
-  initFirebaseSyncListeners();
-})();
 </script>
 </body>
 </html>
