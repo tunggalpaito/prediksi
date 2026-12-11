@@ -182,7 +182,258 @@ a, button, .bento-card {
   border-color: rgba(255, 130, 160, 0.6);
 }
 
-/* Bingkai TOGEL JITU & ANGKA TUNGGAL */
+/* Optimasi render feed pasaran */
+#markets-feed-container .market-block {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 230px;
+}
+
+/* =====================================================================
+   KARTU FOOTER TERPADU: IKLAN 320x50 + TERIMA KASIH
+   ===================================================================== */
+.footer-unified-card {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 30, 86, 0.22) 0%, transparent 65%),
+    radial-gradient(circle at 50% 100%, rgba(251, 191, 36, 0.16) 0%, transparent 65%),
+    linear-gradient(155deg, rgba(34, 13, 23, 0.98) 0%, rgba(14, 6, 10, 0.99) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  box-shadow:
+    0 12px 28px -10px rgba(0, 0, 0, 0.85),
+    0 0 20px -8px rgba(255, 30, 86, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.footer-unified-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fbbf24, #ff4d79, #fbbf24, transparent);
+  pointer-events: none;
+}
+
+.footer-unified-divider {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.42) 30%, rgba(255, 77, 121, 0.52) 50%, rgba(251, 191, 36, 0.42) 70%, transparent 100%);
+}
+
+.footer-thankyou-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 336px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, rgba(255, 30, 86, 0.18) 0%, rgba(251, 191, 36, 0.14) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.footer-thankyou-pill:hover {
+  border-color: rgba(251, 191, 36, 0.78);
+  background: linear-gradient(135deg, rgba(255, 30, 86, 0.28) 0%, rgba(251, 191, 36, 0.22) 100%);
+}
+
+.footer-thankyou-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 9999px;
+  background: rgba(255, 30, 86, 0.25);
+  border: 1px solid rgba(255, 77, 121, 0.5);
+  color: #ff4d79;
+  font-size: 0.72rem;
+  flex-shrink: 0;
+}
+
+.footer-thankyou-text {
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  background: linear-gradient(95deg, #ffffff 0%, #fecdd3 52%, #fde68a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.footer-thankyou-sparkle {
+  color: #fbbf24;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+/* =====================================================================
+   STYLE KHUSUS TOGEL JITU 4 KOTAK SEJAJAR GAYA EMAS METALIK
+   ===================================================================== */
+#jitu-pasaran-frame.gold-board-wrapper {
+  background: radial-gradient(circle at top, #1b1506 0%, #090805 65%, #050508 100%);
+  border: 1.5px solid #d4af37;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75), inset 0 0 18px rgba(212, 175, 55, 0.14);
+}
+
+.gold-search-bar {
+  background: linear-gradient(180deg, #f3d27a 0%, #d4a638 48%, #a67c1e 100%);
+  border: 1.5px solid #ffe89e;
+  border-radius: 12px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.gold-search-icon {
+  color: #14110a;
+  font-size: 16px;
+  padding-left: 4px;
+  flex-shrink: 0;
+}
+
+.gold-search-input {
+  width: 100%;
+  background: linear-gradient(180deg, #e9e9eb 0%, #ffffff 35%, #f4f4f6 100%);
+  color: #111827;
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 8px;
+  padding: 6px 10px;
+  border: 1px solid #9ca3af;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+  outline: none;
+}
+
+.gold-search-input::placeholder {
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.jitu-gold-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.gold-market-card {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #161410 0%, #090806 100%);
+  border: 1.5px solid #d4af37;
+  border-radius: 10px;
+  overflow: hidden;
+  text-decoration: none;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 232, 158, 0.12);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+  cursor: pointer;
+  min-height: 76px;
+}
+
+.gold-market-card:hover,
+.gold-market-card.is-active,
+.gold-market-card:active {
+  transform: translateY(-2px);
+  border-color: #fff0a8;
+  box-shadow: 0 0 14px rgba(255, 215, 0, 0.55);
+}
+
+.gold-card-header {
+  background: linear-gradient(180deg, #f8dc88 0%, #d4a638 52%, #a67c1e 100%);
+  color: #110d05;
+  font-weight: 900;
+  font-size: 9.5px;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 5px 3px;
+  text-align: center;
+  border-bottom: 1px solid #856112;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gold-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 3px 6px;
+  gap: 2px;
+}
+
+.gold-card-sub {
+  color: #f3f4f6;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+
+.gold-card-main {
+  color: #ffd700;
+  font-family: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 6px rgba(255, 215, 0, 0.35);
+}
+
+.gold-card-main.is-5d {
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+}
+
+.gold-market-card.apk-highlight-card {
+  border-color: #ffdf5d;
+  background: linear-gradient(180deg, #241907 0%, #0d0904 100%);
+  box-shadow: 0 0 12px rgba(255, 200, 40, 0.32);
+}
+
+.gold-market-card.apk-highlight-card .gold-card-header {
+  background: linear-gradient(180deg, #ffe98a 0%, #eab308 55%, #b45309 100%);
+  color: #0f0a02;
+}
+
+.gold-market-card.apk-highlight-card .gold-card-main {
+  color: #4ade80;
+  font-size: 12px;
+  text-shadow: 0 0 8px rgba(74, 222, 128, 0.45);
+}
+
+@media (min-width: 420px) {
+  .jitu-gold-grid-4 {
+    gap: 9px;
+  }
+  .gold-card-header {
+    font-size: 10.5px;
+    padding: 6px 4px;
+  }
+  .gold-card-sub {
+    font-size: 9.5px;
+  }
+  .gold-card-main {
+    font-size: 14.5px;
+  }
+  .gold-card-main.is-5d {
+    font-size: 13px;
+  }
+}
+
+/* =====================================================================
+   BINGKAI ANGKA TUNGGAL & JUDUL
+   ===================================================================== */
 .jitu-hub-frame {
   position: relative;
   border-radius: 1.5rem;
@@ -217,11 +468,6 @@ a, button, .bento-card {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   display: inline-block;
-  background: linear-gradient(95deg, #ff4d79 0%, #ff1e56 46%, #fbbf24 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 10px rgba(255, 30, 86, 0.28));
 }
 
 @media (min-width: 640px) {
@@ -230,82 +476,7 @@ a, button, .bento-card {
   }
 }
 
-.jitu-grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.45rem;
-}
-
-.jitu-grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.4rem;
-}
-
-@media (min-width: 640px) {
-  .jitu-grid-3, .jitu-grid-4 {
-    gap: 0.55rem;
-  }
-}
-
-.jitu-pill-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  min-height: 2.35rem;
-  padding: 0.45rem 0.35rem;
-  border-radius: 0.8rem;
-  font-family: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.64rem;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  background: linear-gradient(95deg, #ff7597 0%, #fda4af 52%, #fcd34d 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  background-color: rgba(16, 7, 12, 0.96);
-  border: 1px solid rgba(255, 77, 121, 0.36);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  transition: transform 0.08s ease, border-color 0.1s ease, background 0.1s ease, box-shadow 0.1s ease, color 0.1s ease;
-}
-
-@media (min-width: 420px) {
-  .jitu-pill-btn {
-    font-size: 0.7rem;
-    padding: 0.5rem 0.45rem;
-  }
-}
-
-@media (min-width: 640px) {
-  .jitu-pill-btn {
-    font-size: 0.76rem;
-    padding: 0.58rem 0.6rem;
-  }
-}
-
-.jitu-pill-btn:hover {
-  -webkit-background-clip: border-box;
-  background-clip: border-box;
-  color: #fef08a;
-  background: linear-gradient(135deg, rgba(255, 30, 86, 0.34) 0%, rgba(159, 18, 57, 0.46) 100%);
-  border-color: rgba(251, 191, 36, 0.7);
-}
-
-.jitu-pill-btn.is-active,
-.jitu-pill-btn:active {
-  -webkit-background-clip: border-box;
-  background-clip: border-box;
-  background: linear-gradient(135deg, #ff1e56 0%, #9f1239 100%);
-  border-color: rgba(251, 191, 36, 0.9);
-  color: #fef08a;
-  box-shadow: 0 6px 18px -4px rgba(255, 30, 86, 0.65);
-  transform: translateY(-1px);
-}
-
-/* ANGKA TUNGGAL - GESER HALUS BERGANTIAN */
+/* ANGKA TUNGGAL - 8 ATAS + 8 BAWAH GESER HALUS BERGANTIAN */
 .tunggal-rows-stack {
   display: flex;
   flex-direction: column;
@@ -327,11 +498,11 @@ a, button, .bento-card {
 }
 
 .tunggal-track-right {
-  animation: tunggalSlideRight 20s linear infinite;
+  animation: tunggalSlideRight 28s linear infinite;
 }
 
 .tunggal-track-left {
-  animation: tunggalSlideLeft 20s linear infinite;
+  animation: tunggalSlideLeft 28s linear infinite;
 }
 
 .tunggal-lane:hover .tunggal-track,
@@ -341,7 +512,7 @@ a, button, .bento-card {
 
 .tunggal-group {
   display: grid;
-  grid-template-columns: repeat(5, minmax(5.6rem, 1fr));
+  grid-template-columns: repeat(8, minmax(6.2rem, 1fr));
   gap: 0.45rem;
   padding-right: 0.45rem;
   flex-shrink: 0;
@@ -349,7 +520,7 @@ a, button, .bento-card {
 
 @media (min-width: 640px) {
   .tunggal-group {
-    grid-template-columns: repeat(5, minmax(7.5rem, 1fr));
+    grid-template-columns: repeat(8, minmax(7.8rem, 1fr));
     gap: 0.6rem;
     padding-right: 0.6rem;
   }
@@ -399,6 +570,11 @@ a, button, .bento-card {
   color: #fef08a;
 }
 
+.tunggal-market-name.is-long-name {
+  font-size: 0.56rem;
+  letter-spacing: 0.01em;
+}
+
 @media (min-width: 640px) {
   .tunggal-flag-emoji {
     font-size: 1.4rem;
@@ -407,23 +583,27 @@ a, button, .bento-card {
   .tunggal-market-name {
     font-size: 0.7rem;
   }
+
+  .tunggal-market-name.is-long-name {
+    font-size: 0.63rem;
+  }
 }
 
 @keyframes tunggalSlideRight {
   0% {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(var(--tunggal-start, -50%), 0, 0);
   }
   100% {
-    transform: translate3d(0%, 0, 0);
+    transform: translate3d(var(--tunggal-end, 0%), 0, 0);
   }
 }
 
 @keyframes tunggalSlideLeft {
   0% {
-    transform: translate3d(0%, 0, 0);
+    transform: translate3d(var(--tunggal-start, 0%), 0, 0);
   }
   100% {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(var(--tunggal-end, -50%), 0, 0);
   }
 }
 
@@ -446,7 +626,7 @@ a, button, .bento-card {
 }
 
 .tap-responsive {
-  transition: filter 0.08s ease, border-color 0.1s ease, background-color 0.1s ease;
+  transition: filter 0.08s ease, border-color 0.1s ease, background-color 0.1s ease, transform 0.12s ease;
 }
 
 .tap-responsive:active {
@@ -742,6 +922,7 @@ a, button, .bento-card {
   position: relative;
 }
 
+/* Slot Iklan 1 (320x50) di dalam kartu terpadu footer */
 #slot-banner-320 {
   width: 100%;
   max-width: 336px;
@@ -750,7 +931,10 @@ a, button, .bento-card {
   max-height: 58px;
 }
 
-#slot-banner-468 {
+/* Slot Iklan 2 (468x60) pada posisi atas & tengah */
+.slot-banner-468-shared,
+#slot-banner-468,
+#slot-banner-468-top {
   width: 100%;
   max-width: 476px;
   height: 68px;
@@ -909,6 +1093,8 @@ a, button, .bento-card {
 }
 
 /* Utility Classes */
+.text-2xl { font-size: 1.5rem; line-height: 2rem; }
+.text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
 .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
 .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
 .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
@@ -931,6 +1117,7 @@ a, button, .bento-card {
 .p-3\.5 { padding: 0.875rem; }
 .p-4 { padding: 1rem; }
 .p-5 { padding: 1.25rem; }
+.pt-0\.5 { padding-top: 0.125rem; }
 .pt-1 { padding-top: 0.25rem; }
 .pt-2 { padding-top: 0.5rem; }
 .pt-2\.5 { padding-top: 0.625rem; }
@@ -940,6 +1127,7 @@ a, button, .bento-card {
 .pb-2\.5 { padding-bottom: 0.625rem; }
 .pb-3 { padding-bottom: 0.75rem; }
 .pr-1 { padding-right: 0.25rem; }
+.pr-8 { padding-right: 2rem; }
 .pl-1 { padding-left: 0.25rem; }
 .pl-9 { padding-left: 2.25rem; }
 .mt-0\.5 { margin-top: 0.125rem; }
@@ -1006,6 +1194,7 @@ a, button, .bento-card {
 .h-9 { height: 2.25rem; }
 .h-10 { height: 2.5rem; }
 .h-14 { height: 3.5rem; }
+.min-h-\[62px\] { min-height: 62px; }
 .max-w-sm { max-width: 26rem; }
 .max-w-md { max-width: 28rem; }
 .max-h-\[60vh\] { max-height: 60vh; }
@@ -1014,12 +1203,14 @@ a, button, .bento-card {
 .aspect-square { aspect-ratio: 1 / 1; }
 .object-cover { object-fit: cover; }
 .object-contain { object-fit: contain; }
+.rounded-md { border-radius: 0.375rem; }
 .rounded-lg { border-radius: 0.5rem; }
 .rounded-xl { border-radius: 0.75rem; }
 .rounded-2xl { border-radius: 1rem; }
 .rounded-3xl { border-radius: 1.5rem; }
 .rounded-full { border-radius: 9999px; }
 .border { border-width: 1px; }
+.border-2 { border-width: 2px; }
 .border-t { border-top-width: 1px; }
 .border-b { border-bottom-width: 1px; }
 .border-transparent { border-color: transparent; }
@@ -1033,8 +1224,11 @@ a, button, .bento-card {
 .border-rose-500\/40 { border-color: rgba(255, 30, 86, 0.52); }
 .border-rose-500\/45 { border-color: rgba(255, 30, 86, 0.58); }
 .border-rose-500\/50 { border-color: rgba(255, 30, 86, 0.65); }
+.border-amber-400 { border-color: #fbbf24; }
+.border-amber-400\/35 { border-color: rgba(251, 191, 36, 0.42); }
 .border-amber-400\/40 { border-color: rgba(251, 191, 36, 0.5); }
 .border-amber-400\/45 { border-color: rgba(251, 191, 36, 0.55); }
+.border-amber-400\/50 { border-color: rgba(251, 191, 36, 0.6); }
 .border-amber-500\/35 { border-color: rgba(251, 191, 36, 0.45); }
 .border-amber-500\/40 { border-color: rgba(251, 191, 36, 0.5); }
 .border-amber-500\/45 { border-color: rgba(251, 191, 36, 0.55); }
@@ -1042,6 +1236,7 @@ a, button, .bento-card {
 .bg-black\/50 { background-color: rgba(13, 6, 10, 0.85); }
 .bg-black\/60 { background-color: rgba(13, 6, 10, 0.9); }
 .bg-black\/85 { background-color: rgba(0, 0, 0, 0.88); }
+.bg-black\/90 { background-color: rgba(0, 0, 0, 0.92); }
 .bg-white\/5 { background-color: rgba(255, 255, 255, 0.08); }
 .bg-white\/95 { background-color: rgba(255, 255, 255, 0.96); }
 .bg-\[\#070407\]\/95 { background-color: rgba(13, 6, 10, 0.96); }
@@ -1054,6 +1249,7 @@ a, button, .bento-card {
 .bg-\[\#160a10\]\/95 { background-color: rgba(34, 12, 22, 0.97); }
 .bg-\[\#1a0a11\]\/95 { background-color: rgba(38, 13, 24, 0.97); }
 .bg-\[\#1d0e16\] { background-color: #26101b; }
+.bg-\[\#1d160b\] { background-color: #241b0d; }
 .bg-rose-400 { background-color: #ff4d79; }
 .bg-rose-500\/10 { background-color: rgba(255, 30, 86, 0.16); }
 .bg-rose-500\/15 { background-color: rgba(255, 30, 86, 0.22); }
@@ -1064,6 +1260,8 @@ a, button, .bento-card {
 .bg-gradient-to-tr { background-image: linear-gradient(to top right, var(--tw-gradient-stops)); }
 .from-\[\#160a10\] { --tw-gradient-from: #220c16; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, transparent); }
 .via-\[\#0b060a\] { --tw-gradient-stops: var(--tw-gradient-from), #13060c, var(--tw-gradient-to, transparent); }
+.from-\[\#1f1708\] { --tw-gradient-from: #1f1708; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, transparent); }
+.via-\[\#0d0a06\] { --tw-gradient-stops: var(--tw-gradient-from), #0d0a06, var(--tw-gradient-to, transparent); }
 .to-\[\#050508\] { --tw-gradient-to: #050508; }
 .from-\[\#ff1e56\] { --tw-gradient-from: #ff1e56; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, transparent); }
 .to-red-800 { --tw-gradient-to: #9f1239; }
@@ -1077,12 +1275,14 @@ a, button, .bento-card {
 .text-amber-200 { color: #fef08a; }
 .text-amber-300 { color: #fcd34d; }
 .text-emerald-300 { color: #6ee7b7; }
+.text-emerald-400 { color: #34d399; }
 .text-left { text-align: left; }
 .text-center { text-align: center; }
 .font-medium { font-weight: 600; }
 .font-semibold { font-weight: 700; }
 .font-bold { font-weight: 800; }
 .font-extrabold { font-weight: 900; }
+.font-black { font-weight: 900; }
 .leading-tight { line-height: 1.3; }
 .leading-snug { line-height: 1.42; }
 .leading-relaxed { line-height: 1.55; }
@@ -1114,6 +1314,7 @@ a, button, .bento-card {
 .z-10 { z-index: 10; }
 .z-50 { z-index: 50; }
 .z-\[2147483640\] { z-index: 2147483640; }
+.z-\[2147483645\] { z-index: 2147483645; }
 .pointer-events-none { pointer-events: none; }
 .cursor-pointer { cursor: pointer; }
 .list-decimal { list-style-type: decimal; }
@@ -1129,6 +1330,7 @@ a, button, .bento-card {
 .hover\:border-rose-500\/50:hover { border-color: rgba(255, 77, 121, 0.62); }
 .hover\:border-rose-500\/70:hover { border-color: rgba(255, 130, 160, 0.82); }
 .hover\:text-rose-200:hover { color: #ffffff; }
+.hover\:text-white:hover { color: #ffffff; }
 .hover\:underline:hover { text-decoration-line: underline; }
 .focus\:border-rose-500\/80:focus { border-color: rgba(255, 77, 121, 0.9); }
 .focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
