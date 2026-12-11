@@ -65,10 +65,10 @@
     font-weight: 800;
     color: #ffffff;
   }
-  .vip-member-email {
+  .vip-member-sub {
     font-size: 12px;
     color: #fda4af;
-    word-break: break-all;
+    word-break: break-word;
     margin-top: 2px;
   }
   .vip-member-meta {
@@ -93,7 +93,7 @@
     color: #6ee7b7;
     border: 1px solid rgba(52, 211, 153, 0.45);
   }
-  .vip-badge-ban {
+  .vip-badge-nonaktif {
     background: rgba(220, 38, 38, 0.24);
     color: #fecaca;
     border: 1px solid rgba(248, 113, 113, 0.5);
@@ -121,7 +121,7 @@
     color: #6ee7b7;
     border-color: rgba(52, 211, 153, 0.45) !important;
   }
-  .btn-vip-ban {
+  .btn-vip-nonaktif {
     background: rgba(245, 158, 11, 0.2);
     color: #fde68a;
     border-color: rgba(251, 191, 36, 0.45) !important;
@@ -130,6 +130,38 @@
     background: rgba(239, 68, 68, 0.2);
     color: #fecaca;
     border-color: rgba(248, 113, 113, 0.45) !important;
+  }
+  .qris-form-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .qris-preview-strip {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .qris-preview-item {
+    background: rgba(14, 5, 9, 0.9);
+    border: 1px solid rgba(255, 77, 121, 0.24);
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+  }
+  .qris-preview-item img {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #fff;
+    margin: 4px auto 0;
+    display: block;
+  }
+  .qris-preview-caption {
+    font-size: 11px;
+    font-weight: 700;
+    color: #fde68a;
   }
 </style>
 </head>
@@ -231,32 +263,32 @@
     </div>
   </div>
 
-  <!-- MODUL ACC MEMBER VIP (KHUSUS ACC / BLACKLIST / HAPUS) -->
-  <div class="section-title">👑 ACC Member VIP</div>
+  <!-- KONTROL MEMBER VIP -->
+  <div class="section-title">👑 Kontrol Member VIP</div>
   <div class="input-result-box">
     <div class="vip-stats-grid">
       <div class="vip-stat-card">
         <div id="statVipPending" class="vip-stat-num" style="color:#fde68a">0</div>
-        <div class="vip-stat-label">Menunggu ACC</div>
+        <div class="vip-stat-label">Pending</div>
       </div>
       <div class="vip-stat-card">
         <div id="statVipAktif" class="vip-stat-num" style="color:#6ee7b7">0</div>
-        <div class="vip-stat-label">VIP Aktif</div>
+        <div class="vip-stat-label">Aktif</div>
       </div>
       <div class="vip-stat-card">
-        <div id="statVipBan" class="vip-stat-num" style="color:#fca5a5">0</div>
-        <div class="vip-stat-label">Blacklist</div>
+        <div id="statVipNonaktif" class="vip-stat-num" style="color:#fca5a5">0</div>
+        <div class="vip-stat-label">Nonaktif</div>
       </div>
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <div style="flex:1;min-width:110px">
-        <label for="vipDefaultDays">Durasi ACC (Hari)</label>
+      <div style="flex:1;min-width:120px">
+        <label for="vipDefaultDays">Durasi Aktif (Hari)</label>
         <input type="number" id="vipDefaultDays" value="30" min="1" max="3650">
       </div>
       <div style="flex:2;min-width:160px">
-        <label for="vipSearchFilter">Cari Username / Email</label>
-        <input type="text" id="vipSearchFilter" placeholder="Ketik username atau email..." oninput="renderVipMembersList()">
+        <label for="vipSearchFilter">Cari Username / No. HP</label>
+        <input type="text" id="vipSearchFilter" placeholder="Ketik username atau no. HP..." oninput="renderVipMembersList()">
       </div>
     </div>
 
@@ -264,6 +296,53 @@
 
     <div id="vipMembersListBox" class="vip-admin-list">
       <div style="font-size:12.5px;color:#d4b5bc;text-align:center;padding:10px">Memuat daftar member VIP...</div>
+    </div>
+  </div>
+
+  <!-- KIRIM / UPDATE LINK FOTO QRIS PER PAKET -->
+  <div class="section-title">🖼️ Kirim Link Foto QRIS Member</div>
+  <div class="input-result-box">
+    <div class="qris-form-grid">
+      <div>
+        <label for="qrisUrl30d">Paket 30 Hari (Rp10.000) - Link Foto QRIS</label>
+        <input type="url" id="qrisUrl30d" placeholder="https://.../qris-10k.jpg" autocomplete="off">
+      </div>
+      <div>
+        <label for="qrisUrl60d">Paket 60 Hari (Rp20.000) - Link Foto QRIS</label>
+        <input type="url" id="qrisUrl60d" placeholder="https://.../qris-20k.jpg" autocomplete="off">
+      </div>
+      <div>
+        <label for="qrisUrl120d">Paket 120 Hari (Rp50.000) - Link Foto QRIS</label>
+        <input type="url" id="qrisUrl120d" placeholder="https://.../qris-50k.jpg" autocomplete="off">
+      </div>
+      <div>
+        <label for="qrisUrl1y">Paket 1 Tahun (Rp100.000) - Link Foto QRIS</label>
+        <input type="url" id="qrisUrl1y" placeholder="https://.../qris-100k.jpg" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="bo-btn-row" style="margin-top:10px">
+      <button type="button" id="btnSaveQrisUrls" class="btn-kirim" style="flex:1;min-width:150px" onclick="saveQrisUrlsToFirebase()">💾 Simpan Link QRIS</button>
+    </div>
+    <div id="qrisUrlsStatus" class="status-firebase"></div>
+
+    <div class="qris-preview-strip">
+      <div class="qris-preview-item">
+        <div class="qris-preview-caption">30 Hari • Rp10.000</div>
+        <img id="prevQris30d" alt="Preview QRIS 30 Hari">
+      </div>
+      <div class="qris-preview-item">
+        <div class="qris-preview-caption">60 Hari • Rp20.000</div>
+        <img id="prevQris60d" alt="Preview QRIS 60 Hari">
+      </div>
+      <div class="qris-preview-item">
+        <div class="qris-preview-caption">120 Hari • Rp50.000</div>
+        <img id="prevQris120d" alt="Preview QRIS 120 Hari">
+      </div>
+      <div class="qris-preview-item">
+        <div class="qris-preview-caption">1 Tahun • Rp100.000</div>
+        <img id="prevQris1y" alt="Preview QRIS 1 Tahun">
+      </div>
     </div>
   </div>
 
@@ -313,16 +392,19 @@ const database = firebase.database();
 const BO_BANNER_DB_PATH = "live/bo-rekomendasi";
 const WA_NUMBER_DB_PATH = "live/wa";
 const DEFAULT_WA_NUMBER = "6288970383950";
-const VIP_USERS_DB_PATH = "vip_users";
+const VIP_MEMBERS_DB_PATH = "vip_members";
+const VIP_QRIS_URLS_DB_PATH = "vip_config/qris_urls";
 
-const ALLOWED_VIP_ADMINS = [
-  "tunggalpaito@gmail.com",
-  "admintunggalpaito@gmail.com",
-  "motovlograhmat06@gmail.com"
-];
+const PLAN_DAYS_MAP = {
+  "30d": 30,
+  "60d": 60,
+  "120d": 120,
+  "1y": 365
+};
 
 let cachedVipMembers = [];
-let vipUsersListenerAttached = false;
+let vipMembersListenerAttached = false;
+let qrisUrlsListenerAttached = false;
 
 const TAB_ID = "tab_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now();
 const LOCK_STORAGE_KEY = "panel_cs_active_email_locks_v1";
@@ -363,13 +445,9 @@ function claimEmailLock(email) {
 
   const locks = readEmailLocks();
   locks[cleanEmail] = { tabId: TAB_ID, updatedAt: Date.now() };
-  localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(cleanedLocksSafe(locks)));
+  localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(locks));
   currentLockedEmail = cleanEmail;
   return true;
-}
-
-function cleanedLocksSafe(obj) {
-  return obj || {};
 }
 
 function releaseEmailLock(email) {
@@ -862,63 +940,76 @@ function escapeHtmlSafe(str) {
     .replace(/'/g, "&#39;");
 }
 
-function initVipMembersAdminListener() {
+function isSafeHttpUrl(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return false;
+  try {
+    const parsed = new URL(s);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch (_) {
+    return false;
+  }
+}
+
+/* ================= KONTROL MEMBER VIP ================= */
+function initVipMembersListener() {
   const user = firebase.auth().currentUser;
   const box = document.getElementById("vipMembersListBox");
-  if (!user || vipUsersListenerAttached) return;
+  const statusEl = document.getElementById("vipAdminStatus");
+  if (!user || vipMembersListenerAttached) return;
 
-  const adminEmail = String(user.email || "").toLowerCase();
-  if (!ALLOWED_VIP_ADMINS.includes(adminEmail)) {
-    if (box) {
-      box.innerHTML = `<div style="color:#fda4af;font-size:12px;text-align:center;padding:10px">Akun ${escapeHtmlSafe(adminEmail)} tidak memiliki hak baca/tulis pada rules vip_users.</div>`;
-    }
-    return;
-  }
+  vipMembersListenerAttached = true;
 
-  vipUsersListenerAttached = true;
-
-  database.ref(VIP_USERS_DB_PATH).on("value", (snap) => {
+  database.ref(VIP_MEMBERS_DB_PATH).on("value", (snap) => {
     const list = [];
-    const sekarang = Date.now();
+    const now = Date.now();
 
     snap.forEach((child) => {
       const val = child.val();
       if (!val || typeof val !== "object") return;
-      const id = String(val.id || child.key);
-      const expTs = Number(val.expired_ts || 0);
-      const isExpired = expTs > 0 && sekarang > expTs;
+      const key = String(child.key);
+      const planKey = String(val.plan || "30d");
+      const expTs = Number(val.expiredAt || val.expired_ts || 0);
+      const rawStatus = String(val.status || "pending").toLowerCase();
+      const isExpired = rawStatus === "active" && expTs > 0 && now > expTs;
 
-      if (val.aktif === true && isExpired) {
-        database.ref(`${VIP_USERS_DB_PATH}/${id}`).update({
-          aktif: false,
-          blacklist: true
+      if (isExpired) {
+        database.ref(`${VIP_MEMBERS_DB_PATH}/${key}`).update({
+          status: "expired"
         }).catch(() => {});
       }
 
+      const effectiveStatus = isExpired ? "expired" : rawStatus;
+
       list.push({
-        id,
-        username: String(val.username || val.nama || "Member"),
-        email: String(val.email || "-"),
-        aktif: Boolean(val.aktif) && !isExpired,
-        blacklist: Boolean(val.blacklist) || (Boolean(val.aktif) && isExpired),
-        expired_ts: expTs,
-        daftar_ts: Number(val.daftar_ts || 0)
+        key,
+        username: String(val.username || key),
+        phone: String(val.phone || "-"),
+        plan: planKey,
+        price: Number(val.price || 0),
+        status: effectiveStatus,
+        expiredAt: expTs,
+        createdAt: Number(val.createdAt || val.daftar_ts || 0)
       });
     });
 
     list.sort((a, b) => {
-      const rank = (u) => (!u.aktif && !u.blacklist ? 0 : (u.aktif ? 1 : 2));
+      const rank = (u) => (u.status === "pending" ? 0 : (u.status === "active" ? 1 : 2));
       if (rank(a) !== rank(b)) return rank(a) - rank(b);
-      return b.daftar_ts - a.daftar_ts;
+      return b.createdAt - a.createdAt;
     });
 
     cachedVipMembers = list;
     updateVipStats();
     renderVipMembersList();
   }, (err) => {
-    vipUsersListenerAttached = false;
+    vipMembersListenerAttached = false;
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Akses vip_members ditolak/gagal: " + err.message;
+    }
     if (box) {
-      box.innerHTML = `<div style="color:#fda4af;font-size:12px;text-align:center;padding:10px">Gagal memuat daftar VIP: ${escapeHtmlSafe(err.message)}</div>`;
+      box.innerHTML = `<div style="color:#fda4af;font-size:12px;text-align:center;padding:10px">Gagal memuat daftar member VIP (${escapeHtmlSafe(err.message)}).</div>`;
     }
   });
 }
@@ -926,132 +1017,249 @@ function initVipMembersAdminListener() {
 function updateVipStats() {
   let pending = 0;
   let aktif = 0;
-  let ban = 0;
+  let nonaktif = 0;
 
   cachedVipMembers.forEach((u) => {
-    if (u.blacklist) ban++;
-    else if (u.aktif) aktif++;
-    else pending++;
+    if (u.status === "active") aktif++;
+    else if (u.status === "pending") pending++;
+    else nonaktif++;
   });
 
   const elPending = document.getElementById("statVipPending");
   const elAktif = document.getElementById("statVipAktif");
-  const elBan = document.getElementById("statVipBan");
+  const elNonaktif = document.getElementById("statVipNonaktif");
   if (elPending) elPending.textContent = String(pending);
   if (elAktif) elAktif.textContent = String(aktif);
-  if (elBan) elBan.textContent = String(ban);
+  if (elNonaktif) elNonaktif.textContent = String(nonaktif);
 }
 
 function renderVipMembersList() {
   const box = document.getElementById("vipMembersListBox");
   if (!box) return;
 
-  const query = (document.getElementById("vipSearchFilter")?.value || "").trim().toLowerCase();
+  const q = (document.getElementById("vipSearchFilter")?.value || "").trim().toLowerCase();
   const filtered = cachedVipMembers.filter((u) => {
-    if (!query) return true;
-    return u.username.toLowerCase().includes(query) || u.email.toLowerCase().includes(query);
+    if (!q) return true;
+    return u.username.toLowerCase().includes(q) || u.phone.toLowerCase().includes(q);
   });
 
   if (!filtered.length) {
-    box.innerHTML = `<div style="font-size:12.5px;color:#d4b5bc;text-align:center;padding:10px">Belum ada permintaan member VIP yang sesuai.</div>`;
+    box.innerHTML = `<div style="font-size:12.5px;color:#d4b5bc;text-align:center;padding:10px">Belum ada data member VIP.</div>`;
     return;
   }
 
-  const sekarang = Date.now();
+  const now = Date.now();
   box.innerHTML = filtered.map((u) => {
-    let badgeHtml = `<span class="vip-badge vip-badge-pending">⏳ Menunggu ACC</span>`;
-    let infoWaktu = "Belum diaktifkan";
+    let badgeHtml = `<span class="vip-badge vip-badge-pending">⏳ Pending</span>`;
+    let infoMasa = `Paket: ${escapeHtmlSafe(u.plan)} • Belum aktif`;
 
-    if (u.blacklist) {
-      badgeHtml = `<span class="vip-badge vip-badge-ban">🚫 Blacklist (Expired)</span>`;
-      if (u.expired_ts) {
-        infoWaktu = "Habis pada: " + new Date(u.expired_ts).toLocaleString("id-ID");
-      }
-    } else if (u.aktif) {
-      const sisaHari = Math.max(1, Math.ceil((u.expired_ts - sekarang) / 86400000));
+    if (u.status === "active") {
+      const sisaHari = u.expiredAt > 0 ? Math.max(1, Math.ceil((u.expiredAt - now) / 86400000)) : 30;
       badgeHtml = `<span class="vip-badge vip-badge-aktif">✅ Aktif (${sisaHari} Hari)</span>`;
-      infoWaktu = "Berlaku s/d: " + new Date(u.expired_ts).toLocaleString("id-ID");
+      infoMasa = `Paket: ${escapeHtmlSafe(u.plan)} • Habis: ${u.expiredAt > 0 ? new Date(u.expiredAt).toLocaleDateString("id-ID") : "-"}`;
+    } else if (u.status === "inactive" || u.status === "expired") {
+      badgeHtml = `<span class="vip-badge vip-badge-nonaktif">⛔ ${u.status === "expired" ? "Expired" : "Nonaktif"}</span>`;
+      infoMasa = `Paket: ${escapeHtmlSafe(u.plan)} • Tidak aktif`;
     }
 
-    const safeLabel = `${u.username} (${u.email})`.replace(/['"\\]/g, "");
+    const safeLabel = `${u.username} (${u.phone})`.replace(/['"\\]/g, "");
     return `
       <div class="vip-member-row">
         <div class="vip-member-top">
           <div>
             <div class="vip-member-name">${escapeHtmlSafe(u.username)}</div>
-            <div class="vip-member-email">${escapeHtmlSafe(u.email)}</div>
+            <div class="vip-member-sub">HP: ${escapeHtmlSafe(u.phone)} ${u.price ? `• Rp${u.price.toLocaleString("id-ID")}` : ""}</div>
           </div>
           ${badgeHtml}
         </div>
-        <div class="vip-member-meta">${escapeHtmlSafe(infoWaktu)}</div>
+        <div class="vip-member-meta">${escapeHtmlSafe(infoMasa)}</div>
         <div class="vip-member-actions">
-          <button type="button" class="btn-vip-acc" onclick="accVipMember('${escapeHtmlSafe(u.id)}', '${safeLabel}')">✅ ACC</button>
-          <button type="button" class="btn-vip-ban" onclick="blacklistVipMember('${escapeHtmlSafe(u.id)}', '${safeLabel}')">🚫 Blacklist</button>
-          <button type="button" class="btn-vip-del" onclick="deleteVipMember('${escapeHtmlSafe(u.id)}', '${safeLabel}')">🗑️ Hapus</button>
+          <button type="button" class="btn-vip-acc" onclick="activateVipMember('${escapeHtmlSafe(u.key)}', '${escapeHtmlSafe(u.plan)}', '${safeLabel}')">✅ Aktifkan</button>
+          <button type="button" class="btn-vip-nonaktif" onclick="deactivateVipMember('${escapeHtmlSafe(u.key)}', '${safeLabel}')">⛔ Nonaktifkan</button>
+          <button type="button" class="btn-vip-del" onclick="deleteVipMember('${escapeHtmlSafe(u.key)}', '${safeLabel}')">🗑️ Hapus</button>
         </div>
       </div>
     `;
   }).join("");
 }
 
-function accVipMember(id, label) {
+function activateVipMember(memberKey, planKey, label) {
   const statusEl = document.getElementById("vipAdminStatus");
   if (!firebase.auth().currentUser) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    }
     document.getElementById("adminLoginOverlay").style.display = "flex";
     return;
   }
 
-  const days = Math.max(1, parseInt(document.getElementById("vipDefaultDays")?.value || "30", 10) || 30);
-  const expiredTs = Date.now() + (days * 86400000);
+  const customDaysInput = parseInt(document.getElementById("vipDefaultDays")?.value || "", 10);
+  const days = (!isNaN(customDaysInput) && customDaysInput > 0)
+    ? customDaysInput
+    : (PLAN_DAYS_MAP[planKey] || 30);
+  const expiredAt = Date.now() + (days * 86400000);
 
-  statusEl.style.color = "#fde68a";
-  statusEl.textContent = `Mengaktifkan VIP untuk ${label}...`;
-
-  database.ref(`${VIP_USERS_DB_PATH}/${id}`).update({
-    aktif: true,
-    blacklist: false,
-    expired_ts: expiredTs
-  }).then(() => {
-    statusEl.style.color = "#6ee7b7";
-    statusEl.innerHTML = `Berhasil ACC <span style="color:#fde68a;">${escapeHtmlSafe(label)}</span> selama <b>${days} hari</b>!`;
-  }).catch((err) => {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Gagal ACC member: " + err.message;
-  });
-}
-
-function blacklistVipMember(id, label) {
-  const statusEl = document.getElementById("vipAdminStatus");
-  if (!firebase.auth().currentUser) return;
-
-  database.ref(`${VIP_USERS_DB_PATH}/${id}`).update({
-    aktif: false,
-    blacklist: true
-  }).then(() => {
+  if (statusEl) {
     statusEl.style.color = "#fde68a";
-    statusEl.textContent = `Akun ${label} telah dimasukkan ke daftar Blacklist.`;
+    statusEl.textContent = `Mengaktifkan member ${label} (${days} hari)...`;
+  }
+
+  database.ref(`${VIP_MEMBERS_DB_PATH}/${memberKey}`).update({
+    status: "active",
+    expiredAt: expiredAt
+  }).then(() => {
+    if (statusEl) {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.innerHTML = `Member <span style="color:#fde68a;">${escapeHtmlSafe(label)}</span> aktif selama <b>${days} hari</b>.`;
+    }
   }).catch((err) => {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Gagal blacklist: " + err.message;
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal mengaktifkan member: " + err.message;
+    }
   });
 }
 
-function deleteVipMember(id, label) {
+function deactivateVipMember(memberKey, label) {
   const statusEl = document.getElementById("vipAdminStatus");
   if (!firebase.auth().currentUser) return;
-  if (!confirm(`Hapus data member ${label} dari daftar VIP?`)) return;
 
-  database.ref(`${VIP_USERS_DB_PATH}/${id}`).remove().then(() => {
-    statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = `Data ${label} berhasil dihapus.`;
+  database.ref(`${VIP_MEMBERS_DB_PATH}/${memberKey}`).update({
+    status: "inactive"
+  }).then(() => {
+    if (statusEl) {
+      statusEl.style.color = "#fde68a";
+      statusEl.textContent = `Member ${label} dinonaktifkan.`;
+    }
   }).catch((err) => {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Gagal menghapus: " + err.message;
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal menonaktifkan member: " + err.message;
+    }
   });
 }
 
+function deleteVipMember(memberKey, label) {
+  const statusEl = document.getElementById("vipAdminStatus");
+  if (!firebase.auth().currentUser) return;
+  if (!confirm(`Hapus akun member ${label} secara permanen?`)) return;
+
+  database.ref(`${VIP_MEMBERS_DB_PATH}/${memberKey}`).remove().then(() => {
+    if (statusEl) {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = `Member ${label} berhasil dihapus.`;
+    }
+  }).catch((err) => {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal menghapus member: " + err.message;
+    }
+  });
+}
+
+/* ================= KIRIM / UPDATE LINK FOTO QRIS ================= */
+function updateQrisPreviews(urlsObj) {
+  const map = [
+    { key: "30d", prevId: "prevQris30d" },
+    { key: "60d", prevId: "prevQris60d" },
+    { key: "120d", prevId: "prevQris120d" },
+    { key: "1y", prevId: "prevQris1y" }
+  ];
+  map.forEach(({ key, prevId }) => {
+    const img = document.getElementById(prevId);
+    const val = urlsObj && urlsObj[key] ? String(urlsObj[key]).trim() : "";
+    if (img) {
+      if (isSafeHttpUrl(val)) {
+        img.src = val;
+        img.style.opacity = "1";
+      } else {
+        img.removeAttribute("src");
+        img.style.opacity = "0.25";
+      }
+    }
+  });
+}
+
+function initQrisUrlsListener() {
+  if (!firebase.auth().currentUser || qrisUrlsListenerAttached) return;
+  qrisUrlsListenerAttached = true;
+
+  database.ref(VIP_QRIS_URLS_DB_PATH).on("value", (snap) => {
+    const val = snap.exists() ? snap.val() : {};
+    const fields = [
+      { key: "30d", inputId: "qrisUrl30d" },
+      { key: "60d", inputId: "qrisUrl60d" },
+      { key: "120d", inputId: "qrisUrl120d" },
+      { key: "1y", inputId: "qrisUrl1y" }
+    ];
+    const currentMap = {};
+
+    fields.forEach(({ key, inputId }) => {
+      const u = val && typeof val[key] === "string" ? val[key].trim() : "";
+      currentMap[key] = u;
+      const inp = document.getElementById(inputId);
+      if (inp && document.activeElement !== inp && u) {
+        inp.value = u;
+      }
+    });
+
+    updateQrisPreviews(currentMap);
+  });
+}
+
+function saveQrisUrlsToFirebase() {
+  const statusEl = document.getElementById("qrisUrlsStatus");
+  const btn = document.getElementById("btnSaveQrisUrls");
+
+  if (!firebase.auth().currentUser) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Sesi login berakhir. Silakan login ulang terlebih dahulu.";
+    }
+    document.getElementById("adminLoginOverlay").style.display = "flex";
+    return;
+  }
+
+  const rawMap = {
+    "30d": (document.getElementById("qrisUrl30d")?.value || "").trim(),
+    "60d": (document.getElementById("qrisUrl60d")?.value || "").trim(),
+    "120d": (document.getElementById("qrisUrl120d")?.value || "").trim(),
+    "1y": (document.getElementById("qrisUrl1y")?.value || "").trim()
+  };
+
+  const invalidKeys = Object.keys(rawMap).filter((k) => rawMap[k] && !isSafeHttpUrl(rawMap[k]));
+  if (invalidKeys.length > 0) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = `Link tidak valid (harus diawali http:// atau https://) pada paket: ${invalidKeys.join(", ")}.`;
+    }
+    return;
+  }
+
+  if (btn) btn.disabled = true;
+  if (statusEl) {
+    statusEl.style.color = "#fde68a";
+    statusEl.textContent = "Menyimpan link foto QRIS ke Firebase...";
+  }
+
+  database.ref(VIP_QRIS_URLS_DB_PATH).set(rawMap).then(() => {
+    updateQrisPreviews(rawMap);
+    if (statusEl) {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = "Link foto QRIS per paket berhasil disimpan dan langsung aktif di halaman daftar member!";
+    }
+  }).catch((err) => {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal menyimpan link QRIS: " + err.message;
+    }
+  }).finally(() => {
+    if (btn) btn.disabled = false;
+  });
+}
+
+/* ================= WHATSAPP & BANNER ================= */
 function normalizeWaNumber(rawInput) {
   if (rawInput === null || rawInput === undefined) return "";
   let digits = String(rawInput).replace(/\D/g, "");
@@ -1331,7 +1539,8 @@ function loginAdmin() {
     errorEl.innerText = "";
     shownMissedPopupSignature = "";
     checkMissedScheduledMarkets();
-    initVipMembersAdminListener();
+    initVipMembersListener();
+    initQrisUrlsListener();
   }).catch((err) => {
     errorEl.style.color = "#fda4af";
     if (
@@ -1353,8 +1562,10 @@ function loginAdmin() {
 function logoutAdmin() {
   const emailToRelease = currentLockedEmail || firebase.auth().currentUser?.email || "";
   releaseEmailLock(emailToRelease);
-  vipUsersListenerAttached = false;
-  database.ref(VIP_USERS_DB_PATH).off();
+  vipMembersListenerAttached = false;
+  qrisUrlsListenerAttached = false;
+  database.ref(VIP_MEMBERS_DB_PATH).off();
+  database.ref(VIP_QRIS_URLS_DB_PATH).off();
   firebase.auth().signOut().then(() => {
     closeMissedMarketModal();
     alert("Berhasil Logout dari Panel CS.");
@@ -1514,11 +1725,14 @@ document.addEventListener("DOMContentLoaded", () => {
         if (logoutBtn) logoutBtn.style.display = "inline-block";
         shownMissedPopupSignature = "";
         checkMissedScheduledMarkets();
-        initVipMembersAdminListener();
+        initVipMembersListener();
+        initQrisUrlsListener();
       } else {
         releaseEmailLock(currentLockedEmail);
-        vipUsersListenerAttached = false;
-        database.ref(VIP_USERS_DB_PATH).off();
+        vipMembersListenerAttached = false;
+        qrisUrlsListenerAttached = false;
+        database.ref(VIP_MEMBERS_DB_PATH).off();
+        database.ref(VIP_QRIS_URLS_DB_PATH).off();
         if (overlay) overlay.style.display = "flex";
         if (statusBadge) {
           statusBadge.className = "auth-status-badge status-logged-out";
