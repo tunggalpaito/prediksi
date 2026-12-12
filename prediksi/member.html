@@ -78,12 +78,18 @@
     border: 1px solid rgba(255, 77, 121, 0.35); background: #0b0307; color: #fff;
     font-family: inherit; font-size: 13.5px;
   }
+  input[type="file"] {
+    padding: 8px;
+    font-size: 12px;
+    color: #fde68a;
+  }
   #vipPredictionSection label, #vipPredictionSection select { text-align: center; }
   .btn-primary {
     width: 100%; padding: 11px 14px; border: none; border-radius: 10px;
     background: linear-gradient(135deg, #ff3b6b, #e11d48); color: #fff;
     font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
   }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
   .btn-secondary {
     padding: 7px 11px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.16);
     background: rgba(255, 255, 255, 0.06); color: #fff; font-family: inherit;
@@ -100,6 +106,15 @@
     border: 1px dashed rgba(253, 230, 138, 0.45); border-radius: 12px;
     padding: 12px; text-align: center;
   }
+  .qris-steps {
+    text-align: left;
+    margin: 8px auto 0;
+    max-width: 440px;
+    padding-left: 18px;
+    font-size: 11.5px;
+    color: #fbcfe8;
+    line-height: 1.55;
+  }
   .qris-greeting {
     font-size: 12px; font-weight: 800; color: var(--gold);
     background: rgba(253, 230, 138, 0.12);
@@ -107,14 +122,43 @@
     border-radius: 9px; padding: 7px 10px; margin-top: 6px; line-height: 1.45;
   }
   .qris-box img {
-    width: 140px; height: 140px; object-fit: contain; background: #fff;
+    width: 148px; height: 148px; object-fit: contain; background: #fff;
     border-radius: 8px; padding: 5px; margin: 8px auto 6px; display: none;
   }
   .btn-dl-qris {
     display: inline-block; margin-top: 4px; padding: 6px 12px; border-radius: 8px;
     background: rgba(253, 230, 138, 0.16); color: var(--gold);
     border: 1px solid rgba(253, 230, 138, 0.45); text-decoration: none;
-    font-size: 11.5px; font-weight: 800;
+    font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .proof-box {
+    margin-bottom: 12px;
+    background: #1a0911;
+    border: 1px solid rgba(253, 230, 138, 0.42);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .proof-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .proof-sub {
+    font-size: 11.5px;
+    color: #fbcfe8;
+    line-height: 1.45;
+    margin-bottom: 8px;
+  }
+  .proof-preview-img {
+    max-width: 180px;
+    max-height: 180px;
+    object-fit: contain;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #090306;
+    display: none;
+    margin: 8px 0;
   }
   .member-banner {
     display: flex; align-items: center; justify-content: space-between;
@@ -122,13 +166,44 @@
     border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 12px;
     padding: 10px 12px; margin-bottom: 12px;
   }
+  .member-banner.is-locked {
+    background: rgba(253, 230, 138, 0.1);
+    border-color: rgba(253, 230, 138, 0.42);
+  }
+  .renew-reset-note {
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(253, 230, 138, 0.08);
+    border: 1px solid rgba(253, 230, 138, 0.28);
+    font-size: 11.5px;
+    color: #fde68a;
+    text-align: center;
+    line-height: 1.45;
+  }
   .pred-grid { display: flex; flex-direction: column; gap: 10px; }
   .pred-row {
     background: #0c0408; border: 1px solid rgba(255, 77, 121, 0.25);
     border-radius: 12px; padding: 12px; text-align: center;
   }
   .pred-row-title { font-size: 11.5px; font-weight: 800; color: #fda4af; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
-  .pred-row-val { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 800; color: var(--gold); word-break: break-word; }
+  .pred-row-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--gold);
+    word-break: break-word;
+    min-height: 22px;
+    line-height: 1.38;
+    transition: filter 0.2s ease;
+    user-select: auto;
+  }
+  .pred-row-val.is-blurred {
+    filter: blur(8px);
+    -webkit-filter: blur(8px);
+    user-select: none;
+    pointer-events: none;
+  }
   .tj-board-title { text-align: center; font-size: 13px; font-weight: 800; letter-spacing: 0.8px; color: #ffd700; margin-bottom: 6px; text-transform: uppercase; }
   .tj-board-hint { text-align: center; font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
   .tj-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
@@ -170,12 +245,28 @@
 
   <!-- AREA MEMBER -->
   <div id="vipPredictionSection" class="card" style="display:none;">
-    <div class="member-banner">
+    <div id="memberBannerBox" class="member-banner is-locked">
       <div>
-        <div style="font-size:13px;font-weight:800;color:#6ee7b7;" id="activeMemberGreeting">Member VIP Aktif</div>
-        <div style="font-size:11.5px;color:#d4b5bc;" id="activeMemberExpiry">Masa aktif terverifikasi</div>
+        <div style="font-size:13px;font-weight:800;color:#fde68a;" id="activeMemberGreeting">Member VIP</div>
+        <div style="font-size:11.5px;color:#d4b5bc;" id="activeMemberExpiry">Menunggu aktivasi paket VIP</div>
       </div>
       <button type="button" class="btn-secondary" onclick="logoutMember()">Keluar</button>
+    </div>
+
+    <!-- FORM BUKTI PEMBAYARAN: HANYA MUNCUL SAAT BELUM AKTIF (LOGIN PERTAMA / MENUNGGU ACC) -->
+    <div id="firstLoginProofBox" class="proof-box" style="display:none;">
+      <div class="proof-title">📸 Wajib Kirim SS / Foto Bukti Pembayaran (Login Pertama)</div>
+      <div class="proof-sub">
+        Lampirkan screenshot atau foto bukti transfer/QRIS agar admin segera memverifikasi dan mengaktifkan akun VIP Anda. Setelah akun <b>AKTIF</b>, form bukti ini tidak akan pernah muncul lagi.
+      </div>
+      <input type="file" id="paymentProofInput" accept="image/jpeg,image/jpg,image/png,image/webp" onchange="handleProofFileSelected(event)">
+      <img id="paymentProofPreview" class="proof-preview-img" alt="Preview Bukti Pembayaran">
+      <button type="button" id="btnSubmitPaymentProof" class="btn-primary" style="margin-top:8px;" onclick="handleSubmitPaymentProof()">KIRIM BUKTI PEMBAYARAN</button>
+      <div id="paymentProofStatus" class="status-msg"></div>
+    </div>
+
+    <div class="renew-reset-note">
+      Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.
     </div>
 
     <div class="form-group">
@@ -205,10 +296,10 @@
     </div>
 
     <div class="pred-grid">
-      <div class="pred-row"><div class="pred-row-title">BBFS</div><div class="pred-row-val" id="predBbfs">-</div></div>
-      <div class="pred-row"><div class="pred-row-title">LINE 2D</div><div class="pred-row-val" id="pred2d">-</div></div>
-      <div class="pred-row"><div class="pred-row-title">COLOK BEBAS</div><div class="pred-row-val" id="predCb">-</div></div>
-      <div class="pred-row"><div class="pred-row-title">ANGKA TUNGGAL</div><div class="pred-row-val" id="predTunggal">-</div></div>
+      <div class="pred-row"><div class="pred-row-title">BBFS</div><div class="pred-row-val is-blurred" id="predBbfs">825941</div></div>
+      <div class="pred-row"><div class="pred-row-title">LINE 2D</div><div class="pred-row-val is-blurred" id="pred2d">82*28*85*58*25*52</div></div>
+      <div class="pred-row"><div class="pred-row-title">COLOK BEBAS</div><div class="pred-row-val is-blurred" id="predCb">8 / 5</div></div>
+      <div class="pred-row"><div class="pred-row-title">ANGKA TUNGGAL</div><div class="pred-row-val is-blurred" id="predTunggal">8888</div></div>
     </div>
   </div>
 
@@ -229,7 +320,7 @@
         <label for="loginPassword">Kata Sandi</label>
         <input type="password" id="loginPassword" placeholder="Minimal 6 karakter" autocomplete="current-password">
       </div>
-      <button type="button" class="btn-primary" onclick="handleMemberLogin()">MASUK AKUN MEMBER</button>
+      <button type="button" id="btnMemberLogin" class="btn-primary" onclick="handleMemberLogin()">MASUK AKUN MEMBER</button>
       <button type="button" class="btn-forgot" onclick="handleResetPassword()">Lupa Kata Sandi? (Kirim Link ke Email)</button>
       <div id="loginStatusMsg" class="status-msg"></div>
     </div>
@@ -258,16 +349,25 @@
         </select>
       </div>
 
-      <div id="memberQrisCard" class="qris-box">
-        <div style="font-size:12px;font-weight:800;color:#fde68a;">QRIS Pembayaran VIP</div>
-        <div id="memberQrisGreeting" class="qris-greeting">Untuk melanjutkan, silakan selesaikan dulu pembayaran kemudian login.</div>
-        <img id="memberQrisImg" alt="QRIS Pembayaran">
-        <a id="memberQrisDownloadLink" class="btn-dl-qris" onclick="handleDownloadQris(event)" download>⬇️ Download QRIS</a>
-        <div id="memberQrisHint" style="font-size:11.5px;color:#d4b5bc;margin-top:6px;">Silakan tunggu, admin akan mengecek pembayaran terlebih dahulu dan merespons secepatnya.</div>
-      </div>
-
-      <button type="button" class="btn-primary" style="margin-top:10px;" onclick="handleMemberRegister()">KIRIM PENDAFTARAN VIP</button>
+      <button type="button" id="btnMemberRegister" class="btn-primary" onclick="handleMemberRegister()">KIRIM PENDAFTARAN VIP</button>
       <div id="registerStatusMsg" class="status-msg"></div>
+
+      <!-- QRIS MUNCUL OTOMATIS 1 DETIK SETELAH PENDAFTARAN TERKIRIM -->
+      <div id="memberQrisCard" class="qris-box" style="display:none;">
+        <div style="font-size:12.5px;font-weight:800;color:#fde68a;">QRIS Pembayaran VIP Terkirim</div>
+        <div id="memberQrisGreeting" class="qris-greeting">Silakan download QRIS, lakukan pembayaran, lalu login untuk melampirkan SS bukti bayar dan menunggu ACC admin.</div>
+        <img id="memberQrisImg" alt="QRIS Pembayaran">
+        <div>
+          <a id="memberQrisDownloadLink" class="btn-dl-qris" onclick="handleDownloadQris(event)" download>⬇️ Download QRIS</a>
+        </div>
+        <ol class="qris-steps">
+          <li><b>Download &amp; Scan QRIS</b> lalu bayar sesuai nominal paket yang dipilih.</li>
+          <li><b>Simpan SS / Foto Bukti Bayar</b> dari aplikasi pembayaran/e-wallet Anda.</li>
+          <li><b>Login ke Akun Member</b> lalu kirim foto bukti bayar pada form login pertama.</li>
+          <li><b>Tunggu ACC Admin</b> — setelah aktif, akses VIP otomatis tersimpan saat membuka halaman ini.</li>
+        </ol>
+        <div id="memberQrisHint" style="font-size:11.5px;color:#d4b5bc;margin-top:8px;">Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.</div>
+      </div>
     </div>
   </div>
 
@@ -333,12 +433,7 @@ const PENDING_MARKET_KEY = "tp_vip_pending_market_v1";
 const PLAN_PRICE_MAP = { "30d": 10000, "60d": 20000, "120d": 50000, "1y": 100000 };
 const PLAN_DAYS_MAP = { "30d": 30, "60d": 60, "120d": 120, "1y": 365 };
 const PLAN_LABEL_MAP = { "30d": "30 Hari", "60d": "60 Hari", "120d": "120 Hari", "1y": "1 Tahun" };
-const DEFAULT_QRIS_URLS = {
-  "30d": "",
-  "60d": "",
-  "120d": "",
-  "1y": ""
-};
+const DEFAULT_QRIS_URLS = { "30d": "", "60d": "", "120d": "", "1y": "" };
 const RESULT_MARKETS = [
   { dbKey: "data-cambodia", label: "CAMBODIA" },
   { dbKey: "data-bullseye", label: "BULLSEYE" },
@@ -361,13 +456,44 @@ const RESULT_MARKETS = [
 const MS_PER_DAY = 86400000;
 const WIB_OFFSET_MS = 7 * 3600000;
 let qrisUrlsCache = { ...DEFAULT_QRIS_URLS };
+let qrisListenerAttached = false;
+let qrisListenerCb = null;
 let activePredRef = null;
+let activePredCb = null;
 let activeMemberRef = null;
+let activeMemberCb = null;
 let resultListeners = [];
+let currentMemberCanViewPredictions = false;
+let latestPredSnapshotVal = {};
+let lastAppliedPredSignature = "";
+let predRequestSeq = 0;
+let qrisRevealTimer = null;
+let selectedProofDataUrl = "";
+let selectedProofFileName = "";
+let currentMemberProfile = null;
+let isSubmittingProof = false;
+let isLoggingIn = false;
+let isRegistering = false;
+
+function detachPredictionListener() {
+  if (activePredRef && activePredCb) {
+    try { activePredRef.off("value", activePredCb); } catch (_) {}
+  } else if (activePredRef) {
+    try { activePredRef.off(); } catch (_) {}
+  }
+  activePredRef = null;
+  activePredCb = null;
+}
 
 function detachMemberListeners() {
-  if (activeMemberRef) { activeMemberRef.off(); activeMemberRef = null; }
-  if (activePredRef) { activePredRef.off(); activePredRef = null; }
+  if (activeMemberRef && activeMemberCb) {
+    try { activeMemberRef.off("value", activeMemberCb); } catch (_) {}
+  } else if (activeMemberRef) {
+    try { activeMemberRef.off(); } catch (_) {}
+  }
+  activeMemberRef = null;
+  activeMemberCb = null;
+  detachPredictionListener();
 }
 
 function normalizePhoneInput(rawPhone) {
@@ -392,10 +518,17 @@ function buildVipDownloadFilename(plan) {
 }
 
 function getWibCalendarParts(ts = Date.now()) {
-  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" });
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  });
   const p = {};
   fmt.formatToParts(new Date(ts)).forEach((part) => { p[part.type] = part.value; });
-  const year = Number(p.year), month = Number(p.month), day = Number(p.day);
+  const year = Number(p.year);
+  const month = Number(p.month);
+  const day = Number(p.day);
   const dayIndex = Math.floor(Date.UTC(year, month - 1, day) / MS_PER_DAY);
   return { year, month, day, dayIndex };
 }
@@ -418,20 +551,29 @@ function calculateMembershipWindow(data, nowTs = Date.now()) {
     new Date(endDayIndex * MS_PER_DAY).getUTCDate()
   ) - WIB_OFFSET_MS;
 
+  const explicitExpiredAt = Number(data?.expiredAt);
+  const effectiveEndTs = Number.isFinite(explicitExpiredAt) && explicitExpiredAt > 0
+    ? Math.max(endMidnightWibTs, explicitExpiredAt)
+    : endMidnightWibTs;
+
+  const remainingDays = endDayIndex - todayCal.dayIndex;
+  const isExpired = remainingDays <= 0 || nowTs >= effectiveEndTs;
+
   return {
     days,
     startDateStr: formatDayIndexToId(startCal.dayIndex),
     endDateStr: formatDayIndexToId(endDayIndex),
     endMidnightWibTs,
-    remainingDays: endDayIndex - todayCal.dayIndex
+    remainingDays,
+    isExpired
   };
 }
 
-function isMembershipExpired(data, nowTs = Date.now()) {
-  if (!data || typeof data !== "object") return true;
-  if (data.status !== "active") return true;
+function isMembershipActiveNow(data, nowTs = Date.now()) {
+  if (!data || typeof data !== "object") return false;
+  if (data.status !== "active") return false;
   const win = calculateMembershipWindow(data, nowTs);
-  return win.remainingDays <= 0 || nowTs >= win.endMidnightWibTs;
+  return !win.isExpired;
 }
 
 function switchAuthTab(tab) {
@@ -451,21 +593,19 @@ function getQrisUrlForPlan(plan) {
 function updatePlanQrisPreview() {
   const plan = PLAN_PRICE_MAP[document.getElementById("regPlan")?.value] ? document.getElementById("regPlan").value : "30d";
   const url = getQrisUrlForPlan(plan);
-  const qrisCard = document.getElementById("memberQrisCard");
   const greeting = document.getElementById("memberQrisGreeting");
   const img = document.getElementById("memberQrisImg");
   const dlLink = document.getElementById("memberQrisDownloadLink");
   const hint = document.getElementById("memberQrisHint");
   const priceText = `Rp${(PLAN_PRICE_MAP[plan] || 10000).toLocaleString("id-ID")}`;
 
-  if (qrisCard) qrisCard.style.display = "block";
   if (greeting) {
-    greeting.textContent = `Untuk melanjutkan, silakan selesaikan dulu pembayaran (${formatPlanLabel(plan)} • ${priceText}) kemudian login.`;
+    greeting.textContent = `Paket ${formatPlanLabel(plan)} (${priceText}) • Download QRIS, bayar, lalu login untuk kirim SS bukti bayar & tunggu ACC admin.`;
   }
 
   if (img) {
     if (url) {
-      img.src = url;
+      if (img.getAttribute("src") !== url) img.src = url;
       img.style.display = "block";
     } else {
       img.removeAttribute("src");
@@ -480,10 +620,23 @@ function updatePlanQrisPreview() {
   }
 
   if (hint) {
-    hint.textContent = url
-      ? "Scan atau download QRIS di atas, kirim pendaftaran, lalu tunggu konfirmasi admin sebelum login."
-      : "Foto QRIS belum diset admin; kirim pendaftaran lalu tunggu konfirmasi admin, kemudian login.";
+    hint.textContent = "Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.";
   }
+}
+
+function showQrisCardAfterDelay(delayMs = 1000) {
+  if (qrisRevealTimer) {
+    clearTimeout(qrisRevealTimer);
+    qrisRevealTimer = null;
+  }
+  updatePlanQrisPreview();
+  qrisRevealTimer = setTimeout(() => {
+    const qrisCard = document.getElementById("memberQrisCard");
+    if (qrisCard) {
+      qrisCard.style.display = "block";
+      qrisCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, delayMs);
 }
 
 async function handleDownloadQris(event) {
@@ -509,15 +662,228 @@ async function handleDownloadQris(event) {
 }
 
 function initQrisListener() {
-  db.ref("vip_config/qris_urls").on("value", (snap) => {
+  if (qrisListenerAttached) return;
+  qrisListenerAttached = true;
+  qrisListenerCb = (snap) => {
     qrisUrlsCache = { ...DEFAULT_QRIS_URLS, ...(snap.exists() ? (snap.val() || {}) : {}) };
     updatePlanQrisPreview();
+  };
+  db.ref("vip_config/qris_urls").on("value", qrisListenerCb, () => {});
+}
+
+function compressImageFileToDataUrl(file, maxDim = 960, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type || !/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+      reject(new Error("Pilih file gambar JPG, PNG, atau WebP."));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("File gambar tidak valid."));
+      img.onload = () => {
+        let w = img.naturalWidth || img.width || 600;
+        let h = img.naturalHeight || img.height || 600;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) {
+            h = Math.max(1, Math.round((h * maxDim) / w));
+            w = maxDim;
+          } else {
+            w = Math.max(1, Math.round((w * maxDim) / h));
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+
+        let dataUrl = canvas.toDataURL("image/jpeg", quality);
+        if (dataUrl.length > 420000) {
+          dataUrl = canvas.toDataURL("image/jpeg", 0.5);
+        }
+        if (dataUrl.length > 440000) {
+          reject(new Error("Ukuran foto bukti pembayaran terlalu besar. Pilih foto yang lebih ringan."));
+          return;
+        }
+        resolve(dataUrl);
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
   });
+}
+
+async function handleProofFileSelected(event) {
+  const statusEl = document.getElementById("paymentProofStatus");
+  const prevImg = document.getElementById("paymentProofPreview");
+  const file = event?.target?.files?.[0];
+  selectedProofDataUrl = "";
+  selectedProofFileName = "";
+  if (prevImg) {
+    prevImg.removeAttribute("src");
+    prevImg.style.display = "none";
+  }
+  if (!file) return;
+
+  try {
+    const compressed = await compressImageFileToDataUrl(file);
+    selectedProofDataUrl = compressed;
+    selectedProofFileName = String(file.name || "bukti-bayar.jpg").slice(0, 100);
+    if (prevImg) {
+      prevImg.src = compressed;
+      prevImg.style.display = "block";
+    }
+    if (statusEl) {
+      statusEl.style.color = "#fde68a";
+      statusEl.textContent = `Foto siap dikirim: ${selectedProofFileName}`;
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = err.message || "Gagal memproses foto.";
+    }
+  }
+}
+
+async function handleSubmitPaymentProof() {
+  const user = auth.currentUser;
+  const statusEl = document.getElementById("paymentProofStatus");
+  const btn = document.getElementById("btnSubmitPaymentProof");
+  if (!user || isSubmittingProof) return;
+
+  if (currentMemberCanViewPredictions || currentMemberProfile?.status === "active") {
+    syncFirstLoginProofBox(currentMemberProfile, true);
+    return;
+  }
+
+  if (!selectedProofDataUrl) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Silakan pilih SS atau foto bukti pembayaran terlebih dahulu.";
+    }
+    return;
+  }
+
+  isSubmittingProof = true;
+  if (btn) btn.disabled = true;
+  if (statusEl) {
+    statusEl.style.color = "#fde68a";
+    statusEl.textContent = "Mengirim bukti pembayaran...";
+  }
+
+  try {
+    await db.ref(`vip_members/${user.uid}`).update({
+      paymentProof: selectedProofDataUrl,
+      paymentProofName: selectedProofFileName || "bukti-bayar.jpg",
+      paymentSubmittedAt: Date.now(),
+      status: "pending"
+    });
+
+    kirimNotifKeDiscord(
+      "Bukti Pembayaran Member VIP",
+      `Email: **${user.email || "-"}**\nFile: **${selectedProofFileName || "bukti-bayar.jpg"}**\nStatus: Menunggu ACC Admin.`,
+      0x10b981
+    );
+
+    if (statusEl) {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = "Bukti pembayaran terkirim! Tunggu ACC admin; setelah aktif, form ini tidak akan muncul lagi.";
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal mengirim bukti pembayaran: " + (err.message || "Coba lagi.");
+    }
+  } finally {
+    isSubmittingProof = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+function syncFirstLoginProofBox(profile, isActiveNow) {
+  const proofBox = document.getElementById("firstLoginProofBox");
+  const statusEl = document.getElementById("paymentProofStatus");
+  const prevImg = document.getElementById("paymentProofPreview");
+  const fileInput = document.getElementById("paymentProofInput");
+  if (!proofBox) return;
+
+  if (isActiveNow) {
+    proofBox.style.display = "none";
+    selectedProofDataUrl = "";
+    selectedProofFileName = "";
+    if (fileInput) fileInput.value = "";
+    if (prevImg) {
+      prevImg.removeAttribute("src");
+      prevImg.style.display = "none";
+    }
+    return;
+  }
+
+  proofBox.style.display = "block";
+  if (profile?.paymentProof && prevImg && !selectedProofDataUrl) {
+    prevImg.src = profile.paymentProof;
+    prevImg.style.display = "block";
+  }
+  if (statusEl && !statusEl.textContent) {
+    if (profile?.paymentProof) {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = "Bukti pembayaran sudah terkirim. Menunggu persetujuan (ACC) admin.";
+    } else {
+      statusEl.style.color = "#fde68a";
+      statusEl.textContent = "Wajib unggah SS / foto bukti pembayaran pada login pertama ini.";
+    }
+  }
+}
+
+function applyPredictionBlurAndValues(valObj, canView) {
+  const val = valObj && typeof valObj === "object" ? valObj : {};
+  const bbfsText = (val.bbfs && String(val.bbfs).trim()) ? String(val.bbfs) : "";
+  const line2dText = (val.line2d && String(val.line2d).trim()) ? String(val.line2d) : "";
+  const cbText = (val.colokBebas && String(val.colokBebas).trim()) ? String(val.colokBebas) : "";
+  const tunggalText = (val.angkaTunggal && String(val.angkaTunggal).trim()) ? String(val.angkaTunggal) : "";
+  const updText = canView
+    ? (val.updatedAtStr || "Mohon bersabar Kak Angka ini belum diupdate")
+    : "Terkunci (Blur) — Aktifkan paket VIP untuk membuka angka";
+
+  const signature = `${canView ? "1" : "0"}|${bbfsText}|${line2dText}|${cbText}|${tunggalText}|${updText}`;
+  if (signature === lastAppliedPredSignature) return;
+  lastAppliedPredSignature = signature;
+
+  const bbfsEl = document.getElementById("predBbfs");
+  const cbEl = document.getElementById("predCb");
+  const d2El = document.getElementById("pred2d");
+  const tunggalEl = document.getElementById("predTunggal");
+  const updEl = document.getElementById("predUpdatedLabel");
+
+  const pairs = [
+    [bbfsEl, bbfsText, "825941"],
+    [d2El, line2dText, "82*28*85*58*25*52"],
+    [cbEl, cbText, "8 / 5"],
+    [tunggalEl, tunggalText, "8888"]
+  ];
+
+  pairs.forEach(([el, realText, placeholderText]) => {
+    if (!el) return;
+    if (canView) {
+      el.classList.remove("is-blurred");
+      el.textContent = realText || "-";
+    } else {
+      el.classList.add("is-blurred");
+      el.textContent = realText || placeholderText;
+    }
+  });
+
+  if (updEl) updEl.textContent = updText;
 }
 
 /* 1. DAFTAR MEMBER PAKAI EMAIL ASLI */
 async function handleMemberRegister() {
+  if (isRegistering) return;
   const statusEl = document.getElementById("registerStatusMsg");
+  const btn = document.getElementById("btnMemberRegister");
   const email = (document.getElementById("regEmail").value || "").trim().toLowerCase();
   const phone = normalizePhoneInput(document.getElementById("regPhone").value || "");
   const password = document.getElementById("regPassword").value || "";
@@ -540,6 +906,8 @@ async function handleMemberRegister() {
     return;
   }
 
+  isRegistering = true;
+  if (btn) btn.disabled = true;
   statusEl.style.color = "#fde68a";
   statusEl.textContent = "Mendaftarkan akun member...";
 
@@ -568,22 +936,27 @@ async function handleMemberRegister() {
       0x3b82f6
     );
 
-    updatePlanQrisPreview();
     statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = `Pendaftaran tercatat (${win.startDateStr}). Silakan selesaikan pembayaran QRIS, lalu tunggu aktivasi admin sebelum login.`;
+    statusEl.textContent = `Pendaftaran tercatat (${win.startDateStr}). QRIS pembayaran akan muncul dalam 1 detik...`;
+    showQrisCardAfterDelay(1000);
   } catch (err) {
     statusEl.style.color = "#fda4af";
     if (err.code === "auth/email-already-in-use") {
-      statusEl.textContent = "Email sudah berhasil terdaftar. Kakak baru bisa masuk jika sudah sukses melakukan pembayaran - terimakasih.😊";
+      statusEl.textContent = "Email ini sudah terdaftar. Silakan pindah ke tab Login untuk masuk, atau gunakan Lupa Kata Sandi bila lupa sandi.";
     } else {
       statusEl.textContent = "Gagal mendaftar: " + (err.message || "Terjadi kesalahan.");
     }
+  } finally {
+    isRegistering = false;
+    if (btn) btn.disabled = false;
   }
 }
 
 /* 2. LOGIN MEMBER PAKAI EMAIL ASLI */
 async function handleMemberLogin() {
+  if (isLoggingIn) return;
   const statusEl = document.getElementById("loginStatusMsg");
+  const btn = document.getElementById("btnMemberLogin");
   const email = (document.getElementById("loginEmail").value || "").trim().toLowerCase();
   const password = document.getElementById("loginPassword").value || "";
 
@@ -598,6 +971,8 @@ async function handleMemberLogin() {
     return;
   }
 
+  isLoggingIn = true;
+  if (btn) btn.disabled = true;
   statusEl.style.color = "#fde68a";
   statusEl.textContent = "Memeriksa akun member...";
 
@@ -612,9 +987,12 @@ async function handleMemberLogin() {
     );
 
     statusEl.textContent = "";
-  } catch (err) {
+  } catch (_) {
     statusEl.style.color = "#fda4af";
     statusEl.textContent = "Login gagal. Periksa kembali email dan kata sandi Anda.";
+  } finally {
+    isLoggingIn = false;
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -636,7 +1014,7 @@ async function handleResetPassword() {
     await auth.sendPasswordResetEmail(email);
     statusEl.style.color = "#6ee7b7";
     statusEl.textContent = `Link reset kata sandi telah dikirim ke ${email}. Cek kotak masuk atau folder Spam.`;
-  } catch (err) {
+  } catch (_) {
     statusEl.style.color = "#fda4af";
     statusEl.textContent = "Gagal mengirim link reset. Pastikan email sudah terdaftar.";
   }
@@ -644,92 +1022,112 @@ async function handleResetPassword() {
 
 function logoutMember() {
   detachMemberListeners();
-  auth.signOut();
+  currentMemberCanViewPredictions = false;
+  currentMemberProfile = null;
+  selectedProofDataUrl = "";
+  selectedProofFileName = "";
+  lastAppliedPredSignature = "";
+  auth.signOut().catch(() => {});
 }
 
-function updateMemberExpiryBanner(profile, user) {
-  const labelName = profile.email || user.email || "Member VIP";
+function updateMemberBannerState(profile, user, isActiveNow) {
+  const bannerBox = document.getElementById("memberBannerBox");
+  const greetingEl = document.getElementById("activeMemberGreeting");
+  const expiryEl = document.getElementById("activeMemberExpiry");
+  const labelName = (profile && profile.email) || user.email || "Member VIP";
+
+  if (!profile) {
+    if (bannerBox) bannerBox.classList.add("is-locked");
+    if (greetingEl) {
+      greetingEl.style.color = "#fde68a";
+      greetingEl.textContent = labelName;
+    }
+    if (expiryEl) {
+      expiryEl.textContent = "Akun masuk — Angka VIP masih blur hingga paket VIP diaktifkan admin.";
+    }
+    return;
+  }
+
   const win = calculateMembershipWindow(profile);
-  document.getElementById("activeMemberGreeting").textContent = labelName;
-  document.getElementById("activeMemberExpiry").textContent =
-    `Paket ${formatPlanLabel(profile.plan)} • Daftar ${win.startDateStr} • Berakhir ${win.endDateStr} (Sisa ${Math.max(0, win.remainingDays)} hari)`;
+  if (isActiveNow) {
+    if (bannerBox) bannerBox.classList.remove("is-locked");
+    if (greetingEl) {
+      greetingEl.style.color = "#6ee7b7";
+      greetingEl.textContent = `${labelName} • VIP Aktif (Tersimpan Otomatis)`;
+    }
+    if (expiryEl) {
+      expiryEl.textContent = `Paket ${formatPlanLabel(profile.plan)} • Mulai ${win.startDateStr} • Berakhir ${win.endDateStr} (Sisa ${Math.max(0, win.remainingDays)} hari)`;
+    }
+  } else if (profile.status === "active" && win.isExpired) {
+    if (bannerBox) bannerBox.classList.add("is-locked");
+    if (greetingEl) {
+      greetingEl.style.color = "#fda4af";
+      greetingEl.textContent = `${labelName} • VIP Berakhir`;
+    }
+    if (expiryEl) {
+      expiryEl.textContent = `Berakhir ${win.endDateStr} (Angka blur). Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.`;
+    }
+  } else {
+    if (bannerBox) bannerBox.classList.add("is-locked");
+    if (greetingEl) {
+      greetingEl.style.color = "#fde68a";
+      greetingEl.textContent = `${labelName} • Menunggu Aktivasi`;
+    }
+    if (expiryEl) {
+      expiryEl.textContent = `Paket ${formatPlanLabel(profile.plan)} • Daftar ${win.startDateStr} • Angka blur sampai admin mengaktifkan.`;
+    }
+  }
 }
 
 /* 4. PANTAU STATUS LOGIN & STATUS VIP SECARA REALTIME */
 auth.onAuthStateChanged((user) => {
   detachMemberListeners();
+  lastAppliedPredSignature = "";
 
   const statusEl = document.getElementById("loginStatusMsg");
   if (!user) {
+    currentMemberCanViewPredictions = false;
+    currentMemberProfile = null;
     document.getElementById("vipPredictionSection").style.display = "none";
+    document.getElementById("firstLoginProofBox").style.display = "none";
     document.getElementById("authSection").style.display = "block";
     return;
   }
 
+  document.getElementById("authSection").style.display = "none";
+  document.getElementById("vipPredictionSection").style.display = "block";
+  if (statusEl) statusEl.textContent = "";
+
+  try {
+    const pendingMarket = localStorage.getItem(PENDING_MARKET_KEY);
+    if (pendingMarket) {
+      localStorage.removeItem(PENDING_MARKET_KEY);
+      const sel = document.getElementById("memberMarketSelect");
+      if (sel && Array.from(sel.options).some((o) => o.value === pendingMarket)) {
+        sel.value = pendingMarket;
+      }
+    }
+  } catch (_) {}
+
   activeMemberRef = db.ref(`vip_members/${user.uid}`);
-  activeMemberRef.on("value", (snap) => {
+  activeMemberCb = (snap) => {
     const profile = snap.exists() ? (snap.val() || {}) : null;
-
-    if (!profile) {
-      if (activePredRef) { activePredRef.off(); activePredRef = null; }
-      document.getElementById("vipPredictionSection").style.display = "none";
-      document.getElementById("authSection").style.display = "block";
-      if (statusEl) {
-        statusEl.style.color = "#fde68a";
-        statusEl.textContent = "Profil VIP kakak belum ditemukan untuk akun ini. Silahkan daftar VIP atau Reset jika kelupaan User/Sandi.";
-      }
-      return;
-    }
-
-    if (profile.status !== "active") {
-      if (activePredRef) { activePredRef.off(); activePredRef = null; }
-      document.getElementById("vipPredictionSection").style.display = "none";
-      document.getElementById("authSection").style.display = "block";
-      if (statusEl) {
-        statusEl.style.color = "#fde68a";
-        statusEl.textContent = "Pendaftaran Anda sudah tercatat dan sedang menunggu verifikasi pembayaran oleh admin. Silakan tunggu konfirmasi admin lalu coba login kembali.";
-      }
-      return;
-    }
-
-    if (isMembershipExpired(profile)) {
-      if (activePredRef) { activePredRef.off(); activePredRef = null; }
-      const win = calculateMembershipWindow(profile);
-      document.getElementById("vipPredictionSection").style.display = "none";
-      document.getElementById("authSection").style.display = "block";
-      if (statusEl) {
-        statusEl.style.color = "#fde68a";
-        statusEl.textContent = `Hai Kak Masa aktif VIP Anda berakhir pada ${win.endDateStr}. Silakan lakukan pembayaran perpanjangan lalu hubungi admin untuk mengaktifkan kembali.`;
-      }
-      return;
-    }
-
-    document.getElementById("authSection").style.display = "none";
-    document.getElementById("vipPredictionSection").style.display = "block";
-    if (statusEl) statusEl.textContent = "";
-    updateMemberExpiryBanner(profile, user);
-    loadMemberPrediction();
-
-    try {
-      const pendingMarket = localStorage.getItem(PENDING_MARKET_KEY);
-      if (pendingMarket) {
-        localStorage.removeItem(PENDING_MARKET_KEY);
-        const sel = document.getElementById("memberMarketSelect");
-        if (sel && Array.from(sel.options).some((o) => o.value === pendingMarket)) {
-          sel.value = pendingMarket;
-          loadMemberPrediction();
-        }
-      }
-    } catch (_) {}
-  }, (err) => {
-    if (activePredRef) { activePredRef.off(); activePredRef = null; }
-    document.getElementById("vipPredictionSection").style.display = "none";
-    document.getElementById("authSection").style.display = "block";
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal memeriksa status VIP: " + (err?.message || "Akses ditolak.");
-    }
+    currentMemberProfile = profile;
+    const canView = isMembershipActiveNow(profile);
+    currentMemberCanViewPredictions = canView;
+    updateMemberBannerState(profile, user, canView);
+    syncFirstLoginProofBox(profile, canView);
+    applyPredictionBlurAndValues(latestPredSnapshotVal, canView);
+  };
+  activeMemberRef.on("value", activeMemberCb, () => {
+    currentMemberCanViewPredictions = false;
+    currentMemberProfile = null;
+    updateMemberBannerState(null, user, false);
+    syncFirstLoginProofBox(null, false);
+    applyPredictionBlurAndValues(latestPredSnapshotVal, false);
   });
+
+  loadMemberPrediction();
 });
 
 function syncSelectedJituCard(marketKey) {
@@ -751,7 +1149,7 @@ function selectMarketFromJituBoard(marketKey) {
     const loginStatus = document.getElementById("loginStatusMsg");
     if (loginStatus) {
       loginStatus.style.color = "#fde68a";
-      loginStatus.textContent = "Silakan login akun VIP terlebih dahulu untuk melihat Angka pasaran yang dipilih.";
+      loginStatus.textContent = "Silakan login akun member terlebih dahulu untuk melihat Angka pasaran yang dipilih.";
     }
     return;
   }
@@ -764,20 +1162,33 @@ function selectMarketFromJituBoard(marketKey) {
 
 function loadMemberPrediction() {
   const selectEl = document.getElementById("memberMarketSelect");
+  if (!selectEl) return;
   const marketKey = selectEl.value;
   const marketLabel = selectEl.options[selectEl.selectedIndex]?.textContent || marketKey;
   document.getElementById("predMarketHeading").textContent = `PASARAN ${marketLabel}`;
   syncSelectedJituCard(marketKey);
 
-  if (activePredRef) { activePredRef.off(); activePredRef = null; }
-  activePredRef = db.ref(`vip_predictions/${marketKey}`);
-  activePredRef.on("value", (snap) => {
-    const val = snap.exists() ? (snap.val() || {}) : {};
-    document.getElementById("predBbfs").textContent = val.bbfs || "-";
-    document.getElementById("pred2d").textContent = val.line2d || "-";
-    document.getElementById("predCb").textContent = val.colokBebas || "-";
-    document.getElementById("predTunggal").textContent = val.angkaTunggal || "-";
-    document.getElementById("predUpdatedLabel").textContent = val.updatedAtStr || "Mohon bersabar Kak Angka ini belum diupdate";
+  detachPredictionListener();
+
+  const currentSeq = ++predRequestSeq;
+  latestPredSnapshotVal = {};
+  lastAppliedPredSignature = "";
+  applyPredictionBlurAndValues(latestPredSnapshotVal, currentMemberCanViewPredictions);
+
+  if (!auth.currentUser) return;
+
+  const ref = db.ref(`vip_predictions/${marketKey}`);
+  const cb = (snap) => {
+    if (currentSeq !== predRequestSeq) return;
+    latestPredSnapshotVal = snap.exists() ? (snap.val() || {}) : {};
+    applyPredictionBlurAndValues(latestPredSnapshotVal, currentMemberCanViewPredictions);
+  };
+  activePredRef = ref;
+  activePredCb = cb;
+  ref.on("value", cb, () => {
+    if (currentSeq !== predRequestSeq) return;
+    latestPredSnapshotVal = {};
+    applyPredictionBlurAndValues(latestPredSnapshotVal, false);
   });
 }
 
@@ -801,7 +1212,9 @@ function getLatestResultFromSnapshotVal(obj) {
 }
 
 function cleanupResultListeners() {
-  resultListeners.forEach(({ ref, fn }) => { try { ref.off("value", fn); } catch (_) {} });
+  resultListeners.forEach(({ ref, fn }) => {
+    try { ref.off("value", fn); } catch (_) {}
+  });
   resultListeners = [];
 }
 
@@ -830,7 +1243,7 @@ function initRealtimeResultsBoard() {
       card.querySelector(".tj-market-date").textContent = latest.date;
       card.querySelector(".tj-result-num").textContent = latest.latestNum;
     };
-    ref.on("value", fn);
+    ref.on("value", fn, () => {});
     resultListeners.push({ ref, fn });
   });
 }
@@ -854,7 +1267,7 @@ function syncBottomSlot1Scale() {
 
 function loadBottomSlot1Ad() {
   const slotBox = document.getElementById("slot-banner-468-top");
-  if (!slotBox) return;
+  if (!slotBox || document.getElementById("ad-script-468-top")) return;
   window.atOptions = { key: "9a986a45c62dcea8d8216b9210f159cb", format: "iframe", height: 60, width: 468, params: {} };
   const script = document.createElement("script");
   script.id = "ad-script-468-top";
@@ -871,8 +1284,13 @@ function loadBottomSlot1Ad() {
 
 window.addEventListener("resize", syncBottomSlot1Scale, { passive: true });
 window.addEventListener("beforeunload", () => {
+  if (qrisRevealTimer) clearTimeout(qrisRevealTimer);
   cleanupResultListeners();
   detachMemberListeners();
+  if (qrisListenerAttached && qrisListenerCb) {
+    try { db.ref("vip_config/qris_urls").off("value", qrisListenerCb); } catch (_) {}
+    qrisListenerAttached = false;
+  }
 }, { passive: true });
 
 document.addEventListener("DOMContentLoaded", () => {
