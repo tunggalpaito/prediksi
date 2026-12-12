@@ -233,6 +233,11 @@
   .vip-btn-pending { background: #f59e0b; color: #271600; }
   .vip-btn-renew { background: #3b82f6; color: #fff; }
   .vip-btn-delete { background: #e11d48; color: #fff; }
+  .below-cek-menu-wrap {
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+  }
   @media (max-width: 520px) {
     .vip-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
@@ -276,7 +281,6 @@
       <button type="button" id="btnLogout" class="btn-logout-admin" style="display:none" onclick="logoutAdmin()">🚪 LOGOUT AKUN</button>
     </div>
     <nav class="main-nav">
-      <a href="https://tunggalpaito.online/prediksi" class="btn-utama btn-menu-awal">MENU UTAMA</a>
       <a href="https://indo200-live.com/my-referral" target="_blank" rel="noopener noreferrer" class="btn-sub c-white">BO</a>
       <a href="https://gemini.google.com/app?_gl=1*190hejj*_gcl_au*MTQ1NDM4NDQxOC4xNzk1NjI3MjMw&pli=1" target="_blank" rel="noopener noreferrer" class="btn-sub c-white">Gemini</a>
       <a href="https://beta.publishers.adsterra.com/payout-information" target="_blank" rel="noopener noreferrer" class="btn-sub c-top2d">Pembayaran Adsterra 1</a>
@@ -375,6 +379,10 @@
     <div class="prediksi-panel">
       <span class="prediksi-label">🔎 Cek Result</span>
       <div id="cekResultButtonsBox" class="prediksi-btn-wrap"></div>
+    </div>
+
+    <div class="below-cek-menu-wrap">
+      <a href="https://tunggalpaito.online/prediksi" class="btn-utama btn-menu-awal">MENU UTAMA</a>
     </div>
   </div>
 
@@ -1649,7 +1657,7 @@ function saveVipPrediction() {
   if (btn) btn.disabled = true;
   if (statusEl) {
     statusEl.style.color = "#fde68a";
-    statusEl.textContent = `Menyimpan prediksi ${marketLabel}...`;
+    statusEl.textContent = `Menimpa prediksi ${marketLabel}...`;
   }
 
   VIP_PREDICTIONS_COL.doc(marketKey).set({
@@ -1659,15 +1667,15 @@ function saveVipPrediction() {
     angkaTunggal,
     updatedAt: Date.now(),
     updatedAtStr
-  }, { merge: true }).then(() => {
+  }).then(() => {
     if (statusEl) {
       statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = `Prediksi ${marketLabel} berhasil disimpan (${updatedAtStr}).`;
+      statusEl.textContent = `Prediksi ${marketLabel} berhasil ditimpa (${updatedAtStr}).`;
     }
   }).catch((err) => {
     if (statusEl) {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal menyimpan prediksi: " + err.message;
+      statusEl.textContent = "Gagal menimpa prediksi: " + err.message;
     }
   }).finally(() => {
     if (btn) btn.disabled = false;
