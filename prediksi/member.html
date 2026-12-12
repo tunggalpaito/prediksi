@@ -176,17 +176,6 @@
     background: rgba(253, 230, 138, 0.1);
     border-color: rgba(253, 230, 138, 0.42);
   }
-  .renew-reset-note {
-    margin-bottom: 10px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    background: rgba(253, 230, 138, 0.08);
-    border: 1px solid rgba(253, 230, 138, 0.28);
-    font-size: 11.5px;
-    color: #fde68a;
-    text-align: center;
-    line-height: 1.45;
-  }
   .pred-grid { display: flex; flex-direction: column; gap: 10px; }
   .pred-row {
     background: #0c0408; border: 1px solid rgba(255, 77, 121, 0.25);
@@ -259,7 +248,7 @@
       <button type="button" class="btn-secondary" onclick="logoutMember()">Keluar</button>
     </div>
 
-    <!-- QRIS DI HALAMAN AKUN: MUNCUL JIKA BELUM PERNAH MELAKUKAN PEMBAYARAN & BELUM AKTIF VIP -->
+    <!-- QRIS DI HALAMAN AKUN -->
     <div id="accountQrisCard" class="qris-box" style="display:none; margin-top:0; margin-bottom:12px;">
       <div style="font-size:12.5px;font-weight:800;color:#fde68a;">QRIS Pembayaran VIP Terkirim</div>
       <div id="accountQrisGreeting" class="qris-greeting">Silakan download QRIS, lakukan pembayaran, lalu login untuk melampirkan SS bukti bayar dan menunggu ACC admin.</div>
@@ -390,7 +379,7 @@
     </div>
   </div>
 
-  <!-- KETERANGAN RESULT TERBARU (REALTIME DATABASE - TIDAK DIUBAH) -->
+  <!-- KETERANGAN RESULT TERBARU (REALTIME DATABASE) -->
   <div class="card">
     <div class="tj-board-title">TOGEL JITU</div>
     <div class="tj-board-hint">Klik kotak pasaran untuk langsung melihat Angka</div>
@@ -896,7 +885,15 @@ async function handleSubmitPaymentProof() {
   if (!currentMemberProfile) {
     if (statusEl) {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Profil member tidak ditemukan (sudah dihapus admin) / silahkan mendaftar.";
+      statusEl.textContent = "Profil member belum terdaftar. Silakan kirim pendaftaran VIP terlebih dahulu.";
+    }
+    return;
+  }
+
+  if (currentMemberProfile?.status === "inactive") {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Akun VIP Anda sedang diblokir admin. Hubungi admin CS untuk informasi lebih lanjut.";
     }
     return;
   }
@@ -968,7 +965,7 @@ function syncFirstLoginProofBox(profile, isActiveNow) {
   const fileInput = document.getElementById("paymentProofInput");
   if (!proofBox) return;
 
-  if (isActiveNow || !profile) {
+  if (isActiveNow || !profile || profile.status === "inactive") {
     proofBox.style.display = "none";
     selectedProofDataUrl = "";
     selectedProofFileName = "";
@@ -1159,11 +1156,10 @@ async function handleMemberRegister() {
       }
 
       statusEl.style.color = "#fda4af";
-      try { localStorage.setItem(LAST_EMAIL_KEY, email); } catch (_) {}
       statusEl.innerHTML =
-        `Email <b>${escapeHtml(email)}</b> sudah terdaftar. Silakan ` +
-        `<button type="button" class="btn-inline-link" onclick="switchAuthTab('login', '${escapeHtml(email)}')">Login di sini</button> ` +
-        `atau gunakan <b>Lupa Kata Sandi</b> di tab Login bila lupa sandi.`;
+        `Email <b>${escapeHtml(email)}</b> sudah terdaftar. Silakan <b>pakai email lain</b> untuk mendaftar VIP, ` +
+        `atau <button type="button" class="btn-inline-link" onclick="switchAuthTab('login', '${escapeHtml(email)}')">Login di sini</button> ` +
+        `jika masih ingat sandi terakhir Anda.`;
     } else if (err.code === "auth/admin-restricted-operation") {
       statusEl.style.color = "#fda4af";
       statusEl.textContent = "Pendaftaran Member VIP Kakak sedang ditinjau";
@@ -1177,7 +1173,7 @@ async function handleMemberRegister() {
   }
 }
 
-/* 2. LOGIN MEMBER (BERLAKU SAMA UNTUK SEMUA AKUN) */
+/* 2. LOGIN MEMBER */
 async function handleMemberLogin() {
   if (isLoggingIn) return;
   const statusEl = document.getElementById("loginStatusMsg");
@@ -1269,10 +1265,22 @@ function updateMemberBannerState(profile, user, isActiveNow) {
     if (bannerBox) bannerBox.classList.add("is-locked");
     if (greetingEl) {
       greetingEl.style.color = "#fda4af";
-      greetingEl.textContent = `${labelName} • Profil Terhapus`;
+      greetingEl.textContent = `${labelName} • Profil Belum Terdaftar`;
     }
     if (expiryEl) {
-      expiryEl.textContent = "Data profil sudah tidak terdaftar sebagai Member VIP (sudah dihapus admin atau belum terdaftar).";
+      expiryEl.textContent = "Data profil VIP belum tercatat. Silakan daftar atau hubungi admin CS.";
+    }
+    return;
+  }
+
+  if (profile.status === "inactive") {
+    if (bannerBox) bannerBox.classList.add("is-locked");
+    if (greetingEl) {
+      greetingEl.style.color = "#fda4af";
+      greetingEl.textContent = `${labelName} • Akun Diblokir Admin`;
+    }
+    if (expiryEl) {
+      expiryEl.textContent = "Akses VIP Anda dinonaktifkan sementara oleh admin. Silakan hubungi admin CS untuk informasi lebih lanjut.";
     }
     return;
   }
@@ -1444,7 +1452,7 @@ function loadMemberPrediction() {
   }
 }
 
-/* ================= TOGEL JITU (REALTIME DATABASE - TIDAK DIUBAH) ================= */
+/* ================= TOGEL JITU (REALTIME DATABASE) ================= */
 function getLatestResultFromSnapshotVal(obj) {
   if (!obj || typeof obj !== "object") return { date: "-", latestNum: "-" };
   const keys = Object.keys(obj);
