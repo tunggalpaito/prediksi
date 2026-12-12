@@ -10,6 +10,7 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <style>
   :root {
     --bg-dark: #090306;
@@ -95,18 +96,15 @@
     background: rgba(255, 255, 255, 0.06); color: #fff; font-family: inherit;
     font-size: 12px; font-weight: 700; cursor: pointer;
   }
-  .helper-links-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-  }
   .btn-forgot {
     background: none; border: none; color: var(--gold); font-family: inherit;
     font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer;
-    padding: 0;
+    margin-top: 8px; padding: 0;
+  }
+  .btn-inline-link {
+    background: none; border: none; color: var(--gold); font-family: inherit;
+    font-size: inherit; font-weight: 800; text-decoration: underline; cursor: pointer;
+    padding: 0 2px;
   }
   .status-msg { margin-top: 8px; font-size: 12px; min-height: 18px; line-height: 1.5; }
   .qris-box {
@@ -261,11 +259,11 @@
       <button type="button" class="btn-secondary" onclick="logoutMember()">Keluar</button>
     </div>
 
-    <!-- FORM BUKTI PEMBAYARAN: HANYA MUNCUL SAAT BELUM AKTIF (LOGIN PERTAMA / MENUNGGU ACC) -->
+    <!-- FORM BUKTI PEMBAYARAN: HANYA MUNCUL SAAT BELUM AKTIF -->
     <div id="firstLoginProofBox" class="proof-box" style="display:none;">
-      <div class="proof-title">📸 Wajib Kirim SS / Foto Bukti Pembayaran (Login Pertama)</div>
+      <div class="proof-title">📸 Kirim SS / Foto Bukti Pembayaran</div>
       <div class="proof-sub">
-        Lampirkan screenshot atau foto bukti transfer/QRIS agar admin segera memverifikasi dan mengaktifkan akun VIP Anda. Setelah akun <b>AKTIF</b>, form bukti ini tidak akan pernah muncul lagi.
+        Lampirkan screenshot atau foto bukti transfer/QRIS agar admin segera memverifikasi dan mengaktifkan akun VIP Anda. Setelah akun <b>AKTIF</b>, form bukti ini tidak akan muncul lagi.
       </div>
       <input type="file" id="paymentProofInput" accept="image/jpeg,image/jpg,image/png,image/webp" onchange="handleProofFileSelected(event)">
       <img id="paymentProofPreview" class="proof-preview-img" alt="Preview Bukti Pembayaran">
@@ -329,10 +327,7 @@
         <input type="password" id="loginPassword" placeholder="Minimal 6 karakter" autocomplete="current-password">
       </div>
       <button type="button" id="btnMemberLogin" class="btn-primary" onclick="handleMemberLogin()">MASUK AKUN MEMBER</button>
-      <div class="helper-links-row">
-        <button type="button" class="btn-forgot" onclick="handleResetPassword()">Lupa Kata Sandi? (Kirim Link ke Email)</button>
-        <button type="button" class="btn-forgot" onclick="switchAuthTab('register')">Belum punya akun? Daftar VIP</button>
-      </div>
+      <button type="button" class="btn-forgot" onclick="handleResetPassword()">Lupa Kata Sandi? (Kirim Link ke Email)</button>
       <div id="loginStatusMsg" class="status-msg"></div>
     </div>
 
@@ -361,9 +356,6 @@
       </div>
 
       <button type="button" id="btnMemberRegister" class="btn-primary" onclick="handleMemberRegister()">KIRIM PENDAFTARAN VIP</button>
-      <div class="helper-links-row">
-        <button type="button" class="btn-forgot" onclick="switchAuthTab('login')">Sudah punya akun? Login di sini</button>
-      </div>
       <div id="registerStatusMsg" class="status-msg"></div>
 
       <!-- QRIS MUNCUL OTOMATIS 1 DETIK SETELAH PENDAFTARAN TERKIRIM -->
@@ -377,7 +369,7 @@
         <ol class="qris-steps">
           <li><b>Download &amp; Scan QRIS</b> lalu bayar sesuai nominal paket yang dipilih.</li>
           <li><b>Simpan SS / Foto Bukti Bayar</b> dari aplikasi pembayaran/e-wallet Anda.</li>
-          <li><b>Login ke Akun Member</b> lalu kirim foto bukti bayar pada form login pertama.</li>
+          <li><b>Login ke Akun Member</b> lalu kirim foto bukti bayar.</li>
           <li><b>Tunggu ACC Admin</b> — setelah aktif, akses VIP otomatis tersimpan saat membuka halaman ini.</li>
         </ol>
         <div id="memberQrisHint" style="font-size:11.5px;color:#d4b5bc;margin-top:8px;">Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.</div>
@@ -385,7 +377,7 @@
     </div>
   </div>
 
-  <!-- KETERANGAN RESULT TERBARU -->
+  <!-- KETERANGAN RESULT TERBARU (REALTIME DATABASE - TIDAK DIUBAH) -->
   <div class="card">
     <div class="tj-board-title">TOGEL JITU</div>
     <div class="tj-board-hint">Klik kotak pasaran untuk langsung melihat Angka</div>
@@ -441,6 +433,7 @@ const firebaseConfig = {
 firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.database();
+const fdb = firebase.firestore();
 
 const LAST_EMAIL_KEY = "tp_vip_last_email_v1";
 const PENDING_MARKET_KEY = "tp_vip_pending_market_v1";
@@ -469,13 +462,15 @@ const RESULT_MARKETS = [
 
 const MS_PER_DAY = 86400000;
 const WIB_OFFSET_MS = 7 * 3600000;
+const BLOCKED_DISPOSABLE_DOMAINS = new Set([
+  "tempmail.com", "10minutemail.com", "guerrillamail.com",
+  "mailinator.com", "yopmail.com", "trashmail.com", "sharklasers.com"
+]);
+
 let qrisUrlsCache = { ...DEFAULT_QRIS_URLS };
-let qrisListenerAttached = false;
-let qrisListenerCb = null;
-let activePredRef = null;
-let activePredCb = null;
-let activeMemberRef = null;
-let activeMemberCb = null;
+let qrisUnsub = null;
+let activePredUnsub = null;
+let activeMemberUnsub = null;
 let resultListeners = [];
 let currentMemberCanViewPredictions = false;
 let latestPredSnapshotVal = {};
@@ -490,23 +485,17 @@ let isLoggingIn = false;
 let isRegistering = false;
 
 function detachPredictionListener() {
-  if (activePredRef && activePredCb) {
-    try { activePredRef.off("value", activePredCb); } catch (_) {}
-  } else if (activePredRef) {
-    try { activePredRef.off(); } catch (_) {}
+  if (typeof activePredUnsub === "function") {
+    try { activePredUnsub(); } catch (_) {}
   }
-  activePredRef = null;
-  activePredCb = null;
+  activePredUnsub = null;
 }
 
 function detachMemberListeners() {
-  if (activeMemberRef && activeMemberCb) {
-    try { activeMemberRef.off("value", activeMemberCb); } catch (_) {}
-  } else if (activeMemberRef) {
-    try { activeMemberRef.off(); } catch (_) {}
+  if (typeof activeMemberUnsub === "function") {
+    try { activeMemberUnsub(); } catch (_) {}
   }
-  activeMemberRef = null;
-  activeMemberCb = null;
+  activeMemberUnsub = null;
   detachPredictionListener();
 }
 
@@ -514,6 +503,13 @@ function normalizePhoneInput(rawPhone) {
   let digits = String(rawPhone || "").replace(/\D/g, "");
   if (digits.startsWith("62")) digits = "0" + digits.slice(2);
   return digits.trim();
+}
+
+function isValidVisitorEmail(email) {
+  const clean = String(email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean)) return false;
+  const domain = clean.split("@")[1] || "";
+  return !BLOCKED_DISPOSABLE_DOMAINS.has(domain);
 }
 
 function escapeHtml(value) {
@@ -599,7 +595,6 @@ function switchAuthTab(tab, prefillEmail = "") {
   if (isLogin && prefillEmail) {
     const loginEmailEl = document.getElementById("loginEmail");
     if (loginEmailEl) loginEmailEl.value = prefillEmail;
-    document.getElementById("loginPassword")?.focus();
   }
   if (!isLogin) updatePlanQrisPreview();
 }
@@ -681,13 +676,11 @@ async function handleDownloadQris(event) {
 }
 
 function initQrisListener() {
-  if (qrisListenerAttached) return;
-  qrisListenerAttached = true;
-  qrisListenerCb = (snap) => {
-    qrisUrlsCache = { ...DEFAULT_QRIS_URLS, ...(snap.exists() ? (snap.val() || {}) : {}) };
+  if (typeof qrisUnsub === "function") return;
+  qrisUnsub = fdb.collection("vip_config").doc("qris_urls").onSnapshot((doc) => {
+    qrisUrlsCache = { ...DEFAULT_QRIS_URLS, ...(doc.exists ? (doc.data() || {}) : {}) };
     updatePlanQrisPreview();
-  };
-  db.ref("vip_config/qris_urls").on("value", qrisListenerCb, () => {});
+  }, () => {});
 }
 
 function compressImageFileToDataUrl(file, maxDim = 960, quality = 0.72) {
@@ -794,11 +787,11 @@ async function handleSubmitPaymentProof() {
   }
 
   try {
-    await db.ref(`vip_members/${user.uid}`).update({
+    await fdb.collection("vip_members").doc(user.uid).set({
       paymentProof: selectedProofDataUrl,
       paymentProofName: selectedProofFileName || "bukti-bayar.jpg",
       paymentSubmittedAt: Date.now()
-    });
+    }, { merge: true });
 
     kirimNotifKeDiscord(
       "Bukti Pembayaran Member VIP",
@@ -851,7 +844,7 @@ function syncFirstLoginProofBox(profile, isActiveNow) {
       statusEl.textContent = "Bukti pembayaran sudah terkirim. Menunggu persetujuan (ACC) admin.";
     } else {
       statusEl.style.color = "#fde68a";
-      statusEl.textContent = "Wajib unggah SS / foto bukti pembayaran pada login pertama ini.";
+      statusEl.textContent = "Unggah SS / foto bukti pembayaran agar admin dapat mengaktifkan akun VIP Anda.";
     }
   }
 }
@@ -897,7 +890,7 @@ function applyPredictionBlurAndValues(valObj, canView) {
   if (updEl) updEl.textContent = updText;
 }
 
-/* 1. DAFTAR MEMBER PAKAI EMAIL ASLI */
+/* 1. DAFTAR MEMBER BEBAS UNTUK PENGUNJUNG (FIRESTORE) */
 async function handleMemberRegister() {
   if (isRegistering) return;
   const statusEl = document.getElementById("registerStatusMsg");
@@ -908,9 +901,9 @@ async function handleMemberRegister() {
   const plan = PLAN_PRICE_MAP[document.getElementById("regPlan").value] ? document.getElementById("regPlan").value : "30d";
   const price = PLAN_PRICE_MAP[plan];
 
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+  if (!isValidVisitorEmail(email)) {
     statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Masukkan alamat email yang valid.";
+    statusEl.textContent = "Masukkan alamat email aktif yang valid.";
     return;
   }
   if (!/^08[0-9]{7,11}$/.test(phone)) {
@@ -929,13 +922,15 @@ async function handleMemberRegister() {
   statusEl.style.color = "#fde68a";
   statusEl.textContent = "Mendaftarkan akun member...";
 
+  let authCreated = false;
   try {
     const cred = await auth.createUserWithEmailAndPassword(email, password);
+    authCreated = true;
     const uid = cred.user.uid;
     const now = Date.now();
     const win = calculateMembershipWindow({ plan, createdAt: now }, now);
 
-    await db.ref(`vip_members/${uid}`).set({
+    await fdb.collection("vip_members").doc(uid).set({
       uid,
       email,
       phone,
@@ -958,14 +953,20 @@ async function handleMemberRegister() {
     statusEl.textContent = `Pendaftaran tercatat (${win.startDateStr}). QRIS pembayaran akan muncul dalam 1 detik...`;
     showQrisCardAfterDelay(1000);
   } catch (err) {
+    if (authCreated) {
+      auth.signOut().catch(() => {});
+    }
     statusEl.style.color = "#fda4af";
-    if (err && err.code === "auth/email-already-in-use") {
+    if (err.code === "auth/email-already-in-use") {
       try { localStorage.setItem(LAST_EMAIL_KEY, email); } catch (_) {}
-      statusEl.innerHTML = `Email <b>${escapeHtml(email)}</b> sudah terdaftar. Silakan <button type="button" class="btn-forgot" onclick="switchAuthTab('login', '${escapeHtml(email)}')">Login Akun</button> atau gunakan <button type="button" class="btn-forgot" onclick="handleResetPasswordForEmail('${escapeHtml(email)}', 'registerStatusMsg')">Lupa Kata Sandi</button> bila lupa sandi.`;
-    } else if (err && err.code === "auth/operation-not-allowed") {
-      statusEl.textContent = "Metode pendaftaran Email/Password di Firebase belum diaktifkan oleh admin.";
+      statusEl.innerHTML =
+        `Email <b>${escapeHtml(email)}</b> sudah terdaftar. Silakan ` +
+        `<button type="button" class="btn-inline-link" onclick="switchAuthTab('login', '${escapeHtml(email)}')">Login di sini</button> ` +
+        `atau gunakan <b>Lupa Kata Sandi</b> di tab Login bila lupa sandi.`;
+    } else if (err.code === "auth/admin-restricted-operation") {
+      statusEl.textContent = "Pendaftaran akun baru sedang dibatasi di Firebase Console (aktifkan penyedia Email/Password).";
     } else {
-      statusEl.textContent = "Gagal mendaftar: " + (err && err.message ? err.message : "Terjadi kesalahan.");
+      statusEl.textContent = "Gagal mendaftar: " + (err.message || "Terjadi kesalahan.");
     }
   } finally {
     isRegistering = false;
@@ -973,7 +974,7 @@ async function handleMemberRegister() {
   }
 }
 
-/* 2. LOGIN MEMBER PAKAI EMAIL ASLI */
+/* 2. LOGIN MEMBER (BERLAKU SAMA UNTUK SEMUA AKUN) */
 async function handleMemberLogin() {
   if (isLoggingIn) return;
   const statusEl = document.getElementById("loginStatusMsg");
@@ -981,7 +982,7 @@ async function handleMemberLogin() {
   const email = (document.getElementById("loginEmail").value || "").trim().toLowerCase();
   const password = document.getElementById("loginPassword").value || "";
 
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+  if (!isValidVisitorEmail(email)) {
     statusEl.style.color = "#fda4af";
     statusEl.textContent = "Masukkan alamat email yang valid.";
     return;
@@ -1008,15 +1009,9 @@ async function handleMemberLogin() {
     );
 
     statusEl.textContent = "";
-  } catch (err) {
+  } catch (_) {
     statusEl.style.color = "#fda4af";
-    if (err && (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential")) {
-      statusEl.innerHTML = `Kata sandi salah untuk <b>${escapeHtml(email)}</b>. Klik <button type="button" class="btn-forgot" onclick="handleResetPasswordForEmail('${escapeHtml(email)}', 'loginStatusMsg')">Lupa Kata Sandi</button> untuk mengirim link reset ke email.`;
-    } else if (err && err.code === "auth/user-not-found") {
-      statusEl.innerHTML = `Email <b>${escapeHtml(email)}</b> belum terdaftar. Silakan <button type="button" class="btn-forgot" onclick="switchAuthTab('register')">Daftar VIP</button> terlebih dahulu.`;
-    } else {
-      statusEl.textContent = "Login gagal. Periksa kembali email dan kata sandi Anda.";
-    }
+    statusEl.textContent = "Login gagal. Periksa kembali email dan kata sandi Anda, atau klik Lupa Kata Sandi.";
   } finally {
     isLoggingIn = false;
     if (btn) btn.disabled = false;
@@ -1024,40 +1019,27 @@ async function handleMemberLogin() {
 }
 
 /* 3. RESET KATA SANDI OTOMATIS LEWAT EMAIL FIREBASE */
-async function handleResetPasswordForEmail(targetEmail, targetStatusId = "loginStatusMsg") {
-  const statusEl = document.getElementById(targetStatusId);
-  const email = String(targetEmail || "").trim().toLowerCase();
+async function handleResetPassword() {
+  const statusEl = document.getElementById("loginStatusMsg");
+  const email = (document.getElementById("loginEmail").value || "").trim().toLowerCase();
 
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Isi dulu kolom Email, lalu klik Lupa Kata Sandi.";
-    }
+  if (!isValidVisitorEmail(email)) {
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Isi dulu kolom Email di atas, lalu klik Lupa Kata Sandi.";
     return;
   }
 
-  if (statusEl) {
-    statusEl.style.color = "#fde68a";
-    statusEl.textContent = `Mengirim link reset kata sandi ke ${email}...`;
-  }
+  statusEl.style.color = "#fde68a";
+  statusEl.textContent = "Mengirim link reset kata sandi...";
 
   try {
     await auth.sendPasswordResetEmail(email);
-    if (statusEl) {
-      statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = `Link reset kata sandi telah dikirim ke ${email}. Cek kotak masuk atau folder Spam.`;
-    }
+    statusEl.style.color = "#6ee7b7";
+    statusEl.textContent = `Link reset kata sandi telah dikirim ke ${email}. Cek kotak masuk atau folder Spam.`;
   } catch (_) {
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal mengirim link reset. Pastikan email sudah terdaftar.";
-    }
+    statusEl.style.color = "#fda4af";
+    statusEl.textContent = "Gagal mengirim link reset. Pastikan email sudah terdaftar.";
   }
-}
-
-async function handleResetPassword() {
-  const email = (document.getElementById("loginEmail")?.value || "").trim().toLowerCase();
-  await handleResetPasswordForEmail(email, "loginStatusMsg");
 }
 
 function logoutMember() {
@@ -1119,7 +1101,7 @@ function updateMemberBannerState(profile, user, isActiveNow) {
   }
 }
 
-/* 4. PANTAU STATUS LOGIN & STATUS VIP SECARA REALTIME */
+/* 4. PANTAU STATUS LOGIN & STATUS VIP SECARA REALTIME (FIRESTORE) */
 auth.onAuthStateChanged((user) => {
   detachMemberListeners();
   lastAppliedPredSignature = "";
@@ -1149,21 +1131,27 @@ auth.onAuthStateChanged((user) => {
     }
   } catch (_) {}
 
-  activeMemberRef = db.ref(`vip_members/${user.uid}`);
-  activeMemberCb = (snap) => {
-    const profile = snap.exists() ? (snap.val() || {}) : null;
+  activeMemberUnsub = fdb.collection("vip_members").doc(user.uid).onSnapshot((doc) => {
+    const profile = doc.exists ? (doc.data() || {}) : null;
     currentMemberProfile = profile;
     const canView = isMembershipActiveNow(profile);
     currentMemberCanViewPredictions = canView;
     updateMemberBannerState(profile, user, canView);
     syncFirstLoginProofBox(profile, canView);
-    applyPredictionBlurAndValues(latestPredSnapshotVal, canView);
-  };
-  activeMemberRef.on("value", activeMemberCb, () => {
+    if (canView) {
+      attachPredictionStreamForCurrentMarket();
+    } else {
+      detachPredictionListener();
+      latestPredSnapshotVal = {};
+      applyPredictionBlurAndValues(latestPredSnapshotVal, false);
+    }
+  }, () => {
     currentMemberCanViewPredictions = false;
     currentMemberProfile = null;
     updateMemberBannerState(null, user, false);
     syncFirstLoginProofBox(null, false);
+    detachPredictionListener();
+    latestPredSnapshotVal = {};
     applyPredictionBlurAndValues(latestPredSnapshotVal, false);
   });
 
@@ -1200,6 +1188,25 @@ function selectMarketFromJituBoard(marketKey) {
   window.scrollTo({ top: Math.max(0, predSection.getBoundingClientRect().top + window.scrollY - topOffset), behavior: "smooth" });
 }
 
+function attachPredictionStreamForCurrentMarket() {
+  const selectEl = document.getElementById("memberMarketSelect");
+  if (!selectEl || !auth.currentUser || !currentMemberCanViewPredictions) return;
+
+  const marketKey = selectEl.value;
+  detachPredictionListener();
+
+  const currentSeq = ++predRequestSeq;
+  activePredUnsub = fdb.collection("vip_predictions").doc(marketKey).onSnapshot((doc) => {
+    if (currentSeq !== predRequestSeq || !currentMemberCanViewPredictions) return;
+    latestPredSnapshotVal = doc.exists ? (doc.data() || {}) : {};
+    applyPredictionBlurAndValues(latestPredSnapshotVal, true);
+  }, () => {
+    if (currentSeq !== predRequestSeq) return;
+    latestPredSnapshotVal = {};
+    applyPredictionBlurAndValues(latestPredSnapshotVal, false);
+  });
+}
+
 function loadMemberPrediction() {
   const selectEl = document.getElementById("memberMarketSelect");
   if (!selectEl) return;
@@ -1209,29 +1216,17 @@ function loadMemberPrediction() {
   syncSelectedJituCard(marketKey);
 
   detachPredictionListener();
-
-  const currentSeq = ++predRequestSeq;
+  predRequestSeq++;
   latestPredSnapshotVal = {};
   lastAppliedPredSignature = "";
   applyPredictionBlurAndValues(latestPredSnapshotVal, currentMemberCanViewPredictions);
 
-  if (!auth.currentUser) return;
-
-  const ref = db.ref(`vip_predictions/${marketKey}`);
-  const cb = (snap) => {
-    if (currentSeq !== predRequestSeq) return;
-    latestPredSnapshotVal = snap.exists() ? (snap.val() || {}) : {};
-    applyPredictionBlurAndValues(latestPredSnapshotVal, currentMemberCanViewPredictions);
-  };
-  activePredRef = ref;
-  activePredCb = cb;
-  ref.on("value", cb, () => {
-    if (currentSeq !== predRequestSeq) return;
-    latestPredSnapshotVal = {};
-    applyPredictionBlurAndValues(latestPredSnapshotVal, false);
-  });
+  if (auth.currentUser && currentMemberCanViewPredictions) {
+    attachPredictionStreamForCurrentMarket();
+  }
 }
 
+/* ================= TOGEL JITU (REALTIME DATABASE - TIDAK DIUBAH) ================= */
 function getLatestResultFromSnapshotVal(obj) {
   if (!obj || typeof obj !== "object") return { date: "-", latestNum: "-" };
   const keys = Object.keys(obj);
@@ -1327,9 +1322,9 @@ window.addEventListener("beforeunload", () => {
   if (qrisRevealTimer) clearTimeout(qrisRevealTimer);
   cleanupResultListeners();
   detachMemberListeners();
-  if (qrisListenerAttached && qrisListenerCb) {
-    try { db.ref("vip_config/qris_urls").off("value", qrisListenerCb); } catch (_) {}
-    qrisListenerAttached = false;
+  if (typeof qrisUnsub === "function") {
+    try { qrisUnsub(); } catch (_) {}
+    qrisUnsub = null;
   }
 }, { passive: true });
 
