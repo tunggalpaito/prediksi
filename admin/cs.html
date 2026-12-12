@@ -299,7 +299,7 @@
       </div>
       <div class="vip-stat-card">
         <div class="vip-stat-num" id="vipStatPending" style="color:#fde68a;">0</div>
-        <div class="vip-stat-label">Pending</div>
+        <div class="vip-stat-label">Pending / Blokir</div>
       </div>
       <div class="vip-stat-card">
         <div class="vip-stat-num" id="vipStatActive" style="color:#6ee7b7;">0</div>
@@ -312,7 +312,7 @@
     </div>
 
     <div class="vip-renew-info-bar">
-      Perpanjangan menimpa masa aktif baru mulai hari ini (WIB); sisa hari sebelumnya direset dari hari pertama.
+      Perpanjangan menimpa masa aktif baru mulai hari ini (WIB); blokir menonaktifkan akses tanpa menghapus data.
     </div>
 
     <div class="vip-toolbar">
@@ -321,6 +321,7 @@
         <option value="all">Semua Status</option>
         <option value="pending">Pending (Menunggu)</option>
         <option value="active">Aktif</option>
+        <option value="inactive">Diblokir</option>
         <option value="expired">Kedaluwarsa</option>
       </select>
     </div>
@@ -329,7 +330,7 @@
     <div id="vipMembersList" class="vip-member-list"></div>
   </div>
 
-  <!-- UPDATE RESULT (REALTIME DATABASE - TIDAK DIUBAH) -->
+  <!-- UPDATE RESULT (REALTIME DATABASE) -->
   <div class="section-title">📡 Update Result</div>
   <div class="input-result-box">
     <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap">
@@ -481,7 +482,7 @@
     </div>
   </div>
 
-  <!-- WHATSAPP & BANNER (REALTIME DATABASE - TIDAK DIUBAH) -->
+  <!-- WHATSAPP & BANNER (REALTIME DATABASE) -->
   <div class="section-title">📱 Nomor WhatsApp Aktif</div>
   <div class="input-result-box">
     <label for="inputWaNumber">Nomor WhatsApp Admin / CS (08... / 628...)</label>
@@ -665,6 +666,7 @@ function computeVipWindowAdmin(member, nowTs = Date.now()) {
 }
 
 function getEffectiveMemberState(member) {
+  if (member?.status === "inactive") return "inactive";
   const win = computeVipWindowAdmin(member);
   if (member?.status === "active") {
     return win.isExpired ? "expired" : "active";
@@ -674,7 +676,10 @@ function getEffectiveMemberState(member) {
 
 function updateVipStatsCards(members) {
   const total = members.length;
-  const pending = members.filter((m) => getEffectiveMemberState(m) === "pending").length;
+  const pending = members.filter((m) => {
+    const s = getEffectiveMemberState(m);
+    return s === "pending" || s === "inactive";
+  }).length;
   const active = members.filter((m) => getEffectiveMemberState(m) === "active").length;
   const expired = members.filter((m) => getEffectiveMemberState(m) === "expired").length;
 
@@ -727,15 +732,17 @@ function renderVipMembersList() {
     const badgeClass =
       effState === "active"
         ? "vip-badge-active"
-        : effState === "expired"
+        : (effState === "expired" || effState === "inactive")
           ? "vip-badge-expired"
           : "vip-badge-pending";
     const badgeLabel =
       effState === "active"
         ? `AKTIF (${Math.max(0, win.remainingDays)} hr)`
-        : effState === "expired"
-          ? "KEDALUWARSA"
-          : "PENDING";
+        : effState === "inactive"
+          ? "DIBLOKIR"
+          : effState === "expired"
+            ? "KEDALUWARSA"
+            : "PENDING";
 
     const identity = m.email || m.username || m.uid;
     const planLabel = PLAN_LABEL_MAP[win.plan] || win.plan || "30 Hari";
@@ -770,7 +777,7 @@ function renderVipMembersList() {
           <button type="button" class="vip-act-btn vip-btn-activate" ${disAttr} onclick="setVipMemberStatus('${escapeHtmlAdmin(m.uid)}', 'active')">✅ Aktifkan</button>
           <button type="button" class="vip-act-btn vip-btn-renew" ${disAttr} onclick="renewVipMemberPlan('${escapeHtmlAdmin(m.uid)}')">🔄 Perpanjang (Timpa Hari 1)</button>
           <button type="button" class="vip-act-btn vip-btn-pending" ${disAttr} onclick="setVipMemberStatus('${escapeHtmlAdmin(m.uid)}', 'pending')">⏸️ Pending</button>
-          <button type="button" class="vip-act-btn vip-btn-delete" ${disAttr} onclick="deleteVipMember('${escapeHtmlAdmin(m.uid)}')">🗑️ Hapus</button>
+          <button type="button" class="vip-act-btn vip-btn-delete" ${disAttr} onclick="blockVipMember('${escapeHtmlAdmin(m.uid)}')">🚫 Blokir</button>
         </div>
       </div>
     `;
@@ -850,7 +857,11 @@ function setVipMemberStatus(uid, nextStatus) {
     .then(() => {
       if (statusEl) {
         statusEl.style.color = "#6ee7b7";
-        statusEl.textContent = `Status member ${member?.email || uid} diubah menjadi "${nextStatus}".`;
+        statusEl.textContent = nextStatus === "active"
+          ? `Akses VIP ${member?.email || uid} AKTIF dan terbuka kembali.`
+          : nextStatus === "inactive"
+            ? `Akses VIP ${member?.email || uid} DIBLOKIR (data tetap tersimpan).`
+            : `Status member ${member?.email || uid} diubah menjadi "${nextStatus}".`;
       }
     })
     .catch((err) => {
@@ -903,48 +914,11 @@ function renewVipMemberPlan(uid) {
     });
 }
 
-async function deleteVipMember(uid) {
-  const statusEl = document.getElementById("vipMembersStatus");
-  if (!isAllowedAdminUser(firebase.auth().currentUser) || !uid || busyMemberUids.has(uid)) return;
-
+function blockVipMember(uid) {
   const member = vipMembersCache.find((m) => m.uid === uid);
   const label = member?.email || uid;
-  if (!window.confirm(`Hapus dokumen profil VIP "${label}" di Firestore? (Jika akun Auth juga perlu dihapus permanen, hapus di Firebase Authentication Console / Admin SDK).`)) return;
-
-  busyMemberUids.add(uid);
-  renderVipMembersList();
-  if (statusEl) {
-    statusEl.style.color = "#fde68a";
-    statusEl.textContent = `Menghapus data Firestore VIP "${label}"...`;
-  }
-
-  try {
-    const docRef = VIP_MEMBERS_COL.doc(uid);
-    await docRef.delete();
-
-    const batch = firestore.batch();
-    const extraSnap = await VIP_MEMBERS_COL.where("uid", "==", uid).get();
-    extraSnap.forEach((d) => batch.delete(d.ref));
-    if (member?.email) {
-      const byEmailSnap = await VIP_MEMBERS_COL.where("email", "==", normalizeEmail(member.email)).get();
-      byEmailSnap.forEach((d) => batch.delete(d.ref));
-    }
-    await batch.commit();
-
-    vipMembersCache = vipMembersCache.filter((item) => item.uid !== uid);
-    if (statusEl) {
-      statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = `Data VIP "${label}" berhasil dihapus dari Firestore.`;
-    }
-  } catch (err) {
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal menghapus data Firestore: " + err.message;
-    }
-  } finally {
-    busyMemberUids.delete(uid);
-    renderVipMembersList();
-  }
+  if (!window.confirm(`Blokir akses VIP untuk "${label}"? Data profil tetap aman dan bisa diaktifkan kembali kapan saja.`)) return;
+  setVipMemberStatus(uid, "inactive");
 }
 
 const TAB_ID = "tab_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now();
@@ -1812,7 +1786,7 @@ function saveQrisUrlsToFirebase() {
   }
 }
 
-/* ================= WHATSAPP & BANNER (REALTIME DATABASE - TIDAK DIUBAH) ================= */
+/* ================= WHATSAPP & BANNER (REALTIME DATABASE) ================= */
 function normalizeWaNumber(rawInput) {
   if (rawInput === null || rawInput === undefined) return "";
   let digits = String(rawInput).replace(/\D/g, "");
