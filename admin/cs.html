@@ -289,6 +289,18 @@
     </nav>
   </div>
 
+  <!-- PENGATURAN NOTIFIKASI DISCORD RAHASIA ADMIN -->
+  <div class="section-title">🔔 Notifikasi Discord (Rahasia Admin)</div>
+  <div class="input-result-box">
+    <label for="adminDiscordCodeInput">Kode / Webhook Discord (notif-member-vip/discord)</label>
+    <input type="password" id="adminDiscordCodeInput" placeholder="https://discord.com/api/webhooks/..." autocomplete="off">
+    <div class="bo-btn-row" style="margin-top:8px">
+      <button type="button" id="btnSaveDiscordConfig" class="btn-kirim" style="flex:1;min-width:150px" onclick="saveDiscordConfigToFirestore()">💾 Simpan Rahasia</button>
+      <button type="button" id="btnTestDiscordConfig" class="btn-kirim btn-timpa" onclick="testDiscordNotification()">🔔 Tes Notif</button>
+    </div>
+    <div id="discordConfigStatus" class="status-firebase"></div>
+  </div>
+
   <!-- MANAJEMEN MEMBER VIP (FIRESTORE) -->
   <div class="section-title">👑 Manajemen Member VIP</div>
   <div class="input-result-box">
@@ -328,6 +340,13 @@
 
     <div id="vipMembersStatus" class="status-firebase" style="margin-bottom:8px;">Memuat data member VIP...</div>
     <div id="vipMembersList" class="vip-member-list"></div>
+  </div>
+
+  <!-- PESAN BANTUAN & KELUHAN MEMBER -->
+  <div class="section-title">💬 Pesan Bantuan &amp; Keluhan Member</div>
+  <div class="input-result-box">
+    <div id="vipHelpStatus" class="status-firebase" style="margin-bottom:8px;">Memuat pesan bantuan member...</div>
+    <div id="vipHelpList" class="vip-member-list"></div>
   </div>
 
   <!-- UPDATE RESULT (REALTIME DATABASE) -->
@@ -434,7 +453,7 @@
     <div id="vipPredStatus" class="status-firebase"></div>
   </div>
 
-  <!-- LINK FOTO QRIS PER PAKET (SINKRON LINK LANGSUNG - TANPA FIRESTORE) -->
+  <!-- LINK FOTO QRIS PER PAKET -->
   <div class="section-title">🖼️ Link Foto QRIS Member (Sinkron Link)</div>
   <div class="input-result-box">
     <div class="qris-form-grid">
@@ -482,7 +501,7 @@
     </div>
   </div>
 
-  <!-- WHATSAPP & BANNER (REALTIME DATABASE) -->
+  <!-- WHATSAPP & BANNER -->
   <div class="section-title">📱 Nomor WhatsApp Aktif</div>
   <div class="input-result-box">
     <label for="inputWaNumber">Nomor WhatsApp Admin / CS (08... / 628...)</label>
@@ -540,6 +559,17 @@ const DEFAULT_ADMIN_QRIS_URLS = {
 };
 const LOCAL_QRIS_STORAGE_KEY = "tp_admin_qris_links_v1";
 
+const DISCORD_NOTIF_COL = "notif-member-vip";
+const DISCORD_NOTIF_DOC = "discord";
+const VIP_HELP_COL = firestore.collection("vip_help_messages");
+
+let syncedDiscordCode = "";
+let discordConfigUnsub = null;
+let vipHelpUnsub = null;
+let isSavingDiscordConfig = false;
+let initialMembersSnapshotLoaded = false;
+const knownMemberProofTimestamps = new Map();
+
 function normalizeEmail(raw) {
   return String(raw || "").trim().toLowerCase();
 }
@@ -550,6 +580,231 @@ function isAllowedAdminEmail(email) {
 
 function isAllowedAdminUser(user) {
   return Boolean(user && isAllowedAdminEmail(user.email));
+}
+
+function initDiscordConfigListener() {
+  if (!isAllowedAdminUser(firebase.auth().currentUser) || typeof discordConfigUnsub === "function") return;
+  const statusEl = document.getElementById("discordConfigStatus");
+  const inputEl = document.getElementById("adminDiscordCodeInput");
+
+  discordConfigUnsub = firestore.collection(DISCORD_NOTIF_COL).doc(DISCORD_NOTIF_DOC).onSnapshot(
+    (doc) => {
+      const code = doc.exists ? String(doc.data()?.discordCode || "").trim() : "";
+      syncedDiscordCode = code;
+      if (inputEl && document.activeElement !== inputEl) {
+        inputEl.value = syncedDiscordCode;
+      }
+      if (statusEl) {
+        if (syncedDiscordCode) {
+          statusEl.style.color = "#6ee7b7";
+          statusEl.textContent = "Konfigurasi Discord rahasia aktif (hanya admin yang dapat mengakses).";
+        } else {
+          statusEl.style.color = "#fde68a";
+          statusEl.textContent = "Belum ada kode/webhook Discord tersimpan.";
+        }
+      }
+    },
+    (err) => {
+      if (statusEl) {
+        statusEl.style.color = "#fda4af";
+        statusEl.textContent = "Gagal membaca konfigurasi Discord: " + err.message;
+      }
+    }
+  );
+}
+
+async function resolveDiscordEndpoint() {
+  if (syncedDiscordCode) return syncedDiscordCode;
+  try {
+    const snap = await firestore.collection(DISCORD_NOTIF_COL).doc(DISCORD_NOTIF_DOC).get();
+    if (snap.exists) {
+      const code = String(snap.data()?.discordCode || "").trim();
+      if (code) {
+        syncedDiscordCode = code;
+        return code;
+      }
+    }
+  } catch (_) {}
+  return "";
+}
+
+async function kirimNotifKeDiscord(judul, deskripsi, warna = 0xff3b6b) {
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) return;
+  const endpoint = await resolveDiscordEndpoint();
+  if (!endpoint) return;
+
+  const titleStr = String(judul || "Notifikasi");
+  const descStr = String(deskripsi || "");
+  const isDirectDiscordWebhook = /^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\//i.test(endpoint);
+
+  const payload = isDirectDiscordWebhook
+    ? {
+        username: "Tunggal Paito Bot",
+        embeds: [{
+          title: titleStr,
+          description: descStr,
+          color: warna,
+          timestamp: new Date().toISOString()
+        }]
+      }
+    : {
+        discord: {
+          username: "Tunggal Paito Bot",
+          embeds: [{
+            title: titleStr,
+            description: descStr,
+            color: warna,
+            timestamp: new Date().toISOString()
+          }]
+        }
+      };
+
+  try {
+    await fetch(endpoint, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+  } catch (_) {}
+}
+
+async function saveDiscordConfigToFirestore() {
+  const statusEl = document.getElementById("discordConfigStatus");
+  const inputEl = document.getElementById("adminDiscordCodeInput");
+  const btn = document.getElementById("btnSaveDiscordConfig");
+
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
+    }
+    document.getElementById("adminLoginOverlay").style.display = "flex";
+    return;
+  }
+
+  if (isSavingDiscordConfig) return;
+  const code = String(inputEl?.value || "").trim();
+  if (code.length < 6) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Masukkan kode atau URL Discord minimal 6 karakter.";
+    }
+    return;
+  }
+
+  isSavingDiscordConfig = true;
+  if (btn) btn.disabled = true;
+  if (statusEl) {
+    statusEl.style.color = "#fde68a";
+    statusEl.textContent = "Menyimpan konfigurasi rahasia...";
+  }
+
+  try {
+    await firestore.collection(DISCORD_NOTIF_COL).doc(DISCORD_NOTIF_DOC).set({
+      discordCode: code,
+      updatedAt: Date.now()
+    }, { merge: true });
+    syncedDiscordCode = code;
+    if (statusEl) {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = "Konfigurasi rahasia Discord berhasil disimpan.";
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal menyimpan konfigurasi: " + err.message;
+    }
+  } finally {
+    isSavingDiscordConfig = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function testDiscordNotification() {
+  const statusEl = document.getElementById("discordConfigStatus");
+  const inputCode = String(document.getElementById("adminDiscordCodeInput")?.value || "").trim();
+  if (inputCode) syncedDiscordCode = inputCode;
+
+  const adminEmail = firebase.auth().currentUser?.email || "admin";
+  await kirimNotifKeDiscord(
+    "Tes Notifikasi Discord Admin CS",
+    `Diperiksa oleh: **${adminEmail}**`,
+    0x10b981
+  );
+
+  if (statusEl) {
+    statusEl.style.color = "#6ee7b7";
+    statusEl.textContent = "Permintaan tes notifikasi Discord telah dikirim.";
+  }
+}
+
+function initVipHelpMessagesListener() {
+  if (!isAllowedAdminUser(firebase.auth().currentUser) || typeof vipHelpUnsub === "function") return;
+  const statusEl = document.getElementById("vipHelpStatus");
+  const listEl = document.getElementById("vipHelpList");
+
+  vipHelpUnsub = VIP_HELP_COL.orderBy("createdAt", "desc").limit(30).onSnapshot(
+    (snap) => {
+      const items = [];
+      snap.forEach((doc) => {
+        const d = doc.data() || {};
+        items.push({ id: doc.id, ...d });
+        if (d.notified === false) {
+          VIP_HELP_COL.doc(doc.id).update({ notified: true }).then(() => {
+            kirimNotifKeDiscord(
+              `Bantuan & Keluhan VIP (${d.category || "Umum"})`,
+              `Email: **${d.email || "-"}**\nPesan:\n${d.message || "-"}`,
+              0xf59e0b
+            );
+          }).catch(() => {});
+        }
+      });
+
+      if (statusEl) {
+        statusEl.style.color = items.length ? "#6ee7b7" : "#d4b5bc";
+        statusEl.textContent = items.length
+          ? `Menampilkan ${items.length} pesan bantuan & keluhan member.`
+          : "Belum ada pesan bantuan atau keluhan dari member.";
+      }
+
+      if (!listEl) return;
+      if (!items.length) {
+        listEl.innerHTML = `<div style="text-align:center;color:#9c7a82;font-size:12px;padding:10px;">Kotak masuk bantuan kosong.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map((item) => {
+        const dtStr = item.createdAt
+          ? new Date(Number(item.createdAt)).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB"
+          : "-";
+        return `
+          <div class="vip-member-item">
+            <div class="vip-member-top">
+              <div class="vip-member-email">${escapeHtmlAdmin(item.email || item.uid || "-")}</div>
+              <span class="vip-badge vip-badge-pending">${escapeHtmlAdmin(item.category || "Bantuan")}</span>
+            </div>
+            <div class="vip-member-meta" style="color:#fff5f7;white-space:pre-wrap;">${escapeHtmlAdmin(item.message || "")}</div>
+            <div class="vip-member-top">
+              <span style="font-size:10.5px;color:#c9a7b0;">${escapeHtmlAdmin(dtStr)}</span>
+              <button type="button" class="vip-act-btn vip-btn-delete" onclick="deleteVipHelpMessage('${escapeHtmlAdmin(item.id)}')">🗑️ Hapus Pesan</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    },
+    (err) => {
+      if (statusEl) {
+        statusEl.style.color = "#fda4af";
+        statusEl.textContent = "Gagal memuat pesan bantuan: " + err.message;
+      }
+    }
+  );
+}
+
+function deleteVipHelpMessage(msgId) {
+  if (!isAllowedAdminUser(firebase.auth().currentUser) || !msgId) return;
+  VIP_HELP_COL.doc(msgId).delete().catch(() => {});
 }
 
 const BO_BANNER_DB_PATH = "live/bo-rekomendasi";
@@ -577,6 +832,16 @@ function detachAdminVipListeners() {
     try { vipMembersUnsub(); } catch (_) {}
   }
   vipMembersUnsub = null;
+  if (typeof discordConfigUnsub === "function") {
+    try { discordConfigUnsub(); } catch (_) {}
+  }
+  discordConfigUnsub = null;
+  if (typeof vipHelpUnsub === "function") {
+    try { vipHelpUnsub(); } catch (_) {}
+  }
+  vipHelpUnsub = null;
+  initialMembersSnapshotLoaded = false;
+  knownMemberProofTimestamps.clear();
   initializedAdminSessionKey = "";
 }
 
@@ -584,8 +849,10 @@ function attachAdminRealtimeDataOnce(user) {
   if (!isAllowedAdminUser(user)) return;
   const sessionKey = `${user.uid}:${normalizeEmail(user.email)}`;
   if (initializedAdminSessionKey === sessionKey) {
+    initDiscordConfigListener();
     initQrisUrlsListener();
     initVipMembersListener();
+    initVipHelpMessagesListener();
     return;
   }
   detachAdminVipListeners();
@@ -593,8 +860,10 @@ function attachAdminRealtimeDataOnce(user) {
 
   shownMissedPopupSignature = "";
   checkMissedScheduledMarkets();
+  initDiscordConfigListener();
   initQrisUrlsListener();
   initVipMembersListener();
+  initVipHelpMessagesListener();
   loadVipPredictionPreview();
 }
 
@@ -798,11 +1067,34 @@ function initVipMembersListener() {
       const list = [];
       querySnap.forEach((doc) => {
         const data = doc.data() || {};
+        const uid = data.uid || doc.id;
+        const proofTs = Number(data.paymentSubmittedAt || 0);
+        const prevProofTs = knownMemberProofTimestamps.get(uid);
+
+        if (initialMembersSnapshotLoaded) {
+          if (prevProofTs === undefined) {
+            kirimNotifKeDiscord(
+              "Pengajuan Member VIP Baru",
+              `Email: **${data.email || uid}**\nHP: **${data.phone || "-"}**\nPaket: **${PLAN_LABEL_MAP[data.plan] || data.plan || "30 Hari"}**`,
+              0x3b82f6
+            );
+          } else if (proofTs > prevProofTs) {
+            kirimNotifKeDiscord(
+              "Bukti Pembayaran Member VIP",
+              `Email: **${data.email || uid}**\nFile: **${data.paymentProofName || "bukti-bayar.jpg"}**\nStatus: Menunggu ACC Admin.`,
+              0x10b981
+            );
+          }
+        }
+        knownMemberProofTimestamps.set(uid, proofTs);
+
         list.push({
-          uid: data.uid || doc.id,
+          uid,
           ...data
         });
       });
+
+      initialMembersSnapshotLoaded = true;
 
       list.sort((a, b) => {
         const sa = getEffectiveMemberState(a);
@@ -854,14 +1146,35 @@ function setVipMemberStatus(uid, nextStatus) {
   }
 
   VIP_MEMBERS_COL.doc(uid).set(updates, { merge: true })
-    .then(() => {
+    .then(async () => {
+      const targetLabel = member?.email || uid;
+      if (nextStatus === "active") {
+        await kirimNotifKeDiscord(
+          "VIP Member Diaktifkan Admin",
+          `Member: **${targetLabel}**\nStatus: **AKTIF**`,
+          0x10b981
+        );
+      } else if (nextStatus === "inactive") {
+        await kirimNotifKeDiscord(
+          "VIP Member Diblokir Admin",
+          `Member: **${targetLabel}**\nStatus: **DIBLOKIR**`,
+          0xe11d48
+        );
+      } else {
+        await kirimNotifKeDiscord(
+          "Status VIP Member Diubah ke Pending",
+          `Member: **${targetLabel}**\nStatus: **${nextStatus.toUpperCase()}**`,
+          0xf59e0b
+        );
+      }
+
       if (statusEl) {
         statusEl.style.color = "#6ee7b7";
         statusEl.textContent = nextStatus === "active"
-          ? `Akses VIP ${member?.email || uid} AKTIF dan terbuka kembali.`
+          ? `Akses VIP ${targetLabel} AKTIF dan terbuka kembali.`
           : nextStatus === "inactive"
-            ? `Akses VIP ${member?.email || uid} DIBLOKIR (data tetap tersimpan).`
-            : `Status member ${member?.email || uid} diubah menjadi "${nextStatus}".`;
+            ? `Akses VIP ${targetLabel} DIBLOKIR (data tetap tersimpan).`
+            : `Status member ${targetLabel} diubah menjadi "${nextStatus}".`;
       }
     })
     .catch((err) => {
@@ -896,10 +1209,17 @@ function renewVipMemberPlan(uid) {
     createdAt: now,
     expiredAt: win.endMidnightWibTs
   }, { merge: true })
-    .then(() => {
+    .then(async () => {
+      const targetLabel = member.email || uid;
+      await kirimNotifKeDiscord(
+        "Perpanjangan VIP Member Diaktifkan",
+        `Member: **${targetLabel}**\nPaket: **${PLAN_LABEL_MAP[win.plan] || win.plan}**\nMasa Aktif: **${win.startStr}** s/d **${win.endStr}**`,
+        0x3b82f6
+      );
+
       if (statusEl) {
         statusEl.style.color = "#6ee7b7";
-        statusEl.textContent = `Perpanjangan ${member.email || uid} ditimpa mulai hari ini (${win.startStr}) s/d ${win.endStr} (${win.days} hari); sisa hari sebelumnya direset dari hari pertama.`;
+        statusEl.textContent = `Perpanjangan ${targetLabel} ditimpa mulai hari ini (${win.startStr}) s/d ${win.endStr} (${win.days} hari); sisa hari sebelumnya direset dari hari pertama.`;
       }
     })
     .catch((err) => {
@@ -1667,7 +1987,7 @@ function saveVipPrediction() {
   });
 }
 
-/* ================= LINK FOTO QRIS (SINKRON LINK LANGSUNG - TANPA FIRESTORE) ================= */
+/* ================= LINK FOTO QRIS ================= */
 function getStoredAdminQrisUrls() {
   const base = { ...DEFAULT_ADMIN_QRIS_URLS };
   try {
@@ -1727,7 +2047,7 @@ function resetDefaultQrisUrls() {
   const statusEl = document.getElementById("qrisUrlsStatus");
   if (statusEl) {
     statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = "Link QRIS direset ke default 1.jpeg – 4.jpeg (sinkron link langsung, tanpa Firestore).";
+    statusEl.textContent = "Link QRIS direset ke default 1.jpeg – 4.jpeg.";
   }
 }
 
@@ -1749,7 +2069,7 @@ function initQrisUrlsListener() {
   const statusEl = document.getElementById("qrisUrlsStatus");
   if (statusEl) {
     statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = "QRIS aktif memakai link langsung 1.jpeg – 4.jpeg (tanpa manggil Firestore).";
+    statusEl.textContent = "QRIS aktif memakai link langsung 1.jpeg – 4.jpeg.";
   }
 }
 
@@ -1782,11 +2102,11 @@ function saveQrisUrlsToFirebase() {
   updateQrisPreviews(finalMap);
   if (statusEl) {
     statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = "Preview & link QRIS diperbarui (sinkron link langsung, tanpa Firestore).";
+    statusEl.textContent = "Preview & link QRIS diperbarui.";
   }
 }
 
-/* ================= WHATSAPP & BANNER (REALTIME DATABASE) ================= */
+/* ================= WHATSAPP & BANNER ================= */
 function normalizeWaNumber(rawInput) {
   if (rawInput === null || rawInput === undefined) return "";
   let digits = String(rawInput).replace(/\D/g, "");
