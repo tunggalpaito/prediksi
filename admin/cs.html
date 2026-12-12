@@ -903,7 +903,7 @@ function renewVipMemberPlan(uid) {
     });
 }
 
-function deleteVipMember(uid) {
+async function deleteVipMember(uid) {
   const statusEl = document.getElementById("vipMembersStatus");
   if (!isAllowedAdminUser(firebase.auth().currentUser) || !uid || busyMemberUids.has(uid)) return;
 
@@ -918,24 +918,33 @@ function deleteVipMember(uid) {
     statusEl.textContent = `Menghapus data Firestore VIP "${label}"...`;
   }
 
-  VIP_MEMBERS_COL.doc(uid).delete()
-    .then(() => {
-      vipMembersCache = vipMembersCache.filter((item) => item.uid !== uid);
-      if (statusEl) {
-        statusEl.style.color = "#6ee7b7";
-        statusEl.textContent = `Data VIP "${label}" berhasil dihapus dari Firestore.`;
-      }
-    })
-    .catch((err) => {
-      if (statusEl) {
-        statusEl.style.color = "#fda4af";
-        statusEl.textContent = "Gagal menghapus data Firestore: " + err.message;
-      }
-    })
-    .finally(() => {
-      busyMemberUids.delete(uid);
-      renderVipMembersList();
-    });
+  try {
+    const docRef = VIP_MEMBERS_COL.doc(uid);
+    await docRef.delete();
+
+    const batch = firestore.batch();
+    const extraSnap = await VIP_MEMBERS_COL.where("uid", "==", uid).get();
+    extraSnap.forEach((d) => batch.delete(d.ref));
+    if (member?.email) {
+      const byEmailSnap = await VIP_MEMBERS_COL.where("email", "==", normalizeEmail(member.email)).get();
+      byEmailSnap.forEach((d) => batch.delete(d.ref));
+    }
+    await batch.commit();
+
+    vipMembersCache = vipMembersCache.filter((item) => item.uid !== uid);
+    if (statusEl) {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = `Data VIP "${label}" berhasil dihapus dari Firestore.`;
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal menghapus data Firestore: " + err.message;
+    }
+  } finally {
+    busyMemberUids.delete(uid);
+    renderVipMembersList();
+  }
 }
 
 const TAB_ID = "tab_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now();
