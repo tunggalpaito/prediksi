@@ -11,6 +11,7 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <style>
   .vip-pred-box,
   .vip-pred-box label,
@@ -284,7 +285,7 @@
     </nav>
   </div>
 
-  <!-- MANAJEMEN MEMBER VIP -->
+  <!-- MANAJEMEN MEMBER VIP (FIRESTORE) -->
   <div class="section-title">👑 Manajemen Member VIP</div>
   <div class="input-result-box">
     <div class="vip-stats-grid">
@@ -324,6 +325,7 @@
     <div id="vipMembersList" class="vip-member-list"></div>
   </div>
 
+  <!-- UPDATE RESULT (REALTIME DATABASE - TIDAK DIUBAH) -->
   <div class="section-title">📡 Update Result</div>
   <div class="input-result-box">
     <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap">
@@ -376,7 +378,7 @@
     </div>
   </div>
 
-  <!-- UPDATE PREDIKSI VIP -->
+  <!-- UPDATE PREDIKSI VIP (FIRESTORE) -->
   <div class="section-title">Update Prediksi VIP</div>
   <div class="input-result-box vip-pred-box">
     <label for="vipPredMarketSelect">Pilih Pasaran Prediksi</label>
@@ -423,7 +425,7 @@
     <div id="vipPredStatus" class="status-firebase"></div>
   </div>
 
-  <!-- KIRIM / UPDATE LINK FOTO QRIS PER PAKET -->
+  <!-- KIRIM / UPDATE LINK FOTO QRIS PER PAKET (FIRESTORE) -->
   <div class="section-title">🖼️ Kirim Link Foto QRIS Member</div>
   <div class="input-result-box">
     <div class="qris-form-grid">
@@ -470,6 +472,7 @@
     </div>
   </div>
 
+  <!-- WHATSAPP & BANNER (REALTIME DATABASE - TIDAK DIUBAH) -->
   <div class="section-title">📱 Nomor WhatsApp Aktif</div>
   <div class="input-result-box">
     <label for="inputWaNumber">Nomor WhatsApp Admin / CS (08... / 628...)</label>
@@ -512,6 +515,7 @@ const firebaseConfig = {
 
 firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
 const database = firebase.database();
+const firestore = firebase.firestore();
 
 const ALLOWED_ADMIN_EMAILS = [
   "tunggalpaito@gmail.com",
@@ -534,9 +538,11 @@ function isAllowedAdminUser(user) {
 const BO_BANNER_DB_PATH = "live/bo-rekomendasi";
 const WA_NUMBER_DB_PATH = "live/wa";
 const DEFAULT_WA_NUMBER = "6288970383950";
-const VIP_QRIS_URLS_DB_PATH = "vip_config/qris_urls";
-const VIP_PREDICTIONS_DB_PATH = "vip_predictions";
-const VIP_MEMBERS_DB_PATH = "vip_members";
+
+// Path khusus VIP di Cloud Firestore
+const VIP_QRIS_URLS_DOC = firestore.collection("vip_config").doc("qris_urls");
+const VIP_PREDICTIONS_COL = firestore.collection("vip_predictions");
+const VIP_MEMBERS_COL = firestore.collection("vip_members");
 
 const PLAN_DAYS_MAP = { "30d": 30, "60d": 60, "120d": 120, "1y": 365 };
 const PLAN_PRICE_MAP = { "30d": 10000, "60d": 20000, "120d": 50000, "1y": 100000 };
@@ -544,10 +550,8 @@ const PLAN_LABEL_MAP = { "30d": "30 Hari", "60d": "60 Hari", "120d": "120 Hari",
 const MS_PER_DAY = 86400000;
 const WIB_OFFSET_MS = 7 * 3600000;
 
-let qrisUrlsListenerAttached = false;
-let qrisUrlsCb = null;
-let vipMembersListenerAttached = false;
-let vipMembersCb = null;
+let qrisUrlsUnsub = null;
+let vipMembersUnsub = null;
 let vipMembersCache = [];
 let busyMemberUids = new Set();
 let initializedAdminSessionKey = "";
@@ -555,16 +559,14 @@ let vipPredLoadSeq = 0;
 let isLoggingInAdmin = false;
 
 function detachAdminVipListeners() {
-  if (qrisUrlsListenerAttached && qrisUrlsCb) {
-    try { database.ref(VIP_QRIS_URLS_DB_PATH).off("value", qrisUrlsCb); } catch (_) {}
+  if (typeof qrisUrlsUnsub === "function") {
+    try { qrisUrlsUnsub(); } catch (_) {}
   }
-  if (vipMembersListenerAttached && vipMembersCb) {
-    try { database.ref(VIP_MEMBERS_DB_PATH).off("value", vipMembersCb); } catch (_) {}
+  if (typeof vipMembersUnsub === "function") {
+    try { vipMembersUnsub(); } catch (_) {}
   }
-  qrisUrlsListenerAttached = false;
-  qrisUrlsCb = null;
-  vipMembersListenerAttached = false;
-  vipMembersCb = null;
+  qrisUrlsUnsub = null;
+  vipMembersUnsub = null;
   initializedAdminSessionKey = "";
 }
 
@@ -699,7 +701,7 @@ function renderVipMembersList() {
   if (statusEl) {
     statusEl.style.color = filtered.length ? "#6ee7b7" : "#d4b5bc";
     statusEl.textContent = filtered.length
-      ? `Menampilkan ${filtered.length} dari ${vipMembersCache.length} member VIP (realtime).`
+      ? `Menampilkan ${filtered.length} dari ${vipMembersCache.length} member VIP (Firestore realtime).`
       : "Tidak ada data member VIP yang cocok.";
   }
 
@@ -767,40 +769,43 @@ function renderVipMembersList() {
 }
 
 function initVipMembersListener() {
-  if (!isAllowedAdminUser(firebase.auth().currentUser) || vipMembersListenerAttached) return;
-  vipMembersListenerAttached = true;
+  if (!isAllowedAdminUser(firebase.auth().currentUser) || typeof vipMembersUnsub === "function") return;
 
   const statusEl = document.getElementById("vipMembersStatus");
   if (statusEl) {
     statusEl.style.color = "#fde68a";
-    statusEl.textContent = "Menghubungkan ke daftar member VIP...";
+    statusEl.textContent = "Menghubungkan ke daftar member VIP (Firestore)...";
   }
 
-  vipMembersCb = (snap) => {
-    const raw = snap.exists() ? (snap.val() || {}) : {};
-    const list = Object.keys(raw).map((key) => ({
-      uid: key,
-      ...(raw[key] && typeof raw[key] === "object" ? raw[key] : {})
-    }));
+  vipMembersUnsub = VIP_MEMBERS_COL.onSnapshot(
+    (querySnap) => {
+      const list = [];
+      querySnap.forEach((doc) => {
+        const data = doc.data() || {};
+        list.push({
+          uid: data.uid || doc.id,
+          ...data
+        });
+      });
 
-    list.sort((a, b) => {
-      const sa = getEffectiveMemberState(a);
-      const sb = getEffectiveMemberState(b);
-      if (sa === "pending" && sb !== "pending") return -1;
-      if (sb === "pending" && sa !== "pending") return 1;
-      return Number(b.createdAt || 0) - Number(a.createdAt || 0);
-    });
+      list.sort((a, b) => {
+        const sa = getEffectiveMemberState(a);
+        const sb = getEffectiveMemberState(b);
+        if (sa === "pending" && sb !== "pending") return -1;
+        if (sb === "pending" && sa !== "pending") return 1;
+        return Number(b.createdAt || 0) - Number(a.createdAt || 0);
+      });
 
-    vipMembersCache = list;
-    renderVipMembersList();
-  };
-
-  database.ref(VIP_MEMBERS_DB_PATH).on("value", vipMembersCb, (err) => {
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal memuat member VIP: " + err.message;
+      vipMembersCache = list;
+      renderVipMembersList();
+    },
+    (err) => {
+      if (statusEl) {
+        statusEl.style.color = "#fda4af";
+        statusEl.textContent = "Gagal memuat member VIP: " + err.message;
+      }
     }
-  });
+  );
 }
 
 function setVipMemberStatus(uid, nextStatus) {
@@ -832,7 +837,7 @@ function setVipMemberStatus(uid, nextStatus) {
     statusEl.textContent = `Memperbarui status ${member?.email || uid} menjadi "${nextStatus}"...`;
   }
 
-  database.ref(`${VIP_MEMBERS_DB_PATH}/${uid}`).update(updates)
+  VIP_MEMBERS_COL.doc(uid).set(updates, { merge: true })
     .then(() => {
       if (statusEl) {
         statusEl.style.color = "#6ee7b7";
@@ -866,11 +871,11 @@ function renewVipMemberPlan(uid) {
     statusEl.textContent = `Menimpa masa aktif ${member.email || uid} mulai hari pertama (${win.startStr})...`;
   }
 
-  database.ref(`${VIP_MEMBERS_DB_PATH}/${uid}`).update({
+  VIP_MEMBERS_COL.doc(uid).set({
     status: "active",
     createdAt: now,
     expiredAt: win.endMidnightWibTs
-  })
+  }, { merge: true })
     .then(() => {
       if (statusEl) {
         statusEl.style.color = "#6ee7b7";
@@ -904,7 +909,7 @@ function deleteVipMember(uid) {
     statusEl.textContent = `Menghapus profil VIP "${label}"...`;
   }
 
-  database.ref(`${VIP_MEMBERS_DB_PATH}/${uid}`).remove()
+  VIP_MEMBERS_COL.doc(uid).delete()
     .then(() => {
       if (statusEl) {
         statusEl.style.color = "#6ee7b7";
@@ -1581,9 +1586,9 @@ function loadVipPredictionPreview() {
     statusEl.textContent = "Memuat prediksi tersimpan...";
   }
 
-  database.ref(`${VIP_PREDICTIONS_DB_PATH}/${marketKey}`).once("value").then((snap) => {
+  VIP_PREDICTIONS_COL.doc(marketKey).get().then((doc) => {
     if (seq !== vipPredLoadSeq) return;
-    const val = snap.exists() ? (snap.val() || {}) : {};
+    const val = doc.exists ? (doc.data() || {}) : {};
     const bbfsEl = document.getElementById("vipPredBbfs");
     const line2dEl = document.getElementById("vipPred2d");
     const cbEl = document.getElementById("vipPredCb");
@@ -1647,14 +1652,14 @@ function saveVipPrediction() {
     statusEl.textContent = `Menyimpan prediksi ${marketLabel}...`;
   }
 
-  database.ref(`${VIP_PREDICTIONS_DB_PATH}/${marketKey}`).set({
+  VIP_PREDICTIONS_COL.doc(marketKey).set({
     bbfs,
     line2d,
     colokBebas,
     angkaTunggal,
     updatedAt: Date.now(),
     updatedAtStr
-  }).then(() => {
+  }, { merge: true }).then(() => {
     if (statusEl) {
       statusEl.style.color = "#6ee7b7";
       statusEl.textContent = `Prediksi ${marketLabel} berhasil disimpan (${updatedAtStr}).`;
@@ -1669,7 +1674,7 @@ function saveVipPrediction() {
   });
 }
 
-/* ================= KIRIM / UPDATE LINK FOTO QRIS ================= */
+/* ================= KIRIM / UPDATE LINK FOTO QRIS (FIRESTORE) ================= */
 function updateQrisPreviews(urlsObj) {
   const map = [
     { key: "30d", prevId: "prevQris30d" },
@@ -1693,11 +1698,10 @@ function updateQrisPreviews(urlsObj) {
 }
 
 function initQrisUrlsListener() {
-  if (!isAllowedAdminUser(firebase.auth().currentUser) || qrisUrlsListenerAttached) return;
-  qrisUrlsListenerAttached = true;
+  if (!isAllowedAdminUser(firebase.auth().currentUser) || typeof qrisUrlsUnsub === "function") return;
 
-  qrisUrlsCb = (snap) => {
-    const val = snap.exists() ? snap.val() : {};
+  qrisUrlsUnsub = VIP_QRIS_URLS_DOC.onSnapshot((doc) => {
+    const val = doc.exists ? (doc.data() || {}) : {};
     const fields = [
       { key: "30d", inputId: "qrisUrl30d" },
       { key: "60d", inputId: "qrisUrl60d" },
@@ -1716,9 +1720,7 @@ function initQrisUrlsListener() {
     });
 
     updateQrisPreviews(currentMap);
-  };
-
-  database.ref(VIP_QRIS_URLS_DB_PATH).on("value", qrisUrlsCb, () => {});
+  }, () => {});
 }
 
 function saveQrisUrlsToFirebase() {
@@ -1753,10 +1755,10 @@ function saveQrisUrlsToFirebase() {
   if (btn) btn.disabled = true;
   if (statusEl) {
     statusEl.style.color = "#fde68a";
-    statusEl.textContent = "Menyimpan link foto QRIS ke Firebase...";
+    statusEl.textContent = "Menyimpan link foto QRIS ke Firestore...";
   }
 
-  database.ref(VIP_QRIS_URLS_DB_PATH).set(rawMap).then(() => {
+  VIP_QRIS_URLS_DOC.set(rawMap, { merge: true }).then(() => {
     updateQrisPreviews(rawMap);
     if (statusEl) {
       statusEl.style.color = "#6ee7b7";
@@ -1772,7 +1774,7 @@ function saveQrisUrlsToFirebase() {
   });
 }
 
-/* ================= WHATSAPP & BANNER ================= */
+/* ================= WHATSAPP & BANNER (REALTIME DATABASE - TIDAK DIUBAH) ================= */
 function normalizeWaNumber(rawInput) {
   if (rawInput === null || rawInput === undefined) return "";
   let digits = String(rawInput).replace(/\D/g, "");
