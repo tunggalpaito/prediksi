@@ -440,7 +440,12 @@ const PENDING_MARKET_KEY = "tp_vip_pending_market_v1";
 const PLAN_PRICE_MAP = { "30d": 10000, "60d": 20000, "120d": 50000, "1y": 100000 };
 const PLAN_DAYS_MAP = { "30d": 30, "60d": 60, "120d": 120, "1y": 365 };
 const PLAN_LABEL_MAP = { "30d": "30 Hari", "60d": "60 Hari", "120d": "120 Hari", "1y": "1 Tahun" };
-const DEFAULT_QRIS_URLS = { "30d": "", "60d": "", "120d": "", "1y": "" };
+const DEFAULT_QRIS_URLS = {
+  "30d": "https://tunggalpaito.online/1.jpeg",
+  "60d": "https://tunggalpaito.online/2.jpeg",
+  "120d": "https://tunggalpaito.online/3.jpeg",
+  "1y": "https://tunggalpaito.online/4.jpeg"
+};
 const RESULT_MARKETS = [
   { dbKey: "data-cambodia", label: "CAMBODIA" },
   { dbKey: "data-bullseye", label: "BULLSEYE" },
@@ -468,7 +473,6 @@ const BLOCKED_DISPOSABLE_DOMAINS = new Set([
 ]);
 
 let qrisUrlsCache = { ...DEFAULT_QRIS_URLS };
-let qrisUnsub = null;
 let activePredUnsub = null;
 let activeMemberUnsub = null;
 let resultListeners = [];
@@ -524,7 +528,7 @@ function formatPlanLabel(plan) {
 
 function buildVipDownloadFilename(plan) {
   const slug = formatPlanLabel(plan).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  return `vip-${slug || "30-hari"}.jpg`;
+  return `vip-${slug || "30-hari"}.jpeg`;
 }
 
 function getWibCalendarParts(ts = Date.now()) {
@@ -600,8 +604,8 @@ function switchAuthTab(tab, prefillEmail = "") {
 }
 
 function getQrisUrlForPlan(plan) {
-  const customUrl = qrisUrlsCache && qrisUrlsCache[plan] ? String(qrisUrlsCache[plan]).trim() : "";
-  return /^https?:\/\//i.test(customUrl) ? customUrl : "";
+  const directUrl = qrisUrlsCache && qrisUrlsCache[plan] ? String(qrisUrlsCache[plan]).trim() : "";
+  return /^https?:\/\//i.test(directUrl) ? directUrl : "";
 }
 
 function updatePlanQrisPreview() {
@@ -676,11 +680,8 @@ async function handleDownloadQris(event) {
 }
 
 function initQrisListener() {
-  if (typeof qrisUnsub === "function") return;
-  qrisUnsub = fdb.collection("vip_config").doc("qris_urls").onSnapshot((doc) => {
-    qrisUrlsCache = { ...DEFAULT_QRIS_URLS, ...(doc.exists ? (doc.data() || {}) : {}) };
-    updatePlanQrisPreview();
-  }, () => {});
+  qrisUrlsCache = { ...DEFAULT_QRIS_URLS };
+  updatePlanQrisPreview();
 }
 
 function compressImageFileToDataUrl(file, maxDim = 960, quality = 0.72) {
@@ -1322,14 +1323,9 @@ window.addEventListener("beforeunload", () => {
   if (qrisRevealTimer) clearTimeout(qrisRevealTimer);
   cleanupResultListeners();
   detachMemberListeners();
-  if (typeof qrisUnsub === "function") {
-    try { qrisUnsub(); } catch (_) {}
-    qrisUnsub = null;
-  }
 }, { passive: true });
 
 document.addEventListener("DOMContentLoaded", () => {
-  updatePlanQrisPreview();
   initQrisListener();
   initRealtimeResultsBoard();
   loadBottomSlot1Ad();
