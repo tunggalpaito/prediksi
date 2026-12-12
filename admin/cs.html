@@ -109,6 +109,17 @@
     margin-top: 2px;
     font-weight: 700;
   }
+  .vip-renew-info-bar {
+    margin-bottom: 10px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: rgba(253, 230, 138, 0.08);
+    border: 1px solid rgba(253, 230, 138, 0.26);
+    font-size: 11px;
+    color: #fde68a;
+    text-align: center;
+    line-height: 1.4;
+  }
   .vip-toolbar {
     display: flex;
     gap: 8px;
@@ -176,6 +187,31 @@
     font-size: 11.5px;
     color: #d4b5bc;
     line-height: 1.45;
+  }
+  .vip-proof-preview {
+    margin-top: 4px;
+    padding: 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed rgba(253, 230, 138, 0.35);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .vip-proof-preview img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: #090306;
+  }
+  .vip-proof-link {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #fde68a;
+    text-decoration: underline;
   }
   .vip-member-actions {
     display: flex;
@@ -268,6 +304,10 @@
         <div class="vip-stat-num" id="vipStatExpired" style="color:#fda4af;">0</div>
         <div class="vip-stat-label">Habis</div>
       </div>
+    </div>
+
+    <div class="vip-renew-info-bar">
+      Perpanjangan menimpa masa aktif baru mulai hari ini (WIB); sisa hari sebelumnya direset dari hari pertama.
     </div>
 
     <div class="vip-toolbar">
@@ -477,6 +517,7 @@ const ALLOWED_ADMIN_EMAILS = [
   "tunggalpaito@gmail.com",
   "admintunggalpaito@gmail.com"
 ];
+const VALID_VIP_STATUSES = new Set(["pending", "active", "inactive", "expired"]);
 
 function normalizeEmail(raw) {
   return String(raw || "").trim().toLowerCase();
@@ -504,23 +545,38 @@ const MS_PER_DAY = 86400000;
 const WIB_OFFSET_MS = 7 * 3600000;
 
 let qrisUrlsListenerAttached = false;
+let qrisUrlsCb = null;
 let vipMembersListenerAttached = false;
+let vipMembersCb = null;
 let vipMembersCache = [];
 let busyMemberUids = new Set();
 let initializedAdminSessionKey = "";
+let vipPredLoadSeq = 0;
+let isLoggingInAdmin = false;
 
 function detachAdminVipListeners() {
+  if (qrisUrlsListenerAttached && qrisUrlsCb) {
+    try { database.ref(VIP_QRIS_URLS_DB_PATH).off("value", qrisUrlsCb); } catch (_) {}
+  }
+  if (vipMembersListenerAttached && vipMembersCb) {
+    try { database.ref(VIP_MEMBERS_DB_PATH).off("value", vipMembersCb); } catch (_) {}
+  }
   qrisUrlsListenerAttached = false;
+  qrisUrlsCb = null;
   vipMembersListenerAttached = false;
+  vipMembersCb = null;
   initializedAdminSessionKey = "";
-  database.ref(VIP_QRIS_URLS_DB_PATH).off();
-  database.ref(VIP_MEMBERS_DB_PATH).off();
 }
 
 function attachAdminRealtimeDataOnce(user) {
   if (!isAllowedAdminUser(user)) return;
   const sessionKey = `${user.uid}:${normalizeEmail(user.email)}`;
-  if (initializedAdminSessionKey === sessionKey) return;
+  if (initializedAdminSessionKey === sessionKey) {
+    initQrisUrlsListener();
+    initVipMembersListener();
+    return;
+  }
+  detachAdminVipListeners();
   initializedAdminSessionKey = sessionKey;
 
   shownMissedPopupSignature = "";
@@ -537,6 +593,11 @@ function escapeHtmlAdmin(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function isSafeProofDataUrl(raw) {
+  const s = String(raw || "").trim();
+  return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(s) && s.length <= 460000;
 }
 
 function getWibCalPartsAdmin(ts = Date.now()) {
@@ -573,8 +634,13 @@ function computeVipWindowAdmin(member, nowTs = Date.now()) {
     new Date(endDayIndex * MS_PER_DAY).getUTCDate()
   ) - WIB_OFFSET_MS;
 
+  const explicitExpiredAt = Number(member?.expiredAt);
+  const effectiveEndTs = Number.isFinite(explicitExpiredAt) && explicitExpiredAt > 0
+    ? Math.max(endMidnightWibTs, explicitExpiredAt)
+    : endMidnightWibTs;
+
   const remainingDays = endDayIndex - todayCal.dayIndex;
-  const isExpired = remainingDays <= 0 || nowTs >= endMidnightWibTs;
+  const isExpired = remainingDays <= 0 || nowTs >= effectiveEndTs;
 
   return {
     plan,
@@ -664,6 +730,18 @@ function renderVipMembersList() {
     const planLabel = PLAN_LABEL_MAP[win.plan] || win.plan || "30 Hari";
     const priceNum = Number(m.price || PLAN_PRICE_MAP[win.plan] || 0);
     const priceText = priceNum > 0 ? `Rp${priceNum.toLocaleString("id-ID")}` : "-";
+    const safeProof = isSafeProofDataUrl(m.paymentProof) ? m.paymentProof : "";
+    const proofBlockHtml = safeProof
+      ? `
+        <div class="vip-proof-preview">
+          <img src="${escapeHtmlAdmin(safeProof)}" alt="Bukti Pembayaran">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#6ee7b7;">Bukti Bayar Terlampir (${escapeHtmlAdmin(m.paymentProofName || "SS")})</div>
+            <a href="${escapeHtmlAdmin(safeProof)}" target="_blank" rel="noopener noreferrer" class="vip-proof-link">🔍 Buka Ukuran Penuh</a>
+          </div>
+        </div>
+      `
+      : `<div style="font-size:11px;color:#fda4af;">Bukti bayar: Belum diunggah</div>`;
 
     return `
       <div class="vip-member-item">
@@ -673,12 +751,13 @@ function renderVipMembersList() {
         </div>
         <div class="vip-member-meta">
           HP: <b>${escapeHtmlAdmin(m.phone || "-")}</b> • Paket: <b>${escapeHtmlAdmin(planLabel)}</b> (${escapeHtmlAdmin(priceText)})<br>
-          Daftar: <b>${escapeHtmlAdmin(win.startStr)}</b> • Berakhir: <b>${escapeHtmlAdmin(win.endStr)}</b><br>
+          Mulai: <b>${escapeHtmlAdmin(win.startStr)}</b> • Berakhir: <b>${escapeHtmlAdmin(win.endStr)}</b><br>
           UID: <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;">${escapeHtmlAdmin(m.uid)}</span>
         </div>
+        ${proofBlockHtml}
         <div class="vip-member-actions">
           <button type="button" class="vip-act-btn vip-btn-activate" ${disAttr} onclick="setVipMemberStatus('${escapeHtmlAdmin(m.uid)}', 'active')">✅ Aktifkan</button>
-          <button type="button" class="vip-act-btn vip-btn-renew" ${disAttr} onclick="renewVipMemberPlan('${escapeHtmlAdmin(m.uid)}')">🔄 Perpanjang & Aktifkan</button>
+          <button type="button" class="vip-act-btn vip-btn-renew" ${disAttr} onclick="renewVipMemberPlan('${escapeHtmlAdmin(m.uid)}')">🔄 Perpanjang (Timpa Hari 1)</button>
           <button type="button" class="vip-act-btn vip-btn-pending" ${disAttr} onclick="setVipMemberStatus('${escapeHtmlAdmin(m.uid)}', 'pending')">⏸️ Pending</button>
           <button type="button" class="vip-act-btn vip-btn-delete" ${disAttr} onclick="deleteVipMember('${escapeHtmlAdmin(m.uid)}')">🗑️ Hapus</button>
         </div>
@@ -697,7 +776,7 @@ function initVipMembersListener() {
     statusEl.textContent = "Menghubungkan ke daftar member VIP...";
   }
 
-  database.ref(VIP_MEMBERS_DB_PATH).on("value", (snap) => {
+  vipMembersCb = (snap) => {
     const raw = snap.exists() ? (snap.val() || {}) : {};
     const list = Object.keys(raw).map((key) => ({
       uid: key,
@@ -714,7 +793,9 @@ function initVipMembersListener() {
 
     vipMembersCache = list;
     renderVipMembersList();
-  }, (err) => {
+  };
+
+  database.ref(VIP_MEMBERS_DB_PATH).on("value", vipMembersCb, (err) => {
     if (statusEl) {
       statusEl.style.color = "#fda4af";
       statusEl.textContent = "Gagal memuat member VIP: " + err.message;
@@ -725,18 +806,21 @@ function initVipMembersListener() {
 function setVipMemberStatus(uid, nextStatus) {
   const statusEl = document.getElementById("vipMembersStatus");
   if (!isAllowedAdminUser(firebase.auth().currentUser) || !uid || busyMemberUids.has(uid)) return;
+  if (!VALID_VIP_STATUSES.has(nextStatus)) return;
 
   const member = vipMembersCache.find((m) => m.uid === uid);
   const updates = { status: nextStatus };
 
   if (nextStatus === "active" && member) {
-    const win = computeVipWindowAdmin(member);
-    if (!member.createdAt || win.isExpired) {
-      const now = Date.now();
+    const now = Date.now();
+    const createdValid = Number(member.createdAt) > 1700000000000 ? Number(member.createdAt) : now;
+    const win = computeVipWindowAdmin({ ...member, createdAt: createdValid }, now);
+    if (win.isExpired || !Number(member.createdAt)) {
       const renewedWin = computeVipWindowAdmin({ ...member, createdAt: now }, now);
       updates.createdAt = now;
       updates.expiredAt = renewedWin.endMidnightWibTs;
     } else {
+      updates.createdAt = createdValid;
       updates.expiredAt = win.endMidnightWibTs;
     }
   }
@@ -779,7 +863,7 @@ function renewVipMemberPlan(uid) {
   renderVipMembersList();
   if (statusEl) {
     statusEl.style.color = "#fde68a";
-    statusEl.textContent = `Memperpanjang paket ${member.email || uid}...`;
+    statusEl.textContent = `Menimpa masa aktif ${member.email || uid} mulai hari pertama (${win.startStr})...`;
   }
 
   database.ref(`${VIP_MEMBERS_DB_PATH}/${uid}`).update({
@@ -790,7 +874,7 @@ function renewVipMemberPlan(uid) {
     .then(() => {
       if (statusEl) {
         statusEl.style.color = "#6ee7b7";
-        statusEl.textContent = `Paket ${member.email || uid} diperpanjang hingga ${win.endStr} dan diaktifkan.`;
+        statusEl.textContent = `Perpanjangan ${member.email || uid} ditimpa mulai hari ini (${win.startStr}) s/d ${win.endStr} (${win.days} hari); sisa hari sebelumnya direset dari hari pertama.`;
       }
     })
     .catch((err) => {
@@ -1490,12 +1574,15 @@ function loadVipPredictionPreview() {
   const marketKey = document.getElementById("vipPredMarketSelect")?.value;
   if (!marketKey || !isAllowedAdminUser(firebase.auth().currentUser)) return;
 
+  const seq = ++vipPredLoadSeq;
+
   if (statusEl) {
     statusEl.style.color = "#fda4af";
     statusEl.textContent = "Memuat prediksi tersimpan...";
   }
 
   database.ref(`${VIP_PREDICTIONS_DB_PATH}/${marketKey}`).once("value").then((snap) => {
+    if (seq !== vipPredLoadSeq) return;
     const val = snap.exists() ? (snap.val() || {}) : {};
     const bbfsEl = document.getElementById("vipPredBbfs");
     const line2dEl = document.getElementById("vipPred2d");
@@ -1516,6 +1603,7 @@ function loadVipPredictionPreview() {
         : "Belum ada prediksi tersimpan untuk pasaran ini.";
     }
   }).catch((err) => {
+    if (seq !== vipPredLoadSeq) return;
     if (statusEl) {
       statusEl.style.color = "#fda4af";
       statusEl.textContent = "Gagal memuat prediksi: " + err.message;
@@ -1594,7 +1682,7 @@ function updateQrisPreviews(urlsObj) {
     const val = urlsObj && urlsObj[key] ? String(urlsObj[key]).trim() : "";
     if (img) {
       if (isSafeHttpUrl(val)) {
-        img.src = val;
+        if (img.getAttribute("src") !== val) img.src = val;
         img.style.opacity = "1";
       } else {
         img.removeAttribute("src");
@@ -1608,7 +1696,7 @@ function initQrisUrlsListener() {
   if (!isAllowedAdminUser(firebase.auth().currentUser) || qrisUrlsListenerAttached) return;
   qrisUrlsListenerAttached = true;
 
-  database.ref(VIP_QRIS_URLS_DB_PATH).on("value", (snap) => {
+  qrisUrlsCb = (snap) => {
     const val = snap.exists() ? snap.val() : {};
     const fields = [
       { key: "30d", inputId: "qrisUrl30d" },
@@ -1628,7 +1716,9 @@ function initQrisUrlsListener() {
     });
 
     updateQrisPreviews(currentMap);
-  });
+  };
+
+  database.ref(VIP_QRIS_URLS_DB_PATH).on("value", qrisUrlsCb, () => {});
 }
 
 function saveQrisUrlsToFirebase() {
@@ -1935,6 +2025,7 @@ function setLoginError(msg) {
 }
 
 function loginAdmin() {
+  if (isLoggingInAdmin) return;
   const email = normalizeEmail(document.getElementById("adminEmail")?.value);
   const password = (document.getElementById("adminPassword")?.value || "").trim();
   const submitBtn = document.getElementById("btnLoginSubmit");
@@ -1954,6 +2045,7 @@ function loginAdmin() {
     return;
   }
 
+  isLoggingInAdmin = true;
   if (submitBtn) submitBtn.disabled = true;
   authNoticeMessage = "";
   setLoginError("⏳ Memverifikasi...");
@@ -1986,6 +2078,7 @@ function loginAdmin() {
       }
     })
     .finally(() => {
+      isLoggingInAdmin = false;
       if (submitBtn) submitBtn.disabled = false;
     });
 }
