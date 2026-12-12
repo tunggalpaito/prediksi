@@ -95,10 +95,18 @@
     background: rgba(255, 255, 255, 0.06); color: #fff; font-family: inherit;
     font-size: 12px; font-weight: 700; cursor: pointer;
   }
+  .helper-links-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
   .btn-forgot {
     background: none; border: none; color: var(--gold); font-family: inherit;
     font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer;
-    margin-top: 8px; padding: 0;
+    padding: 0;
   }
   .status-msg { margin-top: 8px; font-size: 12px; min-height: 18px; line-height: 1.5; }
   .qris-box {
@@ -321,7 +329,10 @@
         <input type="password" id="loginPassword" placeholder="Minimal 6 karakter" autocomplete="current-password">
       </div>
       <button type="button" id="btnMemberLogin" class="btn-primary" onclick="handleMemberLogin()">MASUK AKUN MEMBER</button>
-      <button type="button" class="btn-forgot" onclick="handleResetPassword()">Lupa Kata Sandi? (Kirim Link ke Email)</button>
+      <div class="helper-links-row">
+        <button type="button" class="btn-forgot" onclick="handleResetPassword()">Lupa Kata Sandi? (Kirim Link ke Email)</button>
+        <button type="button" class="btn-forgot" onclick="switchAuthTab('register')">Belum punya akun? Daftar VIP</button>
+      </div>
       <div id="loginStatusMsg" class="status-msg"></div>
     </div>
 
@@ -350,6 +361,9 @@
       </div>
 
       <button type="button" id="btnMemberRegister" class="btn-primary" onclick="handleMemberRegister()">KIRIM PENDAFTARAN VIP</button>
+      <div class="helper-links-row">
+        <button type="button" class="btn-forgot" onclick="switchAuthTab('login')">Sudah punya akun? Login di sini</button>
+      </div>
       <div id="registerStatusMsg" class="status-msg"></div>
 
       <!-- QRIS MUNCUL OTOMATIS 1 DETIK SETELAH PENDAFTARAN TERKIRIM -->
@@ -576,12 +590,17 @@ function isMembershipActiveNow(data, nowTs = Date.now()) {
   return !win.isExpired;
 }
 
-function switchAuthTab(tab) {
+function switchAuthTab(tab, prefillEmail = "") {
   const isLogin = tab === "login";
   document.getElementById("tabLoginBtn").classList.toggle("active", isLogin);
   document.getElementById("tabRegisterBtn").classList.toggle("active", !isLogin);
   document.getElementById("loginFormBox").style.display = isLogin ? "block" : "none";
   document.getElementById("registerFormBox").style.display = isLogin ? "none" : "block";
+  if (isLogin && prefillEmail) {
+    const loginEmailEl = document.getElementById("loginEmail");
+    if (loginEmailEl) loginEmailEl.value = prefillEmail;
+    document.getElementById("loginPassword")?.focus();
+  }
   if (!isLogin) updatePlanQrisPreview();
 }
 
@@ -778,8 +797,7 @@ async function handleSubmitPaymentProof() {
     await db.ref(`vip_members/${user.uid}`).update({
       paymentProof: selectedProofDataUrl,
       paymentProofName: selectedProofFileName || "bukti-bayar.jpg",
-      paymentSubmittedAt: Date.now(),
-      status: "pending"
+      paymentSubmittedAt: Date.now()
     });
 
     kirimNotifKeDiscord(
@@ -941,10 +959,13 @@ async function handleMemberRegister() {
     showQrisCardAfterDelay(1000);
   } catch (err) {
     statusEl.style.color = "#fda4af";
-    if (err.code === "auth/email-already-in-use") {
-      statusEl.textContent = "Email ini sudah terdaftar. Silakan pindah ke tab Login untuk masuk, atau gunakan Lupa Kata Sandi bila lupa sandi.";
+    if (err && err.code === "auth/email-already-in-use") {
+      try { localStorage.setItem(LAST_EMAIL_KEY, email); } catch (_) {}
+      statusEl.innerHTML = `Email <b>${escapeHtml(email)}</b> sudah terdaftar. Silakan <button type="button" class="btn-forgot" onclick="switchAuthTab('login', '${escapeHtml(email)}')">Login Akun</button> atau gunakan <button type="button" class="btn-forgot" onclick="handleResetPasswordForEmail('${escapeHtml(email)}', 'registerStatusMsg')">Lupa Kata Sandi</button> bila lupa sandi.`;
+    } else if (err && err.code === "auth/operation-not-allowed") {
+      statusEl.textContent = "Metode pendaftaran Email/Password di Firebase belum diaktifkan oleh admin.";
     } else {
-      statusEl.textContent = "Gagal mendaftar: " + (err.message || "Terjadi kesalahan.");
+      statusEl.textContent = "Gagal mendaftar: " + (err && err.message ? err.message : "Terjadi kesalahan.");
     }
   } finally {
     isRegistering = false;
@@ -987,9 +1008,15 @@ async function handleMemberLogin() {
     );
 
     statusEl.textContent = "";
-  } catch (_) {
+  } catch (err) {
     statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Login gagal. Periksa kembali email dan kata sandi Anda.";
+    if (err && (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential")) {
+      statusEl.innerHTML = `Kata sandi salah untuk <b>${escapeHtml(email)}</b>. Klik <button type="button" class="btn-forgot" onclick="handleResetPasswordForEmail('${escapeHtml(email)}', 'loginStatusMsg')">Lupa Kata Sandi</button> untuk mengirim link reset ke email.`;
+    } else if (err && err.code === "auth/user-not-found") {
+      statusEl.innerHTML = `Email <b>${escapeHtml(email)}</b> belum terdaftar. Silakan <button type="button" class="btn-forgot" onclick="switchAuthTab('register')">Daftar VIP</button> terlebih dahulu.`;
+    } else {
+      statusEl.textContent = "Login gagal. Periksa kembali email dan kata sandi Anda.";
+    }
   } finally {
     isLoggingIn = false;
     if (btn) btn.disabled = false;
@@ -997,27 +1024,40 @@ async function handleMemberLogin() {
 }
 
 /* 3. RESET KATA SANDI OTOMATIS LEWAT EMAIL FIREBASE */
-async function handleResetPassword() {
-  const statusEl = document.getElementById("loginStatusMsg");
-  const email = (document.getElementById("loginEmail").value || "").trim().toLowerCase();
+async function handleResetPasswordForEmail(targetEmail, targetStatusId = "loginStatusMsg") {
+  const statusEl = document.getElementById(targetStatusId);
+  const email = String(targetEmail || "").trim().toLowerCase();
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Isi dulu kolom Email di atas, lalu klik Lupa Kata Sandi.";
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Isi dulu kolom Email, lalu klik Lupa Kata Sandi.";
+    }
     return;
   }
 
-  statusEl.style.color = "#fde68a";
-  statusEl.textContent = "Mengirim link reset kata sandi...";
+  if (statusEl) {
+    statusEl.style.color = "#fde68a";
+    statusEl.textContent = `Mengirim link reset kata sandi ke ${email}...`;
+  }
 
   try {
     await auth.sendPasswordResetEmail(email);
-    statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = `Link reset kata sandi telah dikirim ke ${email}. Cek kotak masuk atau folder Spam.`;
+    if (statusEl) {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = `Link reset kata sandi telah dikirim ke ${email}. Cek kotak masuk atau folder Spam.`;
+    }
   } catch (_) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Gagal mengirim link reset. Pastikan email sudah terdaftar.";
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal mengirim link reset. Pastikan email sudah terdaftar.";
+    }
   }
+}
+
+async function handleResetPassword() {
+  const email = (document.getElementById("loginEmail")?.value || "").trim().toLowerCase();
+  await handleResetPasswordForEmail(email, "loginStatusMsg");
 }
 
 function logoutMember() {
