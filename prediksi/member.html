@@ -306,7 +306,6 @@
         <li><b>Kirim Foto Bukti Bayar</b> pada form di bawah.</li>
         <li><b>Tunggu ACC Admin</b> — setelah aktif, akses VIP otomatis tersimpan saat membuka halaman ini.</li>
       </ol>
-    
     </div>
 
     <!-- FORM BUKTI PEMBAYARAN -->
@@ -438,7 +437,6 @@
           <li><b>Kirim Pendaftaran &amp; Login</b> lalu kirim foto bukti bayar.</li>
           <li><b>Tunggu ACC Admin</b> — setelah aktif, akses VIP otomatis tersimpan saat membuka halaman ini.</li>
         </ol>
-      
       </div>
 
       <button type="button" id="btnMemberRegister" class="btn-primary" onclick="handleMemberRegister()">KIRIM PENDAFTARAN VIP</button>
@@ -481,6 +479,7 @@ const auth = firebase.auth();
 const db = firebase.database();
 const fdb = firebase.firestore();
 
+const CLOUD_DISCORD_NOTIF_URL = "https://notif-member-vip.tunggalpaito.workers.dev";
 const LAST_EMAIL_KEY = "tp_vip_last_email_v1";
 const PENDING_MARKET_KEY = "tp_vip_pending_market_v1";
 const LOCAL_QRIS_STORAGE_KEY = "tp_admin_qris_links_v1";
@@ -537,6 +536,34 @@ let isSubmittingProof = false;
 let isSubmittingHelp = false;
 let isLoggingIn = false;
 let isRegistering = false;
+
+function sendCloudDiscordNotif(title, description, color = 0xff3b6b) {
+  if (!CLOUD_DISCORD_NOTIF_URL) return Promise.resolve(false);
+  const body = JSON.stringify({
+    title: String(title || "Notifikasi Member VIP"),
+    description: String(description || ""),
+    color
+  });
+
+  if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+    try {
+      const sent = navigator.sendBeacon(
+        CLOUD_DISCORD_NOTIF_URL,
+        new Blob([body], { type: "text/plain;charset=UTF-8" })
+      );
+      if (sent) return Promise.resolve(true);
+    } catch (_) {}
+  }
+
+  return fetch(CLOUD_DISCORD_NOTIF_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=UTF-8" },
+    body,
+    keepalive: true
+  })
+    .then((res) => res.ok)
+    .catch(() => false);
+}
 
 function detachPredictionListener() {
   if (typeof activePredUnsub === "function") {
@@ -685,7 +712,6 @@ function updatePlanQrisPreview() {
   const greeting = document.getElementById("memberQrisGreeting");
   const img = document.getElementById("memberQrisImg");
   const dlLink = document.getElementById("memberQrisDownloadLink");
-  const hint = document.getElementById("memberQrisHint");
   const priceText = `Rp${(PLAN_PRICE_MAP[plan] || 10000).toLocaleString("id-ID")}`;
 
   if (greeting) {
@@ -706,10 +732,6 @@ function updatePlanQrisPreview() {
     dlLink.href = url || "#";
     dlLink.style.display = url ? "inline-block" : "none";
     dlLink.setAttribute("download", buildVipDownloadFilename(plan));
-  }
-
-  if (hint) {
-    hint.textContent = "";
   }
 }
 
@@ -750,7 +772,6 @@ function renderAccountQrisContent() {
   const greeting = document.getElementById("accountQrisGreeting");
   const img = document.getElementById("accountQrisImg");
   const dlLink = document.getElementById("accountQrisDownloadLink");
-  const hint = document.getElementById("accountQrisHint");
 
   if (greeting) {
     greeting.textContent = `Paket ${formatPlanLabel(plan)} (${priceText}) • Download QRIS, bayar, lalu lampirkan SS bukti bayar & tunggu ACC admin.`;
@@ -768,9 +789,6 @@ function renderAccountQrisContent() {
     dlLink.href = url || "#";
     dlLink.style.display = url ? "inline-block" : "none";
     dlLink.setAttribute("download", buildVipDownloadFilename(plan));
-  }
-  if (hint) {
-    hint.textContent = "";
   }
 }
 
@@ -988,9 +1006,10 @@ async function handleSubmitPaymentProof() {
 
   try {
     const submittedAt = Date.now();
+    const proofName = selectedProofFileName || "bukti-bayar.jpg";
     await fdb.collection("vip_members").doc(user.uid).set({
       paymentProof: selectedProofDataUrl,
-      paymentProofName: selectedProofFileName || "bukti-bayar.jpg",
+      paymentProofName: proofName,
       paymentSubmittedAt: submittedAt
     }, { merge: true });
 
@@ -998,11 +1017,18 @@ async function handleSubmitPaymentProof() {
       currentMemberProfile = {
         ...currentMemberProfile,
         paymentProof: selectedProofDataUrl,
-        paymentProofName: selectedProofFileName || "bukti-bayar.jpg",
+        paymentProofName: proofName,
         paymentSubmittedAt: submittedAt
       };
     }
     syncAccountQrisCard(currentMemberProfile, currentMemberCanViewPredictions);
+
+    const memberEmail = (currentMemberProfile?.email || user.email || "-").trim().toLowerCase();
+    sendCloudDiscordNotif(
+      "Bukti Pembayaran Member VIP",
+      `Email: **${memberEmail}**\nPaket: **${formatPlanLabel(currentMemberProfile?.plan)}**\nFile: **${proofName}**\nStatus: Menunggu ACC Admin`,
+      0x10b981
+    );
 
     if (statusEl) {
       statusEl.style.color = "#6ee7b7";
@@ -1053,9 +1079,14 @@ async function handleSubmitMemberHelp() {
       email: memberEmail,
       category,
       message,
-      createdAt: Date.now(),
-      notified: false
+      createdAt: Date.now()
     });
+
+    sendCloudDiscordNotif(
+      `Laporan & Bantuan VIP (${category})`,
+      `Email: **${memberEmail || "-"}**\nPesan:\n${message}`,
+      0xf59e0b
+    );
 
     if (msgEl) msgEl.value = "";
     if (statusEl) {
@@ -1223,6 +1254,12 @@ async function handleMemberRegister() {
       expiredAt: win.endMidnightWibTs
     });
 
+    sendCloudDiscordNotif(
+      "Pengajuan Member VIP Baru",
+      `Email: **${email}**\nHP: **${phone}**\nPaket: **${formatPlanLabel(plan)}** (Rp${price.toLocaleString("id-ID")})`,
+      0x3b82f6
+    );
+
     try { localStorage.setItem(LAST_EMAIL_KEY, email); } catch (_) {}
     awaitingQrisDownloadForLogin = true;
     registeredEmailForLogin = email;
@@ -1244,6 +1281,13 @@ async function handleMemberRegister() {
         if (!existingDoc.exists) {
           const now = Date.now();
           const res = await writeVipMemberDocIfMissing(uid, email, phone, plan, price, now);
+
+          sendCloudDiscordNotif(
+            "Pengajuan Member VIP Baru",
+            `Email: **${email}**\nHP: **${phone}**\nPaket: **${formatPlanLabel(plan)}** (Rp${price.toLocaleString("id-ID")})`,
+            0x3b82f6
+          );
+
           try { localStorage.setItem(LAST_EMAIL_KEY, email); } catch (_) {}
           awaitingQrisDownloadForLogin = true;
           registeredEmailForLogin = email;
