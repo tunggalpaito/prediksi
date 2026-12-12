@@ -262,7 +262,8 @@
     <div id="missedMarketText" class="missed-modal-text"></div>
     <div class="missed-modal-actions">
       <button type="button" id="btnSelectMissedMarket" class="missed-modal-btn" onclick="focusMissedMarketAndClose()">Update Sekarang</button>
-      <button type="button" id="btnCloseMissedModal" class="missed-modal-btn" style="background:rgba(24,7,13,.95)" onclick="closeMissedMarketModal()">Tutup</button>
+      <button type="button" id="btnHolidayMissedMarket" class="missed-modal-btn" style="background:rgba(245,158,11,.22);border:1px solid rgba(253,230,138,.45);color:#fde68a" onclick="markMissedMarketHolidayToday()">Libur</button>
+      <button type="button" id="btnCloseMissedModal" class="missed-modal-btn" style="background:rgba(24,7,13,.95)" onclick="dismissMissedModalForSession()">Tutup</button>
     </div>
   </div>
 </div>
@@ -386,7 +387,7 @@
     <input type="date" id="inputDate">
 
     <label for="inputNumbers">Masukkan Angka Mingguan<br>Pisahkan dengan koma</label>
-    <textarea id="inputNumbers" placeholder="Contoh 5D: 12345 atau 12345,67890 | Contoh 4D: 1234,5678"></textarea>
+    <textarea id="inputNumbers" inputmode="numeric" placeholder="Contoh 5D: 12345 atau 12345,67890 | Contoh 4D: 1234,5678"></textarea>
 
     <button type="button" id="btnUpdatePaito" class="btn-kirim" onclick="saveDataPaito()">Update</button>
     <div id="message" class="status-firebase"></div>
@@ -558,6 +559,7 @@ const DEFAULT_ADMIN_QRIS_URLS = {
   "1y": "https://tunggalpaito.online/4.jpeg"
 };
 const LOCAL_QRIS_STORAGE_KEY = "tp_admin_qris_links_v1";
+const HOLIDAY_MISSED_STORAGE_KEY = "tp_missed_holiday_v1";
 
 const DISCORD_NOTIF_COL = "notif-member-vip";
 const DISCORD_NOTIF_DOC = "discord";
@@ -859,6 +861,7 @@ function attachAdminRealtimeDataOnce(user) {
   initializedAdminSessionKey = sessionKey;
 
   shownMissedPopupSignature = "";
+  dismissedMissedModalForSession = false;
   checkMissedScheduledMarkets();
   initDiscordConfigListener();
   initQrisUrlsListener();
@@ -1349,7 +1352,62 @@ let shownMissedPopupSignature = "";
 let missedPopupCheckInFlight = false;
 let latestMissedTargets = [];
 let acknowledgedMissedMarketIds = new Set();
+let dismissedMissedModalForSession = false;
 let isCheckingResult = false;
+let focusInputTimer = null;
+
+function readHolidayMissedMap() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(HOLIDAY_MISSED_STORAGE_KEY) || "{}");
+    const todayWib = getWIBTimeInfo().dateStr;
+    const cleaned = {};
+    Object.keys(raw || {}).forEach((key) => {
+      const entry = raw[key];
+      // Simpan selama tanggal liburnya >= tanggal hari ini (WIB) agar esok hari muncul kembali
+      if (entry && typeof entry.dateStr === "string" && entry.dateStr >= todayWib) {
+        cleaned[key] = entry;
+      }
+    });
+    localStorage.setItem(HOLIDAY_MISSED_STORAGE_KEY, JSON.stringify(cleaned));
+    return cleaned;
+  } catch (_) {
+    return {};
+  }
+}
+
+function isTargetMarkedHoliday(target) {
+  if (!target) return false;
+  const map = readHolidayMissedMap();
+  const storageKey = `${target.key}::${target.inputDateStr}`;
+  return Boolean(map[storageKey] && map[storageKey].dateStr === target.inputDateStr);
+}
+
+function markMissedMarketHolidayToday() {
+  closeMissedMarketModal();
+  if (!firstMissedMarketTarget) return;
+
+  const target = firstMissedMarketTarget;
+  const map = readHolidayMissedMap();
+  const storageKey = `${target.key}::${target.inputDateStr}`;
+  map[storageKey] = {
+    key: target.key,
+    dateStr: target.inputDateStr,
+    markedAt: Date.now()
+  };
+
+  try {
+    localStorage.setItem(HOLIDAY_MISSED_STORAGE_KEY, JSON.stringify(map));
+  } catch (_) {}
+
+  acknowledgedMissedMarketIds.add(target.id);
+  shownMissedPopupSignature = "";
+  checkMissedScheduledMarkets();
+}
+
+function dismissMissedModalForSession() {
+  dismissedMissedModalForSession = true;
+  closeMissedMarketModal();
+}
 
 function updateSelectionModeBadge() {
   const badge = document.getElementById("selectionModeBadge");
@@ -1517,23 +1575,27 @@ function getDueCheckTargets() {
 }
 
 function openMissedMarketPopup(missedTargets) {
+  if (dismissedMissedModalForSession) return;
+
   const modal = document.getElementById("missedMarketModal");
   const textEl = document.getElementById("missedMarketText");
   if (!modal || !textEl || !Array.isArray(missedTargets) || !missedTargets.length) return;
 
-  const unacknowledgedTargets = missedTargets.filter((m) => !acknowledgedMissedMarketIds.has(m.id));
-  if (!unacknowledgedTargets.length) {
+  const actionableTargets = missedTargets.filter(
+    (m) => !acknowledgedMissedMarketIds.has(m.id) && !isTargetMarkedHoliday(m)
+  );
+  if (!actionableTargets.length) {
     closeMissedMarketModal();
     return;
   }
 
-  const signature = unacknowledgedTargets.map((m) => m.id).join("|");
+  const signature = actionableTargets.map((m) => m.id).join("|");
   if (signature === shownMissedPopupSignature && modal.classList.contains("is-open")) return;
 
   shownMissedPopupSignature = signature;
-  firstMissedMarketTarget = unacknowledgedTargets[0];
+  firstMissedMarketTarget = actionableTargets[0];
 
-  const labelsText = unacknowledgedTargets.map((m) => m.label).join(", ");
+  const labelsText = actionableTargets.map((m) => m.label).join(", ");
   textEl.textContent = `Hai Admin Maaf Mengganggu\nPasaran yang jadwalnya sudah terlewat dan belum ter-update adalah:\n(${labelsText}) 🙏`;
   modal.classList.add("is-open");
 }
@@ -1543,19 +1605,32 @@ function closeMissedMarketModal() {
   if (modal) modal.classList.remove("is-open");
 }
 
-function focusToInputNumbers() {
-  if (!isCheckingResult) return;
+function focusToInputNumbers(force = false) {
+  if (!force && !isCheckingResult) return;
   isCheckingResult = false;
+  if (focusInputTimer) {
+    clearTimeout(focusInputTimer);
+    focusInputTimer = null;
+  }
 
   closeMissedMarketModal();
 
   const inputNumbersEl = document.getElementById("inputNumbers");
-  if (inputNumbersEl) {
-    inputNumbersEl.scrollIntoView({ behavior: "smooth", block: "center" });
-    setTimeout(() => {
+  if (!inputNumbersEl) return;
+
+  const triggerFocus = () => {
+    try {
+      inputNumbersEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (_) {}
+    try {
+      inputNumbersEl.focus({ preventScroll: false });
+    } catch (_) {
       inputNumbersEl.focus();
-    }, 150);
-  }
+    }
+  };
+
+  triggerFocus();
+  focusInputTimer = setTimeout(triggerFocus, 180);
 }
 
 function focusMissedMarketAndClose() {
@@ -1567,7 +1642,6 @@ function focusMissedMarketAndClose() {
 
   const selectEl = document.getElementById("marketSelect");
   const inputDateEl = document.getElementById("inputDate");
-  const inputNumbersEl = document.getElementById("inputNumbers");
 
   if (selectEl) {
     selectEl.value = targetMarket.key;
@@ -1579,13 +1653,14 @@ function focusMissedMarketAndClose() {
   }
 
   refreshAllFormPreviews();
-  selectEl?.scrollIntoView({ behavior: "smooth", block: "center" });
-  inputNumbersEl?.focus();
 
   const cfg = getMarketConfig(targetMarket.key);
   if (cfg && cfg.checkUrl) {
     isCheckingResult = true;
     window.open(cfg.checkUrl, "_blank", "noopener,noreferrer");
+    focusToInputNumbers(true);
+  } else {
+    focusToInputNumbers(true);
   }
 }
 
@@ -1615,7 +1690,10 @@ function checkMissedScheduledMarkets(autoOpenNextOnSuccess = false) {
     )
   )
     .then((results) => {
-      const missedTargets = results.filter((r) => !r.isUpdated).map((r) => r.target);
+      const missedTargets = results
+        .filter((r) => !r.isUpdated && !isTargetMarkedHoliday(r.target))
+        .map((r) => r.target);
+
       latestMissedTargets = missedTargets;
       renderCekResultButtons(document.getElementById("marketSelect")?.value);
 
@@ -2534,7 +2612,8 @@ document.addEventListener("DOMContentLoaded", () => {
       focusToInputNumbers();
     }
   });
-  window.addEventListener("focus", focusToInputNumbers);
+  window.addEventListener("focus", () => focusToInputNumbers());
+  window.addEventListener("pageshow", () => focusToInputNumbers());
 
   document.getElementById("inputNumbers")?.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
