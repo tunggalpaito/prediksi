@@ -74,10 +74,15 @@
   .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .form-group { margin-bottom: 10px; }
   label { display: block; font-size: 12px; font-weight: 700; color: #fbcfe8; margin-bottom: 4px; }
-  input, select {
+  input, select, textarea {
     width: 100%; padding: 10px 12px; border-radius: 10px;
     border: 1px solid rgba(255, 77, 121, 0.35); background: #0b0307; color: #fff;
     font-family: inherit; font-size: 13.5px;
+  }
+  textarea {
+    min-height: 82px;
+    resize: vertical;
+    line-height: 1.45;
   }
   input[type="file"] {
     padding: 8px;
@@ -160,20 +165,26 @@
     border: 1px solid rgba(253, 230, 138, 0.45); text-decoration: none;
     font-size: 11.5px; font-weight: 800; cursor: pointer; font-family: inherit;
   }
-  .proof-box {
+  .proof-box, .help-box {
     margin-bottom: 12px;
     background: #1a0911;
     border: 1px solid rgba(253, 230, 138, 0.42);
     border-radius: 12px;
     padding: 12px;
   }
-  .proof-title {
+  .help-box {
+    margin-top: 14px;
+    margin-bottom: 0;
+    background: #170810;
+    border-color: rgba(255, 77, 121, 0.38);
+  }
+  .proof-title, .help-title {
     font-size: 12.5px;
     font-weight: 800;
     color: var(--gold);
     margin-bottom: 4px;
   }
-  .proof-sub {
+  .proof-sub, .help-sub {
     font-size: 11.5px;
     color: #fbcfe8;
     line-height: 1.45;
@@ -271,7 +282,7 @@
       <button type="button" class="btn-secondary" onclick="logoutMember()">Keluar</button>
     </div>
 
-    <!-- BAR KONTROL QRIS DI HALAMAN AKUN: DISEMBUNYIKAN DULU, MUNCUL SAAT DIKLIK / DOWNLOAD -->
+    <!-- BAR KONTROL QRIS DI HALAMAN AKUN -->
     <div id="accountQrisTriggerBar" class="qris-toggle-bar" style="display:none;">
       <span class="qris-toggle-title">💳 QRIS Pembayaran VIP</span>
       <div class="qris-toggle-actions">
@@ -280,7 +291,7 @@
       </div>
     </div>
 
-    <!-- KOTAK QRIS DI HALAMAN AKUN: DEFAULT DISEMBUNYIKAN -->
+    <!-- KOTAK QRIS DI HALAMAN AKUN -->
     <div id="accountQrisCard" class="qris-box" style="display:none; margin-top:0; margin-bottom:12px;">
       <div style="font-size:12.5px;font-weight:800;color:#fde68a;">QRIS Pembayaran VIP</div>
       <div id="accountQrisGreeting" class="qris-greeting">Silakan download QRIS, lakukan pembayaran, lalu lampirkan SS bukti bayar dan tunggu ACC admin.</div>
@@ -295,10 +306,10 @@
         <li><b>Kirim Foto Bukti Bayar</b> pada form di bawah.</li>
         <li><b>Tunggu ACC Admin</b> — setelah aktif, akses VIP otomatis tersimpan saat membuka halaman ini.</li>
       </ol>
-      <div id="accountQrisHint" style="font-size:11.5px;color:#d4b5bc;margin-top:8px;">Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.</div>
+    
     </div>
 
-    <!-- FORM BUKTI PEMBAYARAN: HANYA MUNCUL SAAT BELUM AKTIF -->
+    <!-- FORM BUKTI PEMBAYARAN -->
     <div id="firstLoginProofBox" class="proof-box" style="display:none;">
       <div class="proof-title">📸 Kirim SS / Foto Bukti Pembayaran</div>
       <div class="proof-sub">
@@ -341,6 +352,29 @@
       <div class="pred-row"><div class="pred-row-title">LINE 2D</div><div class="pred-row-val is-blurred" id="pred2d">82*28*85*58*25*52</div></div>
       <div class="pred-row"><div class="pred-row-title">COLOK BEBAS</div><div class="pred-row-val is-blurred" id="predCb">8 / 5</div></div>
       <div class="pred-row"><div class="pred-row-title">ANGKA TUNGGAL</div><div class="pred-row-val is-blurred" id="predTunggal">8888</div></div>
+    </div>
+
+    <!-- KOLOM BANTUAN & KELUHAN DI DALAM MEMBER -->
+    <div id="memberHelpBox" class="help-box">
+      <div class="help-title">💬 Bantuan &amp; Keluhan Member VIP</div>
+      <div class="help-sub">
+        Ada kendala pembayaran, aktivasi VIP, ganti akun, atau keluhan layanan? Kirim pesan langsung ke tim admin CS.
+      </div>
+      <div class="form-group">
+        <label for="memberHelpCategory">Jenis Pesan</label>
+        <select id="memberHelpCategory">
+          <option value="Keluhan Pembayaran / ACC">Keluhan Pembayaran / ACC</option>
+          <option value="Pertanyaan Paket / Masa Aktif">Pertanyaan Paket / Masa Aktif</option>
+          <option value="Ganti Akun / Kendala Login">Ganti Akun / Kendala Login</option>
+          <option value="Bantuan / Keluhan Lainnya">Bantuan / Keluhan Lainnya</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label for="memberHelpMessage">Isi Pesan Bantuan / Keluhan</label>
+        <textarea id="memberHelpMessage" maxlength="600" placeholder="Tuliskan detail keluhan atau pertanyaan Anda (minimal 5 karakter)..."></textarea>
+      </div>
+      <button type="button" id="btnSubmitMemberHelp" class="btn-primary" onclick="handleSubmitMemberHelp()">KIRIM PESAN BANTUAN / KELUHAN</button>
+      <div id="memberHelpStatus" class="status-msg"></div>
     </div>
   </div>
 
@@ -390,7 +424,7 @@
         </select>
       </div>
 
-      <!-- QRIS LANGSUNG TAMPIL DI FORM DAFTAR AGAR BISA LANGSUNG DIDOWNLOAD -->
+      <!-- QRIS LANGSUNG TAMPIL DI FORM DAFTAR -->
       <div id="memberQrisCard" class="qris-box" style="display:block; margin-top:0; margin-bottom:12px;">
         <div style="font-size:12.5px;font-weight:800;color:#fde68a;">QRIS Pembayaran VIP</div>
         <div id="memberQrisGreeting" class="qris-greeting">Silakan download QRIS, lakukan pembayaran, lalu login untuk melampirkan SS bukti bayar dan menunggu ACC admin.</div>
@@ -404,7 +438,7 @@
           <li><b>Kirim Pendaftaran &amp; Login</b> lalu kirim foto bukti bayar.</li>
           <li><b>Tunggu ACC Admin</b> — setelah aktif, akses VIP otomatis tersimpan saat membuka halaman ini.</li>
         </ol>
-        <div id="memberQrisHint" style="font-size:11.5px;color:#d4b5bc;margin-top:8px;">Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.</div>
+      
       </div>
 
       <button type="button" id="btnMemberRegister" class="btn-primary" onclick="handleMemberRegister()">KIRIM PENDAFTARAN VIP</button>
@@ -431,29 +465,6 @@
 </div>
 
 <script>
-const DISCORD_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzCnYiBoAzhZjOVBprBu0zLy1PdY5MYIjVL7viWthCYb-s4eF_eMBXnwjrd9cM_Ldqu/exec";
-
-function kirimNotifKeDiscord(judul, deskripsi, warna = 0xff3b6b) {
-  if (!DISCORD_WEB_APP_URL || DISCORD_WEB_APP_URL.includes("URL_EXEC_ANDA")) return;
-
-  fetch(DISCORD_WEB_APP_URL, {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({
-      discord: {
-        username: "Tunggal Paito Bot",
-        embeds: [{
-          title: String(judul || "Notifikasi"),
-          description: String(deskripsi || ""),
-          color: warna,
-          timestamp: new Date().toISOString()
-        }]
-      }
-    })
-  }).catch(() => {});
-}
-
 const firebaseConfig = {
   apiKey: "AIzaSyCUaQixhT9BARrtqM6roT73FbDihy8WLAA",
   authDomain: "komentar-web-f9e2e.firebaseapp.com",
@@ -523,6 +534,7 @@ let selectedProofFileName = "";
 let currentMemberProfile = null;
 let accountQrisExpanded = false;
 let isSubmittingProof = false;
+let isSubmittingHelp = false;
 let isLoggingIn = false;
 let isRegistering = false;
 
@@ -697,7 +709,7 @@ function updatePlanQrisPreview() {
   }
 
   if (hint) {
-    hint.textContent = "Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.";
+    hint.textContent = "";
   }
 }
 
@@ -758,7 +770,7 @@ function renderAccountQrisContent() {
     dlLink.setAttribute("download", buildVipDownloadFilename(plan));
   }
   if (hint) {
-    hint.textContent = "Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.";
+    hint.textContent = "";
   }
 }
 
@@ -992,12 +1004,6 @@ async function handleSubmitPaymentProof() {
     }
     syncAccountQrisCard(currentMemberProfile, currentMemberCanViewPredictions);
 
-    kirimNotifKeDiscord(
-      "Bukti Pembayaran Member VIP",
-      `Email: **${user.email || "-"}**\nFile: **${selectedProofFileName || "bukti-bayar.jpg"}**\nStatus: Menunggu ACC Admin.`,
-      0x10b981
-    );
-
     if (statusEl) {
       statusEl.style.color = "#6ee7b7";
       statusEl.textContent = "Bukti pembayaran terkirim! Tunggu ACC admin; setelah aktif, form ini tidak akan muncul lagi.";
@@ -1009,6 +1015,60 @@ async function handleSubmitPaymentProof() {
     }
   } finally {
     isSubmittingProof = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function handleSubmitMemberHelp() {
+  const user = auth.currentUser;
+  const catEl = document.getElementById("memberHelpCategory");
+  const msgEl = document.getElementById("memberHelpMessage");
+  const statusEl = document.getElementById("memberHelpStatus");
+  const btn = document.getElementById("btnSubmitMemberHelp");
+
+  if (!user || isSubmittingHelp) return;
+
+  const category = String(catEl?.value || "Bantuan / Keluhan Lainnya").trim();
+  const message = String(msgEl?.value || "").trim();
+
+  if (message.length < 5) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Tuliskan pesan bantuan atau keluhan minimal 5 karakter.";
+    }
+    return;
+  }
+
+  isSubmittingHelp = true;
+  if (btn) btn.disabled = true;
+  if (statusEl) {
+    statusEl.style.color = "#fde68a";
+    statusEl.textContent = "Mengirim pesan bantuan & keluhan...";
+  }
+
+  try {
+    const memberEmail = (currentMemberProfile?.email || user.email || "").trim().toLowerCase();
+    await fdb.collection("vip_help_messages").add({
+      uid: user.uid,
+      email: memberEmail,
+      category,
+      message,
+      createdAt: Date.now(),
+      notified: false
+    });
+
+    if (msgEl) msgEl.value = "";
+    if (statusEl) {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = "Pesan bantuan & keluhan berhasil dikirim ke admin CS.";
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal mengirim pesan: " + (err.message || "Coba lagi.");
+    }
+  } finally {
+    isSubmittingHelp = false;
     if (btn) btn.disabled = false;
   }
 }
@@ -1112,7 +1172,7 @@ async function writeVipMemberDocIfMissing(uid, email, phone, plan, price, now) {
   return { restored: true, data: payload, win };
 }
 
-/* 1. DAFTAR MEMBER BEBAS UNTUK PENGUNJUNG (FIRESTORE) */
+/* 1. DAFTAR MEMBER */
 async function handleMemberRegister() {
   if (isRegistering) return;
   const statusEl = document.getElementById("registerStatusMsg");
@@ -1167,12 +1227,6 @@ async function handleMemberRegister() {
     awaitingQrisDownloadForLogin = true;
     registeredEmailForLogin = email;
 
-    kirimNotifKeDiscord(
-      "Pengajuan Member VIP",
-      `Email: **${email}**\nHP: **${phone}**\nPaket: **${formatPlanLabel(plan)}** (Rp${price.toLocaleString("id-ID")})\nStatus: **PENDING**`,
-      0x3b82f6
-    );
-
     statusEl.style.color = "#6ee7b7";
     statusEl.textContent = `Pendaftaran tercatat (${win.startDateStr}). Download QRIS di atas lalu login untuk kirim bukti bayar.`;
     revealRegisterQrisCard();
@@ -1193,12 +1247,6 @@ async function handleMemberRegister() {
           try { localStorage.setItem(LAST_EMAIL_KEY, email); } catch (_) {}
           awaitingQrisDownloadForLogin = true;
           registeredEmailForLogin = email;
-
-          kirimNotifKeDiscord(
-            "Pengajuan Ulang Member VIP",
-            `Email: **${email}**\nHP: **${phone}**\nPaket: **${formatPlanLabel(plan)}** (Rp${price.toLocaleString("id-ID")})\nStatus: **PENDING**`,
-            0x3b82f6
-          );
 
           statusEl.style.color = "#6ee7b7";
           statusEl.textContent = `Pendaftaran tercatat (${res.win.startDateStr}). Download QRIS di atas lalu login untuk kirim bukti bayar.`;
@@ -1255,13 +1303,6 @@ async function handleMemberLogin() {
   try {
     await auth.signInWithEmailAndPassword(email, password);
     try { localStorage.setItem(LAST_EMAIL_KEY, email); } catch (_) {}
-
-    kirimNotifKeDiscord(
-      "Login Member VIP",
-      `Email: **${email}** baru saja masuk ke halaman VIP.`,
-      0xfde68a
-    );
-
     statusEl.textContent = "";
   } catch (_) {
     statusEl.style.color = "#fda4af";
@@ -1272,7 +1313,7 @@ async function handleMemberLogin() {
   }
 }
 
-/* 3. RESET KATA SANDI OTOMATIS LEWAT EMAIL FIREBASE */
+/* 3. RESET KATA SANDI */
 async function handleResetPassword() {
   const statusEl = document.getElementById("loginStatusMsg");
   const email = (document.getElementById("loginEmail").value || "").trim().toLowerCase();
@@ -1360,7 +1401,7 @@ function updateMemberBannerState(profile, user, isActiveNow) {
       greetingEl.textContent = `${labelName} • VIP Berakhir`;
     }
     if (expiryEl) {
-      expiryEl.textContent = `Berakhir ${win.endDateStr} Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.`;
+      expiryEl.textContent = `Berakhir ${win.endDateStr}`;
     }
   } else {
     if (bannerBox) bannerBox.classList.add("is-locked");
@@ -1374,7 +1415,7 @@ function updateMemberBannerState(profile, user, isActiveNow) {
   }
 }
 
-/* 4. PANTAU STATUS LOGIN & STATUS VIP SECARA REALTIME (FIRESTORE) */
+/* 4. PANTAU STATUS LOGIN & STATUS VIP */
 auth.onAuthStateChanged((user) => {
   detachMemberListeners();
   lastAppliedPredSignature = "";
@@ -1513,7 +1554,7 @@ function loadMemberPrediction() {
   }
 }
 
-/* ================= TOGEL JITU (REALTIME DATABASE) ================= */
+/* ================= TOGEL JITU ================= */
 function getLatestResultFromSnapshotVal(obj) {
   if (!obj || typeof obj !== "object") return { date: "-", latestNum: "-" };
   const keys = Object.keys(obj);
