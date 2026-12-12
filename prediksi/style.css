@@ -182,7 +182,6 @@ a, button, .bento-card {
   border-color: rgba(255, 130, 160, 0.6);
 }
 
-/* Optimasi render feed pasaran */
 #markets-feed-container .market-block {
   content-visibility: auto;
   contain-intrinsic-size: auto 230px;
@@ -239,20 +238,6 @@ a, button, .bento-card {
 .footer-thankyou-pill:hover {
   border-color: rgba(251, 191, 36, 0.78);
   background: linear-gradient(135deg, rgba(255, 30, 86, 0.28) 0%, rgba(251, 191, 36, 0.22) 100%);
-}
-
-.footer-thankyou-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.45rem;
-  height: 1.45rem;
-  border-radius: 9999px;
-  background: rgba(255, 30, 86, 0.25);
-  border: 1px solid rgba(255, 77, 121, 0.5);
-  color: #ff4d79;
-  font-size: 0.72rem;
-  flex-shrink: 0;
 }
 
 .footer-thankyou-text {
@@ -828,6 +813,9 @@ a, button, .bento-card {
   font-size: 0.98rem;
 }
 
+/* =====================================================================
+   PROMO VIP BANNER — ANTI OVERLAP & TOMBOL MERAH SETELAH ANGKA TUNGGAL
+   ===================================================================== */
 .vip-promo-banner {
   width: 100%;
   min-height: 62px;
@@ -841,7 +829,7 @@ a, button, .bento-card {
   align-items: center;
   justify-content: space-between;
   padding: 0.65rem 0.9rem;
-  gap: 0.75rem;
+  gap: 0.65rem;
   position: relative;
   overflow: hidden;
 }
@@ -869,11 +857,12 @@ a, button, .bento-card {
 }
 
 .vip-ticker-wrap {
-  height: 1.45rem;
+  height: 1.5rem;
   overflow: hidden;
   position: relative;
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  z-index: 1;
 }
 
 .vip-sentence {
@@ -882,9 +871,9 @@ a, button, .bento-card {
   display: flex;
   align-items: center;
   font-family: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.92rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: #fef08a;
   white-space: nowrap;
   overflow: hidden;
@@ -893,6 +882,13 @@ a, button, .bento-card {
   transform: translateY(8px);
   animation: tickerSlide 12s ease-in-out infinite;
   animation-play-state: var(--promo-play-state, running);
+}
+
+@media (min-width: 640px) {
+  .vip-sentence {
+    font-size: 0.92rem;
+    letter-spacing: 0.03em;
+  }
 }
 
 .vip-s1 {
@@ -923,6 +919,32 @@ a, button, .bento-card {
   }
 }
 
+/* Tombol merah DAFTAR VIP muncul menyatu setelah animasi teks ANGKA TUNGGAL */
+.vip-daftar-cta {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  opacity: 0;
+  transform: translateX(12px) scale(0.95);
+  animation: daftarVipAfterTunggal 12s ease-in-out infinite;
+  animation-play-state: var(--promo-play-state, running);
+}
+
+@keyframes daftarVipAfterTunggal {
+  0%, 66% {
+    opacity: 0;
+    transform: translateX(12px) scale(0.95);
+  }
+  72%, 96% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(12px) scale(0.95);
+  }
+}
+
 .ad-container-wrap {
   display: flex;
   flex-direction: column;
@@ -943,7 +965,6 @@ a, button, .bento-card {
   position: relative;
 }
 
-/* Slot Iklan 1 (320x50) di dalam kartu terpadu footer */
 #slot-banner-320 {
   width: 100%;
   max-width: 336px;
@@ -952,7 +973,6 @@ a, button, .bento-card {
   max-height: 58px;
 }
 
-/* Slot Iklan 2 (468x60) pada posisi atas & tengah */
 .slot-banner-468-shared,
 #slot-banner-468,
 #slot-banner-468-top {
@@ -1034,13 +1054,6 @@ a, button, .bento-card {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-.guide-thumb {
-  height: 6.25rem;
-  width: 100%;
-  display: block;
-  transition: object-position 0.15s ease;
 }
 
 #ads-popup {
@@ -1131,7 +1144,6 @@ a, button, .bento-card {
 .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
 .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
 .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
-.p-1\.5 { padding: 0.375rem; }
 .p-2 { padding: 0.5rem; }
 .p-2\.5 { padding: 0.625rem; }
 .p-3 { padding: 0.75rem; }
@@ -1140,10 +1152,7 @@ a, button, .bento-card {
 .p-5 { padding: 1.25rem; }
 .pt-0\.5 { padding-top: 0.125rem; }
 .pt-1 { padding-top: 0.25rem; }
-.pt-2 { padding-top: 0.5rem; }
 .pt-2\.5 { padding-top: 0.625rem; }
-.pt-3 { padding-top: 0.75rem; }
-.pb-1 { padding-bottom: 0.25rem; }
 .pb-2 { padding-bottom: 0.5rem; }
 .pb-2\.5 { padding-bottom: 0.625rem; }
 .pb-3 { padding-bottom: 0.75rem; }
@@ -1158,7 +1167,6 @@ a, button, .bento-card {
 .mt-3 { margin-top: 0.75rem; }
 .mb-1 { margin-bottom: 0.25rem; }
 .mb-1\.5 { margin-bottom: 0.375rem; }
-.mb-2 { margin-bottom: 0.5rem; }
 .mb-2\.5 { margin-bottom: 0.625rem; }
 .mb-3 { margin-bottom: 0.75rem; }
 .mb-3\.5 { margin-bottom: 0.875rem; }
@@ -1183,33 +1191,28 @@ a, button, .bento-card {
 .justify-between { justify-content: space-between; }
 .justify-center { justify-content: center; }
 .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .col-span-2 { grid-column: span 2 / span 2; }
 .gap-1 { gap: 0.25rem; }
 .gap-1\.5 { gap: 0.375rem; }
 .gap-2 { gap: 0.5rem; }
 .gap-2\.5 { gap: 0.625rem; }
 .gap-3 { gap: 0.75rem; }
-.gap-3\.5 { gap: 0.875rem; }
 .space-y-1 > * + * { margin-top: 0.25rem; }
 .space-y-2 > * + * { margin-top: 0.5rem; }
 .space-y-2\.5 > * + * { margin-top: 0.625rem; }
 .space-y-3 > * + * { margin-top: 0.75rem; }
 .space-y-3\.5 > * + * { margin-top: 0.875rem; }
 .space-y-4 > * + * { margin-top: 1rem; }
-.space-y-5 > * + * { margin-top: 1.25rem; }
 .space-x-1 > * + * { margin-left: 0.25rem; }
 .space-x-2 > * + * { margin-left: 0.5rem; }
 .space-x-3 > * + * { margin-left: 0.75rem; }
 .w-full { width: 100%; }
-.w-2 { width: 0.5rem; }
 .w-6 { width: 1.5rem; }
 .w-8 { width: 2rem; }
 .w-9 { width: 2.25rem; }
 .w-10 { width: 2.5rem; }
 .w-14 { width: 3.5rem; }
 .w-32 { width: 8.5rem; }
-.h-2 { height: 0.5rem; }
 .h-6 { height: 1.5rem; }
 .h-8 { height: 2rem; }
 .h-9 { height: 2.25rem; }
@@ -1223,7 +1226,6 @@ a, button, .bento-card {
 .max-h-\[82vh\] { max-height: 82vh; }
 .aspect-square { aspect-ratio: 1 / 1; }
 .object-cover { object-fit: cover; }
-.object-contain { object-fit: contain; }
 .rounded-md { border-radius: 0.375rem; }
 .rounded-lg { border-radius: 0.5rem; }
 .rounded-xl { border-radius: 0.75rem; }
@@ -1234,11 +1236,8 @@ a, button, .bento-card {
 .border-2 { border-width: 2px; }
 .border-t { border-top-width: 1px; }
 .border-b { border-bottom-width: 1px; }
-.border-transparent { border-color: transparent; }
 .border-white\/20 { border-color: rgba(255, 255, 255, 0.25); }
-.border-rose-300\/30 { border-color: rgba(253, 164, 175, 0.42); }
 .border-rose-500\/20 { border-color: rgba(255, 30, 86, 0.3); }
-.border-rose-500\/22 { border-color: rgba(255, 30, 86, 0.32); }
 .border-rose-500\/25 { border-color: rgba(255, 30, 86, 0.35); }
 .border-rose-500\/30 { border-color: rgba(255, 30, 86, 0.4); }
 .border-rose-500\/35 { border-color: rgba(255, 30, 86, 0.45); }
@@ -1259,19 +1258,16 @@ a, button, .bento-card {
 .bg-black\/85 { background-color: rgba(0, 0, 0, 0.88); }
 .bg-black\/90 { background-color: rgba(0, 0, 0, 0.92); }
 .bg-white\/5 { background-color: rgba(255, 255, 255, 0.08); }
-.bg-white\/95 { background-color: rgba(255, 255, 255, 0.96); }
 .bg-\[\#070407\]\/95 { background-color: rgba(13, 6, 10, 0.96); }
 .bg-\[\#0b060a\] { background-color: #13060c; }
 .bg-\[\#0b060a\]\/80 { background-color: rgba(19, 6, 12, 0.86); }
 .bg-\[\#0b060a\]\/85 { background-color: rgba(19, 6, 12, 0.92); }
 .bg-\[\#0b060a\]\/90 { background-color: rgba(19, 6, 12, 0.94); }
-.bg-\[\#0b060a\]\/95 { background-color: rgba(19, 6, 12, 0.97); }
 .bg-\[\#0f070c\]\/95 { background-color: rgba(24, 9, 16, 0.97); }
 .bg-\[\#160a10\]\/95 { background-color: rgba(34, 12, 22, 0.97); }
 .bg-\[\#1a0a11\]\/95 { background-color: rgba(38, 13, 24, 0.97); }
 .bg-\[\#1d0e16\] { background-color: #26101b; }
 .bg-\[\#1d160b\] { background-color: #241b0d; }
-.bg-rose-400 { background-color: #ff4d79; }
 .bg-rose-500\/10 { background-color: rgba(255, 30, 86, 0.16); }
 .bg-rose-500\/15 { background-color: rgba(255, 30, 86, 0.22); }
 .bg-rose-500\/20 { background-color: rgba(255, 30, 86, 0.28); }
@@ -1311,10 +1307,7 @@ a, button, .bento-card {
 .tracking-wider { letter-spacing: 0.04em; }
 .tracking-tight { letter-spacing: -0.02em; }
 .uppercase { text-transform: uppercase; }
-.lowercase { text-transform: lowercase; }
 .underline { text-decoration-line: underline; }
-.decoration-rose-400\/60 { text-decoration-color: rgba(255, 77, 121, 0.6); }
-.underline-offset-4 { text-underline-offset: 4px; }
 .overflow-hidden { overflow: hidden; }
 .overflow-x-auto { overflow-x: auto; }
 .overflow-y-auto { overflow-y: auto; }
@@ -1338,18 +1331,14 @@ a, button, .bento-card {
 .z-\[2147483645\] { z-index: 2147483645; }
 .pointer-events-none { pointer-events: none; }
 .cursor-pointer { cursor: pointer; }
-.list-decimal { list-style-type: decimal; }
-.list-inside { list-style-position: inside; }
 .min-w-0 { min-width: 0; }
 .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.hover\:bg-rose-500\/10:hover { background-color: rgba(255, 30, 86, 0.18); }
 .hover\:bg-rose-500\/15:hover { background-color: rgba(255, 30, 86, 0.25); }
 .hover\:bg-rose-500\/25:hover { background-color: rgba(255, 30, 86, 0.34); }
 .hover\:bg-rose-600:hover { background-color: #ff1e56; }
 .hover\:bg-amber-500\/25:hover { background-color: rgba(251, 191, 36, 0.28); }
 .hover\:border-rose-500\/50:hover { border-color: rgba(255, 77, 121, 0.62); }
-.hover\:border-rose-500\/70:hover { border-color: rgba(255, 130, 160, 0.82); }
 .hover\:text-rose-200:hover { color: #ffffff; }
 .hover\:text-white:hover { color: #ffffff; }
 .hover\:underline:hover { text-decoration-line: underline; }
