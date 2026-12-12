@@ -107,6 +107,29 @@
     padding: 0 2px;
   }
   .status-msg { margin-top: 8px; font-size: 12px; min-height: 18px; line-height: 1.5; }
+  .qris-toggle-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--bg-card-2);
+    border: 1px solid rgba(253, 230, 138, 0.35);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .qris-toggle-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+  .qris-toggle-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
   .qris-box {
     margin-top: 12px; background: var(--bg-card-2);
     border: 1px dashed rgba(253, 230, 138, 0.45); border-radius: 12px;
@@ -135,7 +158,7 @@
     display: inline-block; margin-top: 4px; padding: 6px 12px; border-radius: 8px;
     background: rgba(253, 230, 138, 0.16); color: var(--gold);
     border: 1px solid rgba(253, 230, 138, 0.45); text-decoration: none;
-    font-size: 11.5px; font-weight: 800; cursor: pointer;
+    font-size: 11.5px; font-weight: 800; cursor: pointer; font-family: inherit;
   }
   .proof-box {
     margin-bottom: 12px;
@@ -248,18 +271,28 @@
       <button type="button" class="btn-secondary" onclick="logoutMember()">Keluar</button>
     </div>
 
-    <!-- QRIS DI HALAMAN AKUN -->
+    <!-- BAR KONTROL QRIS DI HALAMAN AKUN: DISEMBUNYIKAN DULU, MUNCUL SAAT DIKLIK / DOWNLOAD -->
+    <div id="accountQrisTriggerBar" class="qris-toggle-bar" style="display:none;">
+      <span class="qris-toggle-title">💳 QRIS Pembayaran VIP</span>
+      <div class="qris-toggle-actions">
+        <button type="button" id="btnToggleAccountQris" class="btn-secondary" onclick="toggleAccountQrisCard()">Tampilkan QRIS</button>
+        <button type="button" id="btnQuickDownloadAccountQris" class="btn-dl-qris" style="margin-top:0;" onclick="handleDownloadAccountQris(event)">⬇️ Download QRIS</button>
+      </div>
+    </div>
+
+    <!-- KOTAK QRIS DI HALAMAN AKUN: DEFAULT DISEMBUNYIKAN -->
     <div id="accountQrisCard" class="qris-box" style="display:none; margin-top:0; margin-bottom:12px;">
-      <div style="font-size:12.5px;font-weight:800;color:#fde68a;">QRIS Pembayaran VIP Terkirim</div>
-      <div id="accountQrisGreeting" class="qris-greeting">Silakan download QRIS, lakukan pembayaran, lalu login untuk melampirkan SS bukti bayar dan menunggu ACC admin.</div>
+      <div style="font-size:12.5px;font-weight:800;color:#fde68a;">QRIS Pembayaran VIP</div>
+      <div id="accountQrisGreeting" class="qris-greeting">Silakan download QRIS, lakukan pembayaran, lalu lampirkan SS bukti bayar dan tunggu ACC admin.</div>
       <img id="accountQrisImg" alt="QRIS Pembayaran">
       <div>
         <a id="accountQrisDownloadLink" class="btn-dl-qris" onclick="handleDownloadAccountQris(event)" download>⬇️ Download QRIS</a>
+        <button type="button" class="btn-secondary" style="margin-left:6px;" onclick="setAccountQrisVisibility(false)">Sembunyikan</button>
       </div>
       <ol class="qris-steps">
         <li><b>Download &amp; Scan QRIS</b> lalu bayar sesuai nominal paket yang dipilih.</li>
         <li><b>Simpan SS / Foto Bukti Bayar</b> dari aplikasi pembayaran/e-wallet Anda.</li>
-        <li><b>Login ke Akun Member</b> lalu kirim foto bukti bayar.</li>
+        <li><b>Kirim Foto Bukti Bayar</b> pada form di bawah.</li>
         <li><b>Tunggu ACC Admin</b> — setelah aktif, akses VIP otomatis tersimpan saat membuka halaman ini.</li>
       </ol>
       <div id="accountQrisHint" style="font-size:11.5px;color:#d4b5bc;margin-top:8px;">Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.</div>
@@ -357,12 +390,9 @@
         </select>
       </div>
 
-      <button type="button" id="btnMemberRegister" class="btn-primary" onclick="handleMemberRegister()">KIRIM PENDAFTARAN VIP</button>
-      <div id="registerStatusMsg" class="status-msg"></div>
-
-      <!-- QRIS MUNCUL OTOMATIS 1 DETIK SETELAH PENDAFTARAN TERKIRIM -->
-      <div id="memberQrisCard" class="qris-box" style="display:none;">
-        <div style="font-size:12.5px;font-weight:800;color:#fde68a;">QRIS Pembayaran VIP Terkirim</div>
+      <!-- QRIS LANGSUNG TAMPIL DI FORM DAFTAR AGAR BISA LANGSUNG DIDOWNLOAD -->
+      <div id="memberQrisCard" class="qris-box" style="display:block; margin-top:0; margin-bottom:12px;">
+        <div style="font-size:12.5px;font-weight:800;color:#fde68a;">QRIS Pembayaran VIP</div>
         <div id="memberQrisGreeting" class="qris-greeting">Silakan download QRIS, lakukan pembayaran, lalu login untuk melampirkan SS bukti bayar dan menunggu ACC admin.</div>
         <img id="memberQrisImg" alt="QRIS Pembayaran">
         <div>
@@ -371,11 +401,14 @@
         <ol class="qris-steps">
           <li><b>Download &amp; Scan QRIS</b> lalu bayar sesuai nominal paket yang dipilih.</li>
           <li><b>Simpan SS / Foto Bukti Bayar</b> dari aplikasi pembayaran/e-wallet Anda.</li>
-          <li><b>Login ke Akun Member</b> lalu kirim foto bukti bayar.</li>
+          <li><b>Kirim Pendaftaran &amp; Login</b> lalu kirim foto bukti bayar.</li>
           <li><b>Tunggu ACC Admin</b> — setelah aktif, akses VIP otomatis tersimpan saat membuka halaman ini.</li>
         </ol>
         <div id="memberQrisHint" style="font-size:11.5px;color:#d4b5bc;margin-top:8px;">Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.</div>
       </div>
+
+      <button type="button" id="btnMemberRegister" class="btn-primary" onclick="handleMemberRegister()">KIRIM PENDAFTARAN VIP</button>
+      <div id="registerStatusMsg" class="status-msg"></div>
     </div>
   </div>
 
@@ -483,12 +516,12 @@ let currentMemberCanViewPredictions = false;
 let latestPredSnapshotVal = {};
 let lastAppliedPredSignature = "";
 let predRequestSeq = 0;
-let qrisRevealTimer = null;
 let awaitingQrisDownloadForLogin = false;
 let registeredEmailForLogin = "";
 let selectedProofDataUrl = "";
 let selectedProofFileName = "";
 let currentMemberProfile = null;
+let accountQrisExpanded = false;
 let isSubmittingProof = false;
 let isLoggingIn = false;
 let isRegistering = false;
@@ -614,13 +647,6 @@ function hasVipPredictionNumbers(valObj) {
 
 function switchAuthTab(tab, prefillEmail = "") {
   const isLogin = tab === "login";
-  if (isLogin && awaitingQrisDownloadForLogin) {
-    const qrisCard = document.getElementById("memberQrisCard");
-    if (qrisCard && qrisCard.style.display !== "none") {
-      qrisCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      return;
-    }
-  }
   document.getElementById("tabLoginBtn").classList.toggle("active", isLogin);
   document.getElementById("tabRegisterBtn").classList.toggle("active", !isLogin);
   document.getElementById("loginFormBox").style.display = isLogin ? "block" : "none";
@@ -629,7 +655,11 @@ function switchAuthTab(tab, prefillEmail = "") {
     const loginEmailEl = document.getElementById("loginEmail");
     if (loginEmailEl) loginEmailEl.value = prefillEmail;
   }
-  if (!isLogin) updatePlanQrisPreview();
+  if (!isLogin) {
+    updatePlanQrisPreview();
+    const qrisCard = document.getElementById("memberQrisCard");
+    if (qrisCard) qrisCard.style.display = "block";
+  }
 }
 
 function getQrisUrlForPlan(plan) {
@@ -671,19 +701,65 @@ function updatePlanQrisPreview() {
   }
 }
 
-function showQrisCardAfterDelay(delayMs = 1000) {
-  if (qrisRevealTimer) {
-    clearTimeout(qrisRevealTimer);
-    qrisRevealTimer = null;
-  }
+function revealRegisterQrisCard() {
   updatePlanQrisPreview();
-  qrisRevealTimer = setTimeout(() => {
-    const qrisCard = document.getElementById("memberQrisCard");
-    if (qrisCard) {
-      qrisCard.style.display = "block";
-      qrisCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const qrisCard = document.getElementById("memberQrisCard");
+  if (qrisCard) {
+    qrisCard.style.display = "block";
+    qrisCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+function setAccountQrisVisibility(show) {
+  accountQrisExpanded = Boolean(show);
+  const card = document.getElementById("accountQrisCard");
+  const toggleBtn = document.getElementById("btnToggleAccountQris");
+  if (card) {
+    card.style.display = accountQrisExpanded ? "block" : "none";
+  }
+  if (toggleBtn) {
+    toggleBtn.textContent = accountQrisExpanded ? "Sembunyikan QRIS" : "Tampilkan QRIS";
+  }
+  if (accountQrisExpanded) {
+    renderAccountQrisContent();
+  }
+}
+
+function toggleAccountQrisCard() {
+  setAccountQrisVisibility(!accountQrisExpanded);
+}
+
+function renderAccountQrisContent() {
+  const plan = PLAN_PRICE_MAP[currentMemberProfile?.plan]
+    ? currentMemberProfile.plan
+    : (document.getElementById("regPlan")?.value || "30d");
+  const url = getQrisUrlForPlan(plan);
+  const priceText = `Rp${(PLAN_PRICE_MAP[plan] || 10000).toLocaleString("id-ID")}`;
+  const greeting = document.getElementById("accountQrisGreeting");
+  const img = document.getElementById("accountQrisImg");
+  const dlLink = document.getElementById("accountQrisDownloadLink");
+  const hint = document.getElementById("accountQrisHint");
+
+  if (greeting) {
+    greeting.textContent = `Paket ${formatPlanLabel(plan)} (${priceText}) • Download QRIS, bayar, lalu lampirkan SS bukti bayar & tunggu ACC admin.`;
+  }
+  if (img) {
+    if (url) {
+      if (img.getAttribute("src") !== url) img.src = url;
+      img.style.display = "block";
+    } else {
+      img.removeAttribute("src");
+      img.style.display = "none";
     }
-  }, delayMs);
+  }
+  if (dlLink) {
+    dlLink.href = url || "#";
+    dlLink.style.display = url ? "inline-block" : "none";
+    dlLink.setAttribute("download", buildVipDownloadFilename(plan));
+  }
+  if (hint) {
+    hint.textContent = "Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.";
+  }
 }
 
 async function triggerQrisFileDownload(plan) {
@@ -717,8 +793,6 @@ async function handleDownloadQris(event) {
     const emailToLogin = registeredEmailForLogin;
     awaitingQrisDownloadForLogin = false;
     registeredEmailForLogin = "";
-    const qrisCard = document.getElementById("memberQrisCard");
-    if (qrisCard) qrisCard.style.display = "none";
     if (auth.currentUser) {
       auth.signOut().catch(() => {});
     }
@@ -741,49 +815,30 @@ async function handleDownloadAccountQris(event) {
     return;
   }
   event.preventDefault();
+  setAccountQrisVisibility(true);
   await triggerQrisFileDownload(plan);
 }
 
 function syncAccountQrisCard(profile, isActiveNow) {
+  const triggerBar = document.getElementById("accountQrisTriggerBar");
   const card = document.getElementById("accountQrisCard");
-  if (!card) return;
+  if (!triggerBar || !card) return;
 
   const vipNumbersShown = isActiveNow && hasVipPredictionNumbers(latestPredSnapshotVal);
   if (!profile || isActiveNow || vipNumbersShown || hasSubmittedPaymentProof(profile)) {
+    triggerBar.style.display = "none";
+    accountQrisExpanded = false;
     card.style.display = "none";
     return;
   }
 
-  const plan = PLAN_PRICE_MAP[profile.plan] ? profile.plan : "30d";
-  const url = getQrisUrlForPlan(plan);
-  const priceText = `Rp${(PLAN_PRICE_MAP[plan] || 10000).toLocaleString("id-ID")}`;
-  const greeting = document.getElementById("accountQrisGreeting");
-  const img = document.getElementById("accountQrisImg");
-  const dlLink = document.getElementById("accountQrisDownloadLink");
-  const hint = document.getElementById("accountQrisHint");
-
-  if (greeting) {
-    greeting.textContent = `Paket ${formatPlanLabel(plan)} (${priceText}) • Download QRIS, bayar, lalu login untuk kirim SS bukti bayar & tunggu ACC admin.`;
+  triggerBar.style.display = "flex";
+  if (accountQrisExpanded) {
+    renderAccountQrisContent();
+    card.style.display = "block";
+  } else {
+    card.style.display = "none";
   }
-  if (img) {
-    if (url) {
-      if (img.getAttribute("src") !== url) img.src = url;
-      img.style.display = "block";
-    } else {
-      img.removeAttribute("src");
-      img.style.display = "none";
-    }
-  }
-  if (dlLink) {
-    dlLink.href = url || "#";
-    dlLink.style.display = url ? "inline-block" : "none";
-    dlLink.setAttribute("download", buildVipDownloadFilename(plan));
-  }
-  if (hint) {
-    hint.textContent = "Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.";
-  }
-
-  card.style.display = "block";
 }
 
 function initQrisListener() {
@@ -1119,8 +1174,8 @@ async function handleMemberRegister() {
     );
 
     statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = `Pendaftaran tercatat (${win.startDateStr}). QRIS pembayaran akan muncul dalam 1 detik...`;
-    showQrisCardAfterDelay(1000);
+    statusEl.textContent = `Pendaftaran tercatat (${win.startDateStr}). Download QRIS di atas lalu login untuk kirim bukti bayar.`;
+    revealRegisterQrisCard();
   } catch (err) {
     awaitingQrisDownloadForLogin = false;
     registeredEmailForLogin = "";
@@ -1146,8 +1201,8 @@ async function handleMemberRegister() {
           );
 
           statusEl.style.color = "#6ee7b7";
-          statusEl.textContent = `Pendaftaran tercatat (${res.win.startDateStr}). QRIS pembayaran akan muncul dalam 1 detik...`;
-          showQrisCardAfterDelay(1000);
+          statusEl.textContent = `Pendaftaran tercatat (${res.win.startDateStr}). Download QRIS di atas lalu login untuk kirim bukti bayar.`;
+          revealRegisterQrisCard();
           return;
         }
         await auth.signOut().catch(() => {});
@@ -1245,12 +1300,15 @@ function logoutMember() {
   detachMemberListeners();
   currentMemberCanViewPredictions = false;
   currentMemberProfile = null;
+  accountQrisExpanded = false;
   awaitingQrisDownloadForLogin = false;
   registeredEmailForLogin = "";
   selectedProofDataUrl = "";
   selectedProofFileName = "";
   lastAppliedPredSignature = "";
+  const triggerBar = document.getElementById("accountQrisTriggerBar");
   const accQris = document.getElementById("accountQrisCard");
+  if (triggerBar) triggerBar.style.display = "none";
   if (accQris) accQris.style.display = "none";
   auth.signOut().catch(() => {});
 }
@@ -1325,9 +1383,12 @@ auth.onAuthStateChanged((user) => {
   if (!user) {
     currentMemberCanViewPredictions = false;
     currentMemberProfile = null;
+    accountQrisExpanded = false;
     document.getElementById("vipPredictionSection").style.display = "none";
     document.getElementById("firstLoginProofBox").style.display = "none";
+    const triggerBar = document.getElementById("accountQrisTriggerBar");
     const accQris = document.getElementById("accountQrisCard");
+    if (triggerBar) triggerBar.style.display = "none";
     if (accQris) accQris.style.display = "none";
     document.getElementById("authSection").style.display = "block";
     return;
@@ -1545,7 +1606,6 @@ function loadBottomSlot1Ad() {
 
 window.addEventListener("resize", syncBottomSlot1Scale, { passive: true });
 window.addEventListener("beforeunload", () => {
-  if (qrisRevealTimer) clearTimeout(qrisRevealTimer);
   cleanupResultListeners();
   detachMemberListeners();
 }, { passive: true });
