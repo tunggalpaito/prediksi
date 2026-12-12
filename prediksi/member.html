@@ -857,7 +857,7 @@ function applyPredictionBlurAndValues(valObj, canView) {
   const tunggalText = (val.angkaTunggal && String(val.angkaTunggal).trim()) ? String(val.angkaTunggal) : "";
   const updText = canView
     ? (val.updatedAtStr || "Mohon bersabar Kak Angka ini belum diupdate")
-    : "Terkunci (Blur) — Aktifkan paket VIP untuk membuka angka";
+    : "Terkunci — Aktifkan paket VIP untuk membuka angka";
 
   const signature = `${canView ? "1" : "0"}|${bbfsText}|${line2dText}|${cbText}|${tunggalText}|${updText}`;
   if (signature === lastAppliedPredSignature) return;
@@ -1065,7 +1065,7 @@ function updateMemberBannerState(profile, user, isActiveNow) {
       greetingEl.textContent = labelName;
     }
     if (expiryEl) {
-      expiryEl.textContent = "Akun masuk — Angka VIP masih blur hingga paket VIP diaktifkan admin.";
+      expiryEl.textContent = "Akun masuk — Angka VIP belum terlihat hingga paket VIP diaktifkan admin.";
     }
     return;
   }
@@ -1075,7 +1075,7 @@ function updateMemberBannerState(profile, user, isActiveNow) {
     if (bannerBox) bannerBox.classList.remove("is-locked");
     if (greetingEl) {
       greetingEl.style.color = "#6ee7b7";
-      greetingEl.textContent = `${labelName} • VIP Aktif (Tersimpan Otomatis)`;
+      greetingEl.textContent = `${labelName} • VIP Aktif`;
     }
     if (expiryEl) {
       expiryEl.textContent = `Paket ${formatPlanLabel(profile.plan)} • Mulai ${win.startDateStr} • Berakhir ${win.endDateStr} (Sisa ${Math.max(0, win.remainingDays)} hari)`;
@@ -1087,7 +1087,7 @@ function updateMemberBannerState(profile, user, isActiveNow) {
       greetingEl.textContent = `${labelName} • VIP Berakhir`;
     }
     if (expiryEl) {
-      expiryEl.textContent = `Berakhir ${win.endDateStr} (Angka blur). Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.`;
+      expiryEl.textContent = `Berakhir ${win.endDateStr} Jika kakak perpanjang dari sekarang maka sisa hari sebelumnya akan direset dari hari pertama.`;
     }
   } else {
     if (bannerBox) bannerBox.classList.add("is-locked");
@@ -1096,7 +1096,7 @@ function updateMemberBannerState(profile, user, isActiveNow) {
       greetingEl.textContent = `${labelName} • Menunggu Aktivasi`;
     }
     if (expiryEl) {
-      expiryEl.textContent = `Paket ${formatPlanLabel(profile.plan)} • Daftar ${win.startDateStr} • Angka blur sampai admin mengaktifkan.`;
+      expiryEl.textContent = `Paket ${formatPlanLabel(profile.plan)} • Daftar ${win.startDateStr} • Angka belum terlihat sampai admin mengaktifkan.`;
     }
   }
 }
