@@ -21,8 +21,8 @@
 <link rel="dns-prefetch" href="https://brijmohan.org">
 <link rel="dns-prefetch" href="https://ahuramazda.org">
 
-<link rel="preload" href="/prediksi/style.css?v=20261211_v2" as="style">
-<link rel="stylesheet" href="/prediksi/style.css?v=20261211_v2">
+<link rel="preload" href="/prediksi/style.css?v=20261212_v3" as="style">
+<link rel="stylesheet" href="/prediksi/style.css?v=20261212_v3">
 
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -86,7 +86,6 @@
 }
 </script>
 </head>
-
 
 <body class="bg-mesh">
 
@@ -577,18 +576,16 @@
     </a>
   </section>
 
-  <!-- PROMO VIP BAWAH -->
+  <!-- PROMO VIP BAWAH (ANTI OVERLAP + TOMBOL MERAH MUNCUL SETELAH ANIMASI TEKS ANGKA TUNGGAL) -->
   <section class="w-full" aria-label="Langganan Akun VIP">
     <div id="fire-promo-box-bottom" class="bento-card rounded-3xl p-2.5">
       <a id="fire-promo-link-bottom" href="https://tunggalpaito.online/prediksi/member" class="vip-promo-banner" aria-label="Daftar akun VIP untuk langganan angka info terkuat hari ini">
-        <div class="min-w-0 flex-1">
-          <div class="vip-ticker-wrap">
-            <span class="vip-sentence vip-s1">LANGGANAN ANGKA INFO TERKUAT HARI INI</span>
-            <span class="vip-sentence vip-s2">AKTIFKAN AKUN VIP RESMI SEKARANG</span>
-            <span class="vip-sentence vip-s3">BBFS - LINE 2D - CB - ANGKA TUNGGAL</span>
-          </div>
+        <div class="vip-ticker-wrap">
+          <span class="vip-sentence vip-s1">LANGGANAN ANGKA INFO TERKUAT HARI INI</span>
+          <span class="vip-sentence vip-s2">AKTIFKAN AKUN VIP RESMI SEKARANG</span>
+          <span class="vip-sentence vip-s3">BBFS - LINE 2D - CB - ANGKA TUNGGAL</span>
         </div>
-        <span class="cyber-btn-red text-xs-custom font-cyber font-extrabold px-3 py-2 rounded-xl uppercase tracking-wider shrink-0">Daftar VIP</span>
+        <span class="cyber-btn-red vip-daftar-cta text-xs-custom font-cyber font-extrabold px-3 py-2 rounded-xl uppercase tracking-wider shrink-0">Daftar VIP</span>
       </a>
     </div>
   </section>
@@ -833,7 +830,7 @@
 (function() {
   "use strict";
 
-  const CACHE_BUILD_VERSION = "tp_prediksi_2026_12_12_vip_member_v77";
+  const CACHE_BUILD_VERSION = "tp_prediksi_2026_12_12_vip_member_v78";
   const STORAGE_CLICKED_BO_KEY = "tp_clicked_vip_links_v2";
   const STORAGE_LIVE_RESULTS_KEY = "tp_jitu_live_results_cache_v4";
 
@@ -874,7 +871,6 @@
     try { window.localStorage.removeItem(key); } catch (e) {}
   }
 
-  // Bersihkan kunci riwayat link lama agar langsung sinkron ke link VIP baru
   safeStorageRemove("tp_clicked_bo_links_v1");
 
   function scheduleNonCritical(fn, delayMs) {
@@ -891,9 +887,6 @@
     }
   }
 
-  /* =====================================================================
-     PARSING TANGGAL DD-MM-YYYY KRONOLOGIS & ANGKA PALING KANAN (MACAU 4D DLL)
-     ===================================================================== */
   function parseDateKeyInfo(rawKey) {
     const str = String(rawKey || "").trim();
     let m = str.match(/^(\d{1,2})[-\/\.](\d{1,2})[-\/\.](20\d{2})$/);
@@ -1050,9 +1043,6 @@
     }
   }
 
-  /* =====================================================================
-     FILTER PENCARIAN LANGSUNG PADA GRID EMAS TOGEL JITU
-     ===================================================================== */
   function initJituGoldSearch() {
     const searchInput = document.getElementById("jitu-gold-search");
     const grid = document.getElementById("jitu-gold-grid");
@@ -1067,9 +1057,6 @@
     });
   }
 
-  /* =====================================================================
-     NYALA HANYA SAAT DIKLIK PADA TOMBOL TOGEL JITU & ANGKA TUNGGAL
-     ===================================================================== */
   function initJituActiveOnClick() {
     const containers = [
       document.getElementById("jitu-pasaran-frame"),
@@ -1098,9 +1085,6 @@
     window.addEventListener("pageshow", clearActive);
   }
 
-  /* =====================================================================
-     ANGKA TUNGGAL: 8 BENDERA ATAS + 8 BENDERA BAWAH = 16 BENDERA
-     ===================================================================== */
   const ANGKA_TUNGGAL_TOP_8 = [
     { name: "CAMBODIA", slug: "cambodia", flag: "🇰🇭", label: "Bendera Kamboja" },
     { name: "SYDNEY", slug: "sydney", flag: "🇦🇺", label: "Bendera Australia" },
@@ -1196,9 +1180,6 @@
   window.addEventListener("resize", syncTunggalTracksLoop, { passive: true });
   window.addEventListener("load", syncTunggalTracksLoop, { passive: true });
 
-  /* =====================================================================
-     1. DATA-DRIVEN MARKETS
-     ===================================================================== */
   const MARKETS_DATA = [
     {
       code: "sdy", name: "SYDNEY", badge: "POOLS", flag: "🇦🇺", flagLabel: "Bendera Australia",
@@ -1400,14 +1381,12 @@
         adBlock.innerHTML =
           '<div id="fire-promo-box-mid" class="bento-card rounded-3xl p-2.5">' +
             '<a id="fire-promo-link-mid" href="' + DEFAULT_VIP_LINK + '" class="vip-promo-banner" aria-label="Daftar akun VIP untuk langganan angka info terkuat hari ini">' +
-              '<div class="min-w-0 flex-1">' +
-                '<div class="vip-ticker-wrap">' +
-                  '<span class="vip-sentence vip-s1">LANGGANAN ANGKA INFO TERKUAT HARI INI</span>' +
-                  '<span class="vip-sentence vip-s2">AKTIFKAN AKUN VIP RESMI SEKARANG</span>' +
-                  '<span class="vip-sentence vip-s3">BBFS - LINE 2D - CB - ANGKA TUNGGAL</span>' +
-                '</div>' +
+              '<div class="vip-ticker-wrap">' +
+                '<span class="vip-sentence vip-s1">LANGGANAN ANGKA INFO TERKUAT HARI INI</span>' +
+                '<span class="vip-sentence vip-s2">AKTIFKAN AKUN VIP RESMI SEKARANG</span>' +
+                '<span class="vip-sentence vip-s3">BBFS - LINE 2D - CB - ANGKA TUNGGAL</span>' +
               '</div>' +
-              '<span class="cyber-btn-red text-xs-custom font-cyber font-extrabold px-3 py-2 rounded-xl uppercase tracking-wider shrink-0">Daftar VIP</span>' +
+              '<span class="cyber-btn-red vip-daftar-cta text-xs-custom font-cyber font-extrabold px-3 py-2 rounded-xl uppercase tracking-wider shrink-0">Daftar VIP</span>' +
             '</a>' +
           '</div>' +
           '<div class="bento-card rounded-2xl p-2.5 ad-container-wrap">' +
@@ -1430,9 +1409,6 @@
 
   renderMarketsFeed();
 
-  /* =====================================================================
-     2. FIREBASE REALTIME SYNC (VIP MEMBER, WHATSAPP & LIVE RESULT PASARAN)
-     ===================================================================== */
   let boLinksList = [DEFAULT_VIP_LINK];
   let currentActiveBoLink = DEFAULT_VIP_LINK;
   let currentActiveWaNumber = DEFAULT_WA_NUMBER;
@@ -1678,9 +1654,6 @@
     if (boCycleTimer) { clearInterval(boCycleTimer); boCycleTimer = null; }
   }
 
-  /* =====================================================================
-     3. FAST AD LOADER & RESPONSIVE SCALING
-     ===================================================================== */
   function syncAdSlotsLayout() {
     document.querySelectorAll(".slot-banner-468-shared, #slot-banner-320").forEach(function(slotBox) {
       const availW = Math.max(0, slotBox.clientWidth - 8);
@@ -1825,9 +1798,6 @@
     });
   }
 
-  /* =====================================================================
-     4. FILTER PASARAN, SEARCH & EVENT DELEGATION
-     ===================================================================== */
   let activeMarketFilter = "all";
   const marketFilterNames = {
     sdy: "SYDNEY POOLS & SYDNEY LOTTO",
@@ -2038,9 +2008,6 @@
     }, 250);
   }
 
-  /* =====================================================================
-     5. ALUR PENGALIHAN IKLAN 10 DETIK SEBELUM DOWNLOAD APK
-     ===================================================================== */
   let apkCountdownInterval = null;
 
   function clearApkCountdown() {
