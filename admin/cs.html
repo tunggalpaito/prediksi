@@ -290,18 +290,6 @@
     </nav>
   </div>
 
-  <!-- PENGATURAN NOTIFIKASI DISCORD RAHASIA ADMIN -->
-  <div class="section-title">🔔 Notifikasi Discord (Rahasia Admin)</div>
-  <div class="input-result-box">
-    <label for="adminDiscordCodeInput">Kode / Webhook Discord (notif-member-vip/discord)</label>
-    <input type="password" id="adminDiscordCodeInput" placeholder="https://discord.com/api/webhooks/..." autocomplete="off">
-    <div class="bo-btn-row" style="margin-top:8px">
-      <button type="button" id="btnSaveDiscordConfig" class="btn-kirim" style="flex:1;min-width:150px" onclick="saveDiscordConfigToFirestore()">💾 Simpan Rahasia</button>
-      <button type="button" id="btnTestDiscordConfig" class="btn-kirim btn-timpa" onclick="testDiscordNotification()">🔔 Tes Notif</button>
-    </div>
-    <div id="discordConfigStatus" class="status-firebase"></div>
-  </div>
-
   <!-- MANAJEMEN MEMBER VIP (FIRESTORE) -->
   <div class="section-title">👑 Manajemen Member VIP</div>
   <div class="input-result-box">
@@ -560,17 +548,9 @@ const DEFAULT_ADMIN_QRIS_URLS = {
 };
 const LOCAL_QRIS_STORAGE_KEY = "tp_admin_qris_links_v1";
 const HOLIDAY_MISSED_STORAGE_KEY = "tp_missed_holiday_v1";
-
-const DISCORD_NOTIF_COL = "notif-member-vip";
-const DISCORD_NOTIF_DOC = "discord";
 const VIP_HELP_COL = firestore.collection("vip_help_messages");
 
-let syncedDiscordCode = "";
-let discordConfigUnsub = null;
 let vipHelpUnsub = null;
-let isSavingDiscordConfig = false;
-let initialMembersSnapshotLoaded = false;
-const knownMemberProofTimestamps = new Map();
 
 function normalizeEmail(raw) {
   return String(raw || "").trim().toLowerCase();
@@ -584,163 +564,6 @@ function isAllowedAdminUser(user) {
   return Boolean(user && isAllowedAdminEmail(user.email));
 }
 
-function initDiscordConfigListener() {
-  if (!isAllowedAdminUser(firebase.auth().currentUser) || typeof discordConfigUnsub === "function") return;
-  const statusEl = document.getElementById("discordConfigStatus");
-  const inputEl = document.getElementById("adminDiscordCodeInput");
-
-  discordConfigUnsub = firestore.collection(DISCORD_NOTIF_COL).doc(DISCORD_NOTIF_DOC).onSnapshot(
-    (doc) => {
-      const code = doc.exists ? String(doc.data()?.discordCode || "").trim() : "";
-      syncedDiscordCode = code;
-      if (inputEl && document.activeElement !== inputEl) {
-        inputEl.value = syncedDiscordCode;
-      }
-      if (statusEl) {
-        if (syncedDiscordCode) {
-          statusEl.style.color = "#6ee7b7";
-          statusEl.textContent = "Konfigurasi Discord rahasia aktif (hanya admin yang dapat mengakses).";
-        } else {
-          statusEl.style.color = "#fde68a";
-          statusEl.textContent = "Belum ada kode/webhook Discord tersimpan.";
-        }
-      }
-    },
-    (err) => {
-      if (statusEl) {
-        statusEl.style.color = "#fda4af";
-        statusEl.textContent = "Gagal membaca konfigurasi Discord: " + err.message;
-      }
-    }
-  );
-}
-
-async function resolveDiscordEndpoint() {
-  if (syncedDiscordCode) return syncedDiscordCode;
-  try {
-    const snap = await firestore.collection(DISCORD_NOTIF_COL).doc(DISCORD_NOTIF_DOC).get();
-    if (snap.exists) {
-      const code = String(snap.data()?.discordCode || "").trim();
-      if (code) {
-        syncedDiscordCode = code;
-        return code;
-      }
-    }
-  } catch (_) {}
-  return "";
-}
-
-async function kirimNotifKeDiscord(judul, deskripsi, warna = 0xff3b6b) {
-  if (!isAllowedAdminUser(firebase.auth().currentUser)) return;
-  const endpoint = await resolveDiscordEndpoint();
-  if (!endpoint) return;
-
-  const titleStr = String(judul || "Notifikasi");
-  const descStr = String(deskripsi || "");
-  const isDirectDiscordWebhook = /^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\//i.test(endpoint);
-
-  const payload = isDirectDiscordWebhook
-    ? {
-        username: "Tunggal Paito Bot",
-        embeds: [{
-          title: titleStr,
-          description: descStr,
-          color: warna,
-          timestamp: new Date().toISOString()
-        }]
-      }
-    : {
-        discord: {
-          username: "Tunggal Paito Bot",
-          embeds: [{
-            title: titleStr,
-            description: descStr,
-            color: warna,
-            timestamp: new Date().toISOString()
-          }]
-        }
-      };
-
-  try {
-    await fetch(endpoint, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-  } catch (_) {}
-}
-
-async function saveDiscordConfigToFirestore() {
-  const statusEl = document.getElementById("discordConfigStatus");
-  const inputEl = document.getElementById("adminDiscordCodeInput");
-  const btn = document.getElementById("btnSaveDiscordConfig");
-
-  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
-    }
-    document.getElementById("adminLoginOverlay").style.display = "flex";
-    return;
-  }
-
-  if (isSavingDiscordConfig) return;
-  const code = String(inputEl?.value || "").trim();
-  if (code.length < 6) {
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Masukkan kode atau URL Discord minimal 6 karakter.";
-    }
-    return;
-  }
-
-  isSavingDiscordConfig = true;
-  if (btn) btn.disabled = true;
-  if (statusEl) {
-    statusEl.style.color = "#fde68a";
-    statusEl.textContent = "Menyimpan konfigurasi rahasia...";
-  }
-
-  try {
-    await firestore.collection(DISCORD_NOTIF_COL).doc(DISCORD_NOTIF_DOC).set({
-      discordCode: code,
-      updatedAt: Date.now()
-    }, { merge: true });
-    syncedDiscordCode = code;
-    if (statusEl) {
-      statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = "Konfigurasi rahasia Discord berhasil disimpan.";
-    }
-  } catch (err) {
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal menyimpan konfigurasi: " + err.message;
-    }
-  } finally {
-    isSavingDiscordConfig = false;
-    if (btn) btn.disabled = false;
-  }
-}
-
-async function testDiscordNotification() {
-  const statusEl = document.getElementById("discordConfigStatus");
-  const inputCode = String(document.getElementById("adminDiscordCodeInput")?.value || "").trim();
-  if (inputCode) syncedDiscordCode = inputCode;
-
-  const adminEmail = firebase.auth().currentUser?.email || "admin";
-  await kirimNotifKeDiscord(
-    "Tes Notifikasi Discord Admin CS",
-    `Diperiksa oleh: **${adminEmail}**`,
-    0x10b981
-  );
-
-  if (statusEl) {
-    statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = "Permintaan tes notifikasi Discord telah dikirim.";
-  }
-}
-
 function initVipHelpMessagesListener() {
   if (!isAllowedAdminUser(firebase.auth().currentUser) || typeof vipHelpUnsub === "function") return;
   const statusEl = document.getElementById("vipHelpStatus");
@@ -752,15 +575,6 @@ function initVipHelpMessagesListener() {
       snap.forEach((doc) => {
         const d = doc.data() || {};
         items.push({ id: doc.id, ...d });
-        if (d.notified === false) {
-          VIP_HELP_COL.doc(doc.id).update({ notified: true }).then(() => {
-            kirimNotifKeDiscord(
-              `Bantuan & Keluhan VIP (${d.category || "Umum"})`,
-              `Email: **${d.email || "-"}**\nPesan:\n${d.message || "-"}`,
-              0xf59e0b
-            );
-          }).catch(() => {});
-        }
       });
 
       if (statusEl) {
@@ -834,16 +648,10 @@ function detachAdminVipListeners() {
     try { vipMembersUnsub(); } catch (_) {}
   }
   vipMembersUnsub = null;
-  if (typeof discordConfigUnsub === "function") {
-    try { discordConfigUnsub(); } catch (_) {}
-  }
-  discordConfigUnsub = null;
   if (typeof vipHelpUnsub === "function") {
     try { vipHelpUnsub(); } catch (_) {}
   }
   vipHelpUnsub = null;
-  initialMembersSnapshotLoaded = false;
-  knownMemberProofTimestamps.clear();
   initializedAdminSessionKey = "";
 }
 
@@ -851,7 +659,6 @@ function attachAdminRealtimeDataOnce(user) {
   if (!isAllowedAdminUser(user)) return;
   const sessionKey = `${user.uid}:${normalizeEmail(user.email)}`;
   if (initializedAdminSessionKey === sessionKey) {
-    initDiscordConfigListener();
     initQrisUrlsListener();
     initVipMembersListener();
     initVipHelpMessagesListener();
@@ -863,7 +670,6 @@ function attachAdminRealtimeDataOnce(user) {
   shownMissedPopupSignature = "";
   dismissedMissedModalForSession = false;
   checkMissedScheduledMarkets();
-  initDiscordConfigListener();
   initQrisUrlsListener();
   initVipMembersListener();
   initVipHelpMessagesListener();
@@ -1071,33 +877,8 @@ function initVipMembersListener() {
       querySnap.forEach((doc) => {
         const data = doc.data() || {};
         const uid = data.uid || doc.id;
-        const proofTs = Number(data.paymentSubmittedAt || 0);
-        const prevProofTs = knownMemberProofTimestamps.get(uid);
-
-        if (initialMembersSnapshotLoaded) {
-          if (prevProofTs === undefined) {
-            kirimNotifKeDiscord(
-              "Pengajuan Member VIP Baru",
-              `Email: **${data.email || uid}**\nHP: **${data.phone || "-"}**\nPaket: **${PLAN_LABEL_MAP[data.plan] || data.plan || "30 Hari"}**`,
-              0x3b82f6
-            );
-          } else if (proofTs > prevProofTs) {
-            kirimNotifKeDiscord(
-              "Bukti Pembayaran Member VIP",
-              `Email: **${data.email || uid}**\nFile: **${data.paymentProofName || "bukti-bayar.jpg"}**\nStatus: Menunggu ACC Admin.`,
-              0x10b981
-            );
-          }
-        }
-        knownMemberProofTimestamps.set(uid, proofTs);
-
-        list.push({
-          uid,
-          ...data
-        });
+        list.push({ uid, ...data });
       });
-
-      initialMembersSnapshotLoaded = true;
 
       list.sort((a, b) => {
         const sa = getEffectiveMemberState(a);
@@ -1149,28 +930,8 @@ function setVipMemberStatus(uid, nextStatus) {
   }
 
   VIP_MEMBERS_COL.doc(uid).set(updates, { merge: true })
-    .then(async () => {
+    .then(() => {
       const targetLabel = member?.email || uid;
-      if (nextStatus === "active") {
-        await kirimNotifKeDiscord(
-          "VIP Member Diaktifkan Admin",
-          `Member: **${targetLabel}**\nStatus: **AKTIF**`,
-          0x10b981
-        );
-      } else if (nextStatus === "inactive") {
-        await kirimNotifKeDiscord(
-          "VIP Member Diblokir Admin",
-          `Member: **${targetLabel}**\nStatus: **DIBLOKIR**`,
-          0xe11d48
-        );
-      } else {
-        await kirimNotifKeDiscord(
-          "Status VIP Member Diubah ke Pending",
-          `Member: **${targetLabel}**\nStatus: **${nextStatus.toUpperCase()}**`,
-          0xf59e0b
-        );
-      }
-
       if (statusEl) {
         statusEl.style.color = "#6ee7b7";
         statusEl.textContent = nextStatus === "active"
@@ -1212,14 +973,8 @@ function renewVipMemberPlan(uid) {
     createdAt: now,
     expiredAt: win.endMidnightWibTs
   }, { merge: true })
-    .then(async () => {
+    .then(() => {
       const targetLabel = member.email || uid;
-      await kirimNotifKeDiscord(
-        "Perpanjangan VIP Member Diaktifkan",
-        `Member: **${targetLabel}**\nPaket: **${PLAN_LABEL_MAP[win.plan] || win.plan}**\nMasa Aktif: **${win.startStr}** s/d **${win.endStr}**`,
-        0x3b82f6
-      );
-
       if (statusEl) {
         statusEl.style.color = "#6ee7b7";
         statusEl.textContent = `Perpanjangan ${targetLabel} ditimpa mulai hari ini (${win.startStr}) s/d ${win.endStr} (${win.days} hari); sisa hari sebelumnya direset dari hari pertama.`;
@@ -1363,7 +1118,6 @@ function readHolidayMissedMap() {
     const cleaned = {};
     Object.keys(raw || {}).forEach((key) => {
       const entry = raw[key];
-      // Simpan selama tanggal liburnya >= tanggal hari ini (WIB) agar esok hari muncul kembali
       if (entry && typeof entry.dateStr === "string" && entry.dateStr >= todayWib) {
         cleaned[key] = entry;
       }
