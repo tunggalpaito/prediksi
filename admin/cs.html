@@ -433,8 +433,8 @@
     <div id="vipPredStatus" class="status-firebase"></div>
   </div>
 
-  <!-- KIRIM / UPDATE LINK FOTO QRIS PER PAKET (FIRESTORE) -->
-  <div class="section-title">🖼️ Kirim Link Foto QRIS Member</div>
+  <!-- LINK FOTO QRIS PER PAKET (SINKRON LINK LANGSUNG - TANPA FIRESTORE) -->
+  <div class="section-title">🖼️ Link Foto QRIS Member (Sinkron Link)</div>
   <div class="input-result-box">
     <div class="qris-form-grid">
       <div>
@@ -456,7 +456,7 @@
     </div>
 
     <div class="bo-btn-row" style="margin-top:10px">
-      <button type="button" id="btnSaveQrisUrls" class="btn-kirim" style="flex:1;min-width:150px" onclick="saveQrisUrlsToFirebase()">💾 Simpan Link QRIS</button>
+      <button type="button" id="btnSaveQrisUrls" class="btn-kirim" style="flex:1;min-width:150px" onclick="saveQrisUrlsToFirebase()">💾 Terapkan Link QRIS</button>
       <button type="button" id="btnResetDefaultQris" class="btn-kirim btn-timpa" onclick="resetDefaultQrisUrls()">♻️ Reset Default 1-4.jpeg</button>
     </div>
     <div id="qrisUrlsStatus" class="status-firebase"></div>
@@ -537,6 +537,7 @@ const DEFAULT_ADMIN_QRIS_URLS = {
   "120d": "https://tunggalpaito.online/3.jpeg",
   "1y": "https://tunggalpaito.online/4.jpeg"
 };
+const LOCAL_QRIS_STORAGE_KEY = "tp_admin_qris_links_v1";
 
 function normalizeEmail(raw) {
   return String(raw || "").trim().toLowerCase();
@@ -554,7 +555,6 @@ const BO_BANNER_DB_PATH = "live/bo-rekomendasi";
 const WA_NUMBER_DB_PATH = "live/wa";
 const DEFAULT_WA_NUMBER = "6288970383950";
 
-const VIP_QRIS_URLS_DOC = firestore.collection("vip_config").doc("qris_urls");
 const VIP_PREDICTIONS_COL = firestore.collection("vip_predictions");
 const VIP_MEMBERS_COL = firestore.collection("vip_members");
 
@@ -564,7 +564,6 @@ const PLAN_LABEL_MAP = { "30d": "30 Hari", "60d": "60 Hari", "120d": "120 Hari",
 const MS_PER_DAY = 86400000;
 const WIB_OFFSET_MS = 7 * 3600000;
 
-let qrisUrlsUnsub = null;
 let vipMembersUnsub = null;
 let vipMembersCache = [];
 let busyMemberUids = new Set();
@@ -573,13 +572,9 @@ let vipPredLoadSeq = 0;
 let isLoggingInAdmin = false;
 
 function detachAdminVipListeners() {
-  if (typeof qrisUrlsUnsub === "function") {
-    try { qrisUrlsUnsub(); } catch (_) {}
-  }
   if (typeof vipMembersUnsub === "function") {
     try { vipMembersUnsub(); } catch (_) {}
   }
-  qrisUrlsUnsub = null;
   vipMembersUnsub = null;
   initializedAdminSessionKey = "";
 }
@@ -914,26 +909,27 @@ function deleteVipMember(uid) {
 
   const member = vipMembersCache.find((m) => m.uid === uid);
   const label = member?.email || uid;
-  if (!window.confirm(`Hapus data profil VIP untuk "${label}"?`)) return;
+  if (!window.confirm(`Hapus dokumen profil VIP "${label}" di Firestore? (Jika akun Auth juga perlu dihapus permanen, hapus di Firebase Authentication Console / Admin SDK).`)) return;
 
   busyMemberUids.add(uid);
   renderVipMembersList();
   if (statusEl) {
     statusEl.style.color = "#fde68a";
-    statusEl.textContent = `Menghapus profil VIP "${label}"...`;
+    statusEl.textContent = `Menghapus data Firestore VIP "${label}"...`;
   }
 
   VIP_MEMBERS_COL.doc(uid).delete()
     .then(() => {
+      vipMembersCache = vipMembersCache.filter((item) => item.uid !== uid);
       if (statusEl) {
         statusEl.style.color = "#6ee7b7";
-        statusEl.textContent = `Data VIP "${label}" berhasil dihapus.`;
+        statusEl.textContent = `Data VIP "${label}" berhasil dihapus dari Firestore.`;
       }
     })
     .catch((err) => {
       if (statusEl) {
         statusEl.style.color = "#fda4af";
-        statusEl.textContent = "Gagal menghapus data: " + err.message;
+        statusEl.textContent = "Gagal menghapus data Firestore: " + err.message;
       }
     })
     .finally(() => {
@@ -1688,7 +1684,19 @@ function saveVipPrediction() {
   });
 }
 
-/* ================= KIRIM / UPDATE LINK FOTO QRIS (FIRESTORE) ================= */
+/* ================= LINK FOTO QRIS (SINKRON LINK LANGSUNG - TANPA FIRESTORE) ================= */
+function getStoredAdminQrisUrls() {
+  const base = { ...DEFAULT_ADMIN_QRIS_URLS };
+  try {
+    const parsed = JSON.parse(localStorage.getItem(LOCAL_QRIS_STORAGE_KEY) || "{}");
+    ["30d", "60d", "120d", "1y"].forEach((k) => {
+      const candidate = parsed && typeof parsed[k] === "string" ? parsed[k].trim() : "";
+      if (isSafeHttpUrl(candidate)) base[k] = candidate;
+    });
+  } catch (_) {}
+  return base;
+}
+
 function updateQrisPreviews(urlsObj) {
   const map = [
     { key: "30d", prevId: "prevQris30d" },
@@ -1731,56 +1739,39 @@ function resetDefaultQrisUrls() {
     const inp = document.getElementById(inputId);
     if (inp) inp.value = DEFAULT_ADMIN_QRIS_URLS[key];
   });
+  try { localStorage.removeItem(LOCAL_QRIS_STORAGE_KEY); } catch (_) {}
   updateQrisPreviews(DEFAULT_ADMIN_QRIS_URLS);
   const statusEl = document.getElementById("qrisUrlsStatus");
   if (statusEl) {
-    statusEl.style.color = "#fde68a";
-    statusEl.textContent = "Kolom diisi link default 1.jpeg – 4.jpeg. Klik Simpan Link QRIS untuk mengirim ke Firestore.";
+    statusEl.style.color = "#6ee7b7";
+    statusEl.textContent = "Link QRIS direset ke default 1.jpeg – 4.jpeg (sinkron link langsung, tanpa Firestore).";
   }
 }
 
 function initQrisUrlsListener() {
-  if (!isAllowedAdminUser(firebase.auth().currentUser) || typeof qrisUrlsUnsub === "function") return;
-
-  qrisUrlsUnsub = VIP_QRIS_URLS_DOC.onSnapshot((doc) => {
-    const val = doc.exists ? (doc.data() || {}) : {};
-    const fields = [
-      { key: "30d", inputId: "qrisUrl30d" },
-      { key: "60d", inputId: "qrisUrl60d" },
-      { key: "120d", inputId: "qrisUrl120d" },
-      { key: "1y", inputId: "qrisUrl1y" }
-    ];
-    const currentMap = {};
-
-    fields.forEach(({ key, inputId }) => {
-      const fromDoc = val && typeof val[key] === "string" ? val[key].trim() : "";
-      const u = fromDoc || DEFAULT_ADMIN_QRIS_URLS[key];
-      currentMap[key] = u;
-      const inp = document.getElementById(inputId);
-      if (inp && document.activeElement !== inp) {
-        inp.value = u;
-      }
-    });
-
-    updateQrisPreviews(currentMap);
-  }, () => {
-    updateQrisPreviews(DEFAULT_ADMIN_QRIS_URLS);
+  const currentMap = getStoredAdminQrisUrls();
+  const fields = [
+    { key: "30d", inputId: "qrisUrl30d" },
+    { key: "60d", inputId: "qrisUrl60d" },
+    { key: "120d", inputId: "qrisUrl120d" },
+    { key: "1y", inputId: "qrisUrl1y" }
+  ];
+  fields.forEach(({ key, inputId }) => {
+    const inp = document.getElementById(inputId);
+    if (inp && document.activeElement !== inp) {
+      inp.value = currentMap[key] || DEFAULT_ADMIN_QRIS_URLS[key];
+    }
   });
+  updateQrisPreviews(currentMap);
+  const statusEl = document.getElementById("qrisUrlsStatus");
+  if (statusEl) {
+    statusEl.style.color = "#6ee7b7";
+    statusEl.textContent = "QRIS aktif memakai link langsung 1.jpeg – 4.jpeg (tanpa manggil Firestore).";
+  }
 }
 
 function saveQrisUrlsToFirebase() {
   const statusEl = document.getElementById("qrisUrlsStatus");
-  const btn = document.getElementById("btnSaveQrisUrls");
-
-  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
-    }
-    document.getElementById("adminLoginOverlay").style.display = "flex";
-    return;
-  }
-
   const rawMap = {
     "30d": (document.getElementById("qrisUrl30d")?.value || "").trim(),
     "60d": (document.getElementById("qrisUrl60d")?.value || "").trim(),
@@ -1797,26 +1788,19 @@ function saveQrisUrlsToFirebase() {
     return;
   }
 
-  if (btn) btn.disabled = true;
-  if (statusEl) {
-    statusEl.style.color = "#fde68a";
-    statusEl.textContent = "Menyimpan link foto QRIS ke Firestore...";
-  }
+  const finalMap = {
+    "30d": rawMap["30d"] || DEFAULT_ADMIN_QRIS_URLS["30d"],
+    "60d": rawMap["60d"] || DEFAULT_ADMIN_QRIS_URLS["60d"],
+    "120d": rawMap["120d"] || DEFAULT_ADMIN_QRIS_URLS["120d"],
+    "1y": rawMap["1y"] || DEFAULT_ADMIN_QRIS_URLS["1y"]
+  };
 
-  VIP_QRIS_URLS_DOC.set(rawMap, { merge: true }).then(() => {
-    updateQrisPreviews(rawMap);
-    if (statusEl) {
-      statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = "Link foto QRIS per paket berhasil disimpan ke Firestore!";
-    }
-  }).catch((err) => {
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal menyimpan link QRIS: " + err.message;
-    }
-  }).finally(() => {
-    if (btn) btn.disabled = false;
-  });
+  try { localStorage.setItem(LOCAL_QRIS_STORAGE_KEY, JSON.stringify(finalMap)); } catch (_) {}
+  updateQrisPreviews(finalMap);
+  if (statusEl) {
+    statusEl.style.color = "#6ee7b7";
+    statusEl.textContent = "Preview & link QRIS diperbarui (sinkron link langsung, tanpa Firestore).";
+  }
 }
 
 /* ================= WHATSAPP & BANNER (REALTIME DATABASE - TIDAK DIUBAH) ================= */
@@ -2211,7 +2195,7 @@ document.addEventListener("DOMContentLoaded", () => {
   applyInitialMarketByTime();
   refreshAllFormPreviews();
   updateVipFormatPreviews();
-  updateQrisPreviews(DEFAULT_ADMIN_QRIS_URLS);
+  initQrisUrlsListener();
 
   let lastTrackedKey = document.getElementById("marketSelect")?.value || "";
 
