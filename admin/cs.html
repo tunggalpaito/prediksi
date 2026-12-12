@@ -439,24 +439,25 @@
     <div class="qris-form-grid">
       <div>
         <label for="qrisUrl30d">Paket 30 Hari (Rp10.000) - Link Foto QRIS</label>
-        <input type="url" id="qrisUrl30d" placeholder="https://.../qris-10k.jpg" autocomplete="off">
+        <input type="url" id="qrisUrl30d" placeholder="https://tunggalpaito.online/1.jpeg" autocomplete="off" oninput="handleQrisInputLiveChange()">
       </div>
       <div>
         <label for="qrisUrl60d">Paket 60 Hari (Rp20.000) - Link Foto QRIS</label>
-        <input type="url" id="qrisUrl60d" placeholder="https://.../qris-20k.jpg" autocomplete="off">
+        <input type="url" id="qrisUrl60d" placeholder="https://tunggalpaito.online/2.jpeg" autocomplete="off" oninput="handleQrisInputLiveChange()">
       </div>
       <div>
         <label for="qrisUrl120d">Paket 120 Hari (Rp50.000) - Link Foto QRIS</label>
-        <input type="url" id="qrisUrl120d" placeholder="https://.../qris-50k.jpg" autocomplete="off">
+        <input type="url" id="qrisUrl120d" placeholder="https://tunggalpaito.online/3.jpeg" autocomplete="off" oninput="handleQrisInputLiveChange()">
       </div>
       <div>
         <label for="qrisUrl1y">Paket 1 Tahun (Rp100.000) - Link Foto QRIS</label>
-        <input type="url" id="qrisUrl1y" placeholder="https://.../qris-100k.jpg" autocomplete="off">
+        <input type="url" id="qrisUrl1y" placeholder="https://tunggalpaito.online/4.jpeg" autocomplete="off" oninput="handleQrisInputLiveChange()">
       </div>
     </div>
 
     <div class="bo-btn-row" style="margin-top:10px">
       <button type="button" id="btnSaveQrisUrls" class="btn-kirim" style="flex:1;min-width:150px" onclick="saveQrisUrlsToFirebase()">💾 Simpan Link QRIS</button>
+      <button type="button" id="btnResetDefaultQris" class="btn-kirim btn-timpa" onclick="resetDefaultQrisUrls()">♻️ Reset Default 1-4.jpeg</button>
     </div>
     <div id="qrisUrlsStatus" class="status-firebase"></div>
 
@@ -530,6 +531,12 @@ const ALLOWED_ADMIN_EMAILS = [
   "admintunggalpaito@gmail.com"
 ];
 const VALID_VIP_STATUSES = new Set(["pending", "active", "inactive", "expired"]);
+const DEFAULT_ADMIN_QRIS_URLS = {
+  "30d": "https://tunggalpaito.online/1.jpeg",
+  "60d": "https://tunggalpaito.online/2.jpeg",
+  "120d": "https://tunggalpaito.online/3.jpeg",
+  "1y": "https://tunggalpaito.online/4.jpeg"
+};
 
 function normalizeEmail(raw) {
   return String(raw || "").trim().toLowerCase();
@@ -547,7 +554,6 @@ const BO_BANNER_DB_PATH = "live/bo-rekomendasi";
 const WA_NUMBER_DB_PATH = "live/wa";
 const DEFAULT_WA_NUMBER = "6288970383950";
 
-// Path khusus VIP di Cloud Firestore
 const VIP_QRIS_URLS_DOC = firestore.collection("vip_config").doc("qris_urls");
 const VIP_PREDICTIONS_COL = firestore.collection("vip_predictions");
 const VIP_MEMBERS_COL = firestore.collection("vip_members");
@@ -1705,6 +1711,34 @@ function updateQrisPreviews(urlsObj) {
   });
 }
 
+function handleQrisInputLiveChange() {
+  updateQrisPreviews({
+    "30d": (document.getElementById("qrisUrl30d")?.value || "").trim(),
+    "60d": (document.getElementById("qrisUrl60d")?.value || "").trim(),
+    "120d": (document.getElementById("qrisUrl120d")?.value || "").trim(),
+    "1y": (document.getElementById("qrisUrl1y")?.value || "").trim()
+  });
+}
+
+function resetDefaultQrisUrls() {
+  const fields = [
+    { key: "30d", inputId: "qrisUrl30d" },
+    { key: "60d", inputId: "qrisUrl60d" },
+    { key: "120d", inputId: "qrisUrl120d" },
+    { key: "1y", inputId: "qrisUrl1y" }
+  ];
+  fields.forEach(({ key, inputId }) => {
+    const inp = document.getElementById(inputId);
+    if (inp) inp.value = DEFAULT_ADMIN_QRIS_URLS[key];
+  });
+  updateQrisPreviews(DEFAULT_ADMIN_QRIS_URLS);
+  const statusEl = document.getElementById("qrisUrlsStatus");
+  if (statusEl) {
+    statusEl.style.color = "#fde68a";
+    statusEl.textContent = "Kolom diisi link default 1.jpeg – 4.jpeg. Klik Simpan Link QRIS untuk mengirim ke Firestore.";
+  }
+}
+
 function initQrisUrlsListener() {
   if (!isAllowedAdminUser(firebase.auth().currentUser) || typeof qrisUrlsUnsub === "function") return;
 
@@ -1719,7 +1753,8 @@ function initQrisUrlsListener() {
     const currentMap = {};
 
     fields.forEach(({ key, inputId }) => {
-      const u = val && typeof val[key] === "string" ? val[key].trim() : "";
+      const fromDoc = val && typeof val[key] === "string" ? val[key].trim() : "";
+      const u = fromDoc || DEFAULT_ADMIN_QRIS_URLS[key];
       currentMap[key] = u;
       const inp = document.getElementById(inputId);
       if (inp && document.activeElement !== inp) {
@@ -1728,7 +1763,9 @@ function initQrisUrlsListener() {
     });
 
     updateQrisPreviews(currentMap);
-  }, () => {});
+  }, () => {
+    updateQrisPreviews(DEFAULT_ADMIN_QRIS_URLS);
+  });
 }
 
 function saveQrisUrlsToFirebase() {
@@ -1770,7 +1807,7 @@ function saveQrisUrlsToFirebase() {
     updateQrisPreviews(rawMap);
     if (statusEl) {
       statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = "Link foto QRIS per paket berhasil disimpan dan langsung aktif di halaman daftar member!";
+      statusEl.textContent = "Link foto QRIS per paket berhasil disimpan ke Firestore!";
     }
   }).catch((err) => {
     if (statusEl) {
@@ -2174,6 +2211,7 @@ document.addEventListener("DOMContentLoaded", () => {
   applyInitialMarketByTime();
   refreshAllFormPreviews();
   updateVipFormatPreviews();
+  updateQrisPreviews(DEFAULT_ADMIN_QRIS_URLS);
 
   let lastTrackedKey = document.getElementById("marketSelect")?.value || "";
 
