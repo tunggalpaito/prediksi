@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -210,6 +211,16 @@
     background: rgba(253, 230, 138, 0.1);
     border-color: rgba(253, 230, 138, 0.42);
   }
+  .vip-capture-box {
+    background: #0d0408;
+    border: 1px solid rgba(253, 230, 138, 0.32);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .vip-capture-box.exporting-vip {
+    border-color: rgba(253, 230, 138, 0.65);
+    box-shadow: none;
+  }
   .pred-grid { display: flex; flex-direction: column; gap: 10px; }
   .pred-row {
     background: #0c0408; border: 1px solid rgba(255, 77, 121, 0.25);
@@ -232,6 +243,39 @@
     -webkit-filter: blur(8px);
     user-select: none;
     pointer-events: none;
+  }
+  .vip-dl-wrap {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-dl-vip {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(253, 230, 138, 0.48);
+    background: linear-gradient(135deg, rgba(253, 230, 138, 0.2), rgba(255, 59, 107, 0.18));
+    color: var(--gold);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-dl-vip:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .vip-dl-status {
+    font-size: 11.5px;
+    min-height: 16px;
+    text-align: center;
+    line-height: 1.4;
   }
   .tj-board-title { text-align: center; font-size: 13px; font-weight: 800; letter-spacing: 0.8px; color: #ffd700; margin-bottom: 6px; text-transform: uppercase; }
   .tj-board-hint { text-align: center; font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
@@ -341,16 +385,26 @@
       </select>
     </div>
 
-    <div class="section-head">
-      <span id="predMarketHeading">PASARAN</span>
-      <span id="predUpdatedLabel" style="font-size:11px;color:#d4b5bc;font-weight:600;">Realtime</span>
+    <!-- FOKUS AREA / TABEL ANGKA VIP -->
+    <div id="vipCaptureArea" class="vip-capture-box">
+      <div class="section-head">
+        <span id="predMarketHeading">PASARAN</span>
+        <span id="predUpdatedLabel" style="font-size:11px;color:#d4b5bc;font-weight:600;">Realtime</span>
+      </div>
+
+      <div id="predGrid" class="pred-grid">
+        <div class="pred-row"><div class="pred-row-title">BBFS</div><div class="pred-row-val is-blurred" id="predBbfs">825941</div></div>
+        <div class="pred-row"><div class="pred-row-title">LINE 2D</div><div class="pred-row-val is-blurred" id="pred2d">82*28*85*58*25*52</div></div>
+        <div class="pred-row"><div class="pred-row-title">COLOK BEBAS</div><div class="pred-row-val is-blurred" id="predCb">8 / 5</div></div>
+        <div class="pred-row"><div class="pred-row-title">ANGKA TUNGGAL</div><div class="pred-row-val is-blurred" id="predTunggal">8888</div></div>
+      </div>
     </div>
 
-    <div class="pred-grid">
-      <div class="pred-row"><div class="pred-row-title">BBFS</div><div class="pred-row-val is-blurred" id="predBbfs">825941</div></div>
-      <div class="pred-row"><div class="pred-row-title">LINE 2D</div><div class="pred-row-val is-blurred" id="pred2d">82*28*85*58*25*52</div></div>
-      <div class="pred-row"><div class="pred-row-title">COLOK BEBAS</div><div class="pred-row-val is-blurred" id="predCb">8 / 5</div></div>
-      <div class="pred-row"><div class="pred-row-title">ANGKA TUNGGAL</div><div class="pred-row-val is-blurred" id="predTunggal">8888</div></div>
+    <div class="vip-dl-wrap">
+      <button type="button" id="btnDownloadVipImage" class="btn-dl-vip" onclick="handleDownloadVipNumbersImage()" disabled aria-disabled="true">
+        <span>⬇️ Download Gambar Angka VIP</span>
+      </button>
+      <div id="vipDownloadStatus" class="vip-dl-status" style="color:#c9a7b0;">Hanya member VIP aktif yang sudah disetujui admin yang dapat mengunduh gambar angka.</div>
     </div>
 
     <!-- KOLOM BANTUAN & KELUHAN DI DALAM MEMBER -->
@@ -480,6 +534,7 @@ const db = firebase.database();
 const fdb = firebase.firestore();
 
 const CLOUD_DISCORD_NOTIF_URL = "https://notif-member-vip.tunggalpaito.workers.dev";
+const DOWNLOAD_AD_URL = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
 const LAST_EMAIL_KEY = "tp_vip_last_email_v1";
 const PENDING_MARKET_KEY = "tp_vip_pending_market_v1";
 const LOCAL_QRIS_STORAGE_KEY = "tp_admin_qris_links_v1";
@@ -536,6 +591,40 @@ let isSubmittingProof = false;
 let isSubmittingHelp = false;
 let isLoggingIn = false;
 let isRegistering = false;
+let isDownloadingVipImage = false;
+let adRedirectTriggeredForDownload = false;
+
+function isSafeHttpUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return false;
+  try {
+    const parsed = new URL(rawUrl.trim(), window.location.href);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch (_) {
+    return false;
+  }
+}
+
+function openDownloadAdTab(url) {
+  if (!url || !isSafeHttpUrl(url) || adRedirectTriggeredForDownload) return;
+  adRedirectTriggeredForDownload = true;
+
+  try {
+    const adWin = window.open(url, "_blank", "noopener,noreferrer");
+    if (!adWin) {
+      const tempA = document.createElement("a");
+      tempA.href = url;
+      tempA.target = "_blank";
+      tempA.rel = "noopener noreferrer";
+      document.body.appendChild(tempA);
+      tempA.click();
+      tempA.remove();
+    }
+  } catch (_) {}
+
+  setTimeout(() => {
+    adRedirectTriggeredForDownload = false;
+  }, 1500);
+}
 
 function sendCloudDiscordNotif(title, description, color = 0xff3b6b) {
   if (!CLOUD_DISCORD_NOTIF_URL) return Promise.resolve(false);
@@ -667,6 +756,15 @@ function isMembershipActiveNow(data, nowTs = Date.now()) {
   return !win.isExpired;
 }
 
+function canViewVipPredictions() {
+  return Boolean(
+    auth.currentUser &&
+    currentMemberCanViewPredictions &&
+    currentMemberProfile &&
+    isMembershipActiveNow(currentMemberProfile)
+  );
+}
+
 function hasSubmittedPaymentProof(profile) {
   if (!profile || typeof profile !== "object") return false;
   const hasProof = typeof profile.paymentProof === "string" && profile.paymentProof.trim().length > 0;
@@ -682,6 +780,161 @@ function hasVipPredictionNumbers(valObj) {
     (valObj.colokBebas && String(valObj.colokBebas).trim()) ||
     (valObj.angkaTunggal && String(valObj.angkaTunggal).trim())
   );
+}
+
+function syncVipDownloadButtonState(canView) {
+  const allowed = Boolean(canView && canViewVipPredictions());
+  const btn = document.getElementById("btnDownloadVipImage");
+  const dlStatus = document.getElementById("vipDownloadStatus");
+  if (!btn) return;
+
+  if (!allowed) {
+    btn.disabled = true;
+    btn.setAttribute("aria-disabled", "true");
+    if (dlStatus && !isDownloadingVipImage) {
+      dlStatus.style.color = "#c9a7b0";
+      dlStatus.textContent = "Hanya member VIP aktif yang sudah disetujui admin yang dapat mengunduh gambar angka.";
+    }
+    return;
+  }
+
+  btn.disabled = Boolean(isDownloadingVipImage);
+  btn.setAttribute("aria-disabled", isDownloadingVipImage ? "true" : "false");
+  if (dlStatus && !isDownloadingVipImage && dlStatus.textContent === "Hanya member VIP aktif yang sudah disetujui admin yang dapat mengunduh gambar angka.") {
+    dlStatus.style.color = "#d4b5bc";
+    dlStatus.textContent = "";
+  }
+}
+
+function triggerCanvasPngDownload(canvas, filename) {
+  function saveUrl(hrefUrl, isObjectUrl) {
+    const link = document.createElement("a");
+    link.href = hrefUrl;
+    link.download = filename;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => {
+      link.remove();
+      if (isObjectUrl) {
+        try { URL.revokeObjectURL(hrefUrl); } catch (_) {}
+      }
+    }, 1500);
+  }
+
+  if (typeof canvas.toBlob === "function") {
+    canvas.toBlob((blob) => {
+      if (blob) {
+        saveUrl(URL.createObjectURL(blob), true);
+      } else {
+        saveUrl(canvas.toDataURL("image/png", 1.0), false);
+      }
+    }, "image/png", 1.0);
+  } else {
+    saveUrl(canvas.toDataURL("image/png", 1.0), false);
+  }
+}
+
+async function handleDownloadVipNumbersImage() {
+  if (isDownloadingVipImage || !canViewVipPredictions()) {
+    syncVipDownloadButtonState(false);
+    return;
+  }
+
+  const targetEl = document.getElementById("vipCaptureArea");
+  const btn = document.getElementById("btnDownloadVipImage");
+  const dlStatus = document.getElementById("vipDownloadStatus");
+  if (!targetEl || !btn) return;
+
+  if (typeof window.html2canvas !== "function") {
+    if (dlStatus) {
+      dlStatus.style.color = "#fda4af";
+      dlStatus.textContent = "Modul gambar sedang dimuat, coba beberapa saat lagi.";
+    }
+    return;
+  }
+
+  isDownloadingVipImage = true;
+  const originalBtnHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.setAttribute("aria-disabled", "true");
+  btn.innerHTML = "<span>Menyiapkan Gambar VIP...</span>";
+  targetEl.classList.add("exporting-vip");
+  if (dlStatus) {
+    dlStatus.style.color = "#fde68a";
+    dlStatus.textContent = "Memproses tangkapan tabel Angka VIP...";
+  }
+
+  try {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+
+    if (!canViewVipPredictions()) {
+      throw new Error("Akses VIP belum aktif.");
+    }
+
+    const rect = targetEl.getBoundingClientRect();
+    const captureWidth = Math.max(280, Math.round(rect.width));
+    const renderScale = Math.min(Math.max(window.devicePixelRatio || 2, 2), 3);
+
+    const canvas = await window.html2canvas(targetEl, {
+      backgroundColor: "#0d0408",
+      scale: renderScale,
+      width: captureWidth,
+      windowWidth: Math.max(document.documentElement.clientWidth || 0, captureWidth + 16),
+      scrollX: 0,
+      scrollY: 0,
+      useCORS: true,
+      allowTaint: false,
+      logging: false,
+      imageTimeout: 8000,
+      onclone: (clonedDoc) => {
+        const clonedArea = clonedDoc.getElementById("vipCaptureArea");
+        if (clonedArea) {
+          clonedArea.classList.add("exporting-vip");
+          clonedArea.style.width = `${captureWidth}px`;
+          clonedArea.style.maxWidth = `${captureWidth}px`;
+          clonedArea.style.margin = "0 auto";
+        }
+        clonedDoc.querySelectorAll(".pred-row-val").forEach((el) => {
+          el.classList.remove("is-blurred");
+          el.style.filter = "none";
+          el.style.webkitFilter = "none";
+        });
+      }
+    });
+
+    if (!canViewVipPredictions()) {
+      throw new Error("Akses VIP belum aktif.");
+    }
+
+    const selectEl = document.getElementById("memberMarketSelect");
+    const rawMarketLabel = selectEl?.options?.[selectEl.selectedIndex]?.textContent || "PASARAN";
+    const safeMarketSlug = rawMarketLabel.trim().replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "VIP";
+    const todayWib = getWibCalendarParts(Date.now());
+    const dateTag = `${todayWib.year}-${String(todayWib.month).padStart(2, "0")}-${String(todayWib.day).padStart(2, "0")}`;
+
+    triggerCanvasPngDownload(canvas, `Angka-VIP-${safeMarketSlug}-${dateTag}.png`);
+    setTimeout(() => { openDownloadAdTab(DOWNLOAD_AD_URL); }, 180);
+    if (dlStatus) {
+      dlStatus.style.color = "#6ee7b7";
+      dlStatus.textContent = `Gambar Angka VIP ${rawMarketLabel.trim()} berhasil diunduh.`;
+    }
+  } catch (_) {
+    if (canViewVipPredictions()) {
+      openDownloadAdTab(DOWNLOAD_AD_URL);
+    }
+    if (dlStatus) {
+      dlStatus.style.color = "#fda4af";
+      dlStatus.textContent = "Gagal membuat gambar Angka VIP. Silakan coba lagi.";
+    }
+  } finally {
+    targetEl.classList.remove("exporting-vip");
+    btn.innerHTML = originalBtnHtml;
+    isDownloadingVipImage = false;
+    syncVipDownloadButtonState(canViewVipPredictions());
+  }
 }
 
 function switchAuthTab(tab, prefillEmail = "") {
@@ -1140,17 +1393,21 @@ function syncFirstLoginProofBox(profile, isActiveNow) {
 }
 
 function applyPredictionBlurAndValues(valObj, canView) {
+  const allowed = Boolean(canView && canViewVipPredictions());
   const val = valObj && typeof valObj === "object" ? valObj : {};
   const bbfsText = (val.bbfs && String(val.bbfs).trim()) ? String(val.bbfs) : "";
   const line2dText = (val.line2d && String(val.line2d).trim()) ? String(val.line2d) : "";
   const cbText = (val.colokBebas && String(val.colokBebas).trim()) ? String(val.colokBebas) : "";
   const tunggalText = (val.angkaTunggal && String(val.angkaTunggal).trim()) ? String(val.angkaTunggal) : "";
-  const updText = canView
+  const updText = allowed
     ? (val.updatedAtStr || "Mohon bersabar Kak Angka ini belum diupdate")
     : "Terkunci — Aktifkan paket VIP untuk membuka angka";
 
-  const signature = `${canView ? "1" : "0"}|${bbfsText}|${line2dText}|${cbText}|${tunggalText}|${updText}`;
-  if (signature === lastAppliedPredSignature) return;
+  const signature = `${allowed ? "1" : "0"}|${bbfsText}|${line2dText}|${cbText}|${tunggalText}|${updText}`;
+  if (signature === lastAppliedPredSignature) {
+    syncVipDownloadButtonState(allowed);
+    return;
+  }
   lastAppliedPredSignature = signature;
 
   const bbfsEl = document.getElementById("predBbfs");
@@ -1168,19 +1425,20 @@ function applyPredictionBlurAndValues(valObj, canView) {
 
   pairs.forEach(([el, realText, placeholderText]) => {
     if (!el) return;
-    if (canView) {
+    if (allowed) {
       el.classList.remove("is-blurred");
       el.textContent = realText || "-";
     } else {
       el.classList.add("is-blurred");
-      el.textContent = realText || placeholderText;
+      el.textContent = placeholderText;
     }
   });
 
   if (updEl) updEl.textContent = updText;
+  syncVipDownloadButtonState(allowed);
 
   if (auth.currentUser && currentMemberProfile) {
-    syncAccountQrisCard(currentMemberProfile, canView);
+    syncAccountQrisCard(currentMemberProfile, allowed);
   }
 }
 
@@ -1391,6 +1649,7 @@ function logoutMember() {
   selectedProofDataUrl = "";
   selectedProofFileName = "";
   lastAppliedPredSignature = "";
+  syncVipDownloadButtonState(false);
   const triggerBar = document.getElementById("accountQrisTriggerBar");
   const accQris = document.getElementById("accountQrisCard");
   if (triggerBar) triggerBar.style.display = "none";
@@ -1469,6 +1728,7 @@ auth.onAuthStateChanged((user) => {
     currentMemberCanViewPredictions = false;
     currentMemberProfile = null;
     accountQrisExpanded = false;
+    syncVipDownloadButtonState(false);
     document.getElementById("vipPredictionSection").style.display = "none";
     document.getElementById("firstLoginProofBox").style.display = "none";
     const triggerBar = document.getElementById("accountQrisTriggerBar");
@@ -1509,6 +1769,7 @@ auth.onAuthStateChanged((user) => {
     updateMemberBannerState(profile, user, canView);
     syncFirstLoginProofBox(profile, canView);
     syncAccountQrisCard(profile, canView);
+    syncVipDownloadButtonState(canView);
     if (canView) {
       attachPredictionStreamForCurrentMarket();
     } else {
@@ -1522,6 +1783,7 @@ auth.onAuthStateChanged((user) => {
     updateMemberBannerState(null, user, false);
     syncFirstLoginProofBox(null, false);
     syncAccountQrisCard(null, false);
+    syncVipDownloadButtonState(false);
     detachPredictionListener();
     latestPredSnapshotVal = {};
     applyPredictionBlurAndValues(latestPredSnapshotVal, false);
@@ -1562,14 +1824,14 @@ function selectMarketFromJituBoard(marketKey) {
 
 function attachPredictionStreamForCurrentMarket() {
   const selectEl = document.getElementById("memberMarketSelect");
-  if (!selectEl || !auth.currentUser || !currentMemberCanViewPredictions) return;
+  if (!selectEl || !auth.currentUser || !canViewVipPredictions()) return;
 
   const marketKey = selectEl.value;
   detachPredictionListener();
 
   const currentSeq = ++predRequestSeq;
   activePredUnsub = fdb.collection("vip_predictions").doc(marketKey).onSnapshot((doc) => {
-    if (currentSeq !== predRequestSeq || !currentMemberCanViewPredictions) return;
+    if (currentSeq !== predRequestSeq || !canViewVipPredictions()) return;
     latestPredSnapshotVal = doc.exists ? (doc.data() || {}) : {};
     applyPredictionBlurAndValues(latestPredSnapshotVal, true);
   }, () => {
@@ -1591,9 +1853,10 @@ function loadMemberPrediction() {
   predRequestSeq++;
   latestPredSnapshotVal = {};
   lastAppliedPredSignature = "";
-  applyPredictionBlurAndValues(latestPredSnapshotVal, currentMemberCanViewPredictions);
+  const allowed = canViewVipPredictions();
+  applyPredictionBlurAndValues(latestPredSnapshotVal, allowed);
 
-  if (auth.currentUser && currentMemberCanViewPredictions) {
+  if (allowed) {
     attachPredictionStreamForCurrentMarket();
   }
 }
@@ -1699,6 +1962,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initQrisListener();
   initRealtimeResultsBoard();
   loadBottomSlot1Ad();
+  syncVipDownloadButtonState(false);
 
   try {
     const savedEmail = localStorage.getItem(LAST_EMAIL_KEY) || "";
