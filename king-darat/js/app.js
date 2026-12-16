@@ -3537,8 +3537,7 @@
       tabContentQris.classList.remove("hidden-view");
       tabContentRiwayat.classList.add("hidden-view");
     }
-  }
-
+      }
   function openSubModal(modalId, subOption, fromHistory = false) {
     closeDrawerIfOpen();
     closeAllSubModals();
