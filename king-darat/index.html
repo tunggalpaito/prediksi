@@ -33,8 +33,9 @@
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" defer></script>
-  <script src="js/config.js" defer></script>
+    <script src="js/config.js" defer></script>
   <script src="js/app.js" defer></script>
+  <script src="js/deposit-qris.js" defer></script>
   <script type="module" src="js/firebase-auth-store.js"></script>
 </head>
 <body>
@@ -590,6 +591,12 @@
           </select>
           <button type="button" class="prediksi-refresh-btn" id="btnRefreshPrediksi">Pasaran</button>
         </div>
+
+        <div class="prediksi-meta-bar">
+          <span>Pasaran: <strong id="predMetaPasaran">-</strong></span>
+          <span>Result: <strong id="predMetaResult">----</strong></span>
+          <span>Kepala: <strong id="predMetaKepala">-</strong></span>
+        </div>
       </div>
 
       <div class="prediksi-center-card" id="prediksiResultCard">
@@ -677,6 +684,16 @@
           <span>Update: <strong id="kodeAlamMetaTanggal">-</strong></span>
         </div>
       </div>
+
+      <div class="mb-3">
+  <input
+    type="text"
+    id="kodeAlamSearchInput"
+    class="form-control"
+    placeholder="Cari kode alam, hewan, atau kejadian..."
+    autocomplete="off"
+  />
+</div>
 
       <div id="kodeAlamListContainer" class="tool-card-grid"></div>
     </div>
@@ -806,10 +823,18 @@
             </div>
 
             <form id="formDepositQris">
-              <div class="tx-form-group">
-                <label for="depoJumlah">Jumlah</label>
-                <input type="number" id="depoJumlah" class="tx-input" min="10000" step="1000" placeholder="5000" required />
-              </div>
+  <div class="tx-form-group">
+    <label for="depoJumlah">Jumlah</label>
+    <input
+      type="text"
+      id="depoJumlah"
+      class="tx-input"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="5.000"
+      required
+    />
+  </div>
 
               <div class="tx-form-group">
                 <label for="depoPromo">Kode Promo</label>
@@ -822,7 +847,7 @@
             </form>
           </div>
 
-          <div id="depoConfirmOverlay" class="hidden-view" style="position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,0.78);display:flex;align-items:center;justify-content:center;padding:16px;">
+          <div id="depoConfirmOverlay" class="hidden-view" style="position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,0.78);align-items:center;justify-content:center;padding:16px;">
             <div style="width:100%;max-width:420px;background:#262629;border:1px solid #3f3f46;border-radius:10px;overflow:hidden;color:#ffffff;">
               <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #3f3f46;">
                 <div style="font-size:16px;font-weight:700;">Konfirmasi Deposit</div>
@@ -831,11 +856,21 @@
 
               <div style="padding:16px;">
                 <div style="background:#f6d9ca;color:#9a3412;padding:12px 14px;border-radius:8px;font-size:13.5px;font-weight:600;margin-bottom:14px;">
-                  Ketentuan deposit:
+                  Ketentuan deposit: pastikan nominal transfer sesuai total bayar termasuk kode unik.
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #3f3f46;font-size:13.5px;">
+                  <span>Jumlah Deposit</span>
+                  <span id="depoConfirmBaseText">0 IDR</span>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #3f3f46;font-size:13.5px;">
+                  <span>Kode Unik</span>
+                  <span id="depoConfirmUniqueText">+000</span>
                 </div>
 
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid #3f3f46;font-size:14px;font-weight:700;">
-                  <span>Jumlah Deposit</span>
+                  <span>Total Bayar</span>
                   <span id="depoConfirmAmountText">0 IDR</span>
                 </div>
 
@@ -849,13 +884,14 @@
 
           <div id="depoQrisStepBox" class="hidden-view" style="margin-top:8px;">
             <div style="background:#f6d9ca;color:#9a3412;padding:12px 14px;border-radius:8px;font-size:13.5px;font-weight:600;line-height:1.5;margin-bottom:14px;">
-              <div>Jumlah sudah termasuk biaya layanan.</div>
+              <div>Jumlah sudah termasuk biaya layanan &amp; kode unik.</div>
               <div>Lakukan pembayaran lewat QRIS sebelum:</div>
               <div id="depoQrisDeadlineText" style="font-weight:800;margin-top:2px;">-</div>
             </div>
 
             <div class="qris-scan-box" id="qrisScanBox" style="background:#ffffff;border-color:#e5e7eb;margin-bottom:14px;">
               <div class="qris-merchant-name" id="qrisDynamicNominalLabel" style="color:#111827;">Nominal: 0 IDR</div>
+              <div id="depoQrUniqueDetail" style="font-size:12px;font-weight:700;color:#374151;margin-bottom:8px;"></div>
               <div class="qris-img-wrap" style="padding:4px;margin-bottom:8px;">
                 <canvas id="qrisDynamicCanvas" width="220" height="220" style="width:210px;height:210px;max-width:100%;display:block;margin:0 auto;"></canvas>
               </div>
@@ -867,9 +903,10 @@
             </button>
 
             <div style="background:#160812;border:1px solid #4a1538;border-radius:10px;padding:16px 14px;text-align:center;margin-bottom:14px;">
-              <div style="color:#e11d48;font-size:16px;font-weight:700;margin-bottom:10px;">
+              <div style="color:#e11d48;font-size:16px;font-weight:700;margin-bottom:6px;">
                 &#128336; Mohon lakukan pembayaran dalam
               </div>
+              <div id="depoQrTimerText" style="font-size:12px;color:#fda4af;margin-bottom:8px;">Sisa waktu: 10:00</div>
               <div id="depoQrisCountdownText" style="display:inline-block;background:#be185d;color:#ffffff;font-size:16px;font-weight:800;padding:8px 16px;border-radius:8px;">
                 0jam 10menit 0detik
               </div>
@@ -884,14 +921,21 @@
                 <li>Rincian pembayaran kamu akan muncul dan mohon periksa kembali apakah sudah sesuai</li>
                 <li>Jika sudah sesuai lanjutkan pembayaran sampai selesai</li>
               </ul>
-              <div style="font-weight:700;margin-bottom:8px;">Petunjuk video:</div>
-              <div style="background:#18181b;border-radius:8px;padding:22px 12px;text-align:center;color:#ffffff;">
-                <div style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:34px;border-radius:8px;background:#dc2626;font-size:16px;font-weight:900;">&#9654;</div>
+              
+                            <div style="font-weight:700;margin-bottom:8px;">Petunjuk video:</div>
+              <div style="background:#18181b;border-radius:8px;padding:10px;text-align:center;color:#ffffff;">
+                <img
+                  id="depoTutorialGif"
+                  src="https://fffiiillleee.com/open-img-pub/named-panel/qris_tut.gif"
+                  alt="Petunjuk video scan QRIS"
+                  loading="lazy"
+                  style="width:100%;max-width:360px;height:auto;border-radius:8px;display:block;margin:0 auto;"
+                />
                 <div style="font-size:12px;color:#d4d4d8;margin-top:8px;">Panduan scan QRIS dari galeri</div>
               </div>
-            </div>
+              </div>
 
-            <button type="button" id="btnCancelDepositSession" style="width:100%;height:46px;border:none;border-radius:8px;background:#facc15;color:#18181b;font-size:15px;font-weight:800;cursor:pointer;">
+            <button type="button" id="btnCancelDepositSession"style="width:100%;height:46px;border:none;border-radius:8px;background:#facc15;color:#18181b;font-size:15px;font-weight:800;cursor:pointer;">
               Batal Deposit
             </button>
           </div>
@@ -1271,359 +1315,7 @@
       }
     })();
   </script>
-  <script>
-    (function () {
-      "use strict";
-
-      var formDepo = document.getElementById("formDepositQris");
-      var inputJumlah = document.getElementById("depoJumlah");
-      var inputPromo = document.getElementById("depoPromo");
-      var confirmOverlay = document.getElementById("depoConfirmOverlay");
-      var confirmAmountText = document.getElementById("depoConfirmAmountText");
-      var btnCloseX = document.getElementById("btnCloseDepoConfirmX");
-      var btnCancelConfirm = document.getElementById("btnCancelDepoConfirm");
-      var btnContinueConfirm = document.getElementById("btnContinueDepoConfirm");
-      var stepFormWrap = document.getElementById("depoStepFormWrap");
-      var qrisStepBox = document.getElementById("depoQrisStepBox");
-      var deadlineTextEl = document.getElementById("depoQrisDeadlineText");
-      var countdownTextEl = document.getElementById("depoQrisCountdownText");
-      var btnDownloadQris = document.getElementById("btnDownloadQrisImg");
-      var btnCancelSession = document.getElementById("btnCancelDepositSession");
-      var tabBtnQris = document.getElementById("tabBtnQris");
-      var tabBtnRiwayat = document.getElementById("tabBtnRiwayat");
-
-      var draftDeposit = null;
-      var countdownTimerId = null;
-
-      function fmtIdr(num) {
-        return Number(num || 0).toLocaleString("id-ID");
-      }
-
-      function formatDeadlinePlusMinutes(minutes) {
-        var target = new Date(Date.now() + minutes * 60 * 1000);
-        var months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-        var dd = String(target.getDate()).padStart(2, "0");
-        var mmm = months[target.getMonth()];
-        var yyyy = target.getFullYear();
-        var hh = String(target.getHours()).padStart(2, "0");
-        var mm = String(target.getMinutes()).padStart(2, "0");
-        return dd + "-" + mmm + "-" + yyyy + " " + hh + ":" + mm;
-      }
-
-      function stopCountdown() {
-        if (countdownTimerId) {
-          clearInterval(countdownTimerId);
-          countdownTimerId = null;
-        }
-      }
-
-      function startCountdown(seconds) {
-        stopCountdown();
-        var remaining = Math.max(0, Number(seconds) || 600);
-
-        function renderTick() {
-          var hrs = Math.floor(remaining / 3600);
-          var mins = Math.floor((remaining % 3600) / 60);
-          var secs = remaining % 60;
-          if (countdownTextEl) {
-            countdownTextEl.textContent = hrs + "jam " + mins + "menit " + secs + "detik";
-          }
-          if (remaining <= 0) {
-            stopCountdown();
-          } else {
-            remaining -= 1;
-          }
-        }
-
-        renderTick();
-        countdownTimerId = setInterval(renderTick, 1000);
-      }
-
-      function hideConfirmPopup() {
-        if (confirmOverlay) {
-          confirmOverlay.classList.add("hidden-view");
-        }
-      }
-
-      function showConfirmPopup(amount) {
-        if (confirmAmountText) {
-          confirmAmountText.textContent = fmtIdr(amount) + " IDR";
-        }
-        if (confirmOverlay) {
-          confirmOverlay.classList.remove("hidden-view");
-        }
-      }
-
-      function resetDepositSteps() {
-        stopCountdown();
-        draftDeposit = null;
-        hideConfirmPopup();
-        if (qrisStepBox) {
-          qrisStepBox.classList.add("hidden-view");
-        }
-        if (stepFormWrap) {
-          stepFormWrap.classList.remove("hidden-view");
-        }
-      }
-
-      function getScopedDepoKey() {
-        var acct = "";
-        try {
-          if (window.KD_ACCOUNT_STORE && typeof window.KD_ACCOUNT_STORE.getStoredSession === "function") {
-            var s = window.KD_ACCOUNT_STORE.getStoredSession();
-            acct = (s && (s.accountKey || s.username)) || "";
-          }
-          if (!acct) {
-            acct = localStorage.getItem("kd_user") || "";
-          }
-        } catch (e) {}
-        acct = String(acct || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "") || "guest";
-        return "kd_depo_history__" + acct;
-      }
-
-      function recordPendingDeposit(draft) {
-        if (!draft) return;
-        var storageKey = getScopedDepoKey();
-        var list = [];
-        try {
-          var raw = localStorage.getItem(storageKey);
-          if (raw) {
-            var parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) list = parsed;
-          }
-        } catch (err) {
-          list = [];
-        }
-
-        var exists = list.some(function (item) {
-          return String(item.rrn || "") === String(draft.rrn || "");
-        });
-
-        if (!exists) {
-          list.unshift({
-            date: draft.date,
-            rrn: draft.rrn,
-            amount: draft.amount,
-            promo: draft.promo || "",
-            status: "pending"
-          });
-          try {
-            localStorage.setItem(storageKey, JSON.stringify(list));
-          } catch (err) {}
-        }
-      }
-
-      function drawQrFallback(canvas, text) {
-        if (!canvas) return;
-        var w = canvas.width || 220;
-        var h = canvas.height || 220;
-        var ctx = canvas.getContext("2d");
-        if (!ctx) return;
-
-        ctx.save();
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, w, h);
-
-        var n = 25;
-        var pad = 16;
-        var cell = Math.floor((Math.min(w, h) - pad * 2) / n);
-        var startX = Math.floor((w - cell * n) / 2);
-        var startY = Math.floor((h - cell * n) / 2);
-
-        var matrix = Array.from({ length: n }, function () {
-          return Array(n).fill(false);
-        });
-
-        function putFinder(r0, c0) {
-          for (var r = -1; r <= 7; r++) {
-            for (var c = -1; c <= 7; c++) {
-              var rr = r0 + r;
-              var cc = c0 + c;
-              if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
-              var border = r === 0 || r === 6 || c === 0 || c === 6;
-              var core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-              matrix[rr][cc] = border || core;
-            }
-          }
-        }
-
-        putFinder(0, 0);
-        putFinder(0, n - 7);
-        putFinder(n - 7, 0);
-
-        var seed = 2166136261;
-        var srcStr = String(text || "KING-DARAT-QRIS");
-        for (var i = 0; i < srcStr.length; i++) {
-          seed ^= srcStr.charCodeAt(i);
-          seed = Math.imul(seed, 16777619);
-        }
-
-        for (var r = 0; r < n; r++) {
-          for (var c = 0; c < n; c++) {
-            if ((r < 8 && c < 8) || (r < 8 && c >= n - 8) || (r >= n - 8 && c < 8)) continue;
-            var idx = r * n + c;
-            var ch = srcStr.charCodeAt(idx % srcStr.length);
-            matrix[r][c] = (((seed >>> (idx % 24)) ^ (ch * (r + 5) + c * 11)) & 1) === 1;
-          }
-        }
-
-        ctx.fillStyle = "#000000";
-        for (var r = 0; r < n; r++) {
-          for (var c = 0; c < n; c++) {
-            if (matrix[r][c]) {
-              ctx.fillRect(startX + c * cell, startY + r * cell, cell, cell);
-            }
-          }
-        }
-        ctx.restore();
-      }
-
-      function renderQrisCanvas(amount) {
-        var canvas = document.getElementById("qrisDynamicCanvas");
-        var labelEl = document.getElementById("qrisDynamicNominalLabel");
-        var noteEl = document.getElementById("qrisScanNote");
-        var cfg = window.APP_CONFIG || {};
-        var staticQris = String(cfg.STATIC_QRIS || "").trim();
-
-        if (labelEl) {
-          labelEl.textContent = "Nominal: " + fmtIdr(amount) + " IDR";
-        }
-        if (!canvas) return;
-
-        var ctx = canvas.getContext("2d");
-        if (ctx) {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-
-        var textToEncode = staticQris || ("QRIS|KINGDARAT|" + amount);
-
-        function finishNote() {
-          if (noteEl) {
-            noteEl.textContent = "Scan QRIS sesuai nominal " + fmtIdr(amount) + " IDR lalu tunggu konfirmasi admin.";
-          }
-        }
-
-        if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
-          try {
-            window.QRCode.toCanvas(canvas, textToEncode, {
-              width: 210,
-              margin: 1,
-              errorCorrectionLevel: "M"
-            }, function (err) {
-              if (err) {
-                drawQrFallback(canvas, textToEncode);
-              }
-              finishNote();
-            });
-          } catch (e) {
-            drawQrFallback(canvas, textToEncode);
-            finishNote();
-          }
-        } else {
-          drawQrFallback(canvas, textToEncode);
-          finishNote();
-        }
-      }
-
-      if (formDepo) {
-        formDepo.addEventListener("submit", function (e) {
-          e.preventDefault();
-          var minDepo = (window.APP_CONFIG && Number(window.APP_CONFIG.MIN_DEPOSIT)) || 10000;
-          var amount = parseInt(inputJumlah && inputJumlah.value ? inputJumlah.value : "0", 10);
-          if (isNaN(amount) || amount < minDepo) {
-            return;
-          }
-
-          var now = new Date();
-          var dd = String(now.getDate()).padStart(2, "0");
-          var mm = String(now.getMonth() + 1).padStart(2, "0");
-          var yyyy = now.getFullYear();
-          var todayStr = dd + "/" + mm + "/" + yyyy;
-          var rrn = String(Math.floor(100000000000 + Math.random() * 900000000000));
-
-          draftDeposit = {
-            date: todayStr,
-            rrn: rrn,
-            amount: amount,
-            promo: inputPromo ? inputPromo.value.trim() : "",
-            status: "pending"
-          };
-
-          showConfirmPopup(amount);
-        }, true);
-      }
-
-      if (btnCloseX) {
-        btnCloseX.addEventListener("click", function () {
-          draftDeposit = null;
-          hideConfirmPopup();
-        });
-      }
-
-      if (btnCancelConfirm) {
-        btnCancelConfirm.addEventListener("click", function () {
-          draftDeposit = null;
-          hideConfirmPopup();
-        });
-      }
-
-      if (btnContinueConfirm) {
-        btnContinueConfirm.addEventListener("click", function () {
-          if (!draftDeposit) return;
-          var currentAmount = draftDeposit.amount;
-          hideConfirmPopup();
-          if (stepFormWrap) {
-            stepFormWrap.classList.add("hidden-view");
-          }
-          if (qrisStepBox) {
-            qrisStepBox.classList.remove("hidden-view");
-          }
-          if (deadlineTextEl) {
-            deadlineTextEl.textContent = formatDeadlinePlusMinutes(10);
-          }
-
-          renderQrisCanvas(currentAmount);
-          startCountdown(600);
-          recordPendingDeposit(draftDeposit);
-        });
-      }
-
-      if (btnDownloadQris) {
-        btnDownloadQris.addEventListener("click", function () {
-          var canvas = document.getElementById("qrisDynamicCanvas");
-          if (!canvas || typeof canvas.toDataURL !== "function") return;
-          try {
-            var dataUrl = canvas.toDataURL("image/png");
-            var link = document.createElement("a");
-            link.href = dataUrl;
-            link.download = "qris-deposit-" + (draftDeposit ? draftDeposit.amount : "king-darat") + ".png";
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-          } catch (err) {}
-        });
-      }
-
-      if (btnCancelSession) {
-        btnCancelSession.addEventListener("click", function () {
-          resetDepositSteps();
-        });
-      }
-
-      if (tabBtnQris) {
-        tabBtnQris.addEventListener("click", function () {
-          resetDepositSteps();
-        });
-      }
-
-      if (tabBtnRiwayat) {
-        tabBtnRiwayat.addEventListener("click", function () {
-          hideConfirmPopup();
-          stopCountdown();
-        });
-      }
-    })();
-  </script>
+  
   <script>
     (function () {
       "use strict";
