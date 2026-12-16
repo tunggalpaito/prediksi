@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KING DARAT - Situs Toto & Bandar Togel Darat Yang Resmi Terpercaya</title>
+  <title>KING DARAT - Situs Toto &amp; Bandar Togel Darat Yang Resmi Terpercaya</title>
   <link rel="preconnect" href="https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin />
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
@@ -292,7 +292,7 @@
       <div class="top-bar">
         <span class="top-bar-label">DOWNLOAD APK ANTI BLOKIR</span>
         <a class="top-bar-btn" href="#downloadApk" data-open-modal="promosiModal">
-          <img src="https://img.magnific.com/vektor-gratis/ikon-android-modern_1035-9121.jpg?semt=ais_hybrid&w=740&q=80" alt="Ikon" decoding="async" />
+          <img src="https://img.magnific.com/vektor-gratis/ikon-android-modern_1035-9121.jpg?semt=ais_hybrid&amp;w=740&amp;q=80" alt="Ikon" decoding="async" />
           <span>KLIK DI SINI</span>
         </a>
       </div>
@@ -807,7 +807,7 @@
             <form id="formDepositQris">
               <div class="tx-form-group">
                 <label for="depoJumlah">Jumlah</label>
-                <input type="number" id="depoJumlah" class="tx-input" min="10000" step="1000" placeholder="5000" required />
+                <input type="number" id="depoJumlah" class="tx-input" min="10000" step="1000" placeholder="10000" required />
               </div>
 
               <div class="tx-form-group">
@@ -1277,8 +1277,9 @@
         var homeLink = e.target.closest("[data-go-home='true']");
         if (homeLink) {
           e.preventDefault();
-          if (document.getElementById("navHomeBtn")) {
-            document.getElementById("navHomeBtn").click();
+          var navHome = document.getElementById("navHomeBtn");
+          if (navHome && !navHome.closest(".hidden-view")) {
+            navHome.click();
           } else {
             window.scrollTo({ top: 0, behavior: "smooth" });
           }
@@ -1286,6 +1287,7 @@
       });
     })();
   </script>
+
   <script>
     (function () {
       "use strict";
@@ -1426,6 +1428,10 @@
             localStorage.setItem(storageKey, JSON.stringify(list));
           } catch (err) {}
         }
+
+        if (typeof window.kdRefreshDepositHistory === "function") {
+          window.kdRefreshDepositHistory();
+        }
       }
 
       function drawQrFallback(canvas, text) {
@@ -1543,6 +1549,8 @@
       if (formDepo) {
         formDepo.addEventListener("submit", function (e) {
           e.preventDefault();
+          e.stopImmediatePropagation();
+
           var minDepo = (window.APP_CONFIG && Number(window.APP_CONFIG.MIN_DEPOSIT)) || 10000;
           var amount = parseInt(inputJumlah && inputJumlah.value ? inputJumlah.value : "0", 10);
           if (isNaN(amount) || amount < minDepo) {
@@ -1553,7 +1561,7 @@
           var dd = String(now.getDate()).padStart(2, "0");
           var mm = String(now.getMonth() + 1).padStart(2, "0");
           var yyyy = now.getFullYear();
-          var todayStr = dd + "/" + mm + "/" + yyyy;
+          var todayStr = dd + "-" + mm + "-" + yyyy;
           var rrn = String(Math.floor(100000000000 + Math.random() * 900000000000));
 
           draftDeposit = {
@@ -1639,6 +1647,7 @@
       }
     })();
   </script>
+
   <script>
     (function () {
       "use strict";
