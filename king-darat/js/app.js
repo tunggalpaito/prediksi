@@ -11,7 +11,9 @@
   const MIN_DEPOSIT = CFG.MIN_DEPOSIT || 10000;
   const MIN_WITHDRAW = CFG.MIN_WITHDRAW || 50000;
 
-  let kodeAlamSeedOffset = 0;
+  let isNavigatingHistory = false;
+  let internalHistoryDepth = 0;
+  let lastRenderedKodeAlamSignature = "";
 
   try {
     localStorage.removeItem("kd_tgl_drafts_v1");
@@ -144,7 +146,7 @@
       showInlineNotice(board, message, type);
       return;
     }
-    const visibleModal = document.querySelector(".sub-modal:not(.hidden-view), .modal:not(.hidden-view)") || document.body;
+    const visibleModal = document.querySelector(".subpage-overlay:not(.hidden-view), .modal:not(.hidden-view)") || document.body;
     showInlineNotice(visibleModal, message, type);
   }
 
@@ -831,7 +833,7 @@
     }
   }
 
-    // =================================================================
+  // =================================================================
   // KODE ALAM HARIAN PER PASARAN (1 PREDIKSI UTAMA BERBASIS RESULT)
   // =================================================================
   const KODE_ALAM_PERISTIWA_LIST = [
@@ -927,8 +929,6 @@
     };
   }
 
-  let lastRenderedKodeAlamSignature = "";
-
   function renderKodeAlamModalView(forceRender = false) {
     const selectEl = document.getElementById("kodeAlamPasaranSelect");
     const containerEl = document.getElementById("kodeAlamListContainer");
@@ -995,7 +995,6 @@
       </article>
     `;
   }
-
 
   // =================================================================
   // STATE AKUN, TRANSAKSI & PASARAN
@@ -1629,12 +1628,21 @@
 
   const referralData = safeStorageGet("kd_referral_data", null) || DEFAULT_REFERRAL_DATA;
 
-  function renderReferralPage() {
-    const originUrl = (window.location.origin && window.location.origin !== "null")
+  function getAppBaseUrl() {
+    const origin = (window.location.origin && window.location.origin !== "null")
       ? window.location.origin
-      : "https://kingdarat.com";
+      : "";
+    const pathname = String(window.location.pathname || "/");
+    const folderPath = pathname
+      .replace(/\/[^/]*\.[a-zA-Z0-9]+$/, "/")
+      .replace(/\/+$/, "");
+    return `${origin}${folderPath}`;
+  }
+
+  function renderReferralPage() {
+    const baseUrl = getAppBaseUrl() || "https://tunggalpaito.online/king-darat";
     const refCode = referralData.code || "2oajlu";
-    const fullRefLink = `${originUrl}/register?r=${encodeURIComponent(refCode)}`;
+    const fullRefLink = `${baseUrl}/register?r=${encodeURIComponent(refCode)}`;
 
     const linkEl = document.getElementById("refLinkDisplay");
     const codeEl = document.getElementById("refCodeDisplay");
@@ -2150,7 +2158,7 @@
   }
 
   // =================================================================
-  // REFERENSI DOM & KONTROL NAVIGASI / AUTH
+  // REFERENSI DOM, RIWAYAT MAJU-MUNDUR & KONTROL NAVIGASI
   // =================================================================
   const guestElements = document.querySelectorAll(".guest-only");
   const memberElements = document.querySelectorAll(".member-only");
@@ -2184,13 +2192,71 @@
   const tabContentQris = document.getElementById("tabContentQris");
   const tabContentRiwayat = document.getElementById("tabContentRiwayat");
 
-  function openDrawer() {
+  function buildHistoryHash(viewName, subOption = "") {
+    if (!viewName || viewName === "home") return "#home";
+    return subOption ? `#${viewName}/${encodeURIComponent(subOption)}` : `#${viewName}`;
+  }
+
+  function recordHistoryStep(viewName, subOption = "", replace = false) {
+    if (isNavigatingHistory || !window.history) return;
+    const statePayload = {
+      kdView: viewName || "home",
+      kdSub: subOption || "",
+      kdMarket: selectedMarketName || ""
+    };
+    const hash = buildHistoryHash(statePayload.kdView, statePayload.kdSub);
+    try {
+      if (replace && typeof window.history.replaceState === "function") {
+        window.history.replaceState(statePayload, "", hash);
+      } else if (typeof window.history.pushState === "function") {
+        window.history.pushState(statePayload, "", hash);
+        internalHistoryDepth += 1;
+      }
+    } catch (_) {}
+  }
+
+  function getCurrentOpenView() {
+    if (sideDrawer && (sideDrawer.classList.contains("open") || sideDrawer.classList.contains("active"))) {
+      return { view: "drawer", sub: "" };
+    }
+    const modalIds = [
+      "togelBetModal",
+      "togelLobbyModal",
+      "prediksiModal",
+      "shioModal",
+      "kodeAlamModal",
+      "registerModal",
+      "depositModal",
+      "withdrawModal",
+      "resultModal",
+      "invoiceModal",
+      "caraBermainModal",
+      "promosiModal",
+      "referralModal"
+    ];
+    for (let i = 0; i < modalIds.length; i++) {
+      const id = modalIds[i];
+      const el = document.getElementById(id);
+      if (el && !el.classList.contains("hidden-view")) {
+        return {
+          view: id,
+          sub: id === "togelBetModal" ? (selectedMarketName || "") : ""
+        };
+      }
+    }
+    return { view: "home", sub: "" };
+  }
+
+  function openDrawer(fromHistory = false) {
     if (!sideDrawer || !drawerOverlay) return;
     sideDrawer.classList.add("open");
     drawerOverlay.classList.add("open");
     sideDrawer.setAttribute("aria-hidden", "false");
     drawerOverlay.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+    if (!fromHistory && !isNavigatingHistory) {
+      recordHistoryStep("drawer", "", false);
+    }
   }
 
   function closeDrawerIfOpen() {
@@ -2279,6 +2345,56 @@
       if (el) el.classList.add("hidden-view");
     });
   }
+
+  function navigateBackOrHome() {
+    const current = getCurrentOpenView();
+    if (current.view === "home") return;
+
+    if (internalHistoryDepth > 0 && window.history && typeof window.history.back === "function") {
+      window.history.back();
+      return;
+    }
+
+    closeDrawerIfOpen();
+    closeAllSubModals();
+    recordHistoryStep("home", "", true);
+  }
+
+  function renderViewFromHistoryState(stateObj) {
+    const viewName = stateObj?.kdView || "home";
+    const subOption = stateObj?.kdSub || "";
+    if (stateObj?.kdMarket) {
+      selectedMarketName = stateObj.kdMarket;
+    }
+
+    isNavigatingHistory = true;
+    try {
+      if (viewName === "home") {
+        closeDrawerIfOpen();
+        closeAllSubModals();
+        return;
+      }
+      if (viewName === "drawer") {
+        closeAllSubModals();
+        openDrawer(true);
+        return;
+      }
+      if (viewName === "togelBetModal") {
+        openTogelBetPage(subOption || selectedMarketName, null, true);
+        return;
+      }
+      openSubModal(viewName, subOption, true);
+    } finally {
+      isNavigatingHistory = false;
+    }
+  }
+
+  window.addEventListener("popstate", function (event) {
+    if (internalHistoryDepth > 0) {
+      internalHistoryDepth -= 1;
+    }
+    renderViewFromHistoryState(event.state || null);
+  });
 
   function syncAllBalanceUI() {
     const upperUser = (currentUser || "MEMBER_KING").toUpperCase();
@@ -2414,7 +2530,7 @@
     openSubModal("resultModal");
   }
 
-  function openTogelBetPage(marketName, cardElement) {
+  function openTogelBetPage(marketName, cardElement, fromHistory = false) {
     if (!togelBetModal) return;
     const resolvedName = resolveCleanMarketName(marketName, cardElement);
     const found = togelMarketsData.find(
@@ -2439,6 +2555,10 @@
     renderTogelBetBoard();
     togelBetModal.classList.remove("hidden-view");
     togelBetModal.scrollTop = 0;
+
+    if (!fromHistory && !isNavigatingHistory) {
+      recordHistoryStep("togelBetModal", targetMarket.name, false);
+    }
   }
 
   function getUniquePermutations(str) {
@@ -3387,7 +3507,7 @@
     }
   }
 
-  function openSubModal(modalId, subOption) {
+  function openSubModal(modalId, subOption, fromHistory = false) {
     closeDrawerIfOpen();
     closeAllSubModals();
 
@@ -3425,19 +3545,49 @@
     } else if (modalId === "shioModal") {
       renderShioModalView();
     }
+
+    if (!fromHistory && !isNavigatingHistory) {
+      recordHistoryStep(modalId, subOption || "", false);
+    }
+  }
+
+  function initHistoryNavigation() {
+    const rawHash = String(window.location.hash || "").replace(/^#/, "").trim();
+    if (!rawHash || rawHash === "home") {
+      recordHistoryStep("home", "", true);
+      return;
+    }
+
+    const parts = rawHash.split("/");
+    const initialView = decodeURIComponent(parts[0] || "home");
+    const initialSub = decodeURIComponent(parts.slice(1).join("/") || "");
+
+    recordHistoryStep(initialView, initialSub, true);
+
+    isNavigatingHistory = true;
+    try {
+      if (initialView === "drawer") {
+        openDrawer(true);
+      } else if (initialView === "togelBetModal") {
+        openTogelBetPage(initialSub || selectedMarketName, null, true);
+      } else if (document.getElementById(initialView)) {
+        openSubModal(initialView, initialSub, true);
+      }
+    } finally {
+      isNavigatingHistory = false;
+    }
   }
 
   // =================================================================
   // EVENT LISTENERS & LOOP TIMER REAL-TIME
   // =================================================================
-  if (menuOpenBtn) menuOpenBtn.addEventListener("click", openDrawer);
-  if (drawerCloseBtn) drawerCloseBtn.addEventListener("click", closeDrawerIfOpen);
-  if (drawerOverlay) drawerOverlay.addEventListener("click", closeDrawerIfOpen);
+  if (menuOpenBtn) menuOpenBtn.addEventListener("click", () => openDrawer(false));
+  if (drawerCloseBtn) drawerCloseBtn.addEventListener("click", navigateBackOrHome);
+  if (drawerOverlay) drawerOverlay.addEventListener("click", navigateBackOrHome);
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
-      closeDrawerIfOpen();
-      closeAllSubModals();
+      navigateBackOrHome();
     }
   });
 
@@ -3450,6 +3600,7 @@
         e.preventDefault();
         closeDrawerIfOpen();
         closeAllSubModals();
+        recordHistoryStep("home", "", false);
         scrollToSectionSafely(targetId, shouldFocus);
         return;
       }
@@ -3467,7 +3618,7 @@
     const closeTrigger = e.target.closest("[data-close-modal]");
     if (closeTrigger) {
       e.preventDefault();
-      closeAllSubModals();
+      navigateBackOrHome();
       return;
     }
 
@@ -3544,16 +3695,12 @@
     if (this.value) {
       selectedMarketName = this.value;
     }
-    renderKodeAlamModalView();
+    renderKodeAlamModalView(true);
   });
 
   document.getElementById("btnRefreshKodeAlam")?.addEventListener("click", function () {
-    kodeAlamSeedOffset = (kodeAlamSeedOffset + 1) % 97;
-    renderKodeAlamModalView();
-  });
-
-  document.getElementById("kodeAlamSearchInput")?.addEventListener("input", function () {
-    renderKodeAlamModalView();
+    syncLiveDataFromFirebase();
+    renderKodeAlamModalView(true);
   });
 
   document.getElementById("btnCopyRefLink")?.addEventListener("click", function () {
@@ -3676,6 +3823,7 @@
     e.preventDefault();
     closeDrawerIfOpen();
     closeAllSubModals();
+    recordHistoryStep("home", "", false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
@@ -3733,6 +3881,7 @@
   renderPrediksiModalView();
   renderKodeAlamModalView();
   renderShioModalView();
+  initHistoryNavigation();
   syncLiveDataFromFirebase();
   syncPromosiFromFirebase();
   setTimeout(syncTopHeaderPadding, 120);
