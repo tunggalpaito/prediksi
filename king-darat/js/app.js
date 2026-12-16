@@ -2,6 +2,17 @@
   "use strict";
 
   const CFG = window.APP_CONFIG || {};
+  const MASTER_PASARAN = Array.isArray(window.MASTER_PASARAN_CONFIG) ? window.MASTER_PASARAN_CONFIG : [];
+  const DEFAULT_PROMOS = Array.isArray(window.DEFAULT_PROMOSI_LIST) ? window.DEFAULT_PROMOSI_LIST : [];
+  const DEFAULT_REFERRAL = (typeof window.DEFAULT_REFERRAL_DATA === "object" && window.DEFAULT_REFERRAL_DATA)
+    ? window.DEFAULT_REFERRAL_DATA
+    : {
+        code: "2oajlu",
+        komisiRate: { slot: "%", casino: "%", sport: "%", togel: "%" },
+        friends: [],
+        komisiHistory: []
+      };
+
   const FIREBASE_DB_URL = CFG.FIREBASE_DB_URL || "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app";
   const MIN_BET_432D = CFG.MIN_BET_432D || 500;
   const MIN_BET_COLOK_SHIO = CFG.MIN_BET_COLOK_SHIO || 5000;
@@ -10,6 +21,35 @@
   const DEFAULT_BALANCE = CFG.DEFAULT_BALANCE || 331;
   const MIN_DEPOSIT = CFG.MIN_DEPOSIT || 10000;
   const MIN_WITHDRAW = CFG.MIN_WITHDRAW || 50000;
+
+  const DEFAULT_DEPO_HISTORY = [
+    { date: "08-12-2026", rrn: "634258439711", amount: 50000, status: "paid" },
+    { date: "07-12-2026", rrn: "021936999511", amount: 100000, status: "paid" },
+    { date: "07-12-2026", rrn: "634148054111", amount: 10000, status: "paid" }
+  ];
+
+  const DEFAULT_WD_HISTORY = [
+    { date: "07-12-2026", txId: "d6f48763-7b83-4918-9617-c62ed6bd2be3", amount: 50000 }
+  ];
+
+  const DEFAULT_INVOICES = [
+    {
+      periode: "SDYP-736",
+      result: "8876",
+      noInvoice: "44465885",
+      tglInvoice: "2026-12-08 12:57:09",
+      totalBayar: 14000,
+      settled: true,
+      bets: [
+        {
+          jenis: "2D-BLK-FULL",
+          numbers: ["30", "31", "33", "36", "37", "38", "83"],
+          betInfo: "Bet@2,000 Pay@2,000",
+          qty: 7
+        }
+      ]
+    }
+  ];
 
   let isNavigatingHistory = false;
   let internalHistoryDepth = 0;
@@ -45,6 +85,15 @@
     return toSafeInt(num, 0).toLocaleString("id-ID");
   }
 
+  // State akun & riwayat diinisialisasi lebih awal agar aman dipakai semua helper
+  const initialSession = window.KD_ACCOUNT_STORE?.getStoredSession?.() || null;
+  let currentUser = initialSession?.username || localStorage.getItem("kd_user") || "";
+  let saldoMember = toSafeInt(
+    initialSession?.saldo ?? localStorage.getItem("kd_saldo"),
+    DEFAULT_BALANCE
+  );
+  if (saldoMember < 0) saldoMember = 0;
+
   function normalizeAccountKey(raw) {
     if (window.KD_ACCOUNT_STORE && typeof window.KD_ACCOUNT_STORE.normalizeAccountKey === "function") {
       return window.KD_ACCOUNT_STORE.normalizeAccountKey(raw);
@@ -67,7 +116,7 @@
     if (acctKey === "guest") return [...defaultList];
     const scoped = safeStorageGet(getAccountScopedKey(baseKey), null);
     if (Array.isArray(scoped)) return scoped;
-    return [];
+    return [...defaultList];
   }
 
   function saveAccountHistory(baseKey, list) {
@@ -75,6 +124,10 @@
     if (acctKey === "guest") return;
     safeStorageSet(getAccountScopedKey(baseKey), list);
   }
+
+  let depoHistory = loadAccountHistory("kd_depo_history", DEFAULT_DEPO_HISTORY);
+  let wdHistory = loadAccountHistory("kd_wd_history", DEFAULT_WD_HISTORY);
+  let invoiceTogelData = loadAccountHistory("kd_invoices", DEFAULT_INVOICES);
 
   function formatDateDDMMYYYY(dateObj) {
     const dd = String(dateObj.getDate()).padStart(2, "0");
@@ -221,7 +274,7 @@
     if (!isCredit && saldoBefore < amount) {
       return { ok: false, error: "Saldo tidak mencukupi." };
     }
-    saldoMember = saldoBefore + signedDelta;
+    saldoMember = Math.max(0, saldoBefore + signedDelta);
     syncAllBalanceUI();
     return { ok: true, saldoBefore, saldoAfter: saldoMember };
   }
@@ -834,7 +887,7 @@
   }
 
   // =================================================================
-  // KODE ALAM HARIAN PER PASARAN (1 PREDIKSI UTAMA BERBASIS RESULT)
+  // KODE ALAM HARIAN PER PASARAN
   // =================================================================
   const KODE_ALAM_PERISTIWA_LIST = [
     { peristiwa: "Kucing Melintas di Depan Rumah", kategori: "Hewan" },
@@ -997,30 +1050,8 @@
   }
 
   // =================================================================
-  // STATE AKUN, TRANSAKSI & PASARAN
+  // DATA PASARAN
   // =================================================================
-  const initialSession = window.KD_ACCOUNT_STORE?.getStoredSession?.() || null;
-  let currentUser = initialSession?.username || localStorage.getItem("kd_user") || "";
-
-  let saldoMember = toSafeInt(
-    initialSession?.saldo ?? localStorage.getItem("kd_saldo"),
-    DEFAULT_BALANCE
-  );
-  if (saldoMember < 0) saldoMember = 0;
-
-  const DEFAULT_DEPO_HISTORY = [
-    { date: "08-12-2026", rrn: "634258439711", amount: 50000 },
-    { date: "07-12-2026", rrn: "021936999511", amount: 100000 },
-    { date: "07-12-2026", rrn: "634148054111", amount: 10000 }
-  ];
-
-  const DEFAULT_WD_HISTORY = [
-    { date: "07-12-2026", txId: "d6f48763-7b83-4918-9617-c62ed6bd2be3", amount: 50000 }
-  ];
-
-  let depoHistory = loadAccountHistory("kd_depo_history", DEFAULT_DEPO_HISTORY);
-  let wdHistory = loadAccountHistory("kd_wd_history", DEFAULT_WD_HISTORY);
-
   function buildFallback7Days(codePrefix, latestPeriodeNum, latestNomor) {
     const rows = [];
     const today = new Date();
@@ -1036,7 +1067,7 @@
   }
 
   function buildDefaultMarketsList() {
-    return MASTER_PASARAN_CONFIG.map((cfg, idx) => ({
+    return MASTER_PASARAN.map((cfg, idx) => ({
       id: cfg.name,
       firebaseKey: cfg.firebaseKey,
       name: cfg.name,
@@ -1055,11 +1086,11 @@
   }
 
   const cachedMarketsRaw = safeStorageGet("kd_live_markets_v7", null) || safeStorageGet("kd_live_markets_v6", null);
-  let togelMarketsData = (Array.isArray(cachedMarketsRaw) && cachedMarketsRaw.length >= MASTER_PASARAN_CONFIG.length)
+  let togelMarketsData = (Array.isArray(cachedMarketsRaw) && cachedMarketsRaw.length >= MASTER_PASARAN.length && MASTER_PASARAN.length > 0)
     ? cachedMarketsRaw
       .filter(m => !isOregonMarket(m.name) && !isOregonMarket(m.code))
       .map((m, i) => {
-        const cfg = MASTER_PASARAN_CONFIG.find(c => c.name === m.name || c.firebaseKey === m.firebaseKey) || {};
+        const cfg = MASTER_PASARAN.find(c => c.name === m.name || c.firebaseKey === m.firebaseKey) || {};
         return {
           ...m,
           originalOrder: typeof m.originalOrder === "number" ? m.originalOrder : i,
@@ -1083,7 +1114,7 @@
   let rowsMacauCount = 10;
 
   // =================================================================
-  // LOGIKA TIMER & STATUS PASARAN (LIBUR vs TUTUP)
+  // LOGIKA TIMER & STATUS PASARAN
   // =================================================================
   function parseTimeParts(timeStr) {
     const m = String(timeStr || "").trim().match(/^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?$/);
@@ -1322,7 +1353,7 @@
   }
 
   // =================================================================
-  // SINKRONISASI FIREBASE RTDB & DATA LIVE/DATA-PASARAN
+  // SINKRONISASI FIREBASE RTDB
   // =================================================================
   function parseFirebaseDateNode(nodeObj, cfg, idx) {
     const existing = togelMarketsData.find(m => m.name === cfg.name);
@@ -1387,10 +1418,12 @@
   }
 
   function syncLiveDataFromFirebase() {
+    if (MASTER_PASARAN.length === 0) return;
+
     Promise.all(
-      MASTER_PASARAN_CONFIG.map(cfg => fetchMarketLiveNode(cfg))
+      MASTER_PASARAN.map(cfg => fetchMarketLiveNode(cfg))
     ).then(results => {
-      togelMarketsData = MASTER_PASARAN_CONFIG.map((cfg, idx) =>
+      togelMarketsData = MASTER_PASARAN.map((cfg, idx) =>
         parseFirebaseDateNode(results[idx], cfg, idx)
       );
       safeStorageSet("kd_live_markets_v7", togelMarketsData);
@@ -1568,7 +1601,7 @@
   // =================================================================
   // PROMOSI & REFERRAL
   // =================================================================
-  let adminPromosiList = safeStorageGet("kd_admin_promosi", null) || DEFAULT_PROMOSI_LIST;
+  let adminPromosiList = safeStorageGet("kd_admin_promosi", null) || DEFAULT_PROMOS;
 
   function renderPromosiList() {
     const container = document.getElementById("promoListContainer");
@@ -1626,7 +1659,7 @@
       .catch(() => {});
   }
 
-  const referralData = safeStorageGet("kd_referral_data", null) || DEFAULT_REFERRAL_DATA;
+  const referralData = safeStorageGet("kd_referral_data", null) || DEFAULT_REFERRAL;
 
   function getAppBaseUrl() {
     const origin = (window.location.origin && window.location.origin !== "null")
@@ -1650,14 +1683,14 @@
     if (codeEl) codeEl.textContent = refCode;
 
     const rate = referralData.komisiRate || {};
-    const elSlot = document.getElementById("refKomisiSlot");
-    const elCasino = document.getElementById("refKomisiCasino");
-    const elSport = document.getElementById("refKomisiSport");
-    const elTogel = document.getElementById("refKomisiTogel");
-    if (elSlot) elSlot.textContent = rate.slot || "%";
-    if (elCasino) elCasino.textContent = rate.casino || "%";
-    if (elSport) elSport.textContent = rate.sport || "%";
-    if (elTogel) elTogel.textContent = rate.togel || "%";
+    const el4D = document.getElementById("refKomisi4D");
+    const el3D = document.getElementById("refKomisi3D");
+    const el2D = document.getElementById("refKomisi2D");
+    const elColok = document.getElementById("refKomisiColok");
+    if (el4D) el4D.textContent = rate.togel4d || rate.togel || "%";
+    if (el3D) el3D.textContent = rate.togel3d || rate.togel || "%";
+    if (el2D) el2D.textContent = rate.togel2d || rate.togel || "%";
+    if (elColok) elColok.textContent = rate.colok || rate.casino || "%";
 
     const friends = Array.isArray(referralData.friends) ? referralData.friends : [];
     const totalEl = document.getElementById("refTotalFriendsCount");
@@ -1723,27 +1756,6 @@
   // =================================================================
   // INVOICE, PERHITUNGAN MENANG OTOMATIS & CARA BERMAIN
   // =================================================================
-  const DEFAULT_INVOICES = [
-    {
-      periode: "SDYP-736",
-      result: "8876",
-      noInvoice: "44465885",
-      tglInvoice: "2026-12-08 12:57:09",
-      totalBayar: 14000,
-      settled: true,
-      bets: [
-        {
-          jenis: "2D-BLK-FULL",
-          numbers: ["30", "31", "33", "36", "37", "38", "83"],
-          betInfo: "Bet@2,000 Pay@2,000",
-          qty: 7
-        }
-      ]
-    }
-  ];
-
-  let invoiceTogelData = loadAccountHistory("kd_invoices", DEFAULT_INVOICES);
-
   function parseBetAmountsFromBlock(bet) {
     const qty = Math.max(1, Number(bet.qty || (Array.isArray(bet.numbers) ? bet.numbers.length : 1) || 1));
     let betAmount = Number(bet.betAmount || 0);
@@ -2467,7 +2479,13 @@
     if (typeof detail.saldo !== "undefined") {
       saldoMember = Math.max(0, toSafeInt(detail.saldo, saldoMember));
     }
+    depoHistory = loadAccountHistory("kd_depo_history", DEFAULT_DEPO_HISTORY);
+    wdHistory = loadAccountHistory("kd_wd_history", DEFAULT_WD_HISTORY);
+    invoiceTogelData = loadAccountHistory("kd_invoices", DEFAULT_INVOICES);
     syncAllBalanceUI();
+    renderDepositHistory();
+    renderWithdrawHistory();
+    renderInvoiceTogelList();
   });
 
   // =================================================================
@@ -3164,78 +3182,108 @@
       document.querySelectorAll(".tgl-4d-row").forEach(row => {
         if (minError) return;
         const rawAngka = (row.querySelector(".inp-angka-4d")?.value || "").replace(/\D/g, "").slice(0, maxDigits);
-        const b5 = parseInt(row.querySelector(".inp-bet-5d")?.value || "0", 10);
-        const b4 = parseInt(row.querySelector(".inp-bet-4d")?.value || "0", 10);
-        const b3 = parseInt(row.querySelector(".inp-bet-3d")?.value || "0", 10);
-        const b2 = parseInt(row.querySelector(".inp-bet-2d")?.value || "0", 10);
-        const isBB = row.querySelector(".inp-bb-check")?.checked || false;
+        const bet5d = parseInt(row.querySelector(".inp-bet-5d")?.value || "0", 10);
+        const bet4d = parseInt(row.querySelector(".inp-bet-4d")?.value || "0", 10);
+        const bet3d = parseInt(row.querySelector(".inp-bet-3d")?.value || "0", 10);
+        const bet2d = parseInt(row.querySelector(".inp-bet-2d")?.value || "0", 10);
+        const isBb = Boolean(row.querySelector(".inp-bb-check")?.checked);
 
-        if ((b5 > 0 && b5 < MIN_BET_432D) || (b4 > 0 && b4 < MIN_BET_432D) || (b3 > 0 && b3 < MIN_BET_432D) || (b2 > 0 && b2 < MIN_BET_432D)) {
-          showBetNotice(`Nominal bet ${isMacau5D ? "5D / " : ""}4D / 3D / 2D wajib minimal ${formatIDR(MIN_BET_432D)}!`, "warning");
+        if (!rawAngka) return;
+
+        const hasAnyBet =
+          (!isNaN(bet5d) && bet5d > 0) ||
+          (!isNaN(bet4d) && bet4d > 0) ||
+          (!isNaN(bet3d) && bet3d > 0) ||
+          (!isNaN(bet2d) && bet2d > 0);
+
+        if (!hasAnyBet) {
+          showBetNotice(`Silakan isi nominal taruhan untuk angka ${rawAngka}.`, "warning");
           minError = true;
           return;
         }
 
-        if (!rawAngka) return;
+        if (isMacau5D && !isNaN(bet5d) && bet5d > 0 && bet5d < MIN_BET_432D) {
+          showBetNotice(`Minimal taruhan 5D adalah ${formatIDR(MIN_BET_432D)} IDR.`, "warning");
+          minError = true;
+          return;
+        }
+        if (!isNaN(bet4d) && bet4d > 0 && bet4d < MIN_BET_432D) {
+          showBetNotice(`Minimal taruhan 4D adalah ${formatIDR(MIN_BET_432D)} IDR.`, "warning");
+          minError = true;
+          return;
+        }
+        if (!isNaN(bet3d) && bet3d > 0 && bet3d < MIN_BET_432D) {
+          showBetNotice(`Minimal taruhan 3D adalah ${formatIDR(MIN_BET_432D)} IDR.`, "warning");
+          minError = true;
+          return;
+        }
+        if (!isNaN(bet2d) && bet2d > 0 && bet2d < MIN_BET_432D) {
+          showBetNotice(`Minimal taruhan 2D adalah ${formatIDR(MIN_BET_432D)} IDR.`, "warning");
+          minError = true;
+          return;
+        }
 
-        if (isMacau5D && b5 >= MIN_BET_432D && rawAngka.length === 5) {
-          recordsToSave.push({ gameKey: "4d3d2d", amount: b5 });
-          const nums = isBB ? getUniquePermutations(rawAngka) : [rawAngka];
-          const payPerNum = Math.round(b5 * disc5d);
-          totalPay += payPerNum * nums.length;
+        if (isMacau5D && !isNaN(bet5d) && bet5d >= MIN_BET_432D) {
+          const base5d = rawAngka.length >= 5 ? rawAngka.slice(-5) : rawAngka.padStart(5, "0");
+          const nums5d = isBb ? getUniquePermutations(base5d) : [base5d];
+          const pay5d = Math.round(bet5d * disc5d);
+          totalPay += pay5d * nums5d.length;
+          recordsToSave.push({ gameKey: "4d3d2d", amount: bet5d });
           rawBetBlocks.push({
             jenis: `5D-${modeLabel}`,
-            numbers: nums,
-            betAmount: b5,
-            payAmount: payPerNum,
-            betInfo: `Bet@${formatIDR(b5)} Pay@${formatIDR(payPerNum)}`,
-            qty: nums.length
+            numbers: nums5d,
+            betAmount: bet5d,
+            payAmount: pay5d,
+            betInfo: `Bet@${formatIDR(bet5d)} Pay@${formatIDR(pay5d)}`,
+            qty: nums5d.length
           });
         }
-        const canBet4d = isMacau5D ? rawAngka.length >= 4 : rawAngka.length === 4;
-        if (b4 >= MIN_BET_432D && canBet4d) {
-          recordsToSave.push({ gameKey: "4d3d2d", amount: b4 });
-          const base4 = rawAngka.slice(-4);
-          const nums = isBB ? getUniquePermutations(base4) : [base4];
-          const payPerNum = Math.round(b4 * disc4d);
-          totalPay += payPerNum * nums.length;
+
+        if (!isNaN(bet4d) && bet4d >= MIN_BET_432D) {
+          const base4d = rawAngka.length >= 4 ? rawAngka.slice(-4) : rawAngka.padStart(4, "0");
+          const nums4d = isBb ? getUniquePermutations(base4d) : [base4d];
+          const pay4d = Math.round(bet4d * disc4d);
+          totalPay += pay4d * nums4d.length;
+          recordsToSave.push({ gameKey: "4d3d2d", amount: bet4d });
           rawBetBlocks.push({
             jenis: `4D-${modeLabel}`,
-            numbers: nums,
-            betAmount: b4,
-            payAmount: payPerNum,
-            betInfo: `Bet@${formatIDR(b4)} Pay@${formatIDR(payPerNum)}`,
-            qty: nums.length
+            numbers: nums4d,
+            betAmount: bet4d,
+            payAmount: pay4d,
+            betInfo: `Bet@${formatIDR(bet4d)} Pay@${formatIDR(pay4d)}`,
+            qty: nums4d.length
           });
         }
-        if (b3 >= MIN_BET_432D && rawAngka.length >= 3) {
-          recordsToSave.push({ gameKey: "4d3d2d", amount: b3 });
-          const base3 = rawAngka.slice(-3);
-          const nums = isBB ? getUniquePermutations(base3) : [base3];
-          const payPerNum = Math.round(b3 * disc3d);
-          totalPay += payPerNum * nums.length;
+
+        if (!isNaN(bet3d) && bet3d >= MIN_BET_432D) {
+          const base3d = rawAngka.length >= 3 ? rawAngka.slice(-3) : rawAngka.padStart(3, "0");
+          const nums3d = isBb ? getUniquePermutations(base3d) : [base3d];
+          const pay3d = Math.round(bet3d * disc3d);
+          totalPay += pay3d * nums3d.length;
+          recordsToSave.push({ gameKey: "4d3d2d", amount: bet3d });
           rawBetBlocks.push({
             jenis: `3D-${modeLabel}`,
-            numbers: nums,
-            betAmount: b3,
-            payAmount: payPerNum,
-            betInfo: `Bet@${formatIDR(b3)} Pay@${formatIDR(payPerNum)}`,
-            qty: nums.length
+            numbers: nums3d,
+            betAmount: bet3d,
+            payAmount: pay3d,
+            betInfo: `Bet@${formatIDR(bet3d)} Pay@${formatIDR(pay3d)}`,
+            qty: nums3d.length
           });
         }
-        if (b2 >= MIN_BET_432D && rawAngka.length >= 2) {
-          recordsToSave.push({ gameKey: "4d3d2d", amount: b2 });
-          const base2 = rawAngka.slice(-2);
-          const nums = isBB ? getUniquePermutations(base2) : [base2];
-          const payPerNum = Math.round(b2 * disc2d);
-          totalPay += payPerNum * nums.length;
+
+        if (!isNaN(bet2d) && bet2d >= MIN_BET_432D) {
+          const base2d = rawAngka.length >= 2 ? rawAngka.slice(-2) : rawAngka.padStart(2, "0");
+          const nums2d = isBb ? getUniquePermutations(base2d) : [base2d];
+          const pay2d = Math.round(bet2d * disc2d);
+          totalPay += pay2d * nums2d.length;
+          recordsToSave.push({ gameKey: "4d3d2d", amount: bet2d });
           rawBetBlocks.push({
             jenis: `2D-${modeLabel}`,
-            numbers: nums,
-            betAmount: b2,
-            payAmount: payPerNum,
-            betInfo: `Bet@${formatIDR(b2)} Pay@${formatIDR(payPerNum)}`,
-            qty: nums.length
+            numbers: nums2d,
+            betAmount: bet2d,
+            payAmount: pay2d,
+            betInfo: `Bet@${formatIDR(bet2d)} Pay@${formatIDR(pay2d)}`,
+            qty: nums2d.length
           });
         }
       });
@@ -3245,51 +3293,54 @@
       document.querySelectorAll(".tgl-cb-row").forEach(row => {
         if (minError) return;
         const digit = row.getAttribute("data-digit");
-        const bet = parseInt(row.querySelector(".inp-bet-cb")?.value || "0", 10);
-        if (bet > 0 && bet < MIN_BET_COLOK_SHIO) {
-          showBetNotice(`Nominal bet Colok Bebas wajib minimal ${formatIDR(MIN_BET_COLOK_SHIO)}!`, "warning");
+        const betVal = parseInt(row.querySelector(".inp-bet-cb")?.value || "0", 10);
+        if (isNaN(betVal) || betVal <= 0) return;
+        if (betVal < MIN_BET_COLOK_SHIO) {
+          showBetNotice(`Minimal taruhan Colok Bebas adalah ${formatIDR(MIN_BET_COLOK_SHIO)} IDR.`, "warning");
           minError = true;
           return;
         }
-        if (bet >= MIN_BET_COLOK_SHIO) {
-          recordsToSave.push({ gameKey: "colok_bebas", amount: bet });
-          const pay = Math.round(bet * colokCfg.bebas.discRate);
-          totalPay += pay;
-          rawBetBlocks.push({
-            jenis: isMacau5D ? "COLOK BEBAS (5D)" : "COLOK BEBAS",
-            numbers: [digit],
-            betAmount: bet,
-            payAmount: pay,
-            betInfo: `Bet@${formatIDR(bet)} Pay@${formatIDR(pay)}`,
-            qty: 1
-          });
-        }
+        const payVal = Math.round(betVal * colokCfg.bebas.discRate);
+        totalPay += payVal;
+        recordsToSave.push({ gameKey: "colok_bebas", amount: betVal });
+        rawBetBlocks.push({
+          jenis: "COLOK BEBAS",
+          numbers: [digit],
+          betAmount: betVal,
+          payAmount: payVal,
+          betInfo: `Bet@${formatIDR(betVal)} Pay@${formatIDR(payVal)}`,
+          qty: 1
+        });
       });
       if (minError) return;
     } else if (activeTglGame === "macau") {
       let minError = false;
       document.querySelectorAll(".tgl-macau-row").forEach(row => {
         if (minError) return;
-        const angka = (row.querySelector(".inp-angka-macau")?.value || "").replace(/\D/g, "");
-        const bet = parseInt(row.querySelector(".inp-bet-macau")?.value || "0", 10);
-        if (bet > 0 && bet < MIN_BET_COLOK_SHIO) {
-          showBetNotice(`Nominal bet Colok Macau wajib minimal ${formatIDR(MIN_BET_COLOK_SHIO)}!`, "warning");
+        const pair = (row.querySelector(".inp-angka-macau")?.value || "").replace(/\D/g, "").trim();
+        const betVal = parseInt(row.querySelector(".inp-bet-macau")?.value || "0", 10);
+        if (!pair && (isNaN(betVal) || betVal <= 0)) return;
+        if (pair.length !== 2) {
+          showBetNotice("Angka Colok Macau harus 2 digit (contoh: 12).", "warning");
           minError = true;
           return;
         }
-        if (angka.length === 2 && bet >= MIN_BET_COLOK_SHIO) {
-          recordsToSave.push({ gameKey: "macau", amount: bet });
-          const pay = Math.round(bet * colokCfg.macau.discRate);
-          totalPay += pay;
-          rawBetBlocks.push({
-            jenis: isMacau5D ? "COLOK MACAU (5D)" : "COLOK MACAU",
-            numbers: [angka],
-            betAmount: bet,
-            payAmount: pay,
-            betInfo: `Bet@${formatIDR(bet)} Pay@${formatIDR(pay)}`,
-            qty: 1
-          });
+        if (isNaN(betVal) || betVal < MIN_BET_COLOK_SHIO) {
+          showBetNotice(`Minimal taruhan Colok Macau adalah ${formatIDR(MIN_BET_COLOK_SHIO)} IDR.`, "warning");
+          minError = true;
+          return;
         }
+        const payVal = Math.round(betVal * colokCfg.macau.discRate);
+        totalPay += payVal;
+        recordsToSave.push({ gameKey: "macau", amount: betVal });
+        rawBetBlocks.push({
+          jenis: "COLOK MACAU",
+          numbers: [pair],
+          betAmount: betVal,
+          payAmount: payVal,
+          betInfo: `Bet@${formatIDR(betVal)} Pay@${formatIDR(payVal)}`,
+          qty: 1
+        });
       });
       if (minError) return;
     } else if (activeTglGame === "colok_jitu") {
@@ -3297,51 +3348,49 @@
       document.querySelectorAll(".tgl-jitu-row").forEach(row => {
         if (minError) return;
         const digit = row.getAttribute("data-digit");
-        const bet = parseInt(row.querySelector(".inp-bet-jitu")?.value || "0", 10);
-        if (bet > 0 && bet < MIN_BET_COLOK_SHIO) {
-          showBetNotice(`Nominal bet Colok Jitu wajib minimal ${formatIDR(MIN_BET_COLOK_SHIO)}!`, "warning");
+        const betVal = parseInt(row.querySelector(".inp-bet-jitu")?.value || "0", 10);
+        if (isNaN(betVal) || betVal <= 0) return;
+        if (betVal < MIN_BET_COLOK_SHIO) {
+          showBetNotice(`Minimal taruhan Colok Jitu adalah ${formatIDR(MIN_BET_COLOK_SHIO)} IDR.`, "warning");
           minError = true;
           return;
         }
-        if (bet >= MIN_BET_COLOK_SHIO) {
-          recordsToSave.push({ gameKey: "colok_jitu", amount: bet });
-          const pay = Math.round(bet * colokCfg.jitu.discRate);
-          totalPay += pay;
-          rawBetBlocks.push({
-            jenis: `COLOK JITU (${activeJituPos.toUpperCase()})`,
-            numbers: [digit],
-            betAmount: bet,
-            payAmount: pay,
-            betInfo: `Bet@${formatIDR(bet)} Pay@${formatIDR(pay)}`,
-            qty: 1
-          });
-        }
+        const payVal = Math.round(betVal * colokCfg.jitu.discRate);
+        totalPay += payVal;
+        recordsToSave.push({ gameKey: "colok_jitu", amount: betVal });
+        rawBetBlocks.push({
+          jenis: `COLOK JITU (${activeJituPos.toUpperCase()})`,
+          numbers: [digit],
+          betAmount: betVal,
+          payAmount: payVal,
+          betInfo: `Bet@${formatIDR(betVal)} Pay@${formatIDR(payVal)}`,
+          qty: 1
+        });
       });
       if (minError) return;
     } else if (activeTglGame === "shio") {
       let minError = false;
       document.querySelectorAll(".tgl-shio-row").forEach(row => {
         if (minError) return;
-        const shio = row.getAttribute("data-shio");
-        const bet = parseInt(row.querySelector(".inp-bet-shio")?.value || "0", 10);
-        if (bet > 0 && bet < MIN_BET_COLOK_SHIO) {
-          showBetNotice(`Nominal bet Shio wajib minimal ${formatIDR(MIN_BET_COLOK_SHIO)}!`, "warning");
+        const shioName = row.getAttribute("data-shio");
+        const betVal = parseInt(row.querySelector(".inp-bet-shio")?.value || "0", 10);
+        if (isNaN(betVal) || betVal <= 0) return;
+        if (betVal < MIN_BET_COLOK_SHIO) {
+          showBetNotice(`Minimal taruhan Shio adalah ${formatIDR(MIN_BET_COLOK_SHIO)} IDR.`, "warning");
           minError = true;
           return;
         }
-        if (bet >= MIN_BET_COLOK_SHIO) {
-          recordsToSave.push({ gameKey: "shio", amount: bet });
-          const pay = Math.round(bet * 0.91);
-          totalPay += pay;
-          rawBetBlocks.push({
-            jenis: "SHIO",
-            numbers: [shio.toUpperCase()],
-            betAmount: bet,
-            payAmount: pay,
-            betInfo: `Bet@${formatIDR(bet)} Pay@${formatIDR(pay)}`,
-            qty: 1
-          });
-        }
+        const payVal = Math.round(betVal * 0.91);
+        totalPay += payVal;
+        recordsToSave.push({ gameKey: "shio", amount: betVal });
+        rawBetBlocks.push({
+          jenis: "SHIO",
+          numbers: [shioName],
+          betAmount: betVal,
+          payAmount: payVal,
+          betInfo: `Bet@${formatIDR(betVal)} Pay@${formatIDR(payVal)}`,
+          qty: 1
+        });
       });
       if (minError) return;
     }
@@ -3349,7 +3398,7 @@
     const betBlocks = mergeBetBlocksBySameNominal(rawBetBlocks);
 
     if (betBlocks.length === 0 || totalPay <= 0) {
-      showBetNotice("Silakan isi angka dan nominal taruhan terlebih dahulu.", "warning");
+      showBetNotice("Silakan masukkan angka dan nominal taruhan terlebih dahulu.", "warning");
       return;
     }
 
@@ -3358,7 +3407,8 @@
       return;
     }
 
-    const periodeCode = marketObj ? marketObj.periode : `${selectedMarketName.slice(0, 4)}-742`;
+    const periodeCode = marketObj ? marketObj.periode : `${selectedMarketName}-001`;
+
     pendingBetSubmission = {
       marketName: selectedMarketName,
       periodeCode,
@@ -3373,158 +3423,67 @@
   }
 
   // =================================================================
-  // RENDER RIWAYAT, RESULT, INVOICE & PANDUAN
+  // RENDER MODAL SUB-HALAMAN
   // =================================================================
-  function renderDepositHistory() {
-    const tbody = document.getElementById("depoHistoryBody");
-    if (!tbody) return;
-    if (depoHistory.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;color:#a1a1aa;">Belum ada riwayat deposit.</td></tr>`;
+  function openSubModal(modalId, subOption, fromHistory = false) {
+    if (modalId === "togelBetModal") {
+      openTogelBetPage(subOption || selectedMarketName, null, fromHistory);
       return;
     }
-    tbody.innerHTML = depoHistory.map(item => `
-      <tr>
-        <td>
-          <div class="tx-date-row">
-            <span>${escapeHtml(item.date)}</span>
-            <span class="badge-status-ok">Diterima</span>
-          </div>
-          <div class="tx-ref-code">rrn: ${escapeHtml(item.rrn)} &#10003; paid</div>
-        </td>
-        <td class="tx-amount-cell">${formatIDR(item.amount)} IDR</td>
-      </tr>
-    `).join("");
-  }
 
-  function renderWithdrawHistory() {
-    const tbody = document.getElementById("wdHistoryBody");
-    if (!tbody) return;
-    if (wdHistory.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;color:#a1a1aa;">Belum ada riwayat withdraw.</td></tr>`;
-      return;
-    }
-    tbody.innerHTML = wdHistory.map(item => `
-      <tr>
-        <td>
-          <div class="tx-date-row">
-            <span>${escapeHtml(item.date)}</span>
-            <span class="badge-status-ok">Selesai</span>
-          </div>
-          <div class="tx-ref-code">${escapeHtml(item.txId)}</div>
-        </td>
-        <td class="tx-amount-cell">${formatIDR(item.amount)} IDR</td>
-      </tr>
-    `).join("");
-  }
+    closeDrawerIfOpen();
+    closeAllSubModals();
 
-  function renderResultTogelTable() {
-    const tbody = document.getElementById("resTableBody");
-    const filterEl = document.getElementById("resPasaranFilter");
-    const scheduleText = document.getElementById("resScheduleText");
-    if (!tbody || !filterEl) return;
-
-    const filterVal = filterEl.value;
-    let rowsToRender = [];
-
-    if (filterVal === "ALL") {
-      if (scheduleText) scheduleText.textContent = "Data Result Terbaru Semua Pasaran";
-      rowsToRender = togelMarketsData.map(m => ({
-        tanggal: m.lastUpdatedDate || getTodayFormatted(),
-        periode: m.periode,
-        nomor: m.nomor
-      }));
+    if (modalId === "depositModal") {
+      switchDepoTab(subOption === "riwayat" ? "riwayat" : "qris");
+      renderDepositHistory();
+      renderDynamicQrisFromDepositInput();
+      depositModal?.classList.remove("hidden-view");
+    } else if (modalId === "withdrawModal") {
+      syncAllBalanceUI();
+      renderWithdrawHistory();
+      withdrawModal?.classList.remove("hidden-view");
+    } else if (modalId === "resultModal") {
+      syncResultFilterDropdown();
+      renderResultTogelTable();
+      resultModal?.classList.remove("hidden-view");
+    } else if (modalId === "invoiceModal") {
+      settleInvoicesWithLiveResults();
+      renderInvoiceTogelList();
+      invoiceModal?.classList.remove("hidden-view");
+    } else if (modalId === "caraBermainModal") {
+      renderCaraBermainTab(subOption || "4d3d2d");
+      caraBermainModal?.classList.remove("hidden-view");
+    } else if (modalId === "promosiModal") {
+      renderPromosiList();
+      promosiModal?.classList.remove("hidden-view");
+    } else if (modalId === "referralModal") {
+      renderReferralPage();
+      referralModal?.classList.remove("hidden-view");
+    } else if (modalId === "togelLobbyModal") {
+      renderTogelLobbyGrid();
+      togelLobbyModal?.classList.remove("hidden-view");
+    } else if (modalId === "prediksiModal") {
+      renderPrediksiModalView();
+      prediksiModal?.classList.remove("hidden-view");
+    } else if (modalId === "shioModal") {
+      renderShioModalView();
+      shioModal?.classList.remove("hidden-view");
+    } else if (modalId === "kodeAlamModal") {
+      renderKodeAlamModalView(true);
+      kodeAlamModal?.classList.remove("hidden-view");
     } else {
-      const market = togelMarketsData.find(m => m.name === filterVal);
-      if (scheduleText) {
-        scheduleText.textContent = market
-          ? `Result 7 Hari Terakhir (Tutup ${market.jamTutup} WIB)`
-          : "Data 7 Hari Terakhir";
-      }
-      if (market && Array.isArray(market.history7Days) && market.history7Days.length > 0) {
-        rowsToRender = market.history7Days.slice(0, 7);
-      } else if (market) {
-        rowsToRender = [{
-          tanggal: market.lastUpdatedDate || getTodayFormatted(),
-          periode: market.periode,
-          nomor: market.nomor
-        }];
-      }
+      const genericModal = document.getElementById(modalId);
+      if (genericModal) genericModal.classList.remove("hidden-view");
     }
 
-    tbody.innerHTML = rowsToRender.map(row => `
-      <tr>
-        <td>${escapeHtml(row.tanggal)}</td>
-        <td>${escapeHtml(row.periode)}</td>
-        <td>${escapeHtml(row.nomor)}</td>
-      </tr>
-    `).join("");
-  }
-
-  function renderInvoiceTogelList() {
-    const container = document.getElementById("invoiceListContainer");
-    if (!container) return;
-
-    settleInvoicesWithLiveResults();
-
-    if (invoiceTogelData.length === 0) {
-      container.innerHTML = `<div class="promo-empty-state">Belum ada invoice togel pada akun ini.</div>`;
-      return;
+    if (!fromHistory && !isNavigatingHistory) {
+      recordHistoryStep(modalId, subOption || "", false);
     }
-
-    container.innerHTML = invoiceTogelData.map(inv => {
-      const totalBayar = Number(inv.totalBayar || 0);
-      const totalMenang = Number(inv.totalMenang || 0);
-
-      const betsHtml = (Array.isArray(inv.bets) ? inv.bets : []).map(bet => {
-        const betWinAmt = Number(bet.winTotalAmt || 0);
-
-        return `
-          <div class="inv-bet-block">
-            <div class="inv-game-type">${escapeHtml(bet.jenis)}</div>
-            <div class="inv-pills-wrap">
-              ${(bet.numbers || []).map(num => `<span class="inv-num-pill">${escapeHtml(num)}</span>`).join("")}
-            </div>
-            <div class="inv-bet-detail">${escapeHtml(bet.betInfo)}</div>
-            <div class="inv-bet-detail">Qty: ${escapeHtml(bet.qty)}</div>
-            ${betWinAmt > 0 ? `<div class="inv-bet-detail inv-win-text" style="font-weight:700;color:#16a34a;margin-top:3px;">Menang: ${formatIDR(betWinAmt)}</div>` : ""}
-          </div>
-        `;
-      }).join("");
-
-      return `
-        <article class="inv-card">
-          <div class="inv-card-top">
-            <div class="inv-center-head">
-              <div class="inv-pasaran-code">${escapeHtml(inv.periode)}</div>
-              <div class="inv-result-num">${escapeHtml(inv.result)}</div>
-            </div>
-            <div class="inv-meta-line">No Invoice: ${escapeHtml(inv.noInvoice)}</div>
-            <div class="inv-meta-line">Tgl Invoice: ${escapeHtml(inv.tglInvoice)}</div>
-          </div>
-
-          ${betsHtml}
-
-          <div class="inv-total-bar">
-            <div>Total Bayar: ${formatIDR(totalBayar)}</div>
-            ${totalMenang > 0 ? `<div class="inv-win-total" style="font-weight:700;color:#16a34a;margin-top:2px;">Menang: ${formatIDR(totalMenang)}</div>` : ""}
-          </div>
-        </article>
-      `;
-    }).join("");
-  }
-
-  function renderCaraBermainTab(tabKey) {
-    const contentArea = document.getElementById("guideContentArea");
-    if (!contentArea) return;
-    contentArea.innerHTML = getCaraBermainContent(tabKey);
-
-    document.querySelectorAll("[data-guide-tab]").forEach(btn => {
-      btn.classList.toggle("active", btn.getAttribute("data-guide-tab") === tabKey);
-    });
   }
 
   function switchDepoTab(tabName) {
-    if (!tabBtnRiwayat || !tabBtnQris || !tabContentRiwayat || !tabContentQris) return;
+    if (!tabBtnQris || !tabBtnRiwayat || !tabContentQris || !tabContentRiwayat) return;
     if (tabName === "riwayat") {
       tabBtnRiwayat.classList.add("active");
       tabBtnQris.classList.remove("active");
@@ -3536,162 +3495,260 @@
       tabBtnRiwayat.classList.remove("active");
       tabContentQris.classList.remove("hidden-view");
       tabContentRiwayat.classList.add("hidden-view");
-    }
-      }
-  function openSubModal(modalId, subOption, fromHistory = false) {
-    closeDrawerIfOpen();
-    closeAllSubModals();
-
-    const target = document.getElementById(modalId);
-    if (!target) return;
-
-    target.classList.remove("hidden-view");
-    target.scrollTop = 0;
-
-    if (modalId === "depositModal") {
-      switchDepoTab(subOption === "riwayat" ? "riwayat" : "qris");
-      renderDepositHistory();
       renderDynamicQrisFromDepositInput();
-    } else if (modalId === "withdrawModal") {
-      syncAllBalanceUI();
-      renderWithdrawHistory();
-    } else if (modalId === "resultModal") {
-      syncResultFilterDropdown();
-      renderResultTogelTable();
-    } else if (modalId === "invoiceModal") {
-      renderInvoiceTogelList();
-    } else if (modalId === "caraBermainModal") {
-      renderCaraBermainTab("4d3d2d");
-    } else if (modalId === "promosiModal") {
-      renderPromosiList();
-      syncPromosiFromFirebase();
-    } else if (modalId === "referralModal") {
-      renderReferralPage();
-    } else if (modalId === "togelLobbyModal") {
-      renderTogelLobbyGrid();
-    } else if (modalId === "prediksiModal") {
-      renderPrediksiModalView();
-    } else if (modalId === "kodeAlamModal") {
-      renderKodeAlamModalView();
-    } else if (modalId === "shioModal") {
-      renderShioModalView();
-    }
-
-    if (!fromHistory && !isNavigatingHistory) {
-      recordHistoryStep(modalId, subOption || "", false);
     }
   }
 
-  function initHistoryNavigation() {
-    const rawHash = String(window.location.hash || "").replace(/^#/, "").trim();
-    if (!rawHash || rawHash === "home") {
-      recordHistoryStep("home", "", true);
-      ensureHomeAnchorInSession();
+  function renderDepositHistory() {
+    depoHistory = loadAccountHistory("kd_depo_history", DEFAULT_DEPO_HISTORY);
+    const body = document.getElementById("depoHistoryBody");
+    if (!body) return;
+    body.innerHTML = depoHistory.map(item => {
+      const statusBadge = item.status === "pending"
+        ? ` <span style="font-size:11px;color:#fbbf24;">(Menunggu)</span>`
+        : "";
+      return `
+        <tr>
+          <td>
+            <div class="tx-date">${escapeHtml(item.date)}${statusBadge}</div>
+            <div class="tx-sub">RRN: ${escapeHtml(item.rrn)}</div>
+          </td>
+          <td class="tx-amount">${formatIDR(item.amount)}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // Ekspos agar skrip konfirmasi QRIS di index.html bisa menyegarkan tabel riwayat
+  window.kdRefreshDepositHistory = function () {
+    renderDepositHistory();
+  };
+
+  function renderWithdrawHistory() {
+    wdHistory = loadAccountHistory("kd_wd_history", DEFAULT_WD_HISTORY);
+    const body = document.getElementById("wdHistoryBody");
+    if (!body) return;
+    body.innerHTML = wdHistory.map(item => `
+      <tr>
+        <td>
+          <div class="tx-date">${escapeHtml(item.date)}</div>
+          <div class="tx-sub">ID: ${escapeHtml(item.txId)}</div>
+        </td>
+        <td class="tx-amount">${formatIDR(item.amount)}</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderResultTogelTable() {
+    const body = document.getElementById("resTableBody");
+    const filterVal = document.getElementById("resPasaranFilter")?.value || "ALL";
+    const scheduleTextEl = document.getElementById("resScheduleText");
+    if (!body) return;
+
+    if (scheduleTextEl) {
+      scheduleTextEl.textContent = "Data 7 Hari Terakhir";
+    }
+
+    let rows = [];
+    if (filterVal === "ALL") {
+      togelMarketsData.forEach(m => {
+        const hist = Array.isArray(m.history7Days) && m.history7Days.length > 0
+          ? m.history7Days
+          : buildFallback7Days(m.code, 100, m.nomor);
+        hist.forEach(h => {
+          rows.push({
+            tanggal: h.tanggal,
+            periode: h.periode,
+            nomor: h.nomor,
+            pasaran: m.name,
+            ts: parseDDMMYYYYToTimestamp(h.tanggal)
+          });
+        });
+      });
+      rows.sort((a, b) => b.ts - a.ts);
+      rows = rows.slice(0, 21);
+    } else {
+      const m = togelMarketsData.find(item => item.name === filterVal);
+      if (m) {
+        const hist = Array.isArray(m.history7Days) && m.history7Days.length > 0
+          ? m.history7Days
+          : buildFallback7Days(m.code, 100, m.nomor);
+        rows = [...hist]
+          .sort((a, b) => parseDDMMYYYYToTimestamp(b.tanggal) - parseDDMMYYYYToTimestamp(a.tanggal))
+          .slice(0, 7)
+          .map(h => ({
+            tanggal: h.tanggal,
+            periode: h.periode,
+            nomor: h.nomor,
+            pasaran: m.name
+          }));
+      }
+    }
+
+    if (rows.length === 0) {
+      body.innerHTML = `<tr><td colspan="3" style="text-align:center;padding:16px;">Belum ada data result 7 hari terakhir.</td></tr>`;
       return;
     }
 
-    const parts = rawHash.split("/");
-    const initialView = decodeURIComponent(parts[0] || "home");
-    const initialSub = decodeURIComponent(parts.slice(1).join("/") || "");
+    body.innerHTML = rows.map(r => `
+      <tr>
+        <td>${escapeHtml(r.tanggal)}</td>
+        <td>
+          ${filterVal === "ALL" ? `<div class="res-market-tag">${escapeHtml(r.pasaran)}</div>` : ""}
+          <div>${escapeHtml(r.periode)}</div>
+        </td>
+        <td class="res-num-cell">${escapeHtml(r.nomor)}</td>
+      </tr>
+    `).join("");
+  }
 
-    recordHistoryStep("home", "", true);
-    recordHistoryStep(initialView, initialSub, false);
+  function renderInvoiceTogelList() {
+    invoiceTogelData = loadAccountHistory("kd_invoices", DEFAULT_INVOICES);
+    const container = document.getElementById("invoiceListContainer");
+    if (!container) return;
 
-    isNavigatingHistory = true;
-    try {
-      if (initialView === "drawer") {
-        openDrawer(true);
-      } else if (initialView === "togelBetModal") {
-        openTogelBetPage(initialSub || selectedMarketName, null, true);
-      } else if (document.getElementById(initialView)) {
-        openSubModal(initialView, initialSub, true);
+    if (!Array.isArray(invoiceTogelData) || invoiceTogelData.length === 0) {
+      container.innerHTML = `<div class="inv-card"><div class="inv-header-line">Belum ada invoice togel.</div></div>`;
+      return;
+    }
+
+    container.innerHTML = invoiceTogelData.map(inv => {
+      const totalBayarNum = Number(inv.totalBayar || 0);
+      const totalMenangNum = Number(inv.totalMenang || 0);
+      const hasValidRes = isValidResultDigits(inv.result);
+
+      let statusBadgeHtml = "";
+      if (!hasValidRes) {
+        statusBadgeHtml = `<span style="color:#fbbf24;font-weight:700;">MENUNGGU RESULT</span>`;
+      } else if (totalMenangNum > 0) {
+        statusBadgeHtml = `<span style="color:#4ade80;font-weight:700;">MENANG +${formatIDR(totalMenangNum)} IDR</span>`;
+      } else {
+        statusBadgeHtml = `<span style="color:#f87171;font-weight:700;">KALAH</span>`;
       }
-    } finally {
-      isNavigatingHistory = false;
+
+      const blocksHtml = (Array.isArray(inv.bets) ? inv.bets : []).map(b => {
+        const pills = (Array.isArray(b.numbers) ? b.numbers : [])
+          .map(num => `<span class="inv-num-pill">${escapeHtml(num)}</span>`)
+          .join("");
+        const winAmt = Number(b.winTotalAmt || 0);
+        const rowWinNote = hasValidRes
+          ? (winAmt > 0
+              ? `<div style="margin-top:4px;font-size:12px;color:#4ade80;font-weight:700;">Menang: +${formatIDR(winAmt)} IDR</div>`
+              : `<div style="margin-top:4px;font-size:11.5px;opacity:.7;">Status: Kalah</div>`)
+          : "";
+
+        return `
+          <div class="inv-bet-block">
+            <div class="inv-bet-jenis">${escapeHtml(b.jenis)}</div>
+            <div class="inv-numbers-wrap">${pills}</div>
+            <div class="inv-bet-meta-row">
+              <span>${escapeHtml(b.betInfo)}</span>
+              <span>Qty: ${escapeHtml(b.qty)}</span>
+            </div>
+            ${rowWinNote}
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="inv-card">
+          <div class="inv-header-line">Periode : <strong>${escapeHtml(inv.periode)}</strong></div>
+          <div class="inv-header-line">Result : <strong>${escapeHtml(inv.result)}</strong></div>
+          <div class="inv-header-line">No Invoice : <strong>${escapeHtml(inv.noInvoice)}</strong></div>
+          <div class="inv-header-line">Tgl Invoice : <strong>${escapeHtml(inv.tglInvoice)}</strong></div>
+          <div class="inv-header-line">Status : ${statusBadgeHtml}</div>
+          ${blocksHtml}
+          <div class="inv-total-bayar">Total Bayar : ${formatIDR(totalBayarNum)} IDR</div>
+          ${totalMenangNum > 0 ? `<div class="inv-total-bayar" style="color:#4ade80;">Total Diterima : +${formatIDR(totalMenangNum)} IDR</div>` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderCaraBermainTab(tabKey) {
+    document.querySelectorAll("[data-guide-tab]").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-guide-tab") === tabKey);
+    });
+    const area = document.getElementById("guideContentArea");
+    if (area) {
+      area.innerHTML = getCaraBermainContent(tabKey);
     }
   }
 
   // =================================================================
-  // EVENT LISTENERS & LOOP TIMER REAL-TIME
+  // EVENT BINDING & INISIALISASI
   // =================================================================
-  if (menuOpenBtn) menuOpenBtn.addEventListener("click", () => openDrawer(false));
-  if (drawerCloseBtn) drawerCloseBtn.addEventListener("click", navigateBackOrHome);
-  if (drawerOverlay) drawerOverlay.addEventListener("click", navigateBackOrHome);
-
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") {
-      navigateBackOrHome();
-    }
-  });
-
   document.addEventListener("click", function (e) {
-    const scrollLink = e.target.closest("[data-scroll-target]");
-    if (scrollLink) {
-      const targetId = scrollLink.getAttribute("data-scroll-target");
-      const shouldFocus = scrollLink.getAttribute("data-focus-user") === "true";
-      if (targetId) {
-        e.preventDefault();
-        closeDrawerIfOpen();
-        closeAllSubModals();
-        recordHistoryStep("home", "", false);
-        scrollToSectionSafely(targetId, shouldFocus);
-        return;
-      }
-    }
-
-    const modalTrigger = e.target.closest("[data-open-modal]");
-    if (modalTrigger) {
-      e.preventDefault();
-      const targetModalId = modalTrigger.getAttribute("data-open-modal");
-      const depoTab = modalTrigger.getAttribute("data-depo-tab");
-      openSubModal(targetModalId, depoTab);
-      return;
-    }
-
-    const closeTrigger = e.target.closest("[data-close-modal]");
-    if (closeTrigger) {
-      e.preventDefault();
-      navigateBackOrHome();
-      return;
-    }
-
     const marketCard = e.target.closest("[data-select-market]");
     if (marketCard) {
-      e.preventDefault();
-      const rawCardVal = marketCard.getAttribute("data-select-market");
-      const isClosedCard = marketCard.getAttribute("data-market-closed") === "1";
+      const rawMarket = marketCard.getAttribute("data-select-market");
+      const isClosed = marketCard.getAttribute("data-market-closed") === "1";
 
-      if (!currentUser) {
-        openGuest7DayResults(rawCardVal, marketCard);
+      if (marketCard.closest("#pasaranGrid")) {
+        openGuest7DayResults(rawMarket, marketCard);
         return;
       }
 
-      if (isClosedCard) {
+      if (isClosed) {
         return;
       }
 
-      openTogelBetPage(rawCardVal, marketCard);
+      openTogelBetPage(rawMarket, marketCard);
       return;
+    }
+
+    const openBtn = e.target.closest("[data-open-modal]");
+    if (openBtn) {
+      e.preventDefault();
+      const targetModal = openBtn.getAttribute("data-open-modal");
+      const depoTab = openBtn.getAttribute("data-depo-tab");
+      openSubModal(targetModal, depoTab);
+      return;
+    }
+
+    const closeBtn = e.target.closest("[data-close-modal]");
+    if (closeBtn) {
+      e.preventDefault();
+      navigateBackOrHome();
+      return;
+    }
+
+    const scrollLink = e.target.closest("[data-scroll-target]");
+    if (scrollLink) {
+      e.preventDefault();
+      const targetId = scrollLink.getAttribute("data-scroll-target");
+      const shouldFocus = scrollLink.getAttribute("data-focus-user") === "true";
+      closeDrawerIfOpen();
+      closeAllSubModals();
+      recordHistoryStep("home", "", false);
+      scrollToSectionSafely(targetId, shouldFocus);
     }
   });
 
-  document.getElementById("btnBackToTogelLobby")?.addEventListener("click", () => {
-    openSubModal("togelLobbyModal");
+  menuOpenBtn?.addEventListener("click", () => openDrawer(false));
+  drawerCloseBtn?.addEventListener("click", () => navigateBackOrHome());
+  drawerOverlay?.addEventListener("click", () => navigateBackOrHome());
+
+  document.getElementById("btnBackToTogelLobby")?.addEventListener("click", function () {
+    navigateBackOrHome();
+  });
+
+  document.getElementById("btnOpenMarketResult")?.addEventListener("click", function () {
+    const currentSel = document.getElementById("tglActiveMarketSelect")?.value || selectedMarketName;
+    openGuest7DayResults(currentSel, null);
   });
 
   document.getElementById("tglActiveMarketSelect")?.addEventListener("change", function () {
-    selectedMarketName = this.value;
+    const chosenName = this.value;
+    const found = togelMarketsData.find(m => m.name === chosenName);
+    const timerState = getMarketTimerState(found);
+    if (timerState.isClosed) {
+      this.value = selectedMarketName;
+      return;
+    }
+    selectedMarketName = chosenName;
     updateBetModalMarketStatus();
     renderTogelBetBoard();
-  });
-
-  document.getElementById("btnOpenMarketResult")?.addEventListener("click", () => {
-    const resSelect = document.getElementById("resPasaranFilter");
-    if (resSelect) {
-      const optExists = Array.from(resSelect.options).some(o => o.value === selectedMarketName);
-      resSelect.value = optExists ? selectedMarketName : "ALL";
-    }
-    openSubModal("resultModal");
   });
 
   document.querySelectorAll("[data-tgl-game]").forEach(btn => {
@@ -3701,11 +3758,73 @@
     });
   });
 
+  document.getElementById("searchPasaran")?.addEventListener("input", renderHomePasaranGrid);
   document.getElementById("tglLobbySearchInput")?.addEventListener("input", renderTogelLobbyGrid);
   document.getElementById("tglLobbySearchBtn")?.addEventListener("click", renderTogelLobbyGrid);
   document.getElementById("tglLobbySortSelect")?.addEventListener("change", renderTogelLobbyGrid);
-  document.getElementById("searchPasaran")?.addEventListener("input", renderHomePasaranGrid);
+
+  document.getElementById("prediksiPasaranSelect")?.addEventListener("change", renderPrediksiModalView);
+  document.getElementById("btnRefreshPrediksi")?.addEventListener("click", function () {
+    syncLiveDataFromFirebase();
+    renderPrediksiModalView();
+  });
+
+  document.getElementById("kodeAlamPasaranSelect")?.addEventListener("change", function () {
+    renderKodeAlamModalView(true);
+  });
+  document.getElementById("btnRefreshKodeAlam")?.addEventListener("click", function () {
+    syncLiveDataFromFirebase();
+    renderKodeAlamModalView(true);
+  });
+
   document.getElementById("resPasaranFilter")?.addEventListener("change", renderResultTogelTable);
+
+  tabBtnQris?.addEventListener("click", () => switchDepoTab("qris"));
+  tabBtnRiwayat?.addEventListener("click", () => switchDepoTab("riwayat"));
+  document.getElementById("depoJumlah")?.addEventListener("input", renderDynamicQrisFromDepositInput);
+
+  document.getElementById("formWithdraw")?.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (!currentUser) {
+      showBetNotice("Silakan Login terlebih dahulu.", "warning");
+      return;
+    }
+    const amt = parseInt(document.getElementById("wdJumlah")?.value || "0", 10);
+    if (isNaN(amt) || amt < MIN_WITHDRAW) {
+      showBetNotice(`Minimal withdraw adalah ${formatIDR(MIN_WITHDRAW)} IDR.`, "warning");
+      return;
+    }
+    if (amt > saldoMember) {
+      showBetNotice("Saldo tidak mencukupi untuk withdraw ini.", "error");
+      return;
+    }
+
+    const txId = `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}`;
+    const bankInfo = document.getElementById("wdBankSelect")?.value || "Rekening Member";
+
+    const txRes = await mutateMemberBalance({
+      deltaSaldo: amt,
+      direction: "out",
+      category: "withdraw",
+      refId: txId,
+      note: `Withdraw ke ${bankInfo}`
+    });
+
+    if (!txRes.ok) {
+      showBetNotice(txRes.error || "Gagal memproses withdraw.", "error");
+      return;
+    }
+
+    wdHistory.unshift({
+      date: getTodayFormatted(),
+      txId,
+      amount: amt
+    });
+    saveAccountHistory("kd_wd_history", wdHistory);
+    renderWithdrawHistory();
+    this.reset();
+    showBetNotice(`Permintaan withdraw ${formatIDR(amt)} IDR berhasil dicatat.`, "success");
+  });
 
   document.querySelectorAll("[data-guide-tab]").forEach(btn => {
     btn.addEventListener("click", function () {
@@ -3713,209 +3832,89 @@
     });
   });
 
-  document.getElementById("prediksiPasaranSelect")?.addEventListener("change", function () {
-    if (this.value) {
-      selectedMarketName = this.value;
-    }
-    renderPrediksiModalView();
-  });
-
-  document.getElementById("btnRefreshPrediksi")?.addEventListener("click", function () {
-    renderPrediksiModalView();
-  });
-
-  document.getElementById("kodeAlamPasaranSelect")?.addEventListener("change", function () {
-    if (this.value) {
-      selectedMarketName = this.value;
-    }
-    renderKodeAlamModalView(true);
-  });
-
-  document.getElementById("btnRefreshKodeAlam")?.addEventListener("click", function () {
-    syncLiveDataFromFirebase();
-    renderKodeAlamModalView(true);
-  });
-
   document.getElementById("btnCopyRefLink")?.addEventListener("click", function () {
-    const linkText = document.getElementById("refLinkDisplay")?.textContent || "";
-    copyToClipboardWithFeedback(linkText, this);
+    const txt = document.getElementById("refLinkDisplay")?.textContent || "";
+    copyToClipboardWithFeedback(txt, this);
   });
 
   document.getElementById("btnCopyRefCode")?.addEventListener("click", function () {
-    const codeText = document.getElementById("refCodeDisplay")?.textContent || "";
-    copyToClipboardWithFeedback(codeText, this);
+    const txt = document.getElementById("refCodeDisplay")?.textContent || "";
+    copyToClipboardWithFeedback(txt, this);
   });
 
-  if (tabBtnQris) tabBtnQris.addEventListener("click", () => switchDepoTab("qris"));
-  if (tabBtnRiwayat) tabBtnRiwayat.addEventListener("click", () => switchDepoTab("riwayat"));
-
-  document.getElementById("depoJumlah")?.addEventListener("input", renderDynamicQrisFromDepositInput);
-
-  document.getElementById("formDepositQris")?.addEventListener("submit", async function (e) {
+  document.getElementById("memberLogoutBtn")?.addEventListener("click", function (e) {
     e.preventDefault();
-    const jumlah = parseInt(document.getElementById("depoJumlah")?.value || "0", 10);
-    if (isNaN(jumlah) || jumlah < MIN_DEPOSIT) {
-      showBetNotice(`Minimal deposit adalah ${formatIDR(MIN_DEPOSIT)} IDR.`, "warning");
-      return;
-    }
-
-    const rrn = String(Math.floor(100000000000 + Math.random() * 900000000000));
-    const txRes = await mutateMemberBalance({
-      deltaSaldo: jumlah,
-      direction: "in",
-      category: "deposit_qris",
-      refId: rrn,
-      note: "Deposit QRIS"
-    });
-
-    if (!txRes.ok) {
-      showBetNotice(txRes.error || "Gagal memproses saldo deposit.", "error");
-      return;
-    }
-
-    depoHistory.unshift({
-      date: getTodayFormatted(),
-      rrn,
-      amount: jumlah
-    });
-    saveAccountHistory("kd_depo_history", depoHistory);
-
-    const depoJumlahInput = document.getElementById("depoJumlah");
-    if (depoJumlahInput) depoJumlahInput.value = "";
-    renderDynamicQrisFromDepositInput();
-    switchDepoTab("riwayat");
-  });
-
-  document.getElementById("formWithdraw")?.addEventListener("submit", async function (e) {
-    e.preventDefault();
-    const jumlah = parseInt(document.getElementById("wdJumlah")?.value || "0", 10);
-    if (isNaN(jumlah) || jumlah < MIN_WITHDRAW) {
-      showBetNotice(`Minimal withdraw adalah ${formatIDR(MIN_WITHDRAW)} IDR.`, "warning");
-      return;
-    }
-    if (jumlah > saldoMember) {
-      showBetNotice(`Saldo tidak mencukupi! Saldo Anda saat ini ${formatIDR(saldoMember)} IDR.`, "error");
-      return;
-    }
-
-    const txId = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
-      const r = (Math.random() * 16) | 0;
-      const v = c === "x" ? r : (r & 0x3) | 0x8;
-      return v.toString(16);
-    });
-
-    const txRes = await mutateMemberBalance({
-      deltaSaldo: jumlah,
-      direction: "out",
-      category: "withdraw",
-      refId: txId,
-      note: "Penarikan saldo / withdraw"
-    });
-
-    if (!txRes.ok) {
-      showBetNotice(txRes.error || "Gagal memproses penarikan saldo.", "error");
-      return;
-    }
-
-    wdHistory.unshift({
-      date: getTodayFormatted(),
-      txId,
-      amount: jumlah
-    });
-    saveAccountHistory("kd_wd_history", wdHistory);
-
-    const wdJumlahInput = document.getElementById("wdJumlah");
-    if (wdJumlahInput) wdJumlahInput.value = "";
-    renderWithdrawHistory();
-  });
-
-  document.getElementById("memberLogoutBtn")?.addEventListener("click", async function (e) {
-    e.preventDefault();
-    closeDrawerIfOpen();
-    closeAllSubModals();
-
-    if (window.KD_ACCOUNT_STORE && typeof window.KD_ACCOUNT_STORE.logoutAccount === "function") {
-      await window.KD_ACCOUNT_STORE.logoutAccount();
-    }
-
     currentUser = "";
     saldoMember = DEFAULT_BALANCE;
-    depoHistory = [...DEFAULT_DEPO_HISTORY];
-    wdHistory = [...DEFAULT_WD_HISTORY];
-    invoiceTogelData = [...DEFAULT_INVOICES];
-
     try {
       localStorage.removeItem("kd_user");
       localStorage.removeItem("kd_saldo");
     } catch (_) {}
-
+    if (window.KD_ACCOUNT_STORE && typeof window.KD_ACCOUNT_STORE.clearStoredSession === "function") {
+      try { window.KD_ACCOUNT_STORE.clearStoredSession(); } catch (_) {}
+    }
     applyAuthViewState();
+    recordHistoryStep("home", "", true);
+    ensureHomeAnchorInSession();
   });
 
-  document.getElementById("navHomeBtn")?.addEventListener("click", function (e) {
-    e.preventDefault();
-    closeDrawerIfOpen();
-    closeAllSubModals();
-    recordHistoryStep("home", "", false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  setInterval(() => {
-    let anyCardStructureChanged = false;
+  function updateAllLiveMarketTimers() {
+    let needsReorder = false;
 
     togelMarketsData.forEach(m => {
       const st = getMarketTimerState(m);
-      const timerNodes = document.querySelectorAll(`[data-market-timer="${CSS.escape(m.id)}"]`);
-      timerNodes.forEach(node => {
-        if (node.textContent.trim() !== st.label) {
-          node.textContent = st.label;
+      const timerEls = document.querySelectorAll(`[data-market-timer="${CSS.escape(m.id)}"]`);
+      timerEls.forEach(el => {
+        if (el.textContent !== st.label) {
+          el.textContent = st.label;
         }
-        node.classList.toggle("is-closed", st.isClosed);
-        node.classList.toggle("is-holiday", st.isHoliday);
+        el.classList.toggle("is-closed", st.isClosed);
+        el.classList.toggle("is-holiday", st.isHoliday);
 
-        const card = node.closest(".tgl-market-card");
-        if (card) {
-          const prevClosed = card.getAttribute("data-market-closed") === "1";
-          const prevHoliday = card.getAttribute("data-market-holiday") === "1";
+        const parentCard = el.closest(".tgl-market-card");
+        if (parentCard) {
+          const prevClosed = parentCard.getAttribute("data-market-closed") === "1";
+          const prevHoliday = parentCard.getAttribute("data-market-holiday") === "1";
           if (prevClosed !== st.isClosed || prevHoliday !== st.isHoliday) {
-            anyCardStructureChanged = true;
+            needsReorder = true;
           }
-          card.setAttribute("data-market-closed", st.isClosed ? "1" : "0");
-          card.setAttribute("data-market-holiday", st.isHoliday ? "1" : "0");
-          card.classList.toggle("is-closing-soon", st.isClosingSoon);
-          card.classList.toggle("is-closed-card", st.isClosed);
-          card.classList.toggle("is-holiday-card", st.isHoliday);
+          parentCard.setAttribute("data-market-closed", st.isClosed ? "1" : "0");
+          parentCard.setAttribute("data-market-holiday", st.isHoliday ? "1" : "0");
+          parentCard.classList.toggle("is-closing-soon", st.isClosingSoon);
+          parentCard.classList.toggle("is-closed-card", st.isClosed);
+          parentCard.classList.toggle("is-holiday-card", st.isHoliday);
         }
       });
     });
 
-    if (anyCardStructureChanged) {
+    updateBetModalMarketStatus();
+    populateActiveMarketDropdown(false);
+
+    if (needsReorder) {
       renderHomePasaranGrid();
       renderTogelLobbyGrid();
-      populateActiveMarketDropdown(true);
-    } else {
-      populateActiveMarketDropdown(false);
     }
-
-    updateBetModalMarketStatus();
-  }, 1000);
-
-  setInterval(() => {
-    syncLiveDataFromFirebase();
-    syncPromosiFromFirebase();
-  }, 15000);
-
-  window.addEventListener("resize", syncTopHeaderPadding);
+  }
 
   syncTopHeaderPadding();
+  window.addEventListener("resize", syncTopHeaderPadding);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncTopHeaderPadding);
+  }
+
   applyAuthViewState();
   renderPromosiList();
   renderReferralPage();
-  renderPrediksiModalView();
-  renderKodeAlamModalView();
   renderShioModalView();
-  initHistoryNavigation();
+  renderKodeAlamModalView(true);
+  renderPrediksiModalView();
+  settleInvoicesWithLiveResults();
+  renderInvoiceTogelList();
   syncLiveDataFromFirebase();
   syncPromosiFromFirebase();
-  setTimeout(syncTopHeaderPadding, 120);
+  updateAllLiveMarketTimers();
+
+  setInterval(updateAllLiveMarketTimers, 1000);
+  setInterval(syncLiveDataFromFirebase, 30000);
+  setInterval(syncPromosiFromFirebase, 60000);
 })();
