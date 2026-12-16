@@ -42,7 +42,7 @@
 
   <aside class="side-drawer" id="sideDrawer" aria-label="Menu Navigasi Utama" aria-hidden="true">
     <div class="drawer-top">
-      <a class="drawer-logo" href="URL_BERANDA">
+      <a class="drawer-logo" href="#home" data-go-home="true">
         <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
       </a>
       <button class="drawer-close-btn" id="drawerCloseBtn" type="button" aria-label="Tutup Menu">
@@ -291,7 +291,7 @@
     <div class="fixed-top-wrapper" id="fixedTopHeader">
       <div class="top-bar">
         <span class="top-bar-label">DOWNLOAD APK ANTI BLOKIR</span>
-        <a class="top-bar-btn" href="URL_DOWNLOAD_APP">
+        <a class="top-bar-btn" href="#downloadApk" data-open-modal="promosiModal">
           <img src="https://img.magnific.com/vektor-gratis/ikon-android-modern_1035-9121.jpg?semt=ais_hybrid&w=740&q=80" alt="Ikon" decoding="async" />
           <span>KLIK DI SINI</span>
         </a>
@@ -299,7 +299,7 @@
 
       <header class="main-header">
         <button class="menu-btn" id="menuOpenBtn" type="button" aria-label="Buka Menu">&#9776;</button>
-        <a class="brand-logo" href="URL_BERANDA">
+        <a class="brand-logo" href="#home" data-go-home="true">
           <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
         </a>
       </header>
@@ -388,7 +388,7 @@
     </section>
 
     <main class="content">
-      <form class="auth-card glossy-box guest-only" id="loginSection" action="#" method="POST" novalidate>
+      <form class="auth-card glossy-box guest-only" id="loginSection" action="#login" method="POST" novalidate>
         <div class="form-group">
           <label for="username">Username</label>
           <input
@@ -425,8 +425,8 @@
       </form>
 
       <div class="quick-links guest-only">
-        <a class="quick-link-btn" href="URL_WHATSAPP">WhatsApp Official</a>
-        <a class="quick-link-btn" href="URL_INFORMASI_1">Link Alternatif</a>
+        <a class="quick-link-btn" href="#whatsapp" data-open-modal="promosiModal">WhatsApp Official</a>
+        <a class="quick-link-btn" href="#alternatif" data-open-modal="promosiModal">Link Alternatif</a>
         <a class="quick-link-btn" href="#openCaraBermain" data-open-modal="caraBermainModal">Cara Bermain Togel</a>
       </div>
 
@@ -498,7 +498,7 @@
         <div class="contact-card">
           <div class="contact-card-header">Kunjungi Kami</div>
           <div class="contact-card-body">
-            <a href="URL_WHATSAPP" class="social-circle-btn" aria-label="WhatsApp KING DARAT">
+            <a href="#whatsappContact" data-open-modal="promosiModal" class="social-circle-btn" aria-label="WhatsApp KING DARAT">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
               </svg>
@@ -519,7 +519,7 @@
     </main>
 
     <nav class="bottom-nav guest-only" aria-label="Navigasi Bawah">
-      <a class="nav-item active" href="URL_NAV_HOME" draggable="false">
+      <a class="nav-item active" href="#home" data-go-home="true" draggable="false">
         <img src="https://indo200-css.b-cdn.net/img/home.webp" alt="Home" decoding="async" draggable="false" />
         <span>Home</span>
       </a>
@@ -539,14 +539,14 @@
         </svg>
         <span>Prediksi</span>
       </a>
-      <a class="nav-item" href="#openPrediksi" data-open-modal="promosiModal" draggable="false">
+      <a class="nav-item" href="#openPromosi" data-open-modal="promosiModal" draggable="false">
         <img src="https://indo200-css.b-cdn.net/img/promo.webp" alt="Promosi" decoding="async" draggable="false" />
         <span>Promosi</span>
       </a>
     </nav>
 
     <nav class="bottom-nav member-bottom-nav member-only hidden-view" aria-label="Navigasi Bawah Member">
-      <a class="nav-item active" href="#homeMember" id="navHomeBtn">
+      <a class="nav-item active" href="#home" id="navHomeBtn">
         <img src="https://indo200-css.b-cdn.net/img/home.webp" alt="Home" decoding="async" />
         <span>Home</span>
       </a>
@@ -558,7 +558,7 @@
         <img src="https://indo200-css.b-cdn.net/img/withdraw.png" alt="Withdraw" decoding="async" />
         <span>Withdraw</span>
       </a>
-      <a class="nav-item" href="#openPrediksi" data-open-modal="promosiModal" draggable="false">
+      <a class="nav-item" href="#openPromosi" data-open-modal="promosiModal" draggable="false">
         <img src="https://indo200-css.b-cdn.net/img/promo.webp" alt="Promosi" decoding="async" draggable="false" />
         <span>Promosi</span>
       </a>
@@ -646,7 +646,7 @@
     </div>
   </div>
 
-    <div class="subpage-overlay hidden-view" id="kodeAlamModal" role="dialog" aria-modal="true" aria-label="Kode Alam Togel">
+  <div class="subpage-overlay hidden-view" id="kodeAlamModal" role="dialog" aria-modal="true" aria-label="Kode Alam Togel">
     <div class="subpage-header">
       <button type="button" class="subpage-back-btn" data-close-modal="kodeAlamModal" aria-label="Kembali">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -682,7 +682,6 @@
     </div>
   </div>
 
-
   <div class="subpage-overlay hidden-view" id="registerModal" role="dialog" aria-modal="true" aria-label="Halaman Daftar">
     <div class="subpage-header">
       <button type="button" class="subpage-back-btn" data-close-modal="registerModal" aria-label="Kembali">
@@ -698,7 +697,7 @@
     </div>
 
     <div class="subpage-container register-photo-container">
-      <form id="formRegister" class="reg-form reg-photo-form" action="URL_PROSES_DAFTAR" method="POST" novalidate>
+      <form id="formRegister" class="reg-form reg-photo-form" action="#register" method="POST" novalidate>
         <h2 class="reg-section-heading">Akun Anda</h2>
 
         <div class="tx-form-group">
@@ -1269,6 +1268,22 @@
       if (yearEl) {
         yearEl.textContent = String(new Date().getFullYear());
       }
+      if (window.history && typeof window.history.replaceState === "function" && (!window.location.hash || window.location.hash === "")) {
+        try {
+          window.history.replaceState({ kdView: "home", kdSub: "" }, "", "#home");
+        } catch (_) {}
+      }
+      document.addEventListener("click", function (e) {
+        var homeLink = e.target.closest("[data-go-home='true']");
+        if (homeLink) {
+          e.preventDefault();
+          if (document.getElementById("navHomeBtn")) {
+            document.getElementById("navHomeBtn").click();
+          } else {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        }
+      });
     })();
   </script>
   <script>
