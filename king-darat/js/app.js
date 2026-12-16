@@ -2215,6 +2215,18 @@
     } catch (_) {}
   }
 
+  function ensureHomeAnchorInSession() {
+    if (!window.history || typeof window.history.pushState !== "function") return;
+    try {
+      window.history.pushState(
+        { kdView: "home", kdSub: "", kdMarket: selectedMarketName || "" },
+        "",
+        "#home"
+      );
+      internalHistoryDepth = Math.max(1, internalHistoryDepth);
+    } catch (_) {}
+  }
+
   function getCurrentOpenView() {
     if (sideDrawer && (sideDrawer.classList.contains("open") || sideDrawer.classList.contains("active"))) {
       return { view: "drawer", sub: "" };
@@ -2358,11 +2370,24 @@
     closeDrawerIfOpen();
     closeAllSubModals();
     recordHistoryStep("home", "", true);
+    ensureHomeAnchorInSession();
   }
 
   function renderViewFromHistoryState(stateObj) {
-    const viewName = stateObj?.kdView || "home";
-    const subOption = stateObj?.kdSub || "";
+    let viewName = stateObj?.kdView || "";
+    let subOption = stateObj?.kdSub || "";
+
+    if (!viewName) {
+      const rawHash = String(window.location.hash || "").replace(/^#/, "").trim();
+      if (!rawHash || rawHash === "home") {
+        viewName = "home";
+      } else {
+        const parts = rawHash.split("/");
+        viewName = decodeURIComponent(parts[0] || "home");
+        subOption = decodeURIComponent(parts.slice(1).join("/") || "");
+      }
+    }
+
     if (stateObj?.kdMarket) {
       selectedMarketName = stateObj.kdMarket;
     }
@@ -2372,6 +2397,7 @@
       if (viewName === "home") {
         closeDrawerIfOpen();
         closeAllSubModals();
+        ensureHomeAnchorInSession();
         return;
       }
       if (viewName === "drawer") {
@@ -2383,7 +2409,13 @@
         openTogelBetPage(subOption || selectedMarketName, null, true);
         return;
       }
-      openSubModal(viewName, subOption, true);
+      if (document.getElementById(viewName)) {
+        openSubModal(viewName, subOption, true);
+        return;
+      }
+      closeDrawerIfOpen();
+      closeAllSubModals();
+      ensureHomeAnchorInSession();
     } finally {
       isNavigatingHistory = false;
     }
@@ -2393,7 +2425,7 @@
     if (internalHistoryDepth > 0) {
       internalHistoryDepth -= 1;
     }
-    renderViewFromHistoryState(event.state || null);
+    renderViewFromHistoryState(event.state || { kdView: "home", kdSub: "" });
   });
 
   function syncAllBalanceUI() {
@@ -3555,6 +3587,7 @@
     const rawHash = String(window.location.hash || "").replace(/^#/, "").trim();
     if (!rawHash || rawHash === "home") {
       recordHistoryStep("home", "", true);
+      ensureHomeAnchorInSession();
       return;
     }
 
@@ -3562,7 +3595,8 @@
     const initialView = decodeURIComponent(parts[0] || "home");
     const initialSub = decodeURIComponent(parts.slice(1).join("/") || "");
 
-    recordHistoryStep(initialView, initialSub, true);
+    recordHistoryStep("home", "", true);
+    recordHistoryStep(initialView, initialSub, false);
 
     isNavigatingHistory = true;
     try {
