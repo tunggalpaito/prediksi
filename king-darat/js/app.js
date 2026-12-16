@@ -2204,9 +2204,33 @@
   const tabContentQris = document.getElementById("tabContentQris");
   const tabContentRiwayat = document.getElementById("tabContentRiwayat");
 
+  const VIEW_TO_HASH_SLUG = {
+    home: "home",
+    drawer: "drawer",
+    togelBetModal: "pasang",
+    togelLobbyModal: "lobby",
+    prediksiModal: "prediksi",
+    shioModal: "shio",
+    kodeAlamModal: "kode-alam",
+    depositModal: "deposit",
+    withdrawModal: "withdraw",
+    resultModal: "result",
+    invoiceModal: "invoice",
+    caraBermainModal: "cara-bermain",
+    promosiModal: "promosi",
+    referralModal: "referral",
+    registerModal: "register"
+  };
+
+  const HASH_SLUG_TO_VIEW = Object.keys(VIEW_TO_HASH_SLUG).reduce((acc, viewKey) => {
+    acc[VIEW_TO_HASH_SLUG[viewKey]] = viewKey;
+    return acc;
+  }, {});
+
   function buildHistoryHash(viewName, subOption = "") {
     if (!viewName || viewName === "home") return "#home";
-    return subOption ? `#${viewName}/${encodeURIComponent(subOption)}` : `#${viewName}`;
+    const slug = VIEW_TO_HASH_SLUG[viewName] || viewName;
+    return subOption ? `#${slug}/${encodeURIComponent(subOption)}` : `#${slug}`;
   }
 
   function recordHistoryStep(viewName, subOption = "", replace = false) {
@@ -2214,7 +2238,8 @@
     const statePayload = {
       kdView: viewName || "home",
       kdSub: subOption || "",
-      kdMarket: selectedMarketName || ""
+      kdMarket: selectedMarketName || "",
+      kdAnchor: true
     };
     const hash = buildHistoryHash(statePayload.kdView, statePayload.kdSub);
     try {
@@ -2228,14 +2253,40 @@
   }
 
   function ensureHomeAnchorInSession() {
-    if (!window.history || typeof window.history.pushState !== "function") return;
+    if (
+      !window.history ||
+      typeof window.history.replaceState !== "function" ||
+      typeof window.history.pushState !== "function"
+    ) {
+      return;
+    }
     try {
-      window.history.pushState(
-        { kdView: "home", kdSub: "", kdMarket: selectedMarketName || "" },
-        "",
-        "#home"
-      );
-      internalHistoryDepth = Math.max(1, internalHistoryDepth);
+      const homeState = {
+        kdView: "home",
+        kdSub: "",
+        kdMarket: selectedMarketName || "",
+        kdAnchor: true
+      };
+      const currentHash = String(window.location.hash || "").trim();
+      const hasInitialSubHash = currentHash && currentHash !== "#" && currentHash !== "#home";
+
+      if (!hasInitialSubHash) {
+        window.history.replaceState(homeState, "", "#home");
+      }
+      if (!window.history.state || !window.history.state.kdHasGuard) {
+        window.history.pushState({ ...homeState, kdHasGuard: true }, "", "#home");
+        internalHistoryDepth = Math.max(1, internalHistoryDepth);
+      }
+      if (hasInitialSubHash) {
+        const rawHash = currentHash.replace(/^#/, "");
+        const parts = rawHash.split("/");
+        const slug = decodeURIComponent(parts[0] || "");
+        const subOpt = decodeURIComponent(parts.slice(1).join("/") || "");
+        const mappedView = HASH_SLUG_TO_VIEW[slug] || slug;
+        if (mappedView && mappedView !== "home") {
+          recordHistoryStep(mappedView, subOpt, false);
+        }
+      }
     } catch (_) {}
   }
 
@@ -2372,9 +2423,13 @@
 
   function navigateBackOrHome() {
     const current = getCurrentOpenView();
-    if (current.view === "home") return;
+    if (current.view === "home") {
+      closeDrawerIfOpen();
+      closeAllSubModals();
+      return;
+    }
 
-    if (internalHistoryDepth > 0 && window.history && typeof window.history.back === "function") {
+    if (window.history && typeof window.history.back === "function" && window.history.length > 1) {
       window.history.back();
       return;
     }
@@ -2382,7 +2437,6 @@
     closeDrawerIfOpen();
     closeAllSubModals();
     recordHistoryStep("home", "", true);
-    ensureHomeAnchorInSession();
   }
 
   function renderViewFromHistoryState(stateObj) {
@@ -2395,7 +2449,8 @@
         viewName = "home";
       } else {
         const parts = rawHash.split("/");
-        viewName = decodeURIComponent(parts[0] || "home");
+        const rawSlug = decodeURIComponent(parts[0] || "home");
+        viewName = HASH_SLUG_TO_VIEW[rawSlug] || rawSlug;
         subOption = decodeURIComponent(parts.slice(1).join("/") || "");
       }
     }
@@ -2409,7 +2464,6 @@
       if (viewName === "home") {
         closeDrawerIfOpen();
         closeAllSubModals();
-        ensureHomeAnchorInSession();
         return;
       }
       if (viewName === "drawer") {
@@ -2427,7 +2481,6 @@
       }
       closeDrawerIfOpen();
       closeAllSubModals();
-      ensureHomeAnchorInSession();
     } finally {
       isNavigatingHistory = false;
     }
@@ -2437,7 +2490,12 @@
     if (internalHistoryDepth > 0) {
       internalHistoryDepth -= 1;
     }
-    renderViewFromHistoryState(event.state || { kdView: "home", kdSub: "" });
+    const nextState = event.state;
+    if (!nextState) {
+      renderViewFromHistoryState({ kdView: "home", kdSub: "" });
+      return;
+    }
+    renderViewFromHistoryState(nextState);
   });
 
   function syncAllBalanceUI() {
@@ -3519,7 +3577,6 @@
     }).join("");
   }
 
-  // Ekspos agar skrip konfirmasi QRIS di index.html bisa menyegarkan tabel riwayat
   window.kdRefreshDepositHistory = function () {
     renderDepositHistory();
   };
@@ -3850,11 +3907,12 @@
       localStorage.removeItem("kd_user");
       localStorage.removeItem("kd_saldo");
     } catch (_) {}
-    if (window.KD_ACCOUNT_STORE && typeof window.KD_ACCOUNT_STORE.clearStoredSession === "function") {
+    if (window.KD_ACCOUNT_STORE && typeof window.KD_ACCOUNT_STORE.clearMemberSession === "function") {
+      try { window.KD_ACCOUNT_STORE.clearMemberSession(); } catch (_) {}
+    } else if (window.KD_ACCOUNT_STORE && typeof window.KD_ACCOUNT_STORE.clearStoredSession === "function") {
       try { window.KD_ACCOUNT_STORE.clearStoredSession(); } catch (_) {}
     }
     applyAuthViewState();
-    recordHistoryStep("home", "", true);
     ensureHomeAnchorInSession();
   });
 
@@ -3913,6 +3971,7 @@
   syncLiveDataFromFirebase();
   syncPromosiFromFirebase();
   updateAllLiveMarketTimers();
+  ensureHomeAnchorInSession();
 
   setInterval(updateAllLiveMarketTimers, 1000);
   setInterval(syncLiveDataFromFirebase, 30000);
