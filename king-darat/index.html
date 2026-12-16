@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KING DARAT - Situs Toto & Bandar Togel Darat Yang Resmi Terpercaya</title>
+  <link rel="preconnect" href="https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin />
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    img,
+    canvas {
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-user-drag: none !important;
+    }
+    .drawer-logo,
+    .drawer-logo a,
+    .drawer-logo img,
+    .brand-logo,
+    .brand-logo a,
+    .brand-logo img,
+    .subpage-logo,
+    .subpage-logo a,
+    .subpage-logo img,
+    .banner-box,
+    .banner-box a,
+    .banner-box img {
+      pointer-events: none !important;
+      cursor: default !important;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script type="module" src="js/firebase-auth-store.js"></script>
+</head>
+<body>
+  <div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
+
+  <aside class="side-drawer" id="sideDrawer" aria-label="Menu Navigasi Utama" aria-hidden="true">
+    <div class="drawer-top">
+      <a class="drawer-logo" href="URL_BERANDA">
+        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+      </a>
+      <button class="drawer-close-btn" id="drawerCloseBtn" type="button" aria-label="Tutup Menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-user-profile member-only hidden-view">
+      <div class="drawer-user-avatar" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+        </svg>
+      </div>
+      <div class="drawer-user-meta">
+        <div class="u-name" id="drawerUsername" title="Username Member">MEMBER_KING</div>
+        <div class="u-credit">CREDIT: <span id="drawerSaldo">331</span> IDR</div>
+      </div>
+    </div>
+
+    <nav class="drawer-menu-list guest-only" aria-label="Menu Guest">
+      <a class="drawer-menu-link" href="#loginSection" data-scroll-target="loginSection" data-focus-user="true">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+            <polyline points="10 17 15 12 10 7"></polyline>
+            <line x1="15" y1="12" x2="3" y2="12"></line>
+          </svg>
+        </span>
+        <span>LOGIN</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openRegister" data-open-modal="registerModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM9 8.5c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm4 7.5H5v-.75c0-1.33 2.67-2 4-2s4 .67 4 2V16zm6-1h-4v-1.5h4V15zm0-3h-4v-1.5h4V12z"/>
+          </svg>
+        </span>
+        <span>DAFTAR</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openPrediksi" data-open-modal="prediksiModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+        </span>
+        <span>PREDIKSI</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openTogelLobby" data-open-modal="togelLobbyModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-2h2zm0-4h-2V7h2z"/>
+          </svg>
+        </span>
+        <span>PASARAN TOGEL</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openShio" data-open-modal="shioModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 6v6l4 2"></path>
+          </svg>
+        </span>
+        <span>SHIO</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openKodeAlam" data-open-modal="kodeAlamModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </span>
+        <span>KODE ALAM</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openResultTogel" data-open-modal="resultModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 6 5.5 5 5.5 10"></polyline>
+            <line x1="4" y1="10" x2="7" y2="10"></line>
+            <path d="M4 15.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5c0 .6-.4 1-1 1.4L4 19h3"></path>
+            <line x1="11" y1="7" x2="20" y2="7"></line>
+            <line x1="11" y1="12" x2="20" y2="12"></line>
+            <line x1="11" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </span>
+        <span>RESULT TOGEL</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openCaraBermain" data-open-modal="caraBermainModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
+          </svg>
+        </span>
+        <span>PETUNJUK TOGEL</span>
+      </a>
+    </nav>
+
+    <nav class="drawer-menu-list member-only hidden-view" aria-label="Menu Member">
+      <a class="drawer-menu-link" href="#openDeposit" data-open-modal="depositModal" data-depo-tab="qris">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-2 15-4-4h2.5v-3h3v3H16l-4 4zm1-9V3.5L17.5 8H13z"/>
+          </svg>
+        </span>
+        <span>DEPOSIT</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openWithdraw" data-open-modal="withdrawModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1.5 11H13v3h-2v-3H8.5L12 9.5l3.5 3.5zM13 8V3.5L17.5 8H13z"/>
+          </svg>
+        </span>
+        <span>WITHDRAW</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openRiwayatKredit" data-open-modal="depositModal" data-depo-tab="riwayat">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 15v1h-2v-1c-1.1 0-2-.7-2-1.7h1.5c0 .4.4.7 1 .7s1-.3 1-.7c0-.4-.3-.6-1.2-.8-1.3-.3-2.3-.8-2.3-2 0-1 .8-1.7 2-1.9V9h2v1c1 .2 1.8.8 1.8 1.7h-1.5c0-.4-.4-.7-.9-.7s-.9.2-.9.6c0 .4.4.6 1.2.8 1.3.3 2.3.8 2.3 2 0 1-.8 1.8-2 2zm0-9V3.5L17.5 8H13z"/>
+          </svg>
+        </span>
+        <span>RIWAYAT KREDIT</span>
+      </a>
+
+      <div class="drawer-divider"></div>
+
+      <a class="drawer-menu-link" href="#openPrediksi" data-open-modal="prediksiModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+        </span>
+        <span>PREDIKSI</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openTogelLobby" data-open-modal="togelLobbyModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 16a6 6 0 1 1 6-6 6 6 0 0 1-6 6z"/>
+          </svg>
+        </span>
+        <span>PASARAN TOGEL</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openShio" data-open-modal="shioModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 6v6l4 2"></path>
+          </svg>
+        </span>
+        <span>SHIO</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openKodeAlam" data-open-modal="kodeAlamModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </span>
+        <span>KODE ALAM</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openResultTogel" data-open-modal="resultModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 6 5.5 5 5.5 10"></polyline>
+            <line x1="4" y1="10" x2="7" y2="10"></line>
+            <path d="M4 15.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5c0 .6-.4 1-1 1.4L4 19h3"></path>
+            <line x1="11" y1="7" x2="20" y2="7"></line>
+            <line x1="11" y1="12" x2="20" y2="12"></line>
+            <line x1="11" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </span>
+        <span>RESULT TOGEL</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openInvoiceTogel" data-open-modal="invoiceModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 3H5c-1.1 0-2 .9-2 2v16l3-2 3 2 3-2 3 2 3-2 3 2V5c0-1.1-.9-2-2-2zm-3 11H8v-2h8v2zm0-4H8V8h8v2z"/>
+          </svg>
+        </span>
+        <span>INVOICE TOGEL</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openCaraBermain" data-open-modal="caraBermainModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
+          </svg>
+        </span>
+        <span>PETUNJUK TOGEL</span>
+      </a>
+
+      <div class="drawer-divider"></div>
+
+      <a class="drawer-menu-link" href="#openReferral" data-open-modal="referralModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+          </svg>
+        </span>
+        <span>REFERRAL</span>
+      </a>
+
+      <a class="drawer-menu-link" href="#openPromosi" data-open-modal="promosiModal">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1l5 3V6L5 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/>
+          </svg>
+        </span>
+        <span>PROMOSI</span>
+      </a>
+
+      <div class="drawer-divider"></div>
+
+      <a class="drawer-menu-link" href="#logout" id="memberLogoutBtn">
+        <span class="drawer-menu-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </span>
+        <span>LOGOUT</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="full-wrapper" id="mainWrapper">
+    <div class="fixed-top-wrapper" id="fixedTopHeader">
+      <div class="top-bar">
+        <span class="top-bar-label">DOWNLOAD APK ANTI BLOKIR</span>
+        <a class="top-bar-btn" href="URL_DOWNLOAD_APP">
+          <img src="https://img.magnific.com/vektor-gratis/ikon-android-modern_1035-9121.jpg?semt=ais_hybrid&w=740&q=80" alt="Ikon" decoding="async" />
+          <span>KLIK DI SINI</span>
+        </a>
+      </div>
+
+      <header class="main-header">
+        <button class="menu-btn" id="menuOpenBtn" type="button" aria-label="Buka Menu">&#9776;</button>
+        <a class="brand-logo" href="URL_BERANDA">
+          <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+        </a>
+      </header>
+
+      <nav class="category-strip" aria-label="Navigasi Pintas Kategori">
+        <div class="category-marquee-track">
+          <div class="category-marquee-group">
+            <a class="category-item" href="#openPrediksi" data-open-modal="prediksiModal">
+              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+              <span>PREDIKSI</span>
+            </a>
+            <a class="category-item" href="#openTogelLobby" data-open-modal="togelLobbyModal">
+              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M8 12h8"></path>
+                <path d="M12 8v8"></path>
+              </svg>
+              <span>TOGEL</span>
+            </a>
+            <a class="category-item" href="#openShio" data-open-modal="shioModal">
+              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+              <span>SHIO</span>
+            </a>
+            <a class="category-item" href="#openKodeAlam" data-open-modal="kodeAlamModal">
+              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              <span>KODE ALAM</span>
+            </a>
+          </div>
+
+          <div class="category-marquee-group" aria-hidden="true">
+            <a class="category-item" href="#openPrediksi" data-open-modal="prediksiModal" tabindex="-1">
+              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+              <span>PREDIKSI</span>
+            </a>
+            <a class="category-item" href="#openTogelLobby" data-open-modal="togelLobbyModal" tabindex="-1">
+              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M8 12h8"></path>
+                <path d="M12 8v8"></path>
+              </svg>
+              <span>TOGEL</span>
+            </a>
+            <a class="category-item" href="#openShio" data-open-modal="shioModal" tabindex="-1">
+              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+              <span>SHIO</span>
+            </a>
+            <a class="category-item" href="#openKodeAlam" data-open-modal="kodeAlamModal" tabindex="-1">
+              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              <span>KODE ALAM</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <section class="banner-box guest-only" id="guestBannerBox" aria-label="Banner Utama">
+      <img src="https://tunggalpaito.online/king-darat.gif" alt="Banner KING DARAT" fetchpriority="high" />
+    </section>
+
+    <section class="member-hero-card member-only hidden-view" id="memberHeroBox" aria-label="Informasi Akun Member">
+      <div class="member-hero-greeting">HI, <strong id="heroUsername">MEMBER_KING</strong></div>
+      <div class="member-hero-balance">
+        <span class="amount saldo-pink-shimmer" id="heroSaldo">331</span>
+        <span class="curr">IDR</span>
+      </div>
+    </section>
+
+    <main class="content">
+      <form class="auth-card glossy-box guest-only" id="loginSection" action="#" method="POST" novalidate>
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            placeholder="username"
+            autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <div id="loginFeedback" class="reg-feedback hidden-view" role="alert" aria-live="polite"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" type="submit" id="btnSubmitLogin">Login</button>
+          <button class="btn btn-secondary" type="button" data-open-modal="registerModal">Daftar</button>
+        </div>
+      </form>
+
+      <div class="quick-links guest-only">
+        <a class="quick-link-btn" href="URL_WHATSAPP">WhatsApp Official</a>
+        <a class="quick-link-btn" href="URL_INFORMASI_1">Link Alternatif</a>
+        <a class="quick-link-btn" href="#openCaraBermain" data-open-modal="caraBermainModal">Cara Bermain Togel</a>
+      </div>
+
+      <section class="fast-service-section member-only hidden-view" aria-label="Layanan Resmi Tercepat KING DARAT">
+        <div class="fast-service-card">
+          <div class="fast-service-row">
+            <div class="fast-service-title">DEPOSIT</div>
+            <div class="fast-service-sub">Cuma 30 Detik</div>
+            <div class="fast-progress-track">
+              <div class="fast-progress-fill is-deposit"></div>
+            </div>
+          </div>
+
+          <div class="fast-service-divider"></div>
+
+          <div class="fast-service-row">
+            <div class="fast-service-title">WITHDRAW</div>
+            <div class="fast-service-sub">Cuma 2 menit</div>
+            <div class="fast-progress-track">
+              <div class="fast-progress-fill is-withdraw"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pasaran-section" id="resultTogelSection" aria-label="Result Pasaran Live">
+        <div class="search-pasaran-wrap">
+          <input
+            type="text"
+            id="searchPasaran"
+            class="search-pasaran-input"
+            placeholder="Cari pasaran togel..."
+          />
+        </div>
+        <div class="pasaran-grid" id="pasaranGrid"></div>
+      </section>
+
+      <section aria-label="Metode Pembayaran">
+        <h2 class="section-heading">Cara Pembayaran</h2>
+        <div class="payment-grid">
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/BCA.png" alt="BCA" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/Mandiri.png" alt="Mandiri" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/BNI.png" alt="BNI" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/BRI.png" alt="BRI" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/cimb.png" alt="CIMB Niaga" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/danamon.png" alt="Danamon" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/permata.png" alt="PermataBank" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/panin.png" alt="PaninBank" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/mega.png" alt="Bank Mega" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/btn.png" alt="BTN" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/neobank.jpg" alt="Neobank" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/jago.png" alt="Bank Jago" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/seabank.png" alt="SeaBank" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/Gopay.png" alt="GoPay" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/ovo.png" alt="OVO" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/DANA.png" alt="DANA" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/shopeepay.png" alt="ShopeePay" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/LINKAJA.png" alt="LinkAja" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/jenius.png" alt="Jenius" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/telkomsel.png" alt="Telkomsel" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/xl.png" alt="XL" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/tri.png" alt="Tri (3)" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/axis.png" alt="AXIS" loading="lazy" decoding="async" /></div>
+          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/qris-b.png" alt="QRIS" loading="lazy" decoding="async" /></div>
+        </div>
+      </section>
+
+      <section aria-label="Kunjungi Kami dan Tentang King Darat">
+        <div class="contact-card">
+          <div class="contact-card-header">Kunjungi Kami</div>
+          <div class="contact-card-body">
+            <a href="URL_WHATSAPP" class="social-circle-btn" aria-label="WhatsApp KING DARAT">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="brand-about-card">
+          <h2 class="brand-about-title">KING DARAT</h2>
+          <p class="brand-description">
+            <strong>KING DARAT</strong> adalah Bandar Darat yang hadir sebagai platform hiburan bagi peminat toto dimanapun berada, wajiblah kita saling bijak &amp; profesional membedakan hak, kewajiban dan hiburan, menjaga kerahasiaan ditempat umum, tetap mematuhi kebijakan hukum dinegara &amp; daerah masing-masing. adanya Platform ini supaya cepat dan praktis yang dirancang untuk memberikan kemudahan akses result pasaran terakurat serta pengalaman digital yang nyaman bagi pengguna dalam satu tempat. Dengan tampilan elegan dan navigasi yang responsif di perangkat mobile, <strong>KING DARAT</strong> menghadirkan layanan transaksi lengkap mudah dengan QRIS. Mengutamakan keamanan data, kecepatan layanan, dan kenyamanan member 24 jam penuh, semoga <strong>KING DARAT</strong> menjadi pilihan utama bagi komunitas digital di Indonesia.
+          </p>
+        </div>
+        <footer class="member-copyright-footer">
+          &copy; <span id="kdAutoYear"></span> All Rights Reserved.
+        </footer>
+      </section>
+    </main>
+
+    <nav class="bottom-nav guest-only" aria-label="Navigasi Bawah">
+      <a class="nav-item active" href="URL_NAV_HOME" draggable="false">
+        <img src="https://indo200-css.b-cdn.net/img/home.webp" alt="Home" decoding="async" draggable="false" />
+        <span>Home</span>
+      </a>
+      <a class="nav-item" href="#loginSection" data-scroll-target="loginSection" data-focus-user="true" draggable="false">
+        <img src="https://indo200-css.b-cdn.net/img/login.webp" alt="Login" decoding="async" draggable="false" />
+        <span>Login</span>
+      </a>
+      <a class="nav-item" href="#openRegister" data-open-modal="registerModal" draggable="false">
+        <img src="https://indo200-css.b-cdn.net/img/register.webp" alt="Daftar" decoding="async" draggable="false" />
+        <span>Daftar</span>
+      </a>
+      <a class="nav-item" href="#openPrediksi" data-open-modal="prediksiModal" draggable="false">
+        <svg class="bottom-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span>Prediksi</span>
+      </a>
+      <a class="nav-item" href="#openPrediksi" data-open-modal="promosiModal" draggable="false">
+        <img src="https://indo200-css.b-cdn.net/img/promo.webp" alt="Promosi" decoding="async" draggable="false" />
+        <span>Promosi</span>
+      </a>
+    </nav>
+
+    <nav class="bottom-nav member-bottom-nav member-only hidden-view" aria-label="Navigasi Bawah Member">
+      <a class="nav-item active" href="#homeMember" id="navHomeBtn">
+        <img src="https://indo200-css.b-cdn.net/img/home.webp" alt="Home" decoding="async" />
+        <span>Home</span>
+      </a>
+      <a class="nav-item" href="#openDeposit" data-open-modal="depositModal" data-depo-tab="qris">
+        <img src="https://indo200-css.b-cdn.net/img/deposit.webp" alt="Deposit" decoding="async" />
+        <span>Deposit</span>
+      </a>
+      <a class="nav-item" href="#openWithdraw" data-open-modal="withdrawModal">
+        <img src="https://indo200-css.b-cdn.net/img/withdraw.png" alt="Withdraw" decoding="async" />
+        <span>Withdraw</span>
+      </a>
+      <a class="nav-item" href="#openPrediksi" data-open-modal="promosiModal" draggable="false">
+        <img src="https://indo200-css.b-cdn.net/img/promo.webp" alt="Promosi" decoding="async" draggable="false" />
+        <span>Promosi</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="subpage-overlay hidden-view" id="prediksiModal" role="dialog" aria-modal="true" aria-label="Prediksi Togel">
+    <div class="subpage-header">
+      <button type="button" class="subpage-back-btn" data-close-modal="prediksiModal" aria-label="Kembali">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="subpage-logo">
+        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+      </div>
+      <div class="subpage-header-spacer"></div>
+    </div>
+
+    <div class="subpage-container prediksi-center-wrap">
+      <h1 class="subpage-title">Prediksi Togel</h1>
+
+      <div class="prediksi-control-box">
+        <label for="prediksiPasaranSelect" class="prediksi-label">Pilih Pasaran</label>
+        <div class="prediksi-control-row">
+          <select id="prediksiPasaranSelect" class="tx-select prediksi-select">
+            <option value="">Memuat Pasaran Prediksi...</option>
+          </select>
+          <button type="button" class="prediksi-refresh-btn" id="btnRefreshPrediksi">Pasaran</button>
+        </div>
+      </div>
+
+      <div class="prediksi-center-card" id="prediksiResultCard">
+        <div class="prediksi-block">
+          <div class="prediksi-block-title">Angka Main</div>
+          <div class="prediksi-block-value prediksi-am" id="predAngkaMain">-</div>
+        </div>
+
+        <div class="prediksi-block">
+          <div class="prediksi-block-title">Line 2D</div>
+          <div class="prediksi-line2d-grid" id="predLine2D">-</div>
+        </div>
+
+        <div class="prediksi-block">
+          <div class="prediksi-block-title">Colok Jitu</div>
+          <div class="prediksi-block-value prediksi-mono" id="predColokJitu">-</div>
+        </div>
+
+        <div class="prediksi-block">
+          <div class="prediksi-block-title">Colok Macau</div>
+          <div class="prediksi-block-value prediksi-mono" id="predColokMacau">-</div>
+        </div>
+
+        <div class="prediksi-block">
+          <div class="prediksi-block-title">Colok Bebas</div>
+          <div class="prediksi-block-value prediksi-mono" id="predColokBebas">-</div>
+        </div>
+
+        <div class="prediksi-block">
+          <div class="prediksi-block-title" id="predShioTitle">PREDIKSI SHIO</div>
+          <div class="prediksi-shio-wrap" id="predShioList">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subpage-overlay hidden-view" id="shioModal" role="dialog" aria-modal="true" aria-label="Tabel Shio Togel">
+    <div class="subpage-header">
+      <button type="button" class="subpage-back-btn" data-close-modal="shioModal" aria-label="Kembali">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="subpage-logo">
+        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+      </div>
+      <div class="subpage-header-spacer"></div>
+    </div>
+
+    <div class="subpage-container">
+      <h1 class="subpage-title" id="shioModalHeading">Shio Togel</h1>
+      <div id="shioListContainer" class="shio-center-grid"></div>
+    </div>
+  </div>
+
+    <div class="subpage-overlay hidden-view" id="kodeAlamModal" role="dialog" aria-modal="true" aria-label="Kode Alam Togel">
+    <div class="subpage-header">
+      <button type="button" class="subpage-back-btn" data-close-modal="kodeAlamModal" aria-label="Kembali">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="subpage-logo">
+        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+      </div>
+      <div class="subpage-header-spacer"></div>
+    </div>
+
+    <div class="subpage-container">
+      <h1 class="subpage-title">Kode Alam Pasaran (2D · 3D · 4D)</h1>
+
+      <div class="prediksi-control-box">
+        <label for="kodeAlamPasaranSelect" class="prediksi-label">Pilih Pasaran</label>
+        <div class="prediksi-control-row">
+          <select id="kodeAlamPasaranSelect" class="tx-select prediksi-select">
+            <option value="">Memuat Pasaran...</option>
+          </select>
+          <button type="button" class="prediksi-refresh-btn" id="btnRefreshKodeAlam">Sinkron Result</button>
+        </div>
+        <div class="prediksi-meta-bar">
+          <span>Pasaran: <strong id="kodeAlamMetaPasaran">-</strong></span>
+          <span>Result: <strong id="kodeAlamMetaResult">----</strong></span>
+          <span>Update: <strong id="kodeAlamMetaTanggal">-</strong></span>
+        </div>
+      </div>
+
+      <div id="kodeAlamListContainer" class="tool-card-grid"></div>
+    </div>
+  </div>
+
+
+  <div class="subpage-overlay hidden-view" id="registerModal" role="dialog" aria-modal="true" aria-label="Halaman Daftar">
+    <div class="subpage-header">
+      <button type="button" class="subpage-back-btn" data-close-modal="registerModal" aria-label="Kembali">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="subpage-logo">
+        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+      </div>
+      <div class="subpage-header-spacer"></div>
+    </div>
+
+    <div class="subpage-container register-photo-container">
+      <form id="formRegister" class="reg-form reg-photo-form" action="URL_PROSES_DAFTAR" method="POST" novalidate>
+        <h2 class="reg-section-heading">Akun Anda</h2>
+
+        <div class="tx-form-group">
+          <label for="regUsername">User Name</label>
+          <input type="text" id="regUsername" name="username" class="tx-input reg-input" autocomplete="username" required />
+        </div>
+
+        <div class="tx-form-group">
+          <label for="regPassword">Password</label>
+          <input type="password" id="regPassword" name="password" class="tx-input reg-input" autocomplete="new-password" required />
+        </div>
+
+        <div class="tx-form-group">
+          <label for="regConfirmPassword">Konfirmasi Password</label>
+          <input type="password" id="regConfirmPassword" name="confirm_password" class="tx-input reg-input" autocomplete="new-password" required />
+        </div>
+
+        <h2 class="reg-section-heading">Detil Kontak</h2>
+
+        <div class="tx-form-group">
+          <label for="regEmail">Email (opsional)</label>
+          <input type="email" id="regEmail" name="email" class="tx-input reg-input" placeholder="Tidak Wajib Diisi" autocomplete="email" />
+        </div>
+
+        <div class="tx-form-group">
+          <label for="regPhone">Nomor HP (08xxxxxxxxxxx) (opsional)</label>
+          <input type="tel" id="regPhone" name="phone" class="tx-input reg-input" placeholder="Tidak Wajib Diisi" inputmode="tel" autocomplete="tel" />
+        </div>
+
+        <div class="tx-form-group">
+          <label for="regBank">Bank</label>
+          <select id="regBank" name="bank" class="tx-select reg-select" required>
+            <option value="BCA" selected>BCA</option>
+            <option value="MANDIRI">MANDIRI</option>
+            <option value="BNI">BNI</option>
+            <option value="BRI">BRI</option>
+            <option value="CIMB">CIMB NIAGA</option>
+            <option value="PERMATA">PERMATA</option>
+            <option value="DANAMON">DANAMON</option>
+            <option value="DANA">DANA</option>
+            <option value="GOPAY">GOPAY</option>
+            <option value="OVO">OVO</option>
+            <option value="SHOPEEPAY">SHOPEEPAY</option>
+            <option value="LINKAJA">LINKAJA</option>
+            <option value="SEABANK">SEABANK</option>
+            <option value="JAGO">BANK JAGO</option>
+          </select>
+        </div>
+
+        <div class="tx-form-group">
+          <label for="regAccountNumber">Nomor Rekening</label>
+          <input type="text" id="regAccountNumber" name="account_number" class="tx-input reg-input" inputmode="numeric" required />
+        </div>
+
+        <div class="tx-form-group">
+          <label for="regAccountName">Nama di Rekening</label>
+          <input type="text" id="regAccountName" name="account_name" class="tx-input reg-input" required />
+        </div>
+
+        <div class="tx-form-group">
+          <label for="regReferral">Kode Referral / Afiliasi (jika ada)</label>
+          <input type="text" id="regReferral" name="referral_code" class="tx-input reg-input" />
+        </div>
+
+        <div class="reg-feedback hidden-view" id="regFeedback" role="alert" aria-live="polite"></div>
+
+        <button type="submit" class="reg-submit-btn" id="btnSubmitRegister">Daftar</button>
+
+        <div class="reg-login-link-wrap">
+          <span>Sudah punya akun?</span>
+          <button type="button" class="reg-login-link-btn" id="btnGoToLogin">Langsung login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="subpage-overlay hidden-view" id="depositModal" role="dialog" aria-modal="true" aria-label="Halaman Deposit">
+    <div class="subpage-header">
+      <button type="button" class="subpage-back-btn" data-close-modal="depositModal" aria-label="Kembali">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="subpage-logo">
+        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+      </div>
+      <div class="subpage-header-spacer"></div>
+    </div>
+
+    <div class="subpage-container">
+      <h1 class="subpage-title">Deposit</h1>
+
+      <div class="depo-tabs">
+        <button type="button" class="depo-tab-btn active" id="tabBtnQris">QRIS</button>
+        <button type="button" class="depo-tab-btn" id="tabBtnRiwayat">Riwayat</button>
+      </div>
+
+      <div class="depo-box-body">
+        <div id="tabContentQris">
+          <div id="depoStepFormWrap">
+            <div class="qris-info-banner">
+              <strong>Proses instan dan otomatis.</strong><br />
+              BCA, BNI, BRI, Mandiri, OVO, GOPAY, DANA, LinkAja, ShopeePay, dll semua bisa.
+            </div>
+
+            <form id="formDepositQris">
+              <div class="tx-form-group">
+                <label for="depoJumlah">Jumlah</label>
+                <input type="number" id="depoJumlah" class="tx-input" min="10000" step="1000" placeholder="5000" required />
+              </div>
+
+              <div class="tx-form-group">
+                <label for="depoPromo">Kode Promo</label>
+                <input type="text" id="depoPromo" class="tx-input" placeholder="Opsional" />
+              </div>
+
+              <div class="tx-note-label">Ketentuan deposit:</div>
+
+              <button type="submit" class="tx-submit-orange" id="btnSubmitDepositStep1">Verifikasi Deposit</button>
+            </form>
+          </div>
+
+          <div id="depoConfirmOverlay" class="hidden-view" style="position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,0.78);display:flex;align-items:center;justify-content:center;padding:16px;">
+            <div style="width:100%;max-width:420px;background:#262629;border:1px solid #3f3f46;border-radius:10px;overflow:hidden;color:#ffffff;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #3f3f46;">
+                <div style="font-size:16px;font-weight:700;">Konfirmasi Deposit</div>
+                <button type="button" id="btnCloseDepoConfirmX" aria-label="Tutup" style="background:none;border:none;color:#d4d4d8;font-size:22px;line-height:1;cursor:pointer;">&times;</button>
+              </div>
+
+              <div style="padding:16px;">
+                <div style="background:#f6d9ca;color:#9a3412;padding:12px 14px;border-radius:8px;font-size:13.5px;font-weight:600;margin-bottom:14px;">
+                  Ketentuan deposit:
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid #3f3f46;font-size:14px;font-weight:700;">
+                  <span>Jumlah Deposit</span>
+                  <span id="depoConfirmAmountText">0 IDR</span>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+                  <button type="button" id="btnCancelDepoConfirm" style="padding:9px 18px;border-radius:8px;border:1px solid #f97316;background:#1c1917;color:#fb923c;font-size:14px;font-weight:700;cursor:pointer;">Batal</button>
+                  <button type="button" id="btnContinueDepoConfirm" style="padding:9px 20px;border-radius:8px;border:none;background:#f97316;color:#ffffff;font-size:14px;font-weight:700;cursor:pointer;">Lanjutkan</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="depoQrisStepBox" class="hidden-view" style="margin-top:8px;">
+            <div style="background:#f6d9ca;color:#9a3412;padding:12px 14px;border-radius:8px;font-size:13.5px;font-weight:600;line-height:1.5;margin-bottom:14px;">
+              <div>Jumlah sudah termasuk biaya layanan.</div>
+              <div>Lakukan pembayaran lewat QRIS sebelum:</div>
+              <div id="depoQrisDeadlineText" style="font-weight:800;margin-top:2px;">-</div>
+            </div>
+
+            <div class="qris-scan-box" id="qrisScanBox" style="background:#ffffff;border-color:#e5e7eb;margin-bottom:14px;">
+              <div class="qris-merchant-name" id="qrisDynamicNominalLabel" style="color:#111827;">Nominal: 0 IDR</div>
+              <div class="qris-img-wrap" style="padding:4px;margin-bottom:8px;">
+                <canvas id="qrisDynamicCanvas" width="220" height="220" style="width:210px;height:210px;max-width:100%;display:block;margin:0 auto;"></canvas>
+              </div>
+              <div class="qris-scan-note" id="qrisScanNote" style="color:#4b5563;"></div>
+            </div>
+
+            <button type="button" id="btnDownloadQrisImg" style="width:100%;height:46px;border:none;border-radius:8px;background:#f97316;color:#ffffff;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:14px;">
+              &#8681; Simpan Gambar
+            </button>
+
+            <div style="background:#160812;border:1px solid #4a1538;border-radius:10px;padding:16px 14px;text-align:center;margin-bottom:14px;">
+              <div style="color:#e11d48;font-size:16px;font-weight:700;margin-bottom:10px;">
+                &#128336; Mohon lakukan pembayaran dalam
+              </div>
+              <div id="depoQrisCountdownText" style="display:inline-block;background:#be185d;color:#ffffff;font-size:16px;font-weight:800;padding:8px 16px;border-radius:8px;">
+                0jam 10menit 0detik
+              </div>
+            </div>
+
+            <div style="background:#f6d9ca;color:#9a3412;border-radius:10px;padding:16px 14px;font-size:13.5px;line-height:1.55;margin-bottom:14px;">
+              <div style="font-weight:700;margin-bottom:8px;">Trik scan QR Kode QRIS Cek!</div>
+              <ul style="padding-left:18px;margin:0 0 12px;">
+                <li>Screenshot QR Kode yang ingin kamu bayar</li>
+                <li>Buka E-wallet / Mbanking bank kamu yang sudah memiliki fitur Scan QRIS</li>
+                <li>Klik icon gambar untuk masuk ke galeri kamu dan pilih hasil screenshot QR Kode di step1</li>
+                <li>Rincian pembayaran kamu akan muncul dan mohon periksa kembali apakah sudah sesuai</li>
+                <li>Jika sudah sesuai lanjutkan pembayaran sampai selesai</li>
+              </ul>
+              <div style="font-weight:700;margin-bottom:8px;">Petunjuk video:</div>
+              <div style="background:#18181b;border-radius:8px;padding:22px 12px;text-align:center;color:#ffffff;">
+                <div style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:34px;border-radius:8px;background:#dc2626;font-size:16px;font-weight:900;">&#9654;</div>
+                <div style="font-size:12px;color:#d4d4d8;margin-top:8px;">Panduan scan QRIS dari galeri</div>
+              </div>
+            </div>
+
+            <button type="button" id="btnCancelDepositSession" style="width:100%;height:46px;border:none;border-radius:8px;background:#facc15;color:#18181b;font-size:15px;font-weight:800;cursor:pointer;">
+              Batal Deposit
+            </button>
+          </div>
+        </div>
+
+        <div id="tabContentRiwayat" class="hidden-view">
+          <table class="tx-history-table">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Jumlah</th>
+              </tr>
+            </thead>
+            <tbody id="depoHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subpage-overlay hidden-view" id="withdrawModal" role="dialog" aria-modal="true" aria-label="Halaman Withdraw">
+    <div class="subpage-header">
+      <button type="button" class="subpage-back-btn" data-close-modal="withdrawModal" aria-label="Kembali">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="subpage-logo">
+        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+      </div>
+      <div class="subpage-header-spacer"></div>
+    </div>
+
+    <div class="subpage-container">
+      <h1 class="subpage-title">Withdraw</h1>
+
+      <div class="wd-balance-title">Saldo: <span class="saldo-pink-shimmer" id="wdModalSaldo">331</span> IDR</div>
+
+      <form id="formWithdraw">
+        <div class="tx-form-group">
+          <label for="wdBankSelect">Bank / Jaringan</label>
+          <select id="wdBankSelect" class="tx-select" required>
+            <option value="DANA - Member King - 081234567890">DANA - Member King - 081234567890</option>
+            <option value="BCA - Member King - 1234567890">BCA - Member King - 1234567890</option>
+          </select>
+        </div>
+
+        <div class="tx-form-group">
+          <label for="wdJumlah">Jumlah IDR</label>
+          <input type="number" id="wdJumlah" class="tx-input" min="50000" step="1000" required />
+        </div>
+
+        <div class="tx-note-label">Ketentuan withdraw:</div>
+
+        <button type="submit" class="tx-submit-orange">Tarik Saldo</button>
+      </form>
+
+      <h2 class="wd-history-heading">Riwayat Withdraw</h2>
+
+      <table class="tx-history-table">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Jumlah</th>
+          </tr>
+        </thead>
+        <tbody id="wdHistoryBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="subpage-overlay hidden-view" id="resultModal" role="dialog" aria-modal="true" aria-label="Result Togel">
+    <div class="subpage-header">
+      <button type="button" class="subpage-back-btn" data-close-modal="resultModal" aria-label="Kembali">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="subpage-logo">
+        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+      </div>
+      <div class="subpage-header-spacer"></div>
+    </div>
+
+    <div class="subpage-container">
+      <h1 class="subpage-title">Result Togel</h1>
+
+      <div class="res-filter-wrap">
+        <select id="resPasaranFilter" class="res-select">
+          <option value="ALL">Semua</option>
+        </select>
+      </div>
+
+      <div class="res-schedule-btn-wrap" id="resScheduleWrap">
+        <span class="res-schedule-badge" id="resScheduleLabel">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span id="resScheduleText">Data 7 Hari Terakhir</span>
+        </span>
+      </div>
+
+      <div class="res-pagination" id="resPaginationBar">
+        <button type="button" class="res-page-btn label-btn">Page</button>
+        <button type="button" class="res-page-btn active" data-res-page="1">1</button>
+      </div>
+
+      <table class="res-table">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Periode</th>
+            <th>Nomor</th>
+          </tr>
+        </thead>
+        <tbody id="resTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="subpage-overlay hidden-view" id="invoiceModal" role="dialog" aria-modal="true" aria-label="Invoice Togel">
+    <div class="subpage-header">
+      <button type="button" class="subpage-back-btn" data-close-modal="invoiceModal" aria-label="Kembali">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="subpage-logo">
+        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+      </div>
+      <div class="subpage-header-spacer"></div>
+    </div>
+
+    <div class="subpage-container">
+      <h1 class="subpage-title">Invoice Togel</h1>
+      <div id="invoiceListContainer"></div>
+    </div>
+  </div>
+
+  <div class="subpage-overlay hidden-view" id="caraBermainModal" role="dialog" aria-modal="true" aria-label="Cara Bermain Togel">
+    <div class="subpage-header">
+      <button type="button" class="subpage-back-btn" data-close-modal="caraBermainModal" aria-label="Kembali">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="subpage-logo">
+        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+      </div>
+      <div class="subpage-header-spacer"></div>
+    </div>
+
+    <div class="subpage-container">
+      <h1 class="subpage-title">Cara Bermain Togel</h1>
+
+      <div class="guide-tabs-wrap" id="guideTabsWrap">
+        <button type="button" class="guide-tab-btn active" data-guide-tab="4d3d2d">4D 3D 2D</button>
+        <button type="button" class="guide-tab-btn" data-guide-tab="colok_bebas">Colok Bebas</button>
+        <button type="button" class="guide-tab-btn" data-guide-tab="macau">Macau</button>
+        <button type="button" class="guide-tab-btn" data-guide-tab="colok_jitu">Colok Jitu</button>
+        <button type="button" class="guide-tab-btn" data-guide-tab="shio">Shio</button>
+      </div>
+
+      <div class="guide-content-box" id="guideContentArea"></div>
+    </div>
+  </div>
+
+  <div class="subpage-overlay hidden-view" id="promosiModal" role="dialog" aria-modal="true" aria-label="Promosi KING DARAT">
+    <div class="subpage-header">
+      <button type="button" class="subpage-back-btn" data-close-modal="promosiModal" aria-label="Kembali">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="subpage-logo">
+        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+      </div>
+      <div class="subpage-header-spacer"></div>
+    </div>
+
+    <div class="subpage-container">
+      <div class="promo-feed-list" id="promoListContainer"></div>
+    </div>
+  </div>
+
+  <div class="subpage-overlay hidden-view" id="referralModal" role="dialog" aria-modal="true" aria-label="Sistem Referral">
+    <div class="subpage-header">
+      <button type="button" class="subpage-back-btn" data-close-modal="referralModal" aria-label="Kembali">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="subpage-logo">
+        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+      </div>
+      <div class="subpage-header-spacer"></div>
+    </div>
+
+    <div class="subpage-container">
+      <h1 class="ref-page-heading">Sistem Referral</h1>
+
+      <div class="ref-peach-card">
+        <div class="ref-peach-label">Link Referral Anda</div>
+        <div class="ref-link-text" id="refLinkDisplay">https://kingdarat.com/register?r=2oajlu</div>
+        <button type="button" class="ref-copy-btn" id="btnCopyRefLink">Copy</button>
+      </div>
+
+      <div class="ref-peach-card">
+        <div class="ref-peach-label">Kode Referral Anda</div>
+        <div class="ref-code-big" id="refCodeDisplay">2oajlu</div>
+        <button type="button" class="ref-copy-btn" id="btnCopyRefCode">Copy</button>
+      </div>
+
+      <h2 class="ref-section-title">Tips Mencari Referral</h2>
+      <div class="ref-tips-box">
+        Bagikan link atau kode referral Anda ke teman, grup media sosial, atau komunitas Anda untuk mendapatkan komisi otomatis seumur hidup setiap kali teman Anda bermain.
+        <ul>
+          <li>Sebarkan link pendaftaran di WhatsApp, Facebook, dan Telegram.</li>
+          <li>Pastikan teman mendaftar menggunakan link atau kode referral Anda.</li>
+          <li>Komisi masuk otomatis ke saldo akun Anda sesuai persentase permainan.</li>
+        </ul>
+      </div>
+
+      <h2 class="ref-section-title">Komisi</h2>
+      <table class="ref-table komisi-grid">
+        <thead>
+          <tr>
+            <th>Togel 4D</th>
+            <th>Togel 3D</th>
+            <th>Togel 2D</th>
+            <th>Colok</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="refKomisi4D">%</td>
+            <td id="refKomisi3D">%</td>
+            <td id="refKomisi2D">%</td>
+            <td id="refKomisiColok">%</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 class="ref-section-title">Teman Terakhir Yang Bergabung: <span id="refTotalFriendsCount">5</span></h2>
+
+      <div class="res-pagination" id="refFriendsPagination">
+        <button type="button" class="res-page-btn label-btn">Page</button>
+        <button type="button" class="res-page-btn active" data-ref-page="1">1</button>
+      </div>
+
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Tanggal Gabung &uarr;</th>
+            <th>User Name</th>
+            <th>Sudah Deposit</th>
+            <th>Login Terakhir &uarr;</th>
+          </tr>
+        </thead>
+        <tbody id="refFriendsTableBody"></tbody>
+      </table>
+
+      <h2 class="ref-section-title">Komisi Terakhir yang Diterima</h2>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>User Name</th>
+            <th class="align-right">Komisi</th>
+          </tr>
+        </thead>
+        <tbody id="refKomisiHistoryBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="subpage-overlay hidden-view" id="togelLobbyModal" role="dialog" aria-modal="true" aria-label="Pasaran Togel">
+    <div class="subpage-header">
+      <button type="button" class="subpage-back-btn" data-close-modal="togelLobbyModal" aria-label="Kembali">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="subpage-logo">
+        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+      </div>
+      <div class="subpage-header-spacer"></div>
+    </div>
+
+    <div class="subpage-container">
+      <h1 class="subpage-title">Pasaran Togel</h1>
+
+      <div class="tgl-search-row">
+        <input type="text" id="tglLobbySearchInput" placeholder="cari togel" />
+        <button type="button" id="tglLobbySearchBtn" aria-label="Cari Pasaran">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </div>
+
+      <select id="tglLobbySortSelect" class="tgl-sort-select">
+        <option value="default">Urutan Otomatis (Pasaran yang hampir tutup urutan nya di paling atas)</option>
+        <option value="az">Nama Pasaran (A - Z)</option>
+        <option value="za">Nama Pasaran (Z - A)</option>
+      </select>
+
+      <div class="tgl-lobby-hint">
+        Untuk pasang togel-langsung klik salah satu pasaran yang BUKA di bawah ini<br />
+        Cara bermain dapat dilihat di <a href="#openCaraBermain" data-open-modal="caraBermainModal">sini</a>
+      </div>
+
+      <div class="tgl-lobby-grid" id="tglLobbyGrid"></div>
+    </div>
+  </div>
+
+  <div class="subpage-overlay hidden-view" id="togelBetModal" role="dialog" aria-modal="true" aria-label="Pasang Togel">
+    <div class="subpage-header">
+      <button type="button" class="subpage-back-btn" id="btnBackToTogelLobby" aria-label="Kembali ke Pasaran">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="subpage-logo">
+        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
+      </div>
+      <div class="subpage-header-spacer"></div>
+    </div>
+
+    <div class="subpage-container">
+      <div class="tgl-bet-market-lbl">
+        <span>Pasaran</span>
+        <span class="tgl-bet-status-pill" id="tglBetMarketStatusPill">BUKA</span>
+      </div>
+      <div class="tgl-market-switcher">
+        <select id="tglActiveMarketSelect"></select>
+        <button type="button" class="tgl-market-website-btn" id="btnOpenMarketResult" title="Lihat Result 7 Hari Terakhir">
+          <span>website</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="tgl-game-grid" id="tglGameTypeGrid">
+        <button type="button" class="tgl-game-btn active" data-tgl-game="4d3d2d">4D 3D 2D</button>
+        <button type="button" class="tgl-game-btn" data-tgl-game="colok_bebas">Colok Bebas</button>
+        <button type="button" class="tgl-game-btn" data-tgl-game="macau">Macau</button>
+        <button type="button" class="tgl-game-btn" data-tgl-game="colok_jitu">Colok Jitu</button>
+        <button type="button" class="tgl-game-btn" data-tgl-game="shio">Shio</button>
+      </div>
+
+      <div class="tgl-board-card" id="tglBetBoardContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      var yearEl = document.getElementById("kdAutoYear");
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      "use strict";
+
+      var formDepo = document.getElementById("formDepositQris");
+      var inputJumlah = document.getElementById("depoJumlah");
+      var inputPromo = document.getElementById("depoPromo");
+      var confirmOverlay = document.getElementById("depoConfirmOverlay");
+      var confirmAmountText = document.getElementById("depoConfirmAmountText");
+      var btnCloseX = document.getElementById("btnCloseDepoConfirmX");
+      var btnCancelConfirm = document.getElementById("btnCancelDepoConfirm");
+      var btnContinueConfirm = document.getElementById("btnContinueDepoConfirm");
+      var stepFormWrap = document.getElementById("depoStepFormWrap");
+      var qrisStepBox = document.getElementById("depoQrisStepBox");
+      var deadlineTextEl = document.getElementById("depoQrisDeadlineText");
+      var countdownTextEl = document.getElementById("depoQrisCountdownText");
+      var btnDownloadQris = document.getElementById("btnDownloadQrisImg");
+      var btnCancelSession = document.getElementById("btnCancelDepositSession");
+      var tabBtnQris = document.getElementById("tabBtnQris");
+      var tabBtnRiwayat = document.getElementById("tabBtnRiwayat");
+
+      var draftDeposit = null;
+      var countdownTimerId = null;
+
+      function fmtIdr(num) {
+        return Number(num || 0).toLocaleString("id-ID");
+      }
+
+      function formatDeadlinePlusMinutes(minutes) {
+        var target = new Date(Date.now() + minutes * 60 * 1000);
+        var months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+        var dd = String(target.getDate()).padStart(2, "0");
+        var mmm = months[target.getMonth()];
+        var yyyy = target.getFullYear();
+        var hh = String(target.getHours()).padStart(2, "0");
+        var mm = String(target.getMinutes()).padStart(2, "0");
+        return dd + "-" + mmm + "-" + yyyy + " " + hh + ":" + mm;
+      }
+
+      function stopCountdown() {
+        if (countdownTimerId) {
+          clearInterval(countdownTimerId);
+          countdownTimerId = null;
+        }
+      }
+
+      function startCountdown(seconds) {
+        stopCountdown();
+        var remaining = Math.max(0, Number(seconds) || 600);
+
+        function renderTick() {
+          var hrs = Math.floor(remaining / 3600);
+          var mins = Math.floor((remaining % 3600) / 60);
+          var secs = remaining % 60;
+          if (countdownTextEl) {
+            countdownTextEl.textContent = hrs + "jam " + mins + "menit " + secs + "detik";
+          }
+          if (remaining <= 0) {
+            stopCountdown();
+          } else {
+            remaining -= 1;
+          }
+        }
+
+        renderTick();
+        countdownTimerId = setInterval(renderTick, 1000);
+      }
+
+      function hideConfirmPopup() {
+        if (confirmOverlay) {
+          confirmOverlay.classList.add("hidden-view");
+        }
+      }
+
+      function showConfirmPopup(amount) {
+        if (confirmAmountText) {
+          confirmAmountText.textContent = fmtIdr(amount) + " IDR";
+        }
+        if (confirmOverlay) {
+          confirmOverlay.classList.remove("hidden-view");
+        }
+      }
+
+      function resetDepositSteps() {
+        stopCountdown();
+        draftDeposit = null;
+        hideConfirmPopup();
+        if (qrisStepBox) {
+          qrisStepBox.classList.add("hidden-view");
+        }
+        if (stepFormWrap) {
+          stepFormWrap.classList.remove("hidden-view");
+        }
+      }
+
+      function getScopedDepoKey() {
+        var acct = "";
+        try {
+          if (window.KD_ACCOUNT_STORE && typeof window.KD_ACCOUNT_STORE.getStoredSession === "function") {
+            var s = window.KD_ACCOUNT_STORE.getStoredSession();
+            acct = (s && (s.accountKey || s.username)) || "";
+          }
+          if (!acct) {
+            acct = localStorage.getItem("kd_user") || "";
+          }
+        } catch (e) {}
+        acct = String(acct || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "") || "guest";
+        return "kd_depo_history__" + acct;
+      }
+
+      function recordPendingDeposit(draft) {
+        if (!draft) return;
+        var storageKey = getScopedDepoKey();
+        var list = [];
+        try {
+          var raw = localStorage.getItem(storageKey);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) list = parsed;
+          }
+        } catch (err) {
+          list = [];
+        }
+
+        var exists = list.some(function (item) {
+          return String(item.rrn || "") === String(draft.rrn || "");
+        });
+
+        if (!exists) {
+          list.unshift({
+            date: draft.date,
+            rrn: draft.rrn,
+            amount: draft.amount,
+            promo: draft.promo || "",
+            status: "pending"
+          });
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(list));
+          } catch (err) {}
+        }
+      }
+
+      function drawQrFallback(canvas, text) {
+        if (!canvas) return;
+        var w = canvas.width || 220;
+        var h = canvas.height || 220;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        ctx.save();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+
+        var n = 25;
+        var pad = 16;
+        var cell = Math.floor((Math.min(w, h) - pad * 2) / n);
+        var startX = Math.floor((w - cell * n) / 2);
+        var startY = Math.floor((h - cell * n) / 2);
+
+        var matrix = Array.from({ length: n }, function () {
+          return Array(n).fill(false);
+        });
+
+        function putFinder(r0, c0) {
+          for (var r = -1; r <= 7; r++) {
+            for (var c = -1; c <= 7; c++) {
+              var rr = r0 + r;
+              var cc = c0 + c;
+              if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
+              var border = r === 0 || r === 6 || c === 0 || c === 6;
+              var core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              matrix[rr][cc] = border || core;
+            }
+          }
+        }
+
+        putFinder(0, 0);
+        putFinder(0, n - 7);
+        putFinder(n - 7, 0);
+
+        var seed = 2166136261;
+        var srcStr = String(text || "KING-DARAT-QRIS");
+        for (var i = 0; i < srcStr.length; i++) {
+          seed ^= srcStr.charCodeAt(i);
+          seed = Math.imul(seed, 16777619);
+        }
+
+        for (var r = 0; r < n; r++) {
+          for (var c = 0; c < n; c++) {
+            if ((r < 8 && c < 8) || (r < 8 && c >= n - 8) || (r >= n - 8 && c < 8)) continue;
+            var idx = r * n + c;
+            var ch = srcStr.charCodeAt(idx % srcStr.length);
+            matrix[r][c] = (((seed >>> (idx % 24)) ^ (ch * (r + 5) + c * 11)) & 1) === 1;
+          }
+        }
+
+        ctx.fillStyle = "#000000";
+        for (var r = 0; r < n; r++) {
+          for (var c = 0; c < n; c++) {
+            if (matrix[r][c]) {
+              ctx.fillRect(startX + c * cell, startY + r * cell, cell, cell);
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      function renderQrisCanvas(amount) {
+        var canvas = document.getElementById("qrisDynamicCanvas");
+        var labelEl = document.getElementById("qrisDynamicNominalLabel");
+        var noteEl = document.getElementById("qrisScanNote");
+        var cfg = window.APP_CONFIG || {};
+        var staticQris = String(cfg.STATIC_QRIS || "").trim();
+
+        if (labelEl) {
+          labelEl.textContent = "Nominal: " + fmtIdr(amount) + " IDR";
+        }
+        if (!canvas) return;
+
+        var ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        var textToEncode = staticQris || ("QRIS|KINGDARAT|" + amount);
+
+        function finishNote() {
+          if (noteEl) {
+            noteEl.textContent = "Scan QRIS sesuai nominal " + fmtIdr(amount) + " IDR lalu tunggu konfirmasi admin.";
+          }
+        }
+
+        if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+          try {
+            window.QRCode.toCanvas(canvas, textToEncode, {
+              width: 210,
+              margin: 1,
+              errorCorrectionLevel: "M"
+            }, function (err) {
+              if (err) {
+                drawQrFallback(canvas, textToEncode);
+              }
+              finishNote();
+            });
+          } catch (e) {
+            drawQrFallback(canvas, textToEncode);
+            finishNote();
+          }
+        } else {
+          drawQrFallback(canvas, textToEncode);
+          finishNote();
+        }
+      }
+
+      if (formDepo) {
+        formDepo.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var minDepo = (window.APP_CONFIG && Number(window.APP_CONFIG.MIN_DEPOSIT)) || 10000;
+          var amount = parseInt(inputJumlah && inputJumlah.value ? inputJumlah.value : "0", 10);
+          if (isNaN(amount) || amount < minDepo) {
+            return;
+          }
+
+          var now = new Date();
+          var dd = String(now.getDate()).padStart(2, "0");
+          var mm = String(now.getMonth() + 1).padStart(2, "0");
+          var yyyy = now.getFullYear();
+          var todayStr = dd + "/" + mm + "/" + yyyy;
+          var rrn = String(Math.floor(100000000000 + Math.random() * 900000000000));
+
+          draftDeposit = {
+            date: todayStr,
+            rrn: rrn,
+            amount: amount,
+            promo: inputPromo ? inputPromo.value.trim() : "",
+            status: "pending"
+          };
+
+          showConfirmPopup(amount);
+        }, true);
+      }
+
+      if (btnCloseX) {
+        btnCloseX.addEventListener("click", function () {
+          draftDeposit = null;
+          hideConfirmPopup();
+        });
+      }
+
+      if (btnCancelConfirm) {
+        btnCancelConfirm.addEventListener("click", function () {
+          draftDeposit = null;
+          hideConfirmPopup();
+        });
+      }
+
+      if (btnContinueConfirm) {
+        btnContinueConfirm.addEventListener("click", function () {
+          if (!draftDeposit) return;
+          var currentAmount = draftDeposit.amount;
+          hideConfirmPopup();
+          if (stepFormWrap) {
+            stepFormWrap.classList.add("hidden-view");
+          }
+          if (qrisStepBox) {
+            qrisStepBox.classList.remove("hidden-view");
+          }
+          if (deadlineTextEl) {
+            deadlineTextEl.textContent = formatDeadlinePlusMinutes(10);
+          }
+
+          renderQrisCanvas(currentAmount);
+          startCountdown(600);
+          recordPendingDeposit(draftDeposit);
+        });
+      }
+
+      if (btnDownloadQris) {
+        btnDownloadQris.addEventListener("click", function () {
+          var canvas = document.getElementById("qrisDynamicCanvas");
+          if (!canvas || typeof canvas.toDataURL !== "function") return;
+          try {
+            var dataUrl = canvas.toDataURL("image/png");
+            var link = document.createElement("a");
+            link.href = dataUrl;
+            link.download = "qris-deposit-" + (draftDeposit ? draftDeposit.amount : "king-darat") + ".png";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          } catch (err) {}
+        });
+      }
+
+      if (btnCancelSession) {
+        btnCancelSession.addEventListener("click", function () {
+          resetDepositSteps();
+        });
+      }
+
+      if (tabBtnQris) {
+        tabBtnQris.addEventListener("click", function () {
+          resetDepositSteps();
+        });
+      }
+
+      if (tabBtnRiwayat) {
+        tabBtnRiwayat.addEventListener("click", function () {
+          hideConfirmPopup();
+          stopCountdown();
+        });
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      "use strict";
+      function isEditableField(el) {
+        if (!el || !el.tagName) return false;
+        var tag = el.tagName.toLowerCase();
+        return tag === "input" || tag === "textarea" || tag === "select" || Boolean(el.isContentEditable);
+      }
+
+      function isMediaElement(el) {
+        if (!el || !el.closest) return false;
+        return Boolean(el.closest("img, canvas"));
+      }
+
+      function lockMediaAttributes(root) {
+        var scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll("img, canvas").forEach(function (mediaEl) {
+          mediaEl.setAttribute("draggable", "false");
+        });
+      }
+
+      lockMediaAttributes(document);
+
+      if (typeof MutationObserver !== "undefined" && document.body) {
+        new MutationObserver(function (mutations) {
+          mutations.forEach(function (m) {
+            m.addedNodes.forEach(function (node) {
+              if (node && node.nodeType === 1) {
+                if (node.tagName === "IMG" || node.tagName === "CANVAS") {
+                  node.setAttribute("draggable", "false");
+                }
+                lockMediaAttributes(node);
+              }
+            });
+          });
+        }).observe(document.body, { childList: true, subtree: true });
+      }
+
+      document.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+      }, { capture: true });
+
+      document.addEventListener("touchstart", function (e) {
+        if (isMediaElement(e.target) && e.touches && e.touches.length === 1) {
+          e.preventDefault();
+        }
+      }, { capture: true, passive: false });
+
+      document.addEventListener("selectstart", function (e) {
+        if (!isEditableField(e.target)) {
+          e.preventDefault();
+        }
+      }, { capture: true });
+
+      document.addEventListener("dragstart", function (e) {
+        if (!isEditableField(e.target)) {
+          e.preventDefault();
+        }
+      }, { capture: true });
+
+      ["copy", "cut"].forEach(function (evtName) {
+        document.addEventListener(evtName, function (e) {
+          if (!isEditableField(e.target)) {
+            e.preventDefault();
+          }
+        }, { capture: true });
+      });
+    })();
+  </script>
+</body>
+</html>
