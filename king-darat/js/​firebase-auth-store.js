@@ -3,6 +3,7 @@ import {
   getFirestore,
   doc,
   getDoc,
+  setDoc,
   updateDoc,
   runTransaction,
   serverTimestamp
@@ -237,6 +238,54 @@ import {
       }
       return { ok: false, error: "Gagal mencatat transaksi ke Firebase. Periksa koneksi & Firestore Rules." };
     }
+  }
+
+  // Pencatatan status non-saldo (pending / cancelled / expired) agar tidak mengubah saldo
+  async function recordNonSettledDepositStatus(detail, statusLabel) {
+    if (!detail || !detail.rrn) return;
+    const sess = getStoredSession();
+    const firestore = initDb();
+    if (!sess || !firestore) return;
+
+    const amount = Math.max(0, Math.round(Number(detail.totalPay || detail.amount || detail.totalAmount || 0)));
+    const docId = `${sess.accountKey}_dep_${String(detail.rrn)}`;
+
+    try {
+      await setDoc(
+        doc(firestore, COLLECTION_TX, docId),
+        {
+          txId: docId,
+          refId: String(detail.rrn),
+          username: sess.username,
+          usernameLower: sess.accountKey,
+          direction: "in",
+          typeLabel: "MASUK",
+          category: "deposit_qris",
+          amount,
+          signedAmount: 0,
+          settled: false,
+          status: statusLabel,
+          note: String(detail.notifMessage || `Deposit QRIS ${statusLabel}`),
+          updatedAt: serverTimestamp(),
+          createdAt: serverTimestamp()
+        },
+        { merge: true }
+      );
+    } catch (_) {
+      // Abaikan jika offline atau rules membatasi tulis status non-completed
+    }
+  }
+
+  function bindDepositEvents() {
+    window.addEventListener("kd:deposit-pending", function (e) {
+      recordNonSettledDepositStatus(e.detail, "pending");
+    });
+    window.addEventListener("kd:deposit-cancelled", function (e) {
+      recordNonSettledDepositStatus(e.detail, "cancelled");
+    });
+    window.addEventListener("kd:deposit-expired", function (e) {
+      recordNonSettledDepositStatus(e.detail, "expired");
+    });
   }
 
   window.KD_ACCOUNT_STORE = {
@@ -672,11 +721,18 @@ import {
     }, true);
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function onDomReady() {
     bindRegisterForm();
     bindLoginForm();
     bindLogoutCleanup();
+    bindDepositEvents();
     syncMemberProfileUI();
     refreshSessionSaldoFromFirestore();
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", onDomReady);
+  } else {
+    onDomReady();
+  }
 })();
