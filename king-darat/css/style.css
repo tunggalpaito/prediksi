@@ -1,1390 +1,3265 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KING DARAT - Situs Toto & Bandar Togel Darat Yang Resmi Terpercaya</title>
-  <link rel="preconnect" href="https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin />
-  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
-  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="css/style.css" />
-  <style>
-    img,
-    canvas {
-      -webkit-touch-callout: none !important;
-      -webkit-user-select: none !important;
-      user-select: none !important;
-      -webkit-user-drag: none !important;
-    }
-    .drawer-logo,
-    .drawer-logo a,
-    .drawer-logo img,
-    .brand-logo,
-    .brand-logo a,
-    .brand-logo img,
-    .subpage-logo,
-    .subpage-logo a,
-    .subpage-logo img,
-    .banner-box,
-    .banner-box a,
-    .banner-box img {
-      pointer-events: none !important;
-      cursor: default !important;
-    }
-  </style>
-
-  <script src="js/vendor/qrcode.min.js?v=20261217" defer onerror="this.dataset.loadError='1'"></script>
-  <script src="js/config.js?v=20261217" defer></script>
-  <script src="js/app.js?v=20261217" defer></script>
-  <script src="js/deposit-qris.js?v=20261217" defer></script>
-  <script type="module" src="js/firebase-auth-store.js"></script>
-</head>
-<body>
-  <div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
-
-  <aside class="side-drawer" id="sideDrawer" aria-label="Menu Navigasi Utama" aria-hidden="true">
-    <div class="drawer-top">
-      <a class="drawer-logo" href="URL_BERANDA">
-        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-      </a>
-      <button class="drawer-close-btn" id="drawerCloseBtn" type="button" aria-label="Tutup Menu">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </div>
-
-    <div class="drawer-user-profile member-only hidden-view">
-      <div class="drawer-user-avatar" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
-        </svg>
-      </div>
-      <div class="drawer-user-meta">
-        <div class="u-name" id="drawerUsername" title="Username Member">MEMBER_KING</div>
-        <div class="u-credit">CREDIT: <span id="drawerSaldo">331</span> IDR</div>
-      </div>
-    </div>
-
-    <nav class="drawer-menu-list guest-only" aria-label="Menu Guest">
-      <a class="drawer-menu-link" href="#loginSection" data-scroll-target="loginSection" data-focus-user="true">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-            <polyline points="10 17 15 12 10 7"></polyline>
-            <line x1="15" y1="12" x2="3" y2="12"></line>
-          </svg>
-        </span>
-        <span>LOGIN</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openRegister" data-open-modal="registerModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM9 8.5c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm4 7.5H5v-.75c0-1.33 2.67-2 4-2s4 .67 4 2V16zm6-1h-4v-1.5h4V15zm0-3h-4v-1.5h4V12z"/>
-          </svg>
-        </span>
-        <span>DAFTAR</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openPrediksi" data-open-modal="prediksiModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="20" x2="18" y2="10"></line>
-            <line x1="12" y1="20" x2="12" y2="4"></line>
-            <line x1="6" y1="20" x2="6" y2="14"></line>
-          </svg>
-        </span>
-        <span>PREDIKSI</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openTogelLobby" data-open-modal="togelLobbyModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-2h2zm0-4h-2V7h2z"/>
-          </svg>
-        </span>
-        <span>PASARAN TOGEL</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openShio" data-open-modal="shioModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <path d="M12 6v6l4 2"></path>
-          </svg>
-        </span>
-        <span>SHIO</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openKodeAlam" data-open-modal="kodeAlamModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-          </svg>
-        </span>
-        <span>KODE ALAM</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openResultTogel" data-open-modal="resultModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="4 6 5.5 5 5.5 10"></polyline>
-            <line x1="4" y1="10" x2="7" y2="10"></line>
-            <path d="M4 15.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5c0 .6-.4 1-1 1.4L4 19h3"></path>
-            <line x1="11" y1="7" x2="20" y2="7"></line>
-            <line x1="11" y1="12" x2="20" y2="12"></line>
-            <line x1="11" y1="17" x2="20" y2="17"></line>
-          </svg>
-        </span>
-        <span>RESULT TOGEL</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openCaraBermain" data-open-modal="caraBermainModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
-          </svg>
-        </span>
-        <span>PETUNJUK TOGEL</span>
-      </a>
-    </nav>
-
-    <nav class="drawer-menu-list member-only hidden-view" aria-label="Menu Member">
-      <a class="drawer-menu-link" href="#openDeposit" data-open-modal="depositModal" data-depo-tab="qris">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-2 15-4-4h2.5v-3h3v3H16l-4 4zm1-9V3.5L17.5 8H13z"/>
-          </svg>
-        </span>
-        <span>DEPOSIT</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openWithdraw" data-open-modal="withdrawModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1.5 11H13v3h-2v-3H8.5L12 9.5l3.5 3.5zM13 8V3.5L17.5 8H13z"/>
-          </svg>
-        </span>
-        <span>WITHDRAW</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openRiwayatKredit" data-open-modal="depositModal" data-depo-tab="riwayat">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 15v1h-2v-1c-1.1 0-2-.7-2-1.7h1.5c0 .4.4.7 1 .7s1-.3 1-.7c0-.4-.3-.6-1.2-.8-1.3-.3-2.3-.8-2.3-2 0-1 .8-1.7 2-1.9V9h2v1c1 .2 1.8.8 1.8 1.7h-1.5c0-.4-.4-.7-.9-.7s-.9.2-.9.6c0 .4.4.6 1.2.8 1.3.3 2.3.8 2.3 2 0 1-.8 1.8-2 2zm0-9V3.5L17.5 8H13z"/>
-          </svg>
-        </span>
-        <span>RIWAYAT KREDIT</span>
-      </a>
-
-      <div class="drawer-divider"></div>
-
-      <a class="drawer-menu-link" href="#openPrediksi" data-open-modal="prediksiModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="20" x2="18" y2="10"></line>
-            <line x1="12" y1="20" x2="12" y2="4"></line>
-            <line x1="6" y1="20" x2="6" y2="14"></line>
-          </svg>
-        </span>
-        <span>PREDIKSI</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openTogelLobby" data-open-modal="togelLobbyModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 16a6 6 0 1 1 6-6 6 6 0 0 1-6 6z"/>
-          </svg>
-        </span>
-        <span>PASARAN TOGEL</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openShio" data-open-modal="shioModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <path d="M12 6v6l4 2"></path>
-          </svg>
-        </span>
-        <span>SHIO</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openKodeAlam" data-open-modal="kodeAlamModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-          </svg>
-        </span>
-        <span>KODE ALAM</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openResultTogel" data-open-modal="resultModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="4 6 5.5 5 5.5 10"></polyline>
-            <line x1="4" y1="10" x2="7" y2="10"></line>
-            <path d="M4 15.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5c0 .6-.4 1-1 1.4L4 19h3"></path>
-            <line x1="11" y1="7" x2="20" y2="7"></line>
-            <line x1="11" y1="12" x2="20" y2="12"></line>
-            <line x1="11" y1="17" x2="20" y2="17"></line>
-          </svg>
-        </span>
-        <span>RESULT TOGEL</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openInvoiceTogel" data-open-modal="invoiceModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M19 3H5c-1.1 0-2 .9-2 2v16l3-2 3 2 3-2 3 2 3-2 3 2V5c0-1.1-.9-2-2-2zm-3 11H8v-2h8v2zm0-4H8V8h8v2z"/>
-          </svg>
-        </span>
-        <span>INVOICE TOGEL</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openCaraBermain" data-open-modal="caraBermainModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
-          </svg>
-        </span>
-        <span>PETUNJUK TOGEL</span>
-      </a>
-
-      <div class="drawer-divider"></div>
-
-      <a class="drawer-menu-link" href="#openReferral" data-open-modal="referralModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
-          </svg>
-        </span>
-        <span>REFERRAL</span>
-      </a>
-
-      <a class="drawer-menu-link" href="#openPromosi" data-open-modal="promosiModal">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1l5 3V6L5 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/>
-          </svg>
-        </span>
-        <span>PROMOSI</span>
-      </a>
-
-      <div class="drawer-divider"></div>
-
-      <a class="drawer-menu-link" href="#logout" id="memberLogoutBtn">
-        <span class="drawer-menu-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-            <polyline points="16 17 21 12 16 7"></polyline>
-            <line x1="21" y1="12" x2="9" y2="12"></line>
-          </svg>
-        </span>
-        <span>LOGOUT</span>
-      </a>
-    </nav>
-  </aside>
-
-  <div class="full-wrapper" id="mainWrapper">
-    <div class="fixed-top-wrapper" id="fixedTopHeader">
-      <div class="top-bar">
-        <span class="top-bar-label">DOWNLOAD APK ANTI BLOKIR</span>
-        <a class="top-bar-btn" href="URL_DOWNLOAD_APP">
-          <img src="https://img.magnific.com/vektor-gratis/ikon-android-modern_1035-9121.jpg?semt=ais_hybrid&w=740&q=80" alt="Ikon" decoding="async" />
-          <span>KLIK DI SINI</span>
-        </a>
-      </div>
-
-      <header class="main-header">
-        <button class="menu-btn" id="menuOpenBtn" type="button" aria-label="Buka Menu">&#9776;</button>
-        <a class="brand-logo" href="URL_BERANDA">
-          <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-        </a>
-      </header>
-
-      <nav class="category-strip" aria-label="Navigasi Pintas Kategori">
-        <div class="category-marquee-track">
-          <div class="category-marquee-group">
-            <a class="category-item" href="#openPrediksi" data-open-modal="prediksiModal">
-              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="18" y1="20" x2="18" y2="10"></line>
-                <line x1="12" y1="20" x2="12" y2="4"></line>
-                <line x1="6" y1="20" x2="6" y2="14"></line>
-              </svg>
-              <span>PREDIKSI</span>
-            </a>
-            <a class="category-item" href="#openTogelLobby" data-open-modal="togelLobbyModal">
-              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M8 12h8"></path>
-                <path d="M12 8v8"></path>
-              </svg>
-              <span>TOGEL</span>
-            </a>
-            <a class="category-item" href="#openShio" data-open-modal="shioModal">
-              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M12 7v5l3 2"></path>
-              </svg>
-              <span>SHIO</span>
-            </a>
-            <a class="category-item" href="#openKodeAlam" data-open-modal="kodeAlamModal">
-              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-              </svg>
-              <span>KODE ALAM</span>
-            </a>
-          </div>
-
-          <div class="category-marquee-group" aria-hidden="true">
-            <a class="category-item" href="#openPrediksi" data-open-modal="prediksiModal" tabindex="-1">
-              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="20" x2="18" y2="10"></line>
-                <line x1="12" y1="20" x2="12" y2="4"></line>
-                <line x1="6" y1="20" x2="6" y2="14"></line>
-              </svg>
-              <span>PREDIKSI</span>
-            </a>
-            <a class="category-item" href="#openTogelLobby" data-open-modal="togelLobbyModal" tabindex="-1">
-              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M8 12h8"></path>
-                <path d="M12 8v8"></path>
-              </svg>
-              <span>TOGEL</span>
-            </a>
-            <a class="category-item" href="#openShio" data-open-modal="shioModal" tabindex="-1">
-              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M12 7v5l3 2"></path>
-              </svg>
-              <span>SHIO</span>
-            </a>
-            <a class="category-item" href="#openKodeAlam" data-open-modal="kodeAlamModal" tabindex="-1">
-              <svg class="cat-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-              </svg>
-              <span>KODE ALAM</span>
-            </a>
-          </div>
-        </div>
-      </nav>
-    </div>
-
-    <section class="banner-box guest-only" id="guestBannerBox" aria-label="Banner Utama">
-      <img src="https://tunggalpaito.online/king-darat.gif" alt="Banner KING DARAT" fetchpriority="high" />
-    </section>
-
-    <section class="member-hero-card member-only hidden-view" id="memberHeroBox" aria-label="Informasi Akun Member">
-      <div class="member-hero-greeting">HI, <strong id="heroUsername">MEMBER_KING</strong></div>
-      <div class="member-hero-balance">
-        <span class="amount saldo-pink-shimmer" id="heroSaldo">331</span>
-        <span class="curr">IDR</span>
-      </div>
-    </section>
-
-    <main class="content">
-      <form class="auth-card glossy-box guest-only" id="loginSection" action="#" method="POST" novalidate>
-        <div class="form-group">
-          <label for="username">Username</label>
-          <input
-            id="username"
-            name="username"
-            type="text"
-            placeholder="username"
-            autocomplete="username"
-            autocapitalize="none"
-            autocorrect="off"
-            spellcheck="false"
-            required
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            placeholder="password"
-            autocomplete="current-password"
-            required
-          />
-        </div>
-
-        <div id="loginFeedback" class="reg-feedback hidden-view" role="alert" aria-live="polite"></div>
-
-        <div class="btn-row">
-          <button class="btn btn-primary" type="submit" id="btnSubmitLogin">Login</button>
-          <button class="btn btn-secondary" type="button" data-open-modal="registerModal">Daftar</button>
-        </div>
-      </form>
-
-      <div class="quick-links guest-only">
-        <a class="quick-link-btn" href="URL_WHATSAPP">WhatsApp Official</a>
-        <a class="quick-link-btn" href="URL_INFORMASI_1">Link Alternatif</a>
-        <a class="quick-link-btn" href="#openCaraBermain" data-open-modal="caraBermainModal">Cara Bermain Togel</a>
-      </div>
-
-      <section class="fast-service-section member-only hidden-view" aria-label="Layanan Resmi Tercepat KING DARAT">
-        <div class="fast-service-card">
-          <div class="fast-service-row">
-            <div class="fast-service-title">DEPOSIT</div>
-            <div class="fast-service-sub">Cuma 30 Detik</div>
-            <div class="fast-progress-track">
-              <div class="fast-progress-fill is-deposit"></div>
-            </div>
-          </div>
-
-          <div class="fast-service-divider"></div>
-
-          <div class="fast-service-row">
-            <div class="fast-service-title">WITHDRAW</div>
-            <div class="fast-service-sub">Cuma 2 menit</div>
-            <div class="fast-progress-track">
-              <div class="fast-progress-fill is-withdraw"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="pasaran-section" id="resultTogelSection" aria-label="Result Pasaran Live">
-        <div class="search-pasaran-wrap">
-          <input
-            type="text"
-            id="searchPasaran"
-            class="search-pasaran-input"
-            placeholder="Cari pasaran togel..."
-          />
-        </div>
-        <div class="pasaran-grid" id="pasaranGrid"></div>
-      </section>
-
-      <section aria-label="Metode Pembayaran">
-        <h2 class="section-heading">Cara Pembayaran</h2>
-        <div class="payment-grid">
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/BCA.png" alt="BCA" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/Mandiri.png" alt="Mandiri" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/BNI.png" alt="BNI" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/BRI.png" alt="BRI" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/cimb.png" alt="CIMB Niaga" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/danamon.png" alt="Danamon" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/permata.png" alt="PermataBank" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/panin.png" alt="PaninBank" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/mega.png" alt="Bank Mega" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/btn.png" alt="BTN" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/neobank.jpg" alt="Neobank" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/jago.png" alt="Bank Jago" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/seabank.png" alt="SeaBank" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/Gopay.png" alt="GoPay" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/ovo.png" alt="OVO" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/DANA.png" alt="DANA" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/shopeepay.png" alt="ShopeePay" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/LINKAJA.png" alt="LinkAja" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/jenius.png" alt="Jenius" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/telkomsel.png" alt="Telkomsel" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/xl.png" alt="XL" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/tri.png" alt="Tri (3)" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/axis.png" alt="AXIS" loading="lazy" decoding="async" /></div>
-          <div class="payment-item"><img src="https://fffiiillleee.com/open-img-pub/named-panel/banks/qris-b.png" alt="QRIS" loading="lazy" decoding="async" /></div>
-        </div>
-      </section>
-
-      <section aria-label="Kunjungi Kami dan Tentang King Darat">
-        <div class="contact-card">
-          <div class="contact-card-header">Kunjungi Kami</div>
-          <div class="contact-card-body">
-            <a href="URL_WHATSAPP" class="social-circle-btn" aria-label="WhatsApp KING DARAT">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
-              </svg>
-            </a>
-          </div>
-        </div>
-
-        <div class="brand-about-card">
-          <h2 class="brand-about-title">KING DARAT</h2>
-          <p class="brand-description">
-            <strong>KING DARAT</strong> adalah Bandar Darat yang hadir sebagai platform hiburan bagi peminat toto dimanapun berada, wajiblah kita saling bijak &amp; profesional membedakan hak, kewajiban dan hiburan, menjaga kerahasiaan ditempat umum, tetap mematuhi kebijakan hukum dinegara &amp; daerah masing-masing. adanya Platform ini supaya cepat dan praktis yang dirancang untuk memberikan kemudahan akses result pasaran terakurat serta pengalaman digital yang nyaman bagi pengguna dalam satu tempat. Dengan tampilan elegan dan navigasi yang responsif di perangkat mobile, <strong>KING DARAT</strong> menghadirkan layanan transaksi lengkap mudah dengan QRIS. Mengutamakan keamanan data, kecepatan layanan, dan kenyamanan member 24 jam penuh, semoga <strong>KING DARAT</strong> menjadi pilihan utama bagi komunitas digital di Indonesia.
-          </p>
-        </div>
-        <footer class="member-copyright-footer">
-          &copy; <span id="kdAutoYear"></span> All Rights Reserved.
-        </footer>
-      </section>
-    </main>
-
-    <nav class="bottom-nav guest-only" aria-label="Navigasi Bawah">
-      <a class="nav-item active" href="URL_NAV_HOME" draggable="false">
-        <img src="https://indo200-css.b-cdn.net/img/home.webp" alt="Home" decoding="async" draggable="false" />
-        <span>Home</span>
-      </a>
-      <a class="nav-item" href="#loginSection" data-scroll-target="loginSection" data-focus-user="true" draggable="false">
-        <img src="https://indo200-css.b-cdn.net/img/login.webp" alt="Login" decoding="async" draggable="false" />
-        <span>Login</span>
-      </a>
-      <a class="nav-item" href="#openRegister" data-open-modal="registerModal" draggable="false">
-        <img src="https://indo200-css.b-cdn.net/img/register.webp" alt="Daftar" decoding="async" draggable="false" />
-        <span>Daftar</span>
-      </a>
-      <a class="nav-item" href="#openPrediksi" data-open-modal="prediksiModal" draggable="false">
-        <svg class="bottom-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="18" y1="20" x2="18" y2="10"></line>
-          <line x1="12" y1="20" x2="12" y2="4"></line>
-          <line x1="6" y1="20" x2="6" y2="14"></line>
-        </svg>
-        <span>Prediksi</span>
-      </a>
-      <a class="nav-item" href="#openPrediksi" data-open-modal="promosiModal" draggable="false">
-        <img src="https://indo200-css.b-cdn.net/img/promo.webp" alt="Promosi" decoding="async" draggable="false" />
-        <span>Promosi</span>
-      </a>
-    </nav>
-
-    <nav class="bottom-nav member-bottom-nav member-only hidden-view" aria-label="Navigasi Bawah Member">
-      <a class="nav-item active" href="#homeMember" id="navHomeBtn">
-        <img src="https://indo200-css.b-cdn.net/img/home.webp" alt="Home" decoding="async" />
-        <span>Home</span>
-      </a>
-      <a class="nav-item" href="#openDeposit" data-open-modal="depositModal" data-depo-tab="qris">
-        <img src="https://indo200-css.b-cdn.net/img/deposit.webp" alt="Deposit" decoding="async" />
-        <span>Deposit</span>
-      </a>
-      <a class="nav-item" href="#openWithdraw" data-open-modal="withdrawModal">
-        <img src="https://indo200-css.b-cdn.net/img/withdraw.png" alt="Withdraw" decoding="async" />
-        <span>Withdraw</span>
-      </a>
-      <a class="nav-item" href="#openPrediksi" data-open-modal="promosiModal" draggable="false">
-        <img src="https://indo200-css.b-cdn.net/img/promo.webp" alt="Promosi" decoding="async" draggable="false" />
-        <span>Promosi</span>
-      </a>
-    </nav>
-  </div>
-
-  <div class="subpage-overlay hidden-view" id="prediksiModal" role="dialog" aria-modal="true" aria-label="Prediksi Togel">
-    <div class="subpage-header">
-      <button type="button" class="subpage-back-btn" data-close-modal="prediksiModal" aria-label="Kembali">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <div class="subpage-logo">
-        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-      </div>
-      <div class="subpage-header-spacer"></div>
-    </div>
-
-    <div class="subpage-container prediksi-center-wrap">
-      <h1 class="subpage-title">Prediksi Togel</h1>
-
-      <div class="prediksi-control-box">
-        <label for="prediksiPasaranSelect" class="prediksi-label">Pilih Pasaran</label>
-        <div class="prediksi-control-row">
-          <select id="prediksiPasaranSelect" class="tx-select prediksi-select">
-            <option value="">Memuat Pasaran Prediksi...</option>
-          </select>
-          <button type="button" class="prediksi-refresh-btn" id="btnRefreshPrediksi">Pasaran</button>
-        </div>
-
-        <div class="prediksi-meta-bar">
-          <span>Pasaran: <strong id="predMetaPasaran">-</strong></span>
-          <span>Result: <strong id="predMetaResult">----</strong></span>
-          <span>Kepala: <strong id="predMetaKepala">-</strong></span>
-        </div>
-      </div>
-
-      <div class="prediksi-center-card" id="prediksiResultCard">
-        <div class="prediksi-block">
-          <div class="prediksi-block-title">Angka Main</div>
-          <div class="prediksi-block-value prediksi-am" id="predAngkaMain">-</div>
-        </div>
-
-        <div class="prediksi-block">
-          <div class="prediksi-block-title">Line 2D</div>
-          <div class="prediksi-line2d-grid" id="predLine2D">-</div>
-        </div>
-
-        <div class="prediksi-block">
-          <div class="prediksi-block-title">Colok Jitu</div>
-          <div class="prediksi-block-value prediksi-mono" id="predColokJitu">-</div>
-        </div>
-
-        <div class="prediksi-block">
-          <div class="prediksi-block-title">Colok Macau</div>
-          <div class="prediksi-block-value prediksi-mono" id="predColokMacau">-</div>
-        </div>
-
-        <div class="prediksi-block">
-          <div class="prediksi-block-title">Colok Bebas</div>
-          <div class="prediksi-block-value prediksi-mono" id="predColokBebas">-</div>
-        </div>
-
-        <div class="prediksi-block">
-          <div class="prediksi-block-title" id="predShioTitle">PREDIKSI SHIO</div>
-          <div class="prediksi-shio-wrap" id="predShioList">-</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="subpage-overlay hidden-view" id="shioModal" role="dialog" aria-modal="true" aria-label="Tabel Shio Togel">
-    <div class="subpage-header">
-      <button type="button" class="subpage-back-btn" data-close-modal="shioModal" aria-label="Kembali">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <div class="subpage-logo">
-        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-      </div>
-      <div class="subpage-header-spacer"></div>
-    </div>
-
-    <div class="subpage-container">
-      <h1 class="subpage-title" id="shioModalHeading">Shio Togel</h1>
-      <div id="shioListContainer" class="shio-center-grid"></div>
-    </div>
-  </div>
-
-    <div class="subpage-overlay hidden-view" id="kodeAlamModal" role="dialog" aria-modal="true" aria-label="Kode Alam Togel">
-    <div class="subpage-header">
-      <button type="button" class="subpage-back-btn" data-close-modal="kodeAlamModal" aria-label="Kembali">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <div class="subpage-logo">
-        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-      </div>
-      <div class="subpage-header-spacer"></div>
-    </div>
-
-    <div class="subpage-container">
-      <h1 class="subpage-title">Kode Alam Pasaran (2D · 3D · 4D)</h1>
-
-      <div class="prediksi-control-box">
-        <label for="kodeAlamPasaranSelect" class="prediksi-label">Pilih Pasaran</label>
-        <div class="prediksi-control-row">
-          <select id="kodeAlamPasaranSelect" class="tx-select prediksi-select">
-            <option value="">Memuat Pasaran...</option>
-          </select>
-          <button type="button" class="prediksi-refresh-btn" id="btnRefreshKodeAlam">Sinkron Result</button>
-        </div>
-        <div class="prediksi-meta-bar">
-          <span>Pasaran: <strong id="kodeAlamMetaPasaran">-</strong></span>
-          <span>Result: <strong id="kodeAlamMetaResult">----</strong></span>
-          <span>Update: <strong id="kodeAlamMetaTanggal">-</strong></span>
-        </div>
-      </div>
-
-      <div class="mb-3">
-  <input
-    type="text"
-    id="kodeAlamSearchInput"
-    class="form-control"
-    placeholder="Cari kode alam, hewan, atau kejadian..."
-    autocomplete="off"
-  />
-</div>
-
-      <div id="kodeAlamListContainer" class="tool-card-grid"></div>
-    </div>
-  </div>
-
-
-  <div class="subpage-overlay hidden-view" id="registerModal" role="dialog" aria-modal="true" aria-label="Halaman Daftar">
-    <div class="subpage-header">
-      <button type="button" class="subpage-back-btn" data-close-modal="registerModal" aria-label="Kembali">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <div class="subpage-logo">
-        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-      </div>
-      <div class="subpage-header-spacer"></div>
-    </div>
-
-    <div class="subpage-container register-photo-container">
-      <form id="formRegister" class="reg-form reg-photo-form" action="URL_PROSES_DAFTAR" method="POST" novalidate>
-        <h2 class="reg-section-heading">Akun Anda</h2>
-
-        <div class="tx-form-group">
-          <label for="regUsername">User Name</label>
-          <input type="text" id="regUsername" name="username" class="tx-input reg-input" autocomplete="username" required />
-        </div>
-
-        <div class="tx-form-group">
-          <label for="regPassword">Password</label>
-          <input type="password" id="regPassword" name="password" class="tx-input reg-input" autocomplete="new-password" required />
-        </div>
-
-        <div class="tx-form-group">
-          <label for="regConfirmPassword">Konfirmasi Password</label>
-          <input type="password" id="regConfirmPassword" name="confirm_password" class="tx-input reg-input" autocomplete="new-password" required />
-        </div>
-
-        <h2 class="reg-section-heading">Detil Kontak</h2>
-
-        <div class="tx-form-group">
-          <label for="regEmail">Email (opsional)</label>
-          <input type="email" id="regEmail" name="email" class="tx-input reg-input" placeholder="Tidak Wajib Diisi" autocomplete="email" />
-        </div>
-
-        <div class="tx-form-group">
-          <label for="regPhone">Nomor HP (08xxxxxxxxxxx) (opsional)</label>
-          <input type="tel" id="regPhone" name="phone" class="tx-input reg-input" placeholder="Tidak Wajib Diisi" inputmode="tel" autocomplete="tel" />
-        </div>
-
-        <div class="tx-form-group">
-          <label for="regBank">Bank</label>
-          <select id="regBank" name="bank" class="tx-select reg-select" required>
-            <option value="BCA" selected>BCA</option>
-            <option value="MANDIRI">MANDIRI</option>
-            <option value="BNI">BNI</option>
-            <option value="BRI">BRI</option>
-            <option value="CIMB">CIMB NIAGA</option>
-            <option value="PERMATA">PERMATA</option>
-            <option value="DANAMON">DANAMON</option>
-            <option value="DANA">DANA</option>
-            <option value="GOPAY">GOPAY</option>
-            <option value="OVO">OVO</option>
-            <option value="SHOPEEPAY">SHOPEEPAY</option>
-            <option value="LINKAJA">LINKAJA</option>
-            <option value="SEABANK">SEABANK</option>
-            <option value="JAGO">BANK JAGO</option>
-          </select>
-        </div>
-
-        <div class="tx-form-group">
-          <label for="regAccountNumber">Nomor Rekening</label>
-          <input type="text" id="regAccountNumber" name="account_number" class="tx-input reg-input" inputmode="numeric" required />
-        </div>
-
-        <div class="tx-form-group">
-          <label for="regAccountName">Nama di Rekening</label>
-          <input type="text" id="regAccountName" name="account_name" class="tx-input reg-input" required />
-        </div>
-
-        <div class="tx-form-group">
-          <label for="regReferral">Kode Referral / Afiliasi (jika ada)</label>
-          <input type="text" id="regReferral" name="referral_code" class="tx-input reg-input" />
-        </div>
-
-        <div class="reg-feedback hidden-view" id="regFeedback" role="alert" aria-live="polite"></div>
-
-        <button type="submit" class="reg-submit-btn" id="btnSubmitRegister">Daftar</button>
-
-        <div class="reg-login-link-wrap">
-          <span>Sudah punya akun?</span>
-          <button type="button" class="reg-login-link-btn" id="btnGoToLogin">Langsung login</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div class="subpage-overlay hidden-view" id="depositModal" role="dialog" aria-modal="true" aria-label="Halaman Deposit">
-    <div class="subpage-header">
-      <button type="button" class="subpage-back-btn" data-close-modal="depositModal" aria-label="Kembali">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <div class="subpage-logo">
-        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-      </div>
-      <div class="subpage-header-spacer"></div>
-    </div>
-
-    <div class="subpage-container">
-      <h1 class="subpage-title">Deposit</h1>
-
-      <div class="depo-tabs">
-        <button type="button" class="depo-tab-btn active" id="tabBtnQris">QRIS</button>
-        <button type="button" class="depo-tab-btn" id="tabBtnRiwayat">Riwayat</button>
-      </div>
-
-      <div class="depo-box-body">
-        <div id="tabContentQris">
-          <div id="depoStepFormWrap">
-            <div class="qris-info-banner">
-              <strong>Proses instan dan otomatis.</strong><br />
-              BCA, BNI, BRI, Mandiri, OVO, GOPAY, DANA, LinkAja, ShopeePay, dll semua bisa.
-            </div>
-
-            <form id="formDepositQris">
-  <div class="tx-form-group">
-    <label for="depoJumlah">Jumlah</label>
-    <input
-      type="text"
-      id="depoJumlah"
-      class="tx-input"
-      inputmode="numeric"
-      autocomplete="off"
-      placeholder="5.000"
-      required
-    />
-  </div>
-
-              <div class="tx-form-group">
-                <label for="depoPromo">Kode Promo</label>
-                <input type="text" id="depoPromo" class="tx-input" placeholder="Opsional" />
-              </div>
-
-              <div class="tx-note-label">Ketentuan deposit:</div>
-
-              <button type="submit" class="tx-submit-orange" id="btnSubmitDepositStep1">Verifikasi Deposit</button>
-            </form>
-          </div>
-
-          <div id="depoConfirmOverlay" class="hidden-view" style="position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,0.78);align-items:center;justify-content:center;padding:16px;">
-            <div style="width:100%;max-width:420px;background:#262629;border:1px solid #3f3f46;border-radius:10px;overflow:hidden;color:#ffffff;">
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #3f3f46;">
-                <div style="font-size:16px;font-weight:700;">Konfirmasi Deposit</div>
-                <button type="button" id="btnCloseDepoConfirmX" aria-label="Tutup" style="background:none;border:none;color:#d4d4d8;font-size:22px;line-height:1;cursor:pointer;">&times;</button>
-              </div>
-
-              <div style="padding:16px;">
-                <div style="background:#f6d9ca;color:#9a3412;padding:12px 14px;border-radius:8px;font-size:13.5px;font-weight:600;margin-bottom:14px;">
-                  Ketentuan deposit: pastikan nominal transfer sesuai total bayar termasuk kode unik.
-                </div>
-
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #3f3f46;font-size:13.5px;">
-                  <span>Jumlah Deposit</span>
-                  <span id="depoConfirmBaseText">0 IDR</span>
-                </div>
-
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #3f3f46;font-size:13.5px;">
-                  <span>Kode Unik</span>
-                  <span id="depoConfirmUniqueText">+000</span>
-                </div>
-
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid #3f3f46;font-size:14px;font-weight:700;">
-                  <span>Total Bayar</span>
-                  <span id="depoConfirmAmountText">0 IDR</span>
-                </div>
-
-                <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
-                  <button type="button" id="btnCancelDepoConfirm" style="padding:9px 18px;border-radius:8px;border:1px solid #f97316;background:#1c1917;color:#fb923c;font-size:14px;font-weight:700;cursor:pointer;">Batal</button>
-                  <button type="button" id="btnContinueDepoConfirm" style="padding:9px 20px;border-radius:8px;border:none;background:#f97316;color:#ffffff;font-size:14px;font-weight:700;cursor:pointer;">Lanjutkan</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="depoQrisStepBox" class="hidden-view" style="margin-top:8px;">
-            <div style="background:#f6d9ca;color:#9a3412;padding:12px 14px;border-radius:8px;font-size:13.5px;font-weight:600;line-height:1.5;margin-bottom:14px;">
-              <div>Jumlah sudah termasuk biaya layanan &amp; kode unik.</div>
-              <div>Lakukan pembayaran lewat QRIS sebelum:</div>
-              <div id="depoQrisDeadlineText" style="font-weight:800;margin-top:2px;">-</div>
-            </div>
-
-            <div class="qris-scan-box" id="qrisScanBox" style="background:#ffffff;border-color:#e5e7eb;margin-bottom:14px;">
-              <div class="qris-merchant-name" id="qrisDynamicNominalLabel" style="color:#111827;">Nominal: 0 IDR</div>
-              <div id="depoQrUniqueDetail" style="font-size:12px;font-weight:700;color:#374151;margin-bottom:8px;"></div>
-              <div class="qris-img-wrap" style="padding:4px;margin-bottom:8px;">
-                <canvas id="qrisDynamicCanvas" width="220" height="220" style="width:210px;height:210px;max-width:100%;display:block;margin:0 auto;"></canvas>
-              </div>
-              <div class="qris-scan-note" id="qrisScanNote" style="color:#4b5563;"></div>
-            </div>
-
-            <button type="button" id="btnDownloadQrisImg" style="width:100%;height:46px;border:none;border-radius:8px;background:#f97316;color:#ffffff;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:14px;">
-              &#8681; Simpan Gambar
-            </button>
-
-            <div style="background:#160812;border:1px solid #4a1538;border-radius:10px;padding:16px 14px;text-align:center;margin-bottom:14px;">
-              <div style="color:#e11d48;font-size:16px;font-weight:700;margin-bottom:6px;">
-                &#128336; Mohon lakukan pembayaran dalam
-              </div>
-              <div id="depoQrTimerText" style="font-size:12px;color:#fda4af;margin-bottom:8px;">Sisa waktu: 10:00</div>
-              <div id="depoQrisCountdownText" style="display:inline-block;background:#be185d;color:#ffffff;font-size:16px;font-weight:800;padding:8px 16px;border-radius:8px;">
-                0jam 10menit 0detik
-              </div>
-            </div>
-
-            <div style="background:#f6d9ca;color:#9a3412;border-radius:10px;padding:16px 14px;font-size:13.5px;line-height:1.55;margin-bottom:14px;">
-              <div style="font-weight:700;margin-bottom:8px;">Trik scan QR Kode QRIS Cek!</div>
-              <ul style="padding-left:18px;margin:0 0 12px;">
-                <li>Screenshot QR Kode yang ingin kamu bayar</li>
-                <li>Buka E-wallet / Mbanking bank kamu yang sudah memiliki fitur Scan QRIS</li>
-                <li>Klik icon gambar untuk masuk ke galeri kamu dan pilih hasil screenshot QR Kode di step1</li>
-                <li>Rincian pembayaran kamu akan muncul dan mohon periksa kembali apakah sudah sesuai</li>
-                <li>Jika sudah sesuai lanjutkan pembayaran sampai selesai</li>
-              </ul>
-              
-                            <div style="font-weight:700;margin-bottom:8px;">Petunjuk video:</div>
-              <div style="background:#18181b;border-radius:8px;padding:10px;text-align:center;color:#ffffff;">
-                <img
-                  id="depoTutorialGif"
-                  src="https://fffiiillleee.com/open-img-pub/named-panel/qris_tut.gif"
-                  alt="Petunjuk video scan QRIS"
-                  loading="lazy"
-                  style="width:100%;max-width:360px;height:auto;border-radius:8px;display:block;margin:0 auto;"
-                />
-                <div style="font-size:12px;color:#d4d4d8;margin-top:8px;">Panduan scan QRIS dari galeri</div>
-              </div>
-              </div>
-
-            <button type="button" id="btnCancelDepositSession"style="width:100%;height:46px;border:none;border-radius:8px;background:#facc15;color:#18181b;font-size:15px;font-weight:800;cursor:pointer;">
-              Batal Deposit
-            </button>
-          </div>
-        </div>
-
-        <div id="tabContentRiwayat" class="hidden-view">
-          <table class="tx-history-table">
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Jumlah</th>
-              </tr>
-            </thead>
-            <tbody id="depoHistoryBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="subpage-overlay hidden-view" id="withdrawModal" role="dialog" aria-modal="true" aria-label="Halaman Withdraw">
-    <div class="subpage-header">
-      <button type="button" class="subpage-back-btn" data-close-modal="withdrawModal" aria-label="Kembali">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <div class="subpage-logo">
-        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-      </div>
-      <div class="subpage-header-spacer"></div>
-    </div>
-
-    <div class="subpage-container">
-      <h1 class="subpage-title">Withdraw</h1>
-
-      <div class="wd-balance-title">Saldo: <span class="saldo-pink-shimmer" id="wdModalSaldo">331</span> IDR</div>
-
-      <form id="formWithdraw">
-        <div class="tx-form-group">
-          <label for="wdBankSelect">Bank / Jaringan</label>
-          <select id="wdBankSelect" class="tx-select" required>
-            <option value="DANA - Member King - 081234567890">DANA - Member King - 081234567890</option>
-            <option value="BCA - Member King - 1234567890">BCA - Member King - 1234567890</option>
-          </select>
-        </div>
-
-        <div class="tx-form-group">
-          <label for="wdJumlah">Jumlah IDR</label>
-          <input type="number" id="wdJumlah" class="tx-input" min="50000" step="1000" required />
-        </div>
-
-        <div class="tx-note-label">Ketentuan withdraw:</div>
-
-        <button type="submit" class="tx-submit-orange">Tarik Saldo</button>
-      </form>
-
-      <h2 class="wd-history-heading">Riwayat Withdraw</h2>
-
-      <table class="tx-history-table">
-        <thead>
-          <tr>
-            <th>Tanggal</th>
-            <th>Jumlah</th>
-          </tr>
-        </thead>
-        <tbody id="wdHistoryBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="subpage-overlay hidden-view" id="resultModal" role="dialog" aria-modal="true" aria-label="Result Togel">
-    <div class="subpage-header">
-      <button type="button" class="subpage-back-btn" data-close-modal="resultModal" aria-label="Kembali">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <div class="subpage-logo">
-        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-      </div>
-      <div class="subpage-header-spacer"></div>
-    </div>
-
-    <div class="subpage-container">
-      <h1 class="subpage-title">Result Togel</h1>
-
-      <div class="res-filter-wrap">
-        <select id="resPasaranFilter" class="res-select">
-          <option value="ALL">Semua</option>
-        </select>
-      </div>
-
-      <div class="res-schedule-btn-wrap" id="resScheduleWrap">
-        <span class="res-schedule-badge" id="resScheduleLabel">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-          <span id="resScheduleText">Data 7 Hari Terakhir</span>
-        </span>
-      </div>
-
-      <div class="res-pagination" id="resPaginationBar">
-        <button type="button" class="res-page-btn label-btn">Page</button>
-        <button type="button" class="res-page-btn active" data-res-page="1">1</button>
-      </div>
-
-      <table class="res-table">
-        <thead>
-          <tr>
-            <th>Tanggal</th>
-            <th>Periode</th>
-            <th>Nomor</th>
-          </tr>
-        </thead>
-        <tbody id="resTableBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="subpage-overlay hidden-view" id="invoiceModal" role="dialog" aria-modal="true" aria-label="Invoice Togel">
-    <div class="subpage-header">
-      <button type="button" class="subpage-back-btn" data-close-modal="invoiceModal" aria-label="Kembali">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <div class="subpage-logo">
-        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-      </div>
-      <div class="subpage-header-spacer"></div>
-    </div>
-
-    <div class="subpage-container">
-      <h1 class="subpage-title">Invoice Togel</h1>
-      <div id="invoiceListContainer"></div>
-    </div>
-  </div>
-
-  <div class="subpage-overlay hidden-view" id="caraBermainModal" role="dialog" aria-modal="true" aria-label="Cara Bermain Togel">
-    <div class="subpage-header">
-      <button type="button" class="subpage-back-btn" data-close-modal="caraBermainModal" aria-label="Kembali">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <div class="subpage-logo">
-        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-      </div>
-      <div class="subpage-header-spacer"></div>
-    </div>
-
-    <div class="subpage-container">
-      <h1 class="subpage-title">Cara Bermain Togel</h1>
-
-      <div class="guide-tabs-wrap" id="guideTabsWrap">
-        <button type="button" class="guide-tab-btn active" data-guide-tab="4d3d2d">4D 3D 2D</button>
-        <button type="button" class="guide-tab-btn" data-guide-tab="colok_bebas">Colok Bebas</button>
-        <button type="button" class="guide-tab-btn" data-guide-tab="macau">Macau</button>
-        <button type="button" class="guide-tab-btn" data-guide-tab="colok_jitu">Colok Jitu</button>
-        <button type="button" class="guide-tab-btn" data-guide-tab="shio">Shio</button>
-      </div>
-
-      <div class="guide-content-box" id="guideContentArea"></div>
-    </div>
-  </div>
-
-  <div class="subpage-overlay hidden-view" id="promosiModal" role="dialog" aria-modal="true" aria-label="Promosi KING DARAT">
-    <div class="subpage-header">
-      <button type="button" class="subpage-back-btn" data-close-modal="promosiModal" aria-label="Kembali">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <div class="subpage-logo">
-        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-      </div>
-      <div class="subpage-header-spacer"></div>
-    </div>
-
-    <div class="subpage-container">
-      <div class="promo-feed-list" id="promoListContainer"></div>
-    </div>
-  </div>
-
-  <div class="subpage-overlay hidden-view" id="referralModal" role="dialog" aria-modal="true" aria-label="Sistem Referral">
-    <div class="subpage-header">
-      <button type="button" class="subpage-back-btn" data-close-modal="referralModal" aria-label="Kembali">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <div class="subpage-logo">
-        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-      </div>
-      <div class="subpage-header-spacer"></div>
-    </div>
-
-    <div class="subpage-container">
-      <h1 class="ref-page-heading">Sistem Referral</h1>
-
-      <div class="ref-peach-card">
-        <div class="ref-peach-label">Link Referral Anda</div>
-        <div class="ref-link-text" id="refLinkDisplay">https://kingdarat.com/register?r=2oajlu</div>
-        <button type="button" class="ref-copy-btn" id="btnCopyRefLink">Copy</button>
-      </div>
-
-      <div class="ref-peach-card">
-        <div class="ref-peach-label">Kode Referral Anda</div>
-        <div class="ref-code-big" id="refCodeDisplay">2oajlu</div>
-        <button type="button" class="ref-copy-btn" id="btnCopyRefCode">Copy</button>
-      </div>
-
-      <h2 class="ref-section-title">Tips Mencari Referral</h2>
-      <div class="ref-tips-box">
-        Bagikan link atau kode referral Anda ke teman, grup media sosial, atau komunitas Anda untuk mendapatkan komisi otomatis seumur hidup setiap kali teman Anda bermain.
-        <ul>
-          <li>Sebarkan link pendaftaran di WhatsApp, Facebook, dan Telegram.</li>
-          <li>Pastikan teman mendaftar menggunakan link atau kode referral Anda.</li>
-          <li>Komisi masuk otomatis ke saldo akun Anda sesuai persentase permainan.</li>
-        </ul>
-      </div>
-
-      <h2 class="ref-section-title">Komisi</h2>
-      <table class="ref-table komisi-grid">
-        <thead>
-          <tr>
-            <th>Togel 4D</th>
-            <th>Togel 3D</th>
-            <th>Togel 2D</th>
-            <th>Colok</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td id="refKomisi4D">%</td>
-            <td id="refKomisi3D">%</td>
-            <td id="refKomisi2D">%</td>
-            <td id="refKomisiColok">%</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <h2 class="ref-section-title">Teman Terakhir Yang Bergabung: <span id="refTotalFriendsCount">5</span></h2>
-
-      <div class="res-pagination" id="refFriendsPagination">
-        <button type="button" class="res-page-btn label-btn">Page</button>
-        <button type="button" class="res-page-btn active" data-ref-page="1">1</button>
-      </div>
-
-      <table class="ref-table">
-        <thead>
-          <tr>
-            <th>Tanggal Gabung &uarr;</th>
-            <th>User Name</th>
-            <th>Sudah Deposit</th>
-            <th>Login Terakhir &uarr;</th>
-          </tr>
-        </thead>
-        <tbody id="refFriendsTableBody"></tbody>
-      </table>
-
-      <h2 class="ref-section-title">Komisi Terakhir yang Diterima</h2>
-      <table class="ref-table">
-        <thead>
-          <tr>
-            <th>Tanggal</th>
-            <th>User Name</th>
-            <th class="align-right">Komisi</th>
-          </tr>
-        </thead>
-        <tbody id="refKomisiHistoryBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="subpage-overlay hidden-view" id="togelLobbyModal" role="dialog" aria-modal="true" aria-label="Pasaran Togel">
-    <div class="subpage-header">
-      <button type="button" class="subpage-back-btn" data-close-modal="togelLobbyModal" aria-label="Kembali">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <div class="subpage-logo">
-        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-      </div>
-      <div class="subpage-header-spacer"></div>
-    </div>
-
-    <div class="subpage-container">
-      <h1 class="subpage-title">Pasaran Togel</h1>
-
-      <div class="tgl-search-row">
-        <input type="text" id="tglLobbySearchInput" placeholder="cari togel" />
-        <button type="button" id="tglLobbySearchBtn" aria-label="Cari Pasaran">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </button>
-      </div>
-
-      <select id="tglLobbySortSelect" class="tgl-sort-select">
-        <option value="default">Urutan Otomatis (Pasaran yang hampir tutup urutan nya di paling atas)</option>
-        <option value="az">Nama Pasaran (A - Z)</option>
-        <option value="za">Nama Pasaran (Z - A)</option>
-      </select>
-
-      <div class="tgl-lobby-hint">
-        Untuk pasang togel-langsung klik salah satu pasaran yang BUKA di bawah ini<br />
-        Cara bermain dapat dilihat di <a href="#openCaraBermain" data-open-modal="caraBermainModal">sini</a>
-      </div>
-
-      <div class="tgl-lobby-grid" id="tglLobbyGrid"></div>
-    </div>
-  </div>
-
-  <div class="subpage-overlay hidden-view" id="togelBetModal" role="dialog" aria-modal="true" aria-label="Pasang Togel">
-    <div class="subpage-header">
-      <button type="button" class="subpage-back-btn" id="btnBackToTogelLobby" aria-label="Kembali ke Pasaran">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <div class="subpage-logo">
-        <img src="https://tunggalpaito.online/king-darat.gif" alt="KING DARAT" decoding="async" />
-      </div>
-      <div class="subpage-header-spacer"></div>
-    </div>
-
-    <div class="subpage-container">
-      <div class="tgl-bet-market-lbl">
-        <span>Pasaran</span>
-        <span class="tgl-bet-status-pill" id="tglBetMarketStatusPill">BUKA</span>
-      </div>
-      <div class="tgl-market-switcher">
-        <select id="tglActiveMarketSelect"></select>
-        <button type="button" class="tgl-market-website-btn" id="btnOpenMarketResult" title="Lihat Result 7 Hari Terakhir">
-          <span>website</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            <polyline points="15 3 21 3 21 9"></polyline>
-            <line x1="10" y1="14" x2="21" y2="3"></line>
-          </svg>
-        </button>
-      </div>
-
-      <div class="tgl-game-grid" id="tglGameTypeGrid">
-        <button type="button" class="tgl-game-btn active" data-tgl-game="4d3d2d">4D 3D 2D</button>
-        <button type="button" class="tgl-game-btn" data-tgl-game="colok_bebas">Colok Bebas</button>
-        <button type="button" class="tgl-game-btn" data-tgl-game="macau">Macau</button>
-        <button type="button" class="tgl-game-btn" data-tgl-game="colok_jitu">Colok Jitu</button>
-        <button type="button" class="tgl-game-btn" data-tgl-game="shio">Shio</button>
-      </div>
-
-      <div class="tgl-board-card" id="tglBetBoardContainer"></div>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      "use strict";
-      var yearEl = document.getElementById("kdAutoYear");
-      if (yearEl) {
-        yearEl.textContent = String(new Date().getFullYear());
-      }
-    })();
-  </script>
-  
-  <script>
-    (function () {
-      "use strict";
-      function isEditableField(el) {
-        if (!el || !el.tagName) return false;
-        var tag = el.tagName.toLowerCase();
-        return tag === "input" || tag === "textarea" || tag === "select" || Boolean(el.isContentEditable);
-      }
-
-      function isMediaElement(el) {
-        if (!el || !el.closest) return false;
-        return Boolean(el.closest("img, canvas"));
-      }
-
-      function lockMediaAttributes(root) {
-        var scope = root && root.querySelectorAll ? root : document;
-        scope.querySelectorAll("img, canvas").forEach(function (mediaEl) {
-          mediaEl.setAttribute("draggable", "false");
-        });
-      }
-
-      lockMediaAttributes(document);
-
-      if (typeof MutationObserver !== "undefined" && document.body) {
-        new MutationObserver(function (mutations) {
-          mutations.forEach(function (m) {
-            m.addedNodes.forEach(function (node) {
-              if (node && node.nodeType === 1) {
-                if (node.tagName === "IMG" || node.tagName === "CANVAS") {
-                  node.setAttribute("draggable", "false");
-                }
-                lockMediaAttributes(node);
-              }
-            });
-          });
-        }).observe(document.body, { childList: true, subtree: true });
-      }
-
-      document.addEventListener("contextmenu", function (e) {
-        e.preventDefault();
-      }, { capture: true });
-
-      document.addEventListener("touchstart", function (e) {
-        if (isMediaElement(e.target) && e.touches && e.touches.length === 1) {
-          e.preventDefault();
-        }
-      }, { capture: true, passive: false });
-
-      document.addEventListener("selectstart", function (e) {
-        if (!isEditableField(e.target)) {
-          e.preventDefault();
-        }
-      }, { capture: true });
-
-      document.addEventListener("dragstart", function (e) {
-        if (!isEditableField(e.target)) {
-          e.preventDefault();
-        }
-      }, { capture: true });
-
-      ["copy", "cut"].forEach(function (evtName) {
-        document.addEventListener(evtName, function (e) {
-          if (!isEditableField(e.target)) {
-            e.preventDefault();
-          }
-        }, { capture: true });
-      });
-    })();
-  </script>
-</body>
-</html>
+:root {
+  --bg-void: #000000;
+  --bg-surface: #000000;
+  --bg-card: #080808;
+  --text-main: #ffffff;
+  --text-muted: #a1a1aa;
+  --accent: #ffd000;
+  --accent-bright: #ffe659;
+  --accent-dark: #000000;
+  --maroon-light: #b91c1c;
+  --maroon-mid: #7f1d1d;
+  --maroon-dark: #450a0a;
+  --border-gold: rgba(255, 208, 0, 0.42);
+  --border-amoled: #1f1f23;
+  --glow-gold: transparent;
+  --pink-nominal: #ff5ca8;
+  --pink-shimmer: #ff99c8;
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #000000;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #000000;
+  color: var(--text-main);
+  overflow-x: hidden;
+}
+
+.hidden-view {
+  display: none !important;
+}
+
+.align-right {
+  text-align: right !important;
+}
+
+.subpage-header-spacer {
+  width: 24px;
+}
+
+.saldo-pink-shimmer {
+  color: var(--pink-nominal) !important;
+  background: none !important;
+  -webkit-text-fill-color: var(--pink-nominal) !important;
+  text-shadow: none !important;
+}
+
+.full-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #000000;
+  background-image: none;
+  padding-top: 168px;
+  padding-bottom: 84px;
+  position: relative;
+}
+
+/* =========================================
+   DRAWER MENU SAMPING (AMOLED)
+   ========================================= */
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.85);
+  z-index: 2000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.drawer-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.side-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 62%;
+  max-width: 280px;
+  min-width: 235px;
+  height: 100vh;
+  background-color: #000000;
+  border-right: 1px solid var(--border-gold);
+  box-shadow: none;
+  z-index: 2001;
+  transform: translateX(-100%);
+  transition: transform 0.24s ease;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 24px;
+  overflow-y: auto;
+}
+
+.side-drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 10px;
+}
+
+.drawer-logo {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.drawer-logo img {
+  height: 32px;
+  width: auto;
+  max-width: 155px;
+  object-fit: contain;
+  display: block;
+}
+
+.drawer-close-btn {
+  width: 38px;
+  height: 44px;
+  border: 1px solid var(--accent-bright);
+  border-radius: 9px;
+  background: var(--accent);
+  color: #000000;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.drawer-user-profile {
+  background: #080808;
+  padding: 12px 14px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border-amoled);
+  margin-bottom: 18px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.drawer-user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.drawer-user-meta {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.drawer-user-meta .u-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  text-transform: uppercase;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  max-width: 100%;
+}
+
+.drawer-user-meta .u-credit {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#drawerSaldo {
+  color: var(--pink-nominal);
+}
+
+.drawer-divider {
+  height: 1px;
+  background: #18181b;
+  margin: 4px 0;
+}
+
+.drawer-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-left: 4px;
+}
+
+.drawer-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-decoration: none;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.drawer-menu-link:hover,
+.drawer-menu-link:active {
+  color: var(--accent-bright);
+}
+
+.drawer-menu-icon {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #ffffff;
+}
+
+/* =========================================
+   FIXED TOP HEADER (AMOLED)
+   ========================================= */
+.fixed-top-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  background-color: #000000;
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  background: #000000;
+  border-bottom: 1px solid #18181b;
+  gap: 10px;
+}
+
+.top-bar-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: var(--accent-bright);
+}
+
+.top-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe659 0%, #f5c400 100%);
+  color: #000000;
+  font-size: 11px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.top-bar-btn img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.main-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 11px 16px;
+  background: #000000;
+}
+
+.menu-btn {
+  position: absolute;
+  left: 14px;
+  width: 38px;
+  height: 34px;
+  border-radius: 7px;
+  border: 1px solid var(--accent-bright);
+  background: var(--accent);
+  color: #000000;
+  font-size: 19px;
+  font-weight: 900;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.brand-logo {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.brand-logo img {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* =========================================
+   CATEGORY STRIP (MARQUEE GPU-ACCELERATED)
+   ========================================= */
+.category-strip {
+  display: block;
+  overflow: hidden;
+  padding: 9px 0;
+  background: #000000;
+  border-top: 1px solid #18181b;
+  border-bottom: 1px solid var(--border-gold);
+  position: relative;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  scrollbar-width: none;
+}
+
+.category-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.category-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: kdCategoryFlowLeft 22s linear infinite;
+}
+
+.category-strip:hover .category-marquee-track,
+.category-strip:active .category-marquee-track {
+  animation-play-state: paused;
+}
+
+.category-marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.category-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 56px;
+  text-decoration: none;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.category-marquee-group .category-item {
+  flex-shrink: 0;
+  width: 24vw;
+  min-width: 84px;
+  max-width: 130px;
+  padding: 0 6px;
+}
+
+.category-item:hover,
+.category-item:active {
+  color: var(--accent-bright);
+}
+
+.category-item img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #080808;
+  border: 1px solid var(--border-gold);
+  padding: 4px;
+}
+
+@keyframes kdCategoryFlowLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* =========================================
+   BANNER & MEMBER HERO CARD (AMOLED)
+   ========================================= */
+.banner-box {
+  width: 100%;
+  background-color: #000000;
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.banner-box img {
+  width: 100%;
+  max-height: 360px;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+.member-hero-card {
+  margin: 12px auto 0;
+  max-width: 732px;
+  width: calc(100% - 28px);
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #050505 !important;
+  border: 1px solid var(--accent) !important;
+  box-shadow: none !important;
+  color: #ffffff;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.member-hero-greeting {
+  width: 100%;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  text-align: center;
+  text-transform: uppercase;
+  word-break: break-word;
+}
+
+.member-hero-greeting strong {
+  color: #ffffff;
+  font-weight: 900;
+}
+
+.member-hero-balance {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.member-hero-balance .lbl {
+  display: none !important;
+}
+
+.member-hero-balance .amount {
+  font-size: 27px;
+  font-weight: 900;
+  color: var(--pink-nominal);
+  letter-spacing: 0.6px;
+}
+
+.member-hero-balance .curr {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* =========================================
+   KONTEN UTAMA & LOGIN
+   ========================================= */
+.content {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.glossy-box {
+  background: #050505;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+}
+
+.auth-card {
+  padding: 18px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-margin-top: 182px;
+  background: #1c1c1e;
+  border: 1px solid #2e2e32;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+}
+
+.auth-card .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-card .form-group label {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+  padding-left: 2px;
+}
+
+.auth-card .form-group input {
+  width: 100%;
+  height: 46px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 2.5px solid #ffd000;
+  background-color: #ffffff;
+  color: #000000;
+  font-size: 15px;
+  font-weight: 700;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-card .form-group input:focus {
+  border-color: #ffe659;
+  box-shadow: 0 0 0 3px rgba(255, 208, 0, 0.22);
+}
+
+.auth-card .form-group input::placeholder {
+  color: #71717a;
+  font-weight: 600;
+}
+
+.auth-card .btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.auth-card .btn,
+.auth-card .btn-primary,
+.auth-card .btn-secondary {
+  height: 44px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 2px solid #ffd000;
+  background: linear-gradient(180deg, #ffe659 0%, #f2be00 100%);
+  color: #000000;
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.auth-card .btn:hover,
+.auth-card .btn-primary:hover,
+.auth-card .btn-secondary:hover {
+  filter: brightness(1.05);
+}
+
+.auth-card .btn:active,
+.auth-card .btn-primary:active,
+.auth-card .btn-secondary:active {
+  transform: scale(0.98);
+  filter: brightness(0.95);
+}
+
+.auth-card .btn span,
+.auth-card .btn-primary span,
+.auth-card .btn-secondary span {
+  display: inline;
+  padding: 0;
+  background: none;
+  color: #000000;
+  line-height: 1.2;
+}
+
+.quick-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quick-link-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffe659 0%, #f5c400 100%);
+  color: #000000;
+  font-size: 13px;
+  font-weight: 900;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+}
+
+/* =========================================
+   SECTION 1: KOTAK PASARAN TOGEL LIVE & LOBBY
+   ========================================= */
+.pasaran-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+  scroll-margin-top: 182px;
+}
+
+.search-pasaran-wrap {
+  padding: 0 4px;
+}
+
+.search-pasaran-input {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background-color: #080808;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+}
+
+.search-pasaran-input::placeholder {
+  color: #71717a;
+}
+
+.pasaran-grid,
+.tgl-lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 600px) {
+  .pasaran-grid,
+  .tgl-lobby-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.tgl-market-card {
+  background: #000000 !important;
+  border: 1.5px solid #e5b800 !important;
+  border-radius: 10px;
+  padding: 0 !important;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  box-shadow: none !important;
+  user-select: none;
+  contain: content;
+}
+
+.tgl-market-card:hover,
+.tgl-market-card:active {
+  border-color: #ffe659 !important;
+}
+
+.tgl-market-card.is-closing-soon {
+  border-color: #ffffff !important;
+}
+
+body.is-member-logged .tgl-market-card.is-closed-card {
+  cursor: not-allowed;
+  opacity: 0.72;
+  border-color: #7f1d1d !important;
+  pointer-events: none;
+}
+
+.tgl-market-bar {
+  background: linear-gradient(180deg, #ffe033 0%, #d4a000 100%) !important;
+  color: #000000 !important;
+  border: none !important;
+  font-size: 12.5px;
+  font-weight: 900;
+  text-align: center;
+  padding: 6px 6px;
+  border-radius: 0 !important;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  text-shadow: none !important;
+}
+
+.tgl-market-num {
+  font-size: 24px;
+  font-weight: 900;
+  color: #ffd000 !important;
+  text-align: center;
+  padding: 10px 30px;
+  letter-spacing: 1.8px;
+  background: transparent !important;
+  position: relative;
+  z-index: 1;
+  border: none !important;
+  border-left: 3px solid #d4a000 !important;
+  border-right: 3px solid #d4a000 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+
+.tgl-market-num::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #dc2626 0%, #dc2626 50%, #ffffff 50%, #ffffff 100%);
+  z-index: -2;
+}
+
+.tgl-market-num::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: 22%;
+  right: 22%;
+  background-color: #000000;
+  border: 1px solid #ffd000;
+  border-radius: 6px;
+  z-index: -1;
+}
+
+.tgl-market-num.is-multi-round {
+  font-size: 12.5px;
+  letter-spacing: 0.4px;
+  line-height: 1.35;
+  padding: 10px 14px;
+  -webkit-text-stroke: 0 !important;
+}
+
+.tgl-market-num.is-multi-round::after {
+  top: 5px;
+  bottom: 5px;
+  left: 10px;
+  right: 10px;
+}
+
+.tgl-market-timer {
+  background: linear-gradient(180deg, #d4a000 0%, #9e7600 100%) !important;
+  color: #000000 !important;
+  border: none !important;
+  font-size: 12.5px;
+  font-weight: 900;
+  text-align: center;
+  padding: 5px 6px;
+  border-radius: 0 !important;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: none !important;
+}
+
+.tgl-market-timer.is-closed {
+  background: #991b1b !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
+  letter-spacing: 0.6px;
+  font-size: 11px;
+}
+
+/* =========================================
+   SECTION 2: MENDUKUNG PEMBAYARAN MELALUI
+   ========================================= */
+.section-heading {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.payment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 600px) {
+  .payment-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.payment-item {
+  position: relative;
+  height: 54px;
+  border-radius: 10px;
+  border: 1.5px solid #e5b800;
+  background: linear-gradient(180deg, #3c3c40 0%, #171719 46%, #050506 52%, #111113 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.85),
+    0 3px 8px rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  overflow: hidden;
+}
+
+.payment-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 100%);
+  pointer-events: none;
+}
+
+.payment-item img {
+  position: relative;
+  z-index: 1;
+  max-width: 88%;
+  max-height: 32px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.55))
+          drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95));
+}
+
+.payment-item img[alt*="Permata" i],
+.payment-item img[alt*="Jago" i],
+.payment-item img[alt*="OVO" i],
+.payment-item img[alt*="Sakuku" i],
+.payment-item img[alt*="Tri" i],
+.payment-item img[alt*="QRIS" i],
+.payment-item img[alt*="gopay" i] {
+  background-color: rgba(255, 255, 255, 0.92);
+  padding: 3px 7px;
+  border-radius: 6px;
+  max-height: 30px;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
+}
+
+/* =========================================
+   SECTION 3: TEMUI KAMI & DESKRIPSI BRAND
+   ========================================= */
+.contact-card {
+  border-radius: 10px;
+  border: 1px solid var(--border-gold);
+  overflow: hidden;
+  background-color: #000000;
+}
+
+.contact-card-header {
+  padding: 12px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+  background: #080808;
+  border-bottom: 1px solid #18181b;
+}
+
+.contact-card-body {
+  padding: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  background: #000000;
+}
+
+.social-circle-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #0a0a0a;
+  border: 1px solid var(--border-gold);
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.brand-about-card {
+  margin-top: 16px;
+  padding: 18px 16px;
+  border-radius: 12px;
+  background: #050505;
+  border: 1px solid var(--border-gold);
+}
+
+.brand-about-title {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+  margin-bottom: 10px;
+  text-align: center;
+  border-bottom: 1px solid #1f1f23;
+  padding-bottom: 8px;
+}
+
+.brand-description {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.72;
+  color: #e4e4e7;
+  text-align: justify;
+}
+
+.brand-description strong {
+  font-weight: 900;
+  color: var(--accent-bright);
+}
+
+body.is-member-logged .brand-about-card {
+  display: none !important;
+}
+
+.member-copyright-footer {
+  display: none;
+  margin-top: 16px;
+  padding: 14px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  border-top: 1px solid #18181b;
+}
+
+body.is-member-logged .member-copyright-footer {
+  display: block;
+}
+
+.member-copyright-footer strong {
+  color: var(--accent-bright);
+  font-weight: 900;
+}
+
+/* =========================================
+   BOTTOM NAV (GUEST & MEMBER - AMOLED)
+   ========================================= */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 64px;
+  background: linear-gradient(180deg, #1b1b1d 0%, #050505 55%, #000000 100%);
+  border-top: 1px solid var(--border-gold);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  z-index: 1000;
+}
+
+.bottom-nav.member-bottom-nav {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+  color: #a1a1aa;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.nav-item.active {
+  color: var(--accent-bright);
+}
+
+.nav-item img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.bottom-nav-svg {
+  width: 22px;
+  height: 22px;
+  color: var(--accent-bright);
+  pointer-events: none;
+}
+
+/* =========================================
+   SUB-HALAMAN / MODAL OVERLAY (AMOLED)
+   ========================================= */
+.subpage-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000000;
+  z-index: 9999;
+  overflow-y: auto;
+  color: #ffffff;
+  font-family: inherit;
+  padding-bottom: 72px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.subpage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: #000000;
+  border-bottom: 1px solid #18181b;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.subpage-back-btn {
+  background: none;
+  border: none;
+  color: #ffffff;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.subpage-logo img {
+  height: 28px;
+  object-fit: contain;
+}
+
+.subpage-title {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+  margin: 12px 0 16px;
+  color: #ffffff;
+}
+
+.subpage-container {
+  padding: 0 12px 30px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.depo-tabs {
+  display: flex;
+  border-bottom: 1px solid #27272a;
+  margin-bottom: 0;
+}
+
+.depo-tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  color: #f97316;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 20px;
+  cursor: pointer;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  margin-bottom: -1px;
+}
+
+.depo-tab-btn.active {
+  background: #000000;
+  color: #ffffff;
+  border-color: #27272a;
+  border-bottom: 1px solid #000000;
+}
+
+.depo-box-body {
+  border: 1px solid #27272a;
+  border-top: none;
+  padding: 16px 14px;
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  background: #000000;
+}
+
+.qris-info-banner {
+  background: #180c05;
+  border: 1px solid #ea580c;
+  color: #fed7aa;
+  padding: 12px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+
+.qris-info-banner strong {
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.tx-form-group {
+  margin-bottom: 14px;
+}
+
+.tx-form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 8px;
+}
+
+.tx-input,
+.tx-select {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid #ea580c;
+  background: #0a0a0a;
+  color: #ffffff;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.tx-input::placeholder {
+  color: #71717a;
+}
+
+.tx-note-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 12px 0 14px;
+}
+
+.tx-submit-orange {
+  width: 100%;
+  height: 46px;
+  background: #f97316;
+  color: #000000;
+  font-size: 15px;
+  font-weight: 800;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tx-submit-orange:active {
+  opacity: 0.85;
+}
+
+.tx-history-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #27272a;
+  font-size: 13px;
+  background: #000000;
+}
+
+.tx-history-table th {
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 700;
+  color: #ffffff;
+  border-bottom: 1px solid #27272a;
+  border-right: 1px solid #27272a;
+  background: #080808;
+}
+
+.tx-history-table th:last-child,
+.tx-history-table td:last-child {
+  text-align: right;
+  border-right: none;
+}
+
+.tx-history-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #27272a;
+  border-right: 1px solid #27272a;
+  vertical-align: middle;
+}
+
+.tx-date-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #ffffff;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.badge-status-ok {
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.badge-status-pending {
+  background: #d97706;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.badge-status-reject {
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.tx-ref-code {
+  font-size: 11px;
+  color: #a1a1aa;
+  word-break: break-all;
+}
+
+.tx-amount-cell {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pink-nominal);
+  white-space: nowrap;
+}
+
+.wd-balance-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 16px;
+}
+
+.wd-history-heading {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 800;
+  margin: 26px 0 14px;
+  color: #ffffff;
+}
+
+/* =========================================
+   HALAMAN RESULT TOGEL (AMOLED)
+   ========================================= */
+.res-filter-wrap {
+  max-width: 280px;
+  margin: 0 auto 14px;
+}
+
+.res-select {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid #ea580c;
+  background: #0a0a0a;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  outline: none;
+}
+
+.res-schedule-btn-wrap {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.res-schedule-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent);
+  color: #000000;
+  font-size: 13.5px;
+  font-weight: 900;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-bright);
+}
+
+.res-pagination {
+  display: inline-flex;
+  border: 1px solid #27272a;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  background: #080808;
+}
+
+.res-page-btn {
+  background: #0a0a0a;
+  color: #f97316;
+  border: none;
+  border-right: 1px solid #27272a;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.res-page-btn:last-child {
+  border-right: none;
+}
+
+.res-page-btn.label-btn {
+  color: #ffffff;
+  cursor: default;
+}
+
+.res-page-btn.active {
+  background: #f97316;
+  color: #000000;
+}
+
+.res-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #27272a;
+  background: #000000;
+  text-align: center;
+}
+
+.res-table th,
+.res-table td {
+  border: 1px solid #27272a;
+  padding: 11px 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.res-table th {
+  font-size: 15px;
+  background: #080808;
+  color: var(--accent-bright);
+}
+
+/* =========================================
+   HALAMAN INVOICE TOGEL (AMOLED)
+   ========================================= */
+.inv-card {
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  background: #050505;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+
+.inv-card-top {
+  background: #0a0a0a;
+  padding: 12px 16px 14px;
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.inv-center-head {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.inv-pasaran-code {
+  font-size: 16px;
+  font-weight: 600;
+  color: #e4e4e7;
+  letter-spacing: 0.5px;
+}
+
+.inv-result-num {
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 3px;
+  margin-top: 2px;
+}
+
+.inv-meta-line {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.5;
+}
+
+.inv-bet-block {
+  padding: 14px 14px 12px;
+  border-bottom: 1px solid #1f1f23;
+}
+
+.inv-bet-block:last-of-type {
+  border-bottom: none;
+}
+
+.inv-game-type {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.inv-pills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.inv-num-pill {
+  background: var(--accent);
+  color: #000000;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  line-height: 1.35;
+}
+
+.inv-bet-detail {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f87171;
+  line-height: 1.55;
+}
+
+.inv-total-bar {
+  background: #0a0a0a;
+  border-top: 1px solid var(--border-gold);
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+/* =========================================
+   CARA BERMAIN TOGEL (AMOLED)
+   ========================================= */
+.guide-tabs-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin-bottom: 22px;
+  padding: 0 4px;
+}
+
+.guide-tab-btn {
+  background: transparent;
+  border: none;
+  color: #f97316;
+  font-size: 14.5px;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.guide-tab-btn.active {
+  background: #f97316;
+  color: #000000;
+}
+
+.guide-content-box {
+  padding: 0 4px;
+  color: #ffffff;
+}
+
+.guide-game-heading {
+  font-size: 21px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 10px;
+}
+
+.guide-text-block {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #e4e4e7;
+}
+
+.guide-text-block p {
+  margin: 0 0 14px;
+}
+
+.guide-shio-intro {
+  margin-bottom: 4px;
+}
+
+.guide-shio-col-num {
+  width: 125px;
+}
+
+.guide-highlight-red {
+  color: #ef4444;
+  font-weight: 800;
+}
+
+.guide-shio-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #27272a;
+  margin-top: 14px;
+  text-align: center;
+  background: #000000;
+}
+
+.guide-shio-table th,
+.guide-shio-table td {
+  border: 1px solid #27272a;
+  padding: 10px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.guide-shio-table th {
+  background: #080808;
+  color: var(--accent-bright);
+}
+
+.guide-shio-table th:first-child,
+.guide-shio-table td:first-child {
+  width: 72px;
+}
+
+/* =========================================
+   HALAMAN PROMOSI (AMOLED)
+   ========================================= */
+.promo-feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 6px;
+}
+
+.promo-banner-card {
+  background: transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.promo-banner-img-wrap {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #080808;
+  border: 1px solid #27272a;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.promo-banner-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.promo-banner-caption {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-top: 7px;
+  line-height: 1.3;
+  letter-spacing: 0.2px;
+}
+
+.promo-empty-state {
+  text-align: center;
+  padding: 40px 16px;
+  border: 1px dashed #27272a;
+  border-radius: 10px;
+  color: #a1a1aa;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.promo-card-item h1,
+.promo-card-item h2,
+.promo-card-item h3,
+.promo-card-item h4,
+.promo-card-item p,
+.promo-card-item span,
+.promo-title,
+.promo-caption,
+.promosi-label {
+  display: none !important;
+}
+
+.promo-card-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+/* =========================================
+   HALAMAN SISTEM REFERRAL (AMOLED)
+   ========================================= */
+.ref-page-heading {
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 12px 0 14px;
+  text-align: left;
+}
+
+.ref-peach-card {
+  background: #080808;
+  border: 1px solid var(--border-gold);
+  border-radius: 8px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  color: #ffffff;
+}
+
+.ref-peach-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.ref-link-text {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--accent-bright);
+  word-break: break-all;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.ref-code-big {
+  font-size: 46px;
+  font-weight: 900;
+  color: var(--accent-bright);
+  line-height: 1.15;
+  margin: 6px 0 14px;
+  letter-spacing: 0.5px;
+  word-break: break-all;
+}
+
+.ref-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: #000000;
+  font-size: 13px;
+  font-weight: 900;
+  padding: 7px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--accent-bright);
+  cursor: pointer;
+}
+
+.ref-section-title {
+  font-size: 21px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 18px 0 12px;
+}
+
+.ref-tips-box {
+  font-size: 13.5px;
+  color: #d4d4d8;
+  line-height: 1.55;
+  margin-bottom: 14px;
+}
+
+.ref-tips-box ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.ref-tips-box li {
+  margin-bottom: 4px;
+}
+
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #27272a;
+  background: #000000;
+  margin-bottom: 18px;
+}
+
+.ref-table th,
+.ref-table td {
+  border: 1px solid #27272a;
+  padding: 9px 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.ref-table th {
+  font-size: 14px;
+  line-height: 1.35;
+  background: #080808;
+  color: var(--accent-bright);
+}
+
+.ref-table.komisi-grid th,
+.ref-table.komisi-grid td {
+  width: 25%;
+}
+
+.ref-badge-ya {
+  display: inline-block;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.ref-badge-tidak {
+  display: inline-block;
+  background: #27272a;
+  color: #a1a1aa;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* =========================================
+   LOBBY PASARAN & MEJA PASANG TARUHAN (AMOLED)
+   ========================================= */
+.tgl-search-row {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 12px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1.5px solid var(--accent);
+  background: #080808;
+}
+
+.tgl-search-row input {
+  flex: 1;
+  height: 42px;
+  border: none;
+  padding: 0 16px;
+  font-size: 14px;
+  color: #ffffff;
+  background: #080808;
+  outline: none;
+}
+
+.tgl-search-row input::placeholder {
+  color: #71717a;
+}
+
+.tgl-search-row button {
+  width: 50px;
+  background: var(--accent);
+  border: none;
+  color: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.tgl-sort-select {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid #ea580c;
+  background: #0a0a0a;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  outline: none;
+}
+
+.tgl-lobby-hint {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+
+.tgl-lobby-hint a {
+  color: #f97316;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tgl-bet-market-lbl {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 8px 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tgl-bet-status-pill {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #0a0a0a;
+  color: var(--accent-bright);
+  border: 1px solid var(--accent);
+  white-space: nowrap;
+}
+
+.tgl-bet-status-pill.closed {
+  background: #7f1d1d;
+  color: #ffffff;
+  border-color: #ef4444;
+}
+
+.tgl-market-switcher {
+  display: flex;
+  border: 1px solid #ea580c;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  background: #0a0a0a;
+  position: relative;
+  z-index: 5;
+}
+
+.tgl-market-switcher select {
+  flex: 1;
+  height: 42px;
+  background: #0a0a0a;
+  color: #ffffff;
+  border: none;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  outline: none;
+  min-width: 0;
+}
+
+.tgl-market-website-btn {
+  background: #000000;
+  color: #f97316;
+  border: none;
+  border-left: 1px solid #ea580c;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tgl-game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.tgl-game-btn {
+  background: #050505;
+  border: 1px solid #ea580c;
+  color: #f97316;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 4px;
+  border-radius: 6px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tgl-game-btn.active {
+  background: var(--accent);
+  color: #000000;
+  border-color: var(--accent-bright);
+  font-weight: 900;
+}
+
+.tgl-board-card {
+  border: 1px solid #27272a;
+  border-radius: 10px;
+  background: #050505;
+  padding: 14px 10px 18px;
+}
+
+.tgl-board-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 6px;
+}
+
+.tgl-board-desc {
+  font-size: 13px;
+  font-weight: 700;
+  color: #d4d4d8;
+  line-height: 1.45;
+  margin-bottom: 12px;
+  padding-left: 8px;
+}
+
+.tgl-min-badge {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--accent-bright);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.tgl-closed-notice {
+  background: #450a0a;
+  border: 1px solid #ef4444;
+  color: #fecaca;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.tgl-odds-table {
+  width: 100%;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.tgl-odds-table th {
+  color: #ffffff;
+  text-align: right;
+  padding: 3px 6px;
+}
+
+.tgl-odds-table td:first-child {
+  color: #ffffff;
+  text-align: left;
+  padding: 4px 8px;
+}
+
+.tgl-odds-table td:not(:first-child) {
+  color: #f97316;
+  text-align: right;
+  padding: 4px 6px;
+}
+
+.tgl-odds-inline {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #ffffff;
+  padding-left: 8px;
+  margin-bottom: 14px;
+  line-height: 1.7;
+}
+
+.tgl-odds-inline span {
+  color: #f97316;
+}
+
+.tgl-nominal-history-box {
+  background: #080808;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+}
+
+.tgl-nominal-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #a1a1aa;
+  margin-bottom: 6px;
+}
+
+.tgl-nominal-history-cat {
+  color: #f97316;
+}
+
+.tgl-nominal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tgl-nominal-chip {
+  background: #0a0a0a;
+  border: 1px solid #ea580c;
+  color: var(--accent-bright);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tgl-nominal-chip:active {
+  background: #ea580c;
+  color: #000000;
+}
+
+.tgl-subtabs {
+  display: flex;
+  border: 1px solid #ea580c;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  background: #000000;
+}
+
+.tgl-subtab-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-right: 1px solid #ea580c;
+  color: #f97316;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 10px 4px;
+  cursor: pointer;
+}
+
+.tgl-subtab-btn:last-child {
+  border-right: none;
+}
+
+.tgl-subtab-btn.active {
+  background: #f59e0b;
+  color: #000000;
+  font-weight: 900;
+}
+
+.tgl-bet-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #27272a;
+  margin-bottom: 12px;
+  table-layout: fixed;
+}
+
+.tgl-bet-table th {
+  background: #18181b;
+  color: var(--accent-bright);
+  font-size: 14px;
+  font-weight: 800;
+  padding: 9px 4px;
+  border: 1px solid #27272a;
+  text-align: center;
+}
+
+.tgl-bet-table td {
+  border: 1px solid #27272a;
+  padding: 4px;
+  text-align: center;
+  vertical-align: middle;
+  background: #000000;
+}
+
+.tgl-col-angka {
+  width: 24%;
+}
+
+.tgl-col-bb {
+  width: 12%;
+}
+
+.tgl-col-half {
+  width: 45%;
+}
+
+.tgl-pill-input {
+  width: 100%;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid #3f3f46;
+  background: #0a0a0a;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  padding: 0 6px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.tgl-pill-input:focus {
+  border-color: var(--accent);
+}
+
+.tgl-pill-input::placeholder {
+  color: #52525b;
+  font-weight: 600;
+}
+
+.tgl-fixed-label-cell {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  padding: 8px 4px !important;
+}
+
+.tgl-bb-check {
+  width: 22px;
+  height: 22px;
+  accent-color: #f97316;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.tgl-add-row-btn {
+  width: 100%;
+  height: 36px;
+  background: #050505;
+  border: 1px solid #ea580c;
+  border-radius: 6px;
+  color: #f97316;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 16px;
+}
+
+.tgl-action-btns {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tgl-btn-pasang {
+  background: var(--accent);
+  color: #000000;
+  border: 1px solid var(--accent-bright);
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 900;
+  padding: 10px 26px;
+  cursor: pointer;
+}
+
+.tgl-btn-pasang:disabled {
+  background: #18181b;
+  border-color: #27272a;
+  color: #71717a;
+  cursor: not-allowed;
+}
+
+.tgl-btn-hapus {
+  background: #050505;
+  color: #e879f9;
+  border: 1px solid #a21caf;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 10px 24px;
+  cursor: pointer;
+}
+
+/* =========================================
+   MODAL REGISTER / DAFTAR
+   ========================================= */
+.reg-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reg-section-heading {
+  margin: 8px 0 2px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.reg-field-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.76rem;
+  color: #a1a1aa;
+  line-height: 1.35;
+}
+
+.reg-submit-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #000000;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.reg-submit-btn:hover {
+  filter: brightness(1.05);
+}
+
+.reg-feedback {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.reg-feedback.is-error {
+  background: #1c0505;
+  border: 1px solid #dc2626;
+  color: #fca5a5;
+}
+
+.reg-feedback.is-success {
+  background: #04180c;
+  border: 1px solid #16a34a;
+  color: #86efac;
+}
+
+.reg-login-link-wrap {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 0.88rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.reg-login-link-btn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--accent-bright);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* =========================================
+   PREDIKSI TENGAH, SHIO, GENERATOR & KODE ALAM (AMOLED)
+   ========================================= */
+.cat-svg-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--accent-bright);
+}
+
+.prediksi-center-wrap {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.prediksi-control-box {
+  width: 100%;
+  background: #050505;
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.prediksi-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #a1a1aa;
+  margin-bottom: 6px;
+}
+
+.prediksi-control-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.prediksi-refresh-btn {
+  background: var(--accent);
+  color: #000000;
+  border: none;
+  border-radius: 8px;
+  padding: 0 14px;
+  font-weight: 900;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.prediksi-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: #a1a1aa;
+}
+
+.prediksi-meta-bar strong {
+  color: var(--accent-bright);
+}
+
+.prediksi-center-card {
+  width: 100%;
+  background: #050505;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: none;
+}
+
+.prediksi-block {
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #27272a;
+}
+
+.prediksi-block:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.prediksi-block-title {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--accent-bright);
+  margin-bottom: 5px;
+}
+
+.prediksi-block-value {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.prediksi-am {
+  font-size: 20px;
+  letter-spacing: 3px;
+  color: var(--accent-bright);
+}
+
+.prediksi-mono {
+  white-space: pre-line;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.prediksi-line2d {
+  line-height: 1.75;
+  letter-spacing: 0.4px;
+  font-size: 13px;
+}
+
+.tool-card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.tool-item-card {
+  background: #050505;
+  border: 1px solid #27272a;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.tool-item-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent-bright);
+}
+
+.tool-item-sub {
+  font-size: 12px;
+  color: #a1a1aa;
+  margin-top: 2px;
+}
+
+.tool-output-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #050505;
+  border: 1px solid #27272a;
+  font-size: 12.5px;
+  color: var(--accent-bright);
+  word-break: break-word;
+}
+
+.prediksi-line2d-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.pred-line-row {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+}
+
+.pred-line-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a0a;
+  border: 1px solid var(--border-gold);
+  border-radius: 5px;
+  padding: 5px 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: clamp(11px, 3vw, 14px);
+  font-weight: 800;
+  color: #ffffff;
+  text-align: center;
+  line-height: 1;
+}
+
+.prediksi-shio-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.pred-shio-pill {
+  background: var(--accent);
+  color: #000000;
+  font-size: 13.5px;
+  font-weight: 900;
+  padding: 5px 11px;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+  text-align: center;
+}
+
+.shio-center-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.shio-center-card {
+  background: #050505;
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  padding: 14px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.shio-center-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.shio-center-badge {
+  display: none !important;
+}
+
+.shio-center-name {
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--accent-bright);
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.shio-center-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.shio-num-chip {
+  min-width: 34px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: #0a0a0a;
+  border: 1px solid #27272a;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ka-live-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-color: var(--border-gold);
+}
+
+.ka-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ka-market-tag {
+  background: var(--accent);
+  color: #000000;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.ka-result-tag {
+  font-size: 11.5px;
+  color: #a1a1aa;
+}
+
+.ka-result-tag strong {
+  color: var(--accent-bright);
+}
+
+.ka-angka-sub {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+/* =========================================
+   LAYANAN RESMI TERCEPAT
+   ========================================= */
+.fast-service-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.fast-service-heading {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: #ffffff;
+  text-shadow: none;
+}
+
+.fast-service-card {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #ffd000 !important;
+  background: #000000 !important;
+  box-shadow: none !important;
+}
+
+.fast-service-row {
+  padding: 14px 16px 16px;
+  background: #000000;
+}
+
+.fast-service-row:first-child {
+  background: linear-gradient(180deg, #1b1b1b 0%, #383838 100%) !important;
+}
+
+.fast-service-divider {
+  height: 1px;
+  background: #444444 !important;
+}
+
+.fast-service-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
+}
+
+.fast-service-sub {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.fast-progress-track {
+  width: 100%;
+  height: 16px !important;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #f3f4f6 !important;
+  border: none !important;
+}
+
+.fast-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  animation: kdFastBarStripe 1.2s linear infinite;
+  background-color: #00ff15 !important;
+  background-image: linear-gradient(
+    45deg,
+    #80ff8a 25%,
+    #00ff15 25%,
+    #00ff15 50%,
+    #80ff8a 50%,
+    #80ff8a 75%,
+    #00ff15 75%,
+    #00ff15
+  ) !important;
+  background-size: 20px 20px !important;
+  box-shadow: none;
+}
+
+.fast-progress-fill.is-deposit {
+  width: 12%;
+}
+
+.fast-progress-fill.is-withdraw {
+  width: 37%;
+}
+
+@keyframes kdFastBarStripe {
+  0% {
+    background-position: 20px 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+.bottom-nav .nav-item img[src^="URL_"],
+.brand-logo img[src^="URL_"],
+.top-bar-btn img[src^="URL_"] {
+  display: none;
+}
+
+/* =========================================
+   PROTEKSI ANTI-SELEKSI, ANTI-DRAG & ANTI-CALLOUT
+   ========================================= */
+html,
+body,
+.full-wrapper,
+.subpage-overlay {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea,
+select,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+img,
+svg {
+  -webkit-user-drag: none;
+  user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+.payment-item img,
+.banner-box img,
+.promo-banner-img-wrap img,
+.drawer-logo img,
+.brand-logo img,
+.subpage-logo img,
+.bottom-nav .nav-item img {
+  pointer-events: none;
+}
+
+/* =========================================
+   POPUP SUKSES PENDAFTARAN
+   ========================================= */
+.kd-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.kd-popup-backdrop.hidden-view {
+  display: none;
+}
+
+.kd-popup-card {
+  width: 100%;
+  max-width: 360px;
+  background: #17171a;
+  border: 2px solid #ffd000;
+  border-radius: 20px;
+  padding: 22px 18px 18px;
+  text-align: center;
+  color: #ffffff;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.88);
+  animation: kdPopupIn 0.18s ease-out;
+}
+
+.kd-popup-card.is-error {
+  border-color: #ef4444;
+}
+
+.kd-popup-badge {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 12px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 900;
+  background: rgba(255, 208, 0, 0.16);
+  color: #ffd000;
+  border: 1.5px solid #ffd000;
+}
+
+.kd-popup-card.is-error .kd-popup-badge {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border-color: #ef4444;
+}
+
+.kd-popup-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 900;
+  color: #ffd000;
+  letter-spacing: 0.3px;
+}
+
+.kd-popup-card.is-error .kd-popup-title {
+  color: #fca5a5;
+}
+
+.kd-popup-message {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #f4f4f5;
+}
+
+.kd-popup-btn {
+  width: 100%;
+  height: 42px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe659 0%, #f2be00 100%);
+  color: #000000;
+  font-size: 13.5px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+}
+
+@keyframes kdPopupIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* =========================================
+   FORM PENDAFTARAN
+   ========================================= */
+#registerModal,
+#registerModal .subpage-container {
+  background-color: #000000;
+}
+
+#registerModal .register-photo-container {
+  max-width: 480px;
+  padding: 6px 14px 36px;
+}
+
+#registerModal .reg-photo-form {
+  gap: 14px;
+}
+
+#registerModal .reg-section-heading {
+  margin: 10px 0 4px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+}
+
+#registerModal .tx-form-group {
+  margin-bottom: 0;
+}
+
+#registerModal .tx-form-group label {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 8px;
+}
+
+#registerModal .reg-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 2.5px solid #ffd000;
+  background-color: #ffffff;
+  color: #000000;
+  font-size: 15px;
+  font-weight: 700;
+  outline: none;
+  box-shadow: none;
+}
+
+#registerModal .reg-input:focus {
+  border-color: #ffe659;
+  box-shadow: 0 0 0 3px rgba(255, 208, 0, 0.22);
+}
+
+#registerModal .reg-input::placeholder {
+  color: #71717a;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+#registerModal .reg-select {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1.5px solid #ea580c;
+  background-color: #16171a;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  outline: none;
+}
+
+#registerModal .reg-select:focus {
+  border-color: #ffd000;
+}
+
+#registerModal .reg-submit-btn {
+  height: 46px;
+  margin-top: 10px;
+  padding: 0 18px;
+  border: 1.5px solid #ffd000;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffe659 0%, #f2be00 100%);
+  color: #000000;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+}
+
+#registerModal .reg-submit-btn:active {
+  filter: brightness(0.95);
+}
+
+#registerModal .reg-login-link-wrap {
+  margin-top: 6px;
+  color: #d4d4d8;
+}
+
+.qris-scan-box {
+  margin-bottom: 16px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #080808;
+  border: 1px solid var(--border-gold);
+  text-align: center;
+}
+
+.qris-merchant-name {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--accent-bright);
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+}
+
+.qris-img-wrap {
+  width: 220px;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto 10px;
+  padding: 8px;
+  background: #ffffff;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qris-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.qris-scan-note {
+  font-size: 12px;
+  font-weight: 600;
+  color: #d4d4d8;
+  line-height: 1.45;
+}
+
+.depo-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.depo-btn-confirm-paid {
+  width: 100%;
+  height: 44px;
+  border: none;
+  border-radius: 8px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.bottom-nav .nav-item img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.bottom-nav .nav-item svg.bottom-nav-svg {
+  width: 38px;
+  height: 38px;
+}
+
+/* =========================================
+   OVERRIDE TAMPILAN PREDIKSI & SHIO (FOTO)
+   ========================================= */
+#prediksiModal .prediksi-center-wrap {
+  justify-content: flex-start;
+  padding-top: 8px;
+}
+
+#prediksiModal .prediksi-control-box {
+  background: #141103;
+  border: 1.5px solid #e5b800;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+#prediksiModal .prediksi-label {
+  color: #f4f4f5;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+#prediksiModal .prediksi-select {
+  background: #171612;
+  border: 1.5px solid #e5b800;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+#prediksiModal .prediksi-refresh-btn {
+  background: linear-gradient(180deg, #ffe659 0%, #f5c400 100%);
+  color: #000000;
+  font-weight: 900;
+  font-size: 13px;
+  padding: 0 16px;
+  border-radius: 8px;
+}
+
+#prediksiModal .prediksi-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 208, 0, 0.22);
+  font-size: 12px;
+  color: #d4d4d8;
+}
+
+#prediksiModal .prediksi-meta-bar strong {
+  color: #ffd000;
+  font-weight: 800;
+}
+
+#prediksiModal .prediksi-center-card {
+  background: radial-gradient(circle at top, #1f1903 0%, #090802 55%, #040404 100%);
+  border: 1.5px solid #ffd000;
+  border-radius: 16px;
+  padding: 18px 12px;
+  gap: 14px;
+}
+
+#prediksiModal .prediksi-block {
+  padding-bottom: 12px;
+  border-bottom: 1px dashed rgba(255, 208, 0, 0.35);
+}
+
+#prediksiModal .prediksi-block:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+#prediksiModal .prediksi-block-title {
+  color: #ffd000;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  margin-bottom: 6px;
+}
+
+#prediksiModal .prediksi-am {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 8px;
+  color: #ffd000;
+  padding: 2px 0;
+}
+
+#prediksiModal .prediksi-line2d-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+#prediksiModal .pred-2d-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #141208;
+  border: 1px solid #d4a000;
+  border-radius: 7px;
+  padding: 6px 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+#prediksiModal .prediksi-mono {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #ffffff;
+}
+
+#prediksiModal .prediksi-shio-wrap {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  overflow-x: auto;
+}
+
+#prediksiModal .pred-shio-badge {
+  background: linear-gradient(180deg, #ffe659 0%, #f2be00 100%);
+  color: #000000;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 6px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+#shioModal .shio-center-grid {
+  gap: 12px;
+}
+
+#shioModal .shio-center-card {
+  background: radial-gradient(circle at top, #1d1703 0%, #080702 70%);
+  border: 1.5px solid #d4a000;
+  border-radius: 14px;
+  padding: 14px 10px;
+  gap: 10px;
+}
+
+#shioModal .shio-center-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+#shioModal .shio-center-badge {
+  display: none !important;
+}
+
+#shioModal .shio-center-name {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffd000;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* Blokir klik, tekan lama (pratinjau), seret, dan seleksi pada logo KING DARAT */
+.drawer-logo,
+.brand-logo,
+.subpage-logo,
+.drawer-logo img,
+.brand-logo img,
+.subpage-logo img {
+  pointer-events: none !important;
+  cursor: default !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none !important;
+}
+
+/* Status LIBUR pada timer pasaran */
+.tgl-market-timer.is-holiday {
+  background: #1e3a8a !important;
+  color: #ffffff !important;
+  letter-spacing: 0.6px;
+  font-size: 11px;
+}
+
+/* Pastikan container #predLine2D tampil grid 10 kolom */
+#prediksiModal #predLine2D.prediksi-line2d-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* Cegah drag/callout pada gambar logo tanpa mematikan interaksi link header */
+.drawer-logo img,
+.brand-logo img,
+.subpage-logo img {
+  pointer-events: none;
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none !important;
+}
