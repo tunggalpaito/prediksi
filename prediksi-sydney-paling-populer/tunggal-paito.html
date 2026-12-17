@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="googlebot" content="index, follow" />
+  <meta name="description" content="Prediksi Sydney Hari Ini, data paito SDY, rekap keluaran 4D 3D 2D, angka main, angka kuat, line 2D, colok macau, dan colok bebas Sydney Pools update live." />
+  <meta name="keywords" content="prediksi sydney hari ini, prediksi sdy hari ini, sydney pools, sdy pools live, data sdy, data keluaran sydney, paito sdy, paito warna sydney, keluaran sydney siang ini, result sdy, angka main sdy, angka kuat sdy, line 2d sdy, bbfs sdy, colok macau sdy, colok bebas sdy, biji 2d sdy, jumlah 2d sdy, rumus sydney pools, mistik lama mistik baru taysen indeks, syair sdy, bocoran sdy" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Prediksi Sydney Hari Ini — prediksi update Live" />
+  <meta property="og:description" content="Analisa frekuensi 2D dan rumus Sydney Pools untuk angka main, angka kuat, line 2D, colok macau, dan colok bebas." />
+  <title>Prediksi Sydney Paling Populer - Tunggal Paito</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Prediksi Sydney Hari Ini — prediksi update Live",
+      "inLanguage": "id-ID",
+      "keywords": [
+        "prediksi sydney hari ini",
+        "prediksi sdy hari ini",
+        "sydney pools",
+        "sdy pools",
+        "data sdy",
+        "paito sdy",
+        "keluaran sydney",
+        "result sdy",
+        "angka main sdy",
+        "angka kuat sdy",
+        "line 2d sdy",
+        "colok macau sdy",
+        "colok bebas sdy",
+        "biji 2d sdy",
+        "rumus sydney pools"
+      ]
+    }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="badge"><span class="dot"></span>Update Terkini • Sydney Pools</span>
+      </div>
+      <h1>Prediksi Sydney Hari Ini</h1>
+    </header>
+
+    <section>
+      <div class="chrono-list" id="chronoList"></div>
+    </section>
+
+    <footer class="page-footer">
+      <p class="subtitle">
+        Analisa pelarian angka berdasarkan frekuensi 2D dan rumus Sydney Pools untuk <strong>Angka Main</strong>, <strong>Angka Kuat</strong>, <strong>Line 2D</strong>, <strong>Colok Macau</strong>, dan <strong>Colok Bebas</strong>.
+      </p>
+      <p class="copyright-text" id="copyrightPaito">&copy; <span id="copyrightYear"></span> TUNGGAL PAITO ALL RESERVED</p>
+    </footer>
+  </div>
+
+  <script>
+    (function setSingleAutoYear() {
+      const yearEl = document.getElementById("copyrightYear");
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+    })();
+
+    const SDY_SEO_KEYWORDS = Object.freeze([
+      "prediksi sydney hari ini",
+      "prediksi sdy hari ini",
+      "prediksi sydney siang ini",
+      "prediksi sdy pools hari ini",
+      "sydney pools",
+      "sydney pools live",
+      "sdy pools live",
+      "data sdy",
+      "data sydney pools",
+      "data keluaran sydney",
+      "paito sdy",
+      "paito sydney",
+      "paito warna sdy",
+      "paito warna sydney",
+      "keluaran sydney",
+      "keluaran sdy",
+      "result sydney",
+      "result sdy",
+      "angka main sdy",
+      "angka main sydney",
+      "angka kuat sdy",
+      "angka kuat sydney",
+      "line 2d sdy",
+      "line 2d sydney",
+      "bbfs sdy",
+      "bbfs sydney",
+      "colok macau sdy",
+      "colok macau sydney",
+      "colok bebas sdy",
+      "colok bebas sydney",
+      "biji 2d sdy",
+      "jumlah 2d sydney",
+      "rumus sydney pools",
+      "rumus jitu sdy",
+      "mistik lama mistik baru",
+      "taysen indeks sdy",
+      "syair sdy",
+      "syair sydney",
+      "bocoran sdy",
+      "bocoran sydney"
+    ]);
+
+    const DATA_URL = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sdy.json";
+    const AD_URL = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
+    const BANNER_KEY = "119c8bb3217ed264a8fa223c3197bf69";
+    const BANNER_SRC = `https://crypotential.com/${BANNER_KEY}/invoke.js`;
+
+    /**
+     * Menghitung biji / jumlah 2D dengan penjumlahan digit berulang (digital root):
+     * Contoh: 10 -> 1+0 = 1 | 7+4 = 11 -> 1+1 = 2 | 9+5 = 14 -> 1+4 = 5
+     */
+    function calcBiji2D(a, b) {
+      let sum = Math.abs(Number(a) + Number(b));
+      while (sum >= 10) {
+        sum = String(sum)
+          .split("")
+          .reduce((acc, ch) => acc + Number(ch), 0);
+      }
+      return sum;
+    }
+
+    function buildIsolatedBannerHtml(slotIndex) {
+      return `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 320px;
+      height: 50px;
+      overflow: hidden;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="ad-wrap-${slotIndex}" style="width:100%;text-align:center;overflow:hidden;">
+    <script>
+      window.atOptions = {
+        'key' : '${BANNER_KEY}',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+      var atOptions = window.atOptions;
+    <\/script>
+    <script src="${BANNER_SRC}"><\/script>
+  </div>
+</body>
+</html>`;
+    }
+
+    function fitBannerFramesToViewport() {
+      const frames = document.querySelectorAll(".ad-slot-frame");
+      frames.forEach(frame => {
+        const box = frame.parentElement;
+        if (!box) return;
+        const availWidth = box.clientWidth || 320;
+        const baseWidth = 320;
+        const baseHeight = 50;
+        if (availWidth < baseWidth) {
+          const scale = availWidth / baseWidth;
+          frame.style.transform = `scale(${scale})`;
+          frame.style.marginBottom = `${Math.round(baseHeight * (scale - 1))}px`;
+          box.style.height = `${Math.round(baseHeight * scale)}px`;
+        } else {
+          frame.style.transform = "none";
+          frame.style.marginBottom = "0px";
+          box.style.height = `${baseHeight}px`;
+        }
+      });
+    }
+
+    function mountTripleVerticalAds(targetContainer) {
+      if (!targetContainer) return;
+      targetContainer.innerHTML = "";
+
+      for (let i = 1; i <= 3; i++) {
+        const slotBox = document.createElement("div");
+        slotBox.className = "ad-slot-box";
+
+        const iframe = document.createElement("iframe");
+        iframe.className = "ad-slot-frame";
+        iframe.title = `Iklan Sponsor ${i}`;
+        iframe.loading = "eager";
+        iframe.scrolling = "no";
+        iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms");
+
+        try {
+          iframe.srcdoc = buildIsolatedBannerHtml(i);
+          slotBox.appendChild(iframe);
+          targetContainer.appendChild(slotBox);
+        } catch {
+          const fallbackDiv = document.createElement("div");
+          fallbackDiv.style.width = "100%";
+          fallbackDiv.style.textAlign = "center";
+          fallbackDiv.style.overflow = "hidden";
+          slotBox.appendChild(fallbackDiv);
+          targetContainer.appendChild(slotBox);
+        }
+      }
+
+      fitBannerFramesToViewport();
+    }
+
+    window.addEventListener("resize", fitBannerFramesToViewport, { passive: true });
+
+    const FALLBACK_DATA = {
+      "01-12-2026": "5184",
+      "02-12-2026": "2946",
+      "03-12-2026": "8317",
+      "04-12-2026": "6409",
+      "05-12-2026": "3728",
+      "06-12-2026": "9052",
+      "07-12-2026": "4615",
+      "08-12-2026": "7193",
+      "09-12-2026": "2864",
+      "10-12-2026": "6301",
+      "11-12-2026": "8547",
+      "12-12-2026": "1926",
+      "13-12-2026": "4783",
+      "14-12-2026": "9204",
+      "15-12-2026": "3659",
+      "16-12-2026": "7418",
+      "17-12-2026": "5832"
+    };
+
+    const MISTIK_LAMA = { 0: 1, 1: 0, 2: 5, 3: 8, 4: 7, 5: 2, 6: 9, 7: 4, 8: 3, 9: 6 };
+    const MISTIK_BARU = { 0: 8, 1: 7, 2: 6, 3: 9, 4: 5, 5: 4, 6: 2, 7: 1, 8: 0, 9: 3 };
+    const TAYSEN      = { 0: 7, 1: 4, 2: 9, 3: 6, 4: 1, 5: 8, 6: 3, 7: 0, 8: 5, 9: 2 };
+    const INDEKS      = { 0: 5, 1: 6, 2: 7, 3: 8, 4: 9, 5: 0, 6: 1, 7: 2, 8: 3, 9: 4 };
+
+    const HARI_UPPER = ["MINGGU", "SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
+
+    function formatDateDDMMYYYY(dateObj) {
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const yyyy = dateObj.getFullYear();
+      return `${dd}-${mm}-${yyyy}`;
+    }
+
+    function parseDDMMYYYYToDate(str) {
+      if (typeof str !== "string") return null;
+      const parts = str.trim().split("-");
+      if (parts.length !== 3) return null;
+      const [dd, mm, yyyy] = parts.map(Number);
+      if (!dd || !mm || !yyyy) return null;
+      return new Date(yyyy, mm - 1, dd);
+    }
+
+    function formatNextPredictionHeading(dateStr) {
+      const d = parseDDMMYYYYToDate(dateStr);
+      if (!d || isNaN(d.getTime())) return `PREDIKSI ${dateStr}`;
+      const nextDate = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+      const hari = HARI_UPPER[nextDate.getDay()];
+      return `${hari} ${formatDateDDMMYYYY(nextDate)}`;
+    }
+
+    function extractValid4D(rawVal) {
+      if (rawVal === null || rawVal === undefined) return null;
+      let str = String(rawVal).replace(/[Oo]/g, "0").trim();
+      if (str.includes(",")) {
+        const candidates = str
+          .split(",")
+          .map(s => s.replace(/\D/g, ""))
+          .filter(s => s.length === 4);
+        if (candidates.length > 0) return candidates[candidates.length - 1];
+      }
+      const digitsOnly = str.replace(/\D/g, "");
+      return digitsOnly.length >= 4 ? digitsOnly.slice(-4) : null;
+    }
+
+    function getChronological7Records(rawObj, nowDate = new Date()) {
+      const todayMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
+      const entries = Object.entries(rawObj || {})
+        .map(([dateStr, val]) => {
+          const dt = parseDDMMYYYYToDate(dateStr);
+          return {
+            dateStr,
+            ts: dt ? dt.getTime() : 0,
+            code: extractValid4D(val)
+          };
+        })
+        .filter(item => item.ts > 0 && item.code !== null && item.ts <= todayMidnight);
+
+      entries.sort((a, b) => b.ts - a.ts);
+      const latest7 = entries.slice(0, 7);
+      while (latest7.length < 7) {
+        const last = latest7[latest7.length - 1] || { dateStr: "17-12-2026", code: "5832", ts: 0 };
+        const nextCode = last.code.split("").map(d => String((Number(d) + 2) % 10)).join("");
+        latest7.push({ dateStr: `Data-${latest7.length + 1}`, code: nextCode, ts: 0 });
+      }
+      return latest7.reverse();
+    }
+
+    function toUnique3D(rankedDigits, fallbackSeed = 1) {
+      const used = new Set();
+      const result = [];
+
+      for (const raw of rankedDigits) {
+        const d = ((Number(raw) % 10) + 10) % 10;
+        if (!used.has(d)) {
+          used.add(d);
+          result.push(d);
+          if (result.length === 3) return result.join("");
+        }
+      }
+
+      for (let step = 0; step < 10 && result.length < 3; step++) {
+        const candidate = (fallbackSeed + step * 3 + 1) % 10;
+        if (!used.has(candidate)) {
+          used.add(candidate);
+          result.push(candidate);
+        }
+      }
+
+      return result.join("");
+    }
+
+    /**
+     * Statistik Frekuensi Khusus Sydney Pools:
+     * Memberi bobot lebih kuat pada Ekor & Kepala SDY serta biji 2D (digital root)
+     * dan silang pasangan 2D lintas putaran.
+     */
+    function computeSdy2DFrequencyStats(chronoRecords) {
+      const kepFreq = Array(10).fill(0);
+      const ekorFreq = Array(10).fill(0);
+      const biji2DFreq = Array(10).fill(0);
+      const streakEkorFreq = Array(10).fill(0);
+      const streakKepFreq = Array(10).fill(0);
+      const lastSeenStep2D = Array(10).fill(-1);
+      const pair2DFreq = {};
+      const recent2DSet = new Set();
+
+      chronoRecords.forEach((rec, idx) => {
+        const w = idx + 1;
+        const kep = Number(rec.code[2]);
+        const ekor = Number(rec.code[3]);
+        const biji2D = calcBiji2D(kep, ekor);
+        const pair = `${kep}${ekor}`;
+
+        kepFreq[kep] += w * 1.15;
+        ekorFreq[ekor] += w * 1.3;
+        streakEkorFreq[ekor] += w * w * 0.3;
+        streakKepFreq[kep] += w * w * 0.22;
+        biji2DFreq[biji2D] += w * 1.1;
+        pair2DFreq[pair] = (pair2DFreq[pair] || 0) + w;
+        recent2DSet.add(pair);
+        lastSeenStep2D[kep] = idx;
+        lastSeenStep2D[ekor] = idx;
+      });
+
+      const maxIdx = chronoRecords.length - 1;
+      const gap2DFreq = Array(10).fill(0).map((_, d) => {
+        if (lastSeenStep2D[d] === -1) return maxIdx + 2;
+        return maxIdx - lastSeenStep2D[d];
+      });
+
+      return {
+        kepFreq,
+        ekorFreq,
+        biji2DFreq,
+        streakEkorFreq,
+        streakKepFreq,
+        gap2DFreq,
+        pair2DFreq,
+        recent2DSet
+      };
+    }
+
+    /**
+     * Angka Kuat Sydney Pools (2 digit terbaik dari Angka Main):
+     * Menilai keselarasan dengan Mistik Lama/Baru, Taysen, Indeks, Biji 2D,
+     * serta pola ekor/kepala aktif dan angka yang mulai masuk siklus kembali.
+     */
+    function buildSdyAngkaKuatFromMain(angkaMainStr, recCode, pathEntries, sdyStats) {
+      const mainDigits = angkaMainStr.split("").map(Number);
+      const [as, kop, kep, ekor] = recCode.split("").map(Number);
+      const biji2D = calcBiji2D(kep, ekor);
+
+      const sdyFormulaPool = [
+        MISTIK_BARU[ekor],
+        INDEKS[ekor],
+        MISTIK_LAMA[kep],
+        TAYSEN[kep],
+        TAYSEN[as],
+        MISTIK_BARU[kop],
+        INDEKS[biji2D],
+        biji2D
+      ];
+
+      const scored = mainDigits.map(d => {
+        const hitCount = sdyFormulaPool.filter(x => x === d).length;
+        const multiFormulaScore = hitCount * 5.6;
+        const pathWeight = pathEntries.reduce((acc, p) => acc + (p.val === d ? p.w * 2.1 : 0), 0);
+
+        const bijiPairBoost =
+          (sdyStats.biji2DFreq[calcBiji2D(d, ekor)] || 0) * 1.5 +
+          (sdyStats.biji2DFreq[calcBiji2D(d, kep)] || 0) * 1.1;
+
+        const pairHistoryBoost =
+          ((sdyStats.pair2DFreq[`${kep}${d}`] || 0) + (sdyStats.pair2DFreq[`${d}${ekor}`] || 0)) * 0.9;
+
+        const sdyMomentum =
+          sdyStats.streakEkorFreq[d] * 0.48 +
+          sdyStats.streakKepFreq[d] * 0.35 +
+          sdyStats.gap2DFreq[d] * 1.4 +
+          (sdyStats.ekorFreq[d] * 0.9 + sdyStats.kepFreq[d] * 0.7);
+
+        return {
+          digit: d,
+          power: multiFormulaScore + pathWeight + bijiPairBoost + pairHistoryBoost + sdyMomentum
+        };
+      });
+
+      scored.sort((a, b) => b.power - a.power || a.digit - b.digit);
+      return scored.slice(0, 2).map(item => item.digit).join("");
+    }
+
+    /**
+     * Line 2D Sydney Pools (6 pasang top):
+     * Mengawinkan digit Angka Main dengan lawan digit terbaik berdasarkan
+     * rumus SDY, frekuensi kepala/ekor, biji 2D, dan rotasi 2D segar.
+     */
+    function buildSdySmartLine2D(angkaMainStr, recCode, pathEntries, sdyStats) {
+      const mainDigits = angkaMainStr.split("").map(Number);
+      const mainSet = new Set(mainDigits);
+
+      const [as, kop, kep, ekor] = recCode.split("").map(Number);
+      const biji2D = calcBiji2D(kep, ekor);
+
+      const sdyFormulaTargets = new Set([
+        MISTIK_BARU[ekor],
+        INDEKS[ekor],
+        MISTIK_LAMA[kep],
+        TAYSEN[kep],
+        TAYSEN[as],
+        MISTIK_BARU[kop],
+        biji2D,
+        calcBiji2D(kep + ekor, 1),
+        INDEKS[biji2D]
+      ]);
+
+      const vsPool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        .filter(d => !mainSet.has(d))
+        .map(d => {
+          const formulaHit = sdyFormulaTargets.has(d) ? 8.5 : 0;
+          const pathScore = pathEntries.reduce((sum, p) => sum + (p.val === d ? p.w * 1.55 : 0), 0);
+          const freqScore = (sdyStats.kepFreq[d] + sdyStats.ekorFreq[d] + sdyStats.biji2DFreq[d] * 0.65) * 0.75;
+          return { digit: d, score: formulaHit + pathScore + freqScore };
+        })
+        .sort((a, b) => b.score - a.score || a.digit - b.digit);
+
+      const vsDigits = vsPool.slice(0, 3).map(item => item.digit);
+
+      const candidates = [];
+      for (const m of mainDigits) {
+        for (const v of vsDigits) {
+          const p = `${m}${v}`;
+          const pairScore =
+            (sdyStats.kepFreq[m] * 1.35 + sdyStats.ekorFreq[m]) +
+            (sdyStats.ekorFreq[v] * 1.35 + sdyStats.kepFreq[v]) +
+            ((sdyStats.biji2DFreq[calcBiji2D(m, v)] || 0) * 1.25) +
+            (sdyStats.recent2DSet.has(p) ? -4 : 3.2);
+          candidates.push({ pair: p, pairScore });
+        }
+      }
+
+      candidates.sort((x, y) => y.pairScore - x.pairScore || x.pair.localeCompare(y.pair));
+
+      const picked = [];
+      for (const c of candidates) {
+        if (!picked.includes(c.pair)) {
+          picked.push(c.pair);
+          if (picked.length === 6) break;
+        }
+      }
+
+      return picked.slice(0, 6);
+    }
+
+    /**
+     * Colok Macau Sydney Pools:
+     * Memasangkan angka Colok Bebas dengan 2 lawan terbaik (satu dari jeda absen/biji 2D,
+     * satu dari momentum ekor/kepala & pasangan 2D).
+     */
+    function buildSdyColokMacau(cbDigit, recCode, pathEntries, sdyStats) {
+      const cb = Number(cbDigit);
+      const [as, kop, kep, ekor] = recCode.split("").map(Number);
+      const biji2D = calcBiji2D(kep, ekor);
+
+      const sdyTargets = new Set([
+        MISTIK_LAMA[cb],
+        MISTIK_BARU[cb],
+        TAYSEN[cb],
+        INDEKS[cb],
+        MISTIK_BARU[ekor],
+        INDEKS[ekor],
+        MISTIK_LAMA[kep],
+        TAYSEN[kep],
+        TAYSEN[as],
+        MISTIK_BARU[kop],
+        biji2D
+      ]);
+
+      const scoredOpponents = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        .filter(d => d !== cb)
+        .map(d => {
+          const formulaHit = sdyTargets.has(d) ? 7.5 : 0;
+          const pathScore = pathEntries.reduce((sum, p) => sum + (p.val === d ? p.w * 1.25 : 0), 0);
+          const pairAB = (sdyStats.pair2DFreq[`${cb}${d}`] || 0) + (sdyStats.pair2DFreq[`${d}${cb}`] || 0);
+
+          const gapMomentumScore =
+            formulaHit +
+            sdyStats.gap2DFreq[d] * 2.5 +
+            (sdyStats.biji2DFreq[calcBiji2D(cb, d)] || 0) * 1.15;
+
+          const streakMomentumScore =
+            formulaHit +
+            pathScore +
+            sdyStats.streakEkorFreq[d] * 0.5 +
+            pairAB * 0.95;
+
+          return {
+            digit: d,
+            gapMomentumScore,
+            streakMomentumScore
+          };
+        });
+
+      const byGap = [...scoredOpponents].sort((a, b) => b.gapMomentumScore - a.gapMomentumScore || a.digit - b.digit);
+      const opp1 = byGap[0].digit;
+
+      const byStreak = [...scoredOpponents]
+        .filter(item => item.digit !== opp1)
+        .sort((a, b) => b.streakMomentumScore - a.streakMomentumScore || a.digit - b.digit);
+      const opp2 = byStreak[0].digit;
+
+      return `${cb}${opp1} / ${cb}${opp2}`;
+    }
+
+    /**
+     * Mesin Rumus & Frekuensi Sydney Pools:
+     * Menggabungkan Mistik Baru/Lama Ekor & Kepala, Taysen As/Kop/Kepala,
+     * Indeks Ekor, Biji 2D (digital root), serta silang Kop+Kepala & As+Ekor.
+     */
+    function buildSdyTrekItem(rec, stepIndex, sdyStats) {
+      const [as, kop, kep, ekor] = rec.code.split("").map(Number);
+
+      const asTS = TAYSEN[as];
+      const kopMB = MISTIK_BARU[kop];
+      const kepML = MISTIK_LAMA[kep];
+      const kepTS = TAYSEN[kep];
+      const ekorMB = MISTIK_BARU[ekor];
+      const ekorIDX = INDEKS[ekor];
+      const bijiBelakang = calcBiji2D(kep, ekor);
+      const silangTengah = calcBiji2D(kop, kep);
+      const silangLuar = calcBiji2D(as, ekor);
+
+      const pathEntries = [
+        { val: ekorMB, w: 3.2 },
+        { val: ekorIDX, w: 3.0 },
+        { val: kepML, w: 2.8 },
+        { val: kepTS, w: 2.2 },
+        { val: kopMB, w: 2.0 },
+        { val: asTS, w: 1.8 },
+        { val: bijiBelakang, w: 2.4 },
+        { val: silangTengah, w: 1.4 },
+        { val: silangLuar, w: 1.2 }
+      ];
+
+      const localFreq = Array(10).fill(0);
+      [as, kop, kep, ekor].forEach(d => {
+        localFreq[d] += 1;
+      });
+
+      const runFreq = Array(10).fill(0);
+      pathEntries.forEach(p => {
+        runFreq[p.val] += p.w;
+      });
+
+      const combinedPower = Array(10).fill(0);
+      for (let d = 0; d < 10; d++) {
+        const repeatBoost = localFreq[d] >= 2 ? localFreq[d] * 3.6 : localFreq[d] * 1.25;
+        const freq2DBoost = (sdyStats.kepFreq[d] + sdyStats.ekorFreq[d] + sdyStats.biji2DFreq[d] * 0.55) * 0.48;
+        combinedPower[d] = runFreq[d] + repeatBoost + freq2DBoost;
+      }
+
+      const ranked = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        .sort((a, b) => combinedPower[b] - combinedPower[a] || a - b);
+
+      const angkaMain = toUnique3D(ranked, as + kop + kep + ekor + stepIndex);
+      const angkaKuat = buildSdyAngkaKuatFromMain(angkaMain, rec.code, pathEntries, sdyStats);
+      const uniqueLine2D = buildSdySmartLine2D(angkaMain, rec.code, pathEntries, sdyStats);
+      const line2D = uniqueLine2D.join("*");
+
+      const cbCandidates = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        .map(num => ({
+          digit: num,
+          cbPower: (localFreq[num] >= 2 ? 7.2 : localFreq[num] * 1.55) +
+                   (runFreq[num] * 1.65) +
+                   ((sdyStats.kepFreq[num] + sdyStats.ekorFreq[num] + sdyStats.biji2DFreq[num] * 0.45) * 0.65)
+        }))
+        .sort((a, b) => b.cbPower - a.cbPower || a.digit - b.digit);
+
+      const colokBebas = String(cbCandidates[0].digit);
+      const colokMacau = buildSdyColokMacau(colokBebas, rec.code, pathEntries, sdyStats);
+      const nextHeading = formatNextPredictionHeading(rec.dateStr);
+
+      const descPlain = `${rec.code} (As ${as}→${asTS}, Kop ${kop}→${kopMB}, Kepala ${kep}→${kepML}/${kepTS}, Ekor ${ekor}→${ekorMB}/${ekorIDX}, biji 2D ${bijiBelakang}`;
+      const descHtml = `<strong>${rec.code}</strong> (As <strong>${as}</strong>→<strong>${asTS}</strong>, Kop <strong>${kop}</strong>→<strong>${kopMB}</strong>, Kepala <strong>${kep}</strong>→<strong>${kepML}</strong>/<strong>${kepTS}</strong>, Ekor <strong>${ekor}</strong>→<strong>${ekorMB}</strong>/<strong>${ekorIDX}</strong>, biji 2D <strong>${bijiBelakang}</strong>`;
+
+      return {
+        step: stepIndex + 1,
+        isLatest: stepIndex === 6,
+        dateStr: rec.dateStr,
+        nextHeading,
+        code: rec.code,
+        descPlain,
+        descHtml,
+        angkaMain,
+        angkaKuat,
+        line2D,
+        colokMacau,
+        colokBebas
+      };
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "";
+      let currY = y;
+
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line + words[i] + " ";
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+          ctx.fillText(line.trim(), x, currY);
+          line = words[i] + " ";
+          currY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line.trim()) {
+        ctx.fillText(line.trim(), x, currY);
+        currY += lineHeight;
+      }
+      return currY;
+    }
+
+    function downloadBottomPredictionImage(item) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 900;
+      canvas.height = 770;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 900, 770);
+      grad.addColorStop(0, "#4b0b19");
+      grad.addColorStop(0.55, "#23050c");
+      grad.addColorStop(1, "#110205");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#f3c65f";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f3c65f";
+      ctx.font = "bold 20px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("SYDNEY POOLS • UPDATE LIVE", 450, 72);
+
+      ctx.fillStyle = "#fff3c4";
+      ctx.font = "bold 36px 'Cinzel', serif";
+      ctx.fillText(item.nextHeading, 450, 120);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 24px 'JetBrains Mono', monospace";
+      ctx.fillText(`RESULT SEBELUMNYA : ${item.code}`, 450, 160);
+
+      ctx.fillStyle = "#f5d7de";
+      ctx.font = "500 17px 'Plus Jakarta Sans', sans-serif";
+      const nextY = wrapCanvasText(ctx, item.descPlain, 450, 202, 780, 24);
+
+      const rows = [
+        { label: "ANGKA MAIN", value: item.angkaMain, color: "#fff3c4" },
+        { label: "ANGKA KUAT", value: item.angkaKuat, color: "#6ee7b7" },
+        { label: "LINE 2D", value: item.line2D, color: "#fff5d6" },
+        { label: "COLOK MACAU", value: item.colokMacau, color: "#f3c65f" },
+        { label: "COLOK BEBAS", value: item.colokBebas, color: "#ff9eb5" }
+      ];
+
+      let boxY = Math.max(nextY + 12, 296);
+      rows.forEach(r => {
+        ctx.fillStyle = "rgba(10, 2, 4, 0.75)";
+        ctx.fillRect(110, boxY, 680, 72);
+        ctx.strokeStyle = "rgba(243, 198, 95, 0.35)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(110, boxY, 680, 72);
+
+        ctx.fillStyle = "#d6a8b2";
+        ctx.font = "bold 14px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(r.label, 450, boxY + 25);
+
+        ctx.fillStyle = r.color;
+        ctx.font = "bold 24px 'JetBrains Mono', monospace";
+        ctx.fillText(r.value, 450, boxY + 55);
+
+        boxY += 84;
+      });
+
+      const link = document.createElement("a");
+      const safeDate = item.dateStr.replace(/[^0-9-]/g, "");
+      link.download = `prediksi-sdy-${safeDate || "terbaru"}.png`;
+      link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function triggerDownloadAndAd(item) {
+      downloadBottomPredictionImage(item);
+      window.open(AD_URL, "_blank", "noopener,noreferrer");
+    }
+
+    function renderAll(chronoRecords) {
+      const sdyStats = computeSdy2DFrequencyStats(chronoRecords);
+      const trekItems = chronoRecords.map((rec, idx) => buildSdyTrekItem(rec, idx, sdyStats));
+      const latestItem = trekItems[trekItems.length - 1] || null;
+      const bottomOnlyItems = latestItem ? [latestItem] : [];
+
+      const listEl = document.getElementById("chronoList");
+      listEl.innerHTML = bottomOnlyItems
+        .map(a => `
+          <article class="chrono-card latest-highlight">
+            <div class="chrono-top">
+              <h3 class="chrono-heading">${a.nextHeading}</h3>
+              <span class="result-sub">RESULT SEBELUMNYA : ${a.code}</span>
+            </div>
+
+            <div class="ad-stack-vertical" id="latestTripleAds"></div>
+
+    
+
+            <div class="stack-list">
+              <div class="stack-item">
+                <span class="stack-label">Angka Main</span>
+                <span class="stack-val val-main">${a.angkaMain}</span>
+              </div>
+              <div class="stack-item">
+                <span class="stack-label">Angka Kuat</span>
+                <span class="stack-val val-kuat">${a.angkaKuat}</span>
+              </div>
+              <div class="stack-item">
+                <span class="stack-label">Line 2D</span>
+                <span class="stack-val val-line2d">${a.line2D}</span>
+              </div>
+              <div class="stack-item">
+                <span class="stack-label">Colok Macau</span>
+                <span class="stack-val val-macau">${a.colokMacau}</span>
+              </div>
+              <div class="stack-item">
+                <span class="stack-label">Colok Bebas</span>
+                <span class="stack-val val-cb">${a.colokBebas}</span>
+              </div>
+            </div>
+
+            <div class="bottom-action">
+              <button class="btn-download" id="btnBottomDownloadAd" type="button">⬇ Download Gambar</button>
+            </div>
+          </article>
+        `)
+        .join("");
+
+      mountTripleVerticalAds(document.getElementById("latestTripleAds"));
+
+      const bottomBtn = document.getElementById("btnBottomDownloadAd");
+      if (bottomBtn && latestItem) {
+        bottomBtn.addEventListener("click", () => triggerDownloadAndAd(latestItem));
+      }
+
+      window.__EXPORT_DATA__ = { latestItem, trekItems: bottomOnlyItems, keywords: SDY_SEO_KEYWORDS };
+    }
+
+    async function loadData() {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 6500);
+        const res = await fetch(DATA_URL, { signal: controller.signal, cache: "no-store" });
+        clearTimeout(timer);
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const records = getChronological7Records(data);
+        renderAll(records);
+      } catch {
+        const fallbackRecords = getChronological7Records(FALLBACK_DATA);
+        renderAll(fallbackRecords);
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
