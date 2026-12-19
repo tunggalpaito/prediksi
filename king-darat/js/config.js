@@ -5,22 +5,25 @@
   const MACAU_5D_SCHEDULES = ["15:00", "21:00"];
 
   window.APP_CONFIG = Object.freeze({
-  FIREBASE_DB_URL: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app",
-  DB_LIVE_URL: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live",
-  MIN_BET_432D: 500,
-  MIN_BET_COLOK_SHIO: 5000,
-  CLOSING_SOON_THRESHOLD_SEC: 3600,
-  TOP_CLOSING_SOON_LIMIT: 6,
-  MACAU_4D_SCHEDULES: MACAU_4D_SCHEDULES,
-  MACAU_5D_SCHEDULES: MACAU_5D_SCHEDULES,
-  MIN_DEPOSIT: 5000,
-  MIN_WITHDRAW: 50000,
-  DEPOSIT_UNIQUE_CODE_MIN: 101,
-  DEPOSIT_UNIQUE_CODE_MAX: 999,
-  DISCORD_DEPOSIT_WEBHOOK_URL: "",
-  
-STATIC_QRIS: "00020101021126570011ID.DANA.WWW011893600915302238711202090223871120303UMI51440014ID.CO.QRIS.WWW0215ID10265033997390303UMI5204599953033605802ID5918Member VIP, Retail6015Kota Jakarta Pu61051062063044AAE"
-});
+    FIREBASE_DB_URL: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app",
+    DB_LIVE_URL: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live",
+    MIN_BET_432D: 500,
+    MIN_BET_COLOK_SHIO: 5000,
+    CLOSING_SOON_THRESHOLD_SEC: 3600,
+    TOP_CLOSING_SOON_LIMIT: 6,
+    MACAU_4D_SCHEDULES: MACAU_4D_SCHEDULES,
+    MACAU_5D_SCHEDULES: MACAU_5D_SCHEDULES,
+    MIN_DEPOSIT: 5000,
+    MIN_WITHDRAW: 50000,
+    DEPOSIT_UNIQUE_CODE_MIN: 101,
+    DEPOSIT_UNIQUE_CODE_MAX: 999,
+    DISCORD_DEPOSIT_WEBHOOK_URL: "",
+    DEPOSIT_CREATE_URL: "https://kingdarat-webhook.tunggalpaito.workers.dev/api/deposit/create",
+    DEPOSIT_STATUS_URL: "https://kingdarat-webhook.tunggalpaito.workers.dev/api/deposit/status",
+    DEPOSIT_WEBHOOK_URL: "https://kingdarat-webhook.tunggalpaito.workers.dev/api/webhooks/qris",
+    DEPOSIT_POLL_INTERVAL_MS: 5000,
+    STATIC_QRIS: "00020101021126570011ID.DANA.WWW011893600915302238711202090223871120303UMI51440014ID.CO.QRIS.WWW0215ID10265033997390303UMI5204599953033605802ID5918Member VIP, Retail6015Kota Jakarta Pu61051062063044AAE"
+  });
 
   window.PASARAN_LIST = [
     {
