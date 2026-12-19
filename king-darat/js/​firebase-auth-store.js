@@ -6,7 +6,12 @@ import {
   setDoc,
   updateDoc,
   runTransaction,
-  serverTimestamp
+  serverTimestamp,
+  collection,
+  query,
+  where,
+  getDocs,
+  limit
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 (function () {
@@ -15,12 +20,17 @@ import {
   const cfg = window.FIRESTORE_ACCOUNT_CONFIG || {};
   const COLLECTION_USERS = String(cfg.COLLECTION_USERS || "pendaftaran_akun").trim();
   const COLLECTION_TX = String(cfg.COLLECTION_TRANSACTIONS || "transaksi_akun").trim();
+  const COLLECTION_REF_COMM = String(cfg.COLLECTION_REFERRAL_COMMISSIONS || "referral_commissions").trim();
+  const COLLECTION_LOCKS = `${COLLECTION_USERS}_locks`;
   const WEB_CFG = cfg.FIREBASE_WEB || {};
+  const DEPOSIT_EXPIRE_MS = 10 * 60 * 1000;
 
   let db = null;
   let popupEl = null;
   let popupTimer = null;
   let onPopupCloseCallback = null;
+  let refFriendsCache = [];
+  let refFriendsPage = 1;
 
   function initDb() {
     if (db) return db;
@@ -37,6 +47,31 @@ import {
       .replace(/[^a-z0-9_.-]/g, "");
   }
 
+  function normalizeReferralCode(raw) {
+    return String(raw || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_.-]/g, "");
+  }
+
+  function normalizePhoneDigits(raw) {
+    let digits = String(raw || "").replace(/\D/g, "");
+    if (digits.startsWith("0062")) {
+      digits = digits.slice(2);
+    }
+    if (digits.startsWith("0")) {
+      digits = "62" + digits.slice(1);
+    }
+    return digits;
+  }
+
+  function normalizeBankCode(raw) {
+    const b = String(raw || "").trim().toUpperCase();
+    if (b === "CIMB NIAGA") return "CIMB";
+    if (b === "BANK JAGO") return "JAGO";
+    return b;
+  }
+
   async function sha256Hex(text) {
     const data = new TextEncoder().encode(String(text || ""));
     const hashBuffer = await crypto.subtle.digest("SHA-256", data);
@@ -48,6 +83,118 @@ import {
   function formatRupiahNumber(val) {
     const num = Number(val || 0);
     return Number.isFinite(num) ? Math.round(num).toLocaleString("id-ID") : "0";
+  }
+
+  function formatDepositDateTime(isoOrMs) {
+    if (!isoOrMs) return "-";
+    if (typeof isoOrMs === "object" && typeof isoOrMs.toDate === "function") {
+      isoOrMs = isoOrMs.toDate();
+    }
+    const d = new Date(isoOrMs);
+    if (Number.isNaN(d.getTime())) return "-";
+    return d.toLocaleString("id-ID", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  function mapDepositStatus(status) {
+    const s = String(status || "").toLowerCase();
+    if (s === "paid" || s === "settled") {
+      return { label: "Sukses", cls: "badge-success" };
+    }
+    if (s === "rejected" || s === "expired" || s === "cancelled") {
+      return { label: "Ditolak", cls: "badge-danger" };
+    }
+    return { label: "Menunggu", cls: "badge-pending" };
+  }
+
+  function getHistoryStorageKey(accountKey) {
+    return `kd_depo_history__${normalizeAccountKey(accountKey || "guest")}`;
+  }
+
+  function getDepositHistory(accountKeyOverride) {
+    const sess = getStoredSession();
+    const key = normalizeAccountKey(accountKeyOverride || (sess && sess.accountKey) || "guest");
+    try {
+      const raw = localStorage.getItem(getHistoryStorageKey(key));
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveDepositHistory(accountKey, list) {
+    const key = normalizeAccountKey(accountKey || "guest");
+    try {
+      localStorage.setItem(getHistoryStorageKey(key), JSON.stringify(list.slice(0, 50)));
+    } catch (_) {}
+    window.dispatchEvent(
+      new CustomEvent("kd:deposit-history-updated", {
+        detail: { accountKey: key, items: list }
+      })
+    );
+  }
+
+  function upsertDepositHistoryItem(detail, fallbackStatus) {
+    if (!detail) return;
+    const sess = getStoredSession();
+    const accountKey = normalizeAccountKey((sess && sess.accountKey) || detail.userId || "guest");
+    const orderId = String(detail.orderId || detail.rrn || detail.id || "").trim();
+    if (!orderId) return;
+
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    const nextStatus = String(detail.status || fallbackStatus || "pending").toLowerCase();
+    const amount = Math.max(
+      0,
+      Math.round(Number(detail.totalAmount || detail.totalPay || detail.amount || 0))
+    );
+    const baseAmount = Math.max(0, Math.round(Number(detail.baseAmount || amount)));
+
+    const list = getDepositHistory(accountKey);
+    const idx = list.findIndex(item => String(item.orderId || item.rrn) === orderId);
+    const prev = idx >= 0 ? list[idx] : {};
+
+    const createdAtVal = detail.createdAt || prev.createdAt || nowIso;
+    const createdMs = typeof createdAtVal === "number" ? createdAtVal : Date.parse(createdAtVal);
+    const expiresAtVal =
+      detail.expiresAt ||
+      prev.expiresAt ||
+      (Number.isFinite(createdMs) ? createdMs + DEPOSIT_EXPIRE_MS : nowMs + DEPOSIT_EXPIRE_MS);
+
+    const updated = {
+      orderId,
+      rrn: String(detail.rrn || prev.rrn || orderId),
+      userId: accountKey,
+      baseAmount: baseAmount || prev.baseAmount || 0,
+      totalAmount: amount || prev.totalAmount || 0,
+      status: nextStatus,
+      reason: detail.reason || prev.reason || null,
+      createdAt: createdAtVal,
+      expiresAt: expiresAtVal,
+      paidAt:
+        nextStatus === "paid" || nextStatus === "settled"
+          ? (detail.paidAt || prev.paidAt || nowIso)
+          : (prev.paidAt || null),
+      rejectedAt:
+        nextStatus === "rejected" || nextStatus === "expired" || nextStatus === "cancelled"
+          ? (detail.rejectedAt || prev.rejectedAt || nowIso)
+          : (prev.rejectedAt || null),
+      updatedAt: nowIso
+    };
+
+    if (idx >= 0) {
+      list[idx] = Object.assign({}, prev, updated);
+    } else {
+      list.unshift(updated);
+    }
+
+    saveDepositHistory(accountKey, list);
   }
 
   function getStoredSession() {
@@ -62,23 +209,29 @@ import {
       saldo: Number.isFinite(saldoRaw) ? Math.max(0, Math.round(saldoRaw)) : 0,
       bank: String(localStorage.getItem("kd_bank") || "").trim(),
       accountNumber: String(localStorage.getItem("kd_rekening") || "").trim(),
-      accountName: String(localStorage.getItem("kd_nama_rekening") || "").trim()
+      accountName: String(localStorage.getItem("kd_nama_rekening") || "").trim(),
+      referralCode: normalizeReferralCode(localStorage.getItem("kd_ref_code") || accountKey),
+      referredBy: normalizeReferralCode(localStorage.getItem("kd_referred_by") || "")
     };
   }
 
   function saveMemberSession(userData) {
     const username = String(userData.username || "").trim();
     const saldo = Number(userData.saldo ?? 0);
-    const bank = String(userData.bank || "").trim();
+    const bank = normalizeBankCode(userData.bank || "");
     const accountNumber = String(userData.accountNumber || "").trim();
     const accountName = String(userData.accountName || "").trim();
     const cleanSaldo = Number.isFinite(saldo) ? Math.max(0, Math.round(saldo)) : 0;
+    const ownRef = normalizeReferralCode(userData.referralCode || username);
+    const referredBy = normalizeReferralCode(userData.referredBy || "");
 
     localStorage.setItem("kd_user", username);
     localStorage.setItem("kd_saldo", String(cleanSaldo));
     localStorage.setItem("kd_bank", bank);
     localStorage.setItem("kd_rekening", accountNumber);
     localStorage.setItem("kd_nama_rekening", accountName);
+    localStorage.setItem("kd_ref_code", ownRef);
+    localStorage.setItem("kd_referred_by", referredBy);
 
     window.dispatchEvent(
       new CustomEvent("kd:account-updated", {
@@ -88,7 +241,9 @@ import {
           saldo: cleanSaldo,
           bank,
           accountNumber,
-          accountName
+          accountName,
+          referralCode: ownRef,
+          referredBy
         }
       })
     );
@@ -100,6 +255,8 @@ import {
     localStorage.removeItem("kd_bank");
     localStorage.removeItem("kd_rekening");
     localStorage.removeItem("kd_nama_rekening");
+    localStorage.removeItem("kd_ref_code");
+    localStorage.removeItem("kd_referred_by");
 
     window.dispatchEvent(
       new CustomEvent("kd:account-updated", {
@@ -110,6 +267,133 @@ import {
         }
       })
     );
+  }
+
+  function renderReferralFriendsPage(pageNum) {
+    const tbody = document.getElementById("refFriendsTableBody");
+    const countEl = document.getElementById("refTotalFriendsCount");
+    const pagerEl = document.getElementById("refFriendsPagination");
+    const pageSize = 10;
+    const total = refFriendsCache.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    refFriendsPage = Math.min(Math.max(1, Number(pageNum || 1)), totalPages);
+
+    if (countEl) countEl.textContent = String(total);
+
+    if (pagerEl) {
+      let html = '<button type="button" class="res-page-btn label-btn">Page</button>';
+      for (let p = 1; p <= totalPages; p++) {
+        html += `<button type="button" class="res-page-btn ${p === refFriendsPage ? "active" : ""}" data-ref-page="${p}">${p}</button>`;
+      }
+      pagerEl.innerHTML = html;
+      pagerEl.querySelectorAll("[data-ref-page]").forEach(btn => {
+        btn.addEventListener("click", () => renderReferralFriendsPage(Number(btn.dataset.refPage)));
+      });
+    }
+
+    if (!tbody) return;
+    if (!total) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;opacity:0.75;">Belum ada teman referral.</td></tr>';
+      return;
+    }
+
+    const start = (refFriendsPage - 1) * pageSize;
+    const slice = refFriendsCache.slice(start, start + pageSize);
+    tbody.innerHTML = slice.map(f => {
+      const joined = formatDepositDateTime(f.createdAt);
+      const lastLogin = formatDepositDateTime(f.lastLoginAt || f.updatedAt);
+      const depFlag = Number(f.totalDeposited || 0) > 0 ? "Ya" : "Belum";
+      return `
+        <tr>
+          <td>${joined}</td>
+          <td>${f.username}</td>
+          <td>${depFlag}</td>
+          <td>${lastLogin}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  async function refreshReferralDashboard(sess) {
+    const firestore = initDb();
+    if (!firestore || !sess || !sess.accountKey) return;
+
+    const myCode = normalizeReferralCode(sess.referralCode || sess.accountKey);
+    const linkEl = document.getElementById("refLinkDisplay");
+    const codeEl = document.getElementById("refCodeDisplay");
+    const k4d = document.getElementById("refKomisi4D");
+    const k3d = document.getElementById("refKomisi3D");
+    const k2d = document.getElementById("refKomisi2D");
+    const kColok = document.getElementById("refKomisiColok");
+    const commBody = document.getElementById("refKomisiHistoryBody");
+
+    const baseUrl = `${window.location.origin}${window.location.pathname}`;
+    const refLink = `${baseUrl}?r=${encodeURIComponent(myCode)}`;
+    if (linkEl) linkEl.textContent = refLink;
+    if (codeEl) codeEl.textContent = myCode;
+
+    const ratePct = `${Number(cfg.REFERRAL_COMMISSION_PERCENT || 1)}%`;
+    if (k4d) k4d.textContent = ratePct;
+    if (k3d) k3d.textContent = ratePct;
+    if (k2d) k2d.textContent = ratePct;
+    if (kColok) kColok.textContent = ratePct;
+
+    const noteEl = document.getElementById("refKomisiNote");
+    if (noteEl) {
+      noteEl.textContent = `Bonus referral masuk ke saldo akun, dihitung dari deposit per 1 akun komisi ${ratePct}.`;
+    }
+
+    try {
+      const friendsQ = query(
+        collection(firestore, COLLECTION_USERS),
+        where("referredBy", "==", myCode),
+        limit(100)
+      );
+      const friendsSnap = await getDocs(friendsQ);
+      refFriendsCache = friendsSnap.docs
+        .map(d => d.data() || {})
+        .filter(u => normalizeAccountKey(u.usernameLower || u.username) !== sess.accountKey)
+        .sort((a, b) => {
+          const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+          const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+          return tb - ta;
+        });
+      renderReferralFriendsPage(1);
+    } catch (_) {
+      renderReferralFriendsPage(1);
+    }
+
+    if (commBody) {
+      try {
+        const commQ = query(
+          collection(firestore, COLLECTION_REF_COMM),
+          where("referrerKey", "==", sess.accountKey),
+          limit(30)
+        );
+        const commSnap = await getDocs(commQ);
+        const rows = commSnap.docs
+          .map(d => d.data() || {})
+          .sort((a, b) => {
+            const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+            const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+            return tb - ta;
+          });
+
+        if (!rows.length) {
+          commBody.innerHTML = '<tr><td colspan="3" style="text-align:center;opacity:0.75;">Belum ada komisi referral.</td></tr>';
+        } else {
+          commBody.innerHTML = rows.map(r => `
+            <tr>
+              <td>${formatDepositDateTime(r.paidAt || r.createdAt)}</td>
+              <td>${r.referredUserId || "-"}</td>
+              <td class="align-right">+${formatRupiahNumber(r.commissionAmount || 0)} IDR</td>
+            </tr>
+          `).join("");
+        }
+      } catch (_) {
+        commBody.innerHTML = '<tr><td colspan="3" style="text-align:center;opacity:0.75;">Riwayat komisi belum dapat dimuat.</td></tr>';
+      }
+    }
   }
 
   function syncMemberProfileUI() {
@@ -141,11 +425,10 @@ import {
       }
       wdSelect.value = memberAccountLabel;
     }
+
+    refreshReferralDashboard(sess);
   }
 
-  // =================================================================
-  // PENCATATAN TRANSAKSI KELUAR/MASUK & PENARIKAN (ATOMIK)
-  // =================================================================
   async function adjustAccountNominal({ usernameOrKey, deltaSaldo, direction, category, refId, note }) {
     const accountKey = normalizeAccountKey(usernameOrKey || localStorage.getItem("kd_user") || "");
     const amount = Math.abs(Math.round(Number(deltaSaldo || 0)));
@@ -240,22 +523,24 @@ import {
     }
   }
 
-  // Pencatatan status non-saldo (pending / cancelled / expired) agar tidak mengubah saldo
   async function recordNonSettledDepositStatus(detail, statusLabel) {
-    if (!detail || !detail.rrn) return;
+    if (!detail || !(detail.rrn || detail.orderId)) return;
+    upsertDepositHistoryItem(detail, statusLabel);
+
     const sess = getStoredSession();
     const firestore = initDb();
     if (!sess || !firestore) return;
 
+    const refCode = String(detail.rrn || detail.orderId);
     const amount = Math.max(0, Math.round(Number(detail.totalPay || detail.amount || detail.totalAmount || 0)));
-    const docId = `${sess.accountKey}_dep_${String(detail.rrn)}`;
+    const docId = `${sess.accountKey}_dep_${refCode}`;
 
     try {
       await setDoc(
         doc(firestore, COLLECTION_TX, docId),
         {
           txId: docId,
-          refId: String(detail.rrn),
+          refId: refCode,
           username: sess.username,
           usernameLower: sess.accountKey,
           direction: "in",
@@ -271,9 +556,7 @@ import {
         },
         { merge: true }
       );
-    } catch (_) {
-      // Abaikan jika offline atau rules membatasi tulis status non-completed
-    }
+    } catch (_) {}
   }
 
   function bindDepositEvents() {
@@ -286,20 +569,28 @@ import {
     window.addEventListener("kd:deposit-expired", function (e) {
       recordNonSettledDepositStatus(e.detail, "expired");
     });
+    window.addEventListener("kd:deposit-settled", function (e) {
+      upsertDepositHistoryItem(Object.assign({}, e.detail || {}, { status: "paid" }), "paid");
+      refreshSessionSaldoFromFirestore();
+    });
   }
 
   window.KD_ACCOUNT_STORE = {
     normalizeAccountKey,
+    normalizeReferralCode,
+    normalizeBankCode,
     getStoredSession,
     saveMemberSession,
     clearMemberSession,
     syncMemberProfileUI,
-    adjustAccountNominal
+    refreshReferralDashboard,
+    adjustAccountNominal,
+    getDepositHistory,
+    upsertDepositHistoryItem,
+    formatDepositDateTime,
+    mapDepositStatus
   };
 
-  // =================================================================
-  // POPUP & FEEDBACK INLINE
-  // =================================================================
   function ensurePopup() {
     if (popupEl) return popupEl;
 
@@ -385,9 +676,6 @@ import {
     el.classList.remove("is-error", "is-success");
   }
 
-  // =================================================================
-  // PENDAFTARAN MEMBER (ANTI AKUN GANDA VIA TRANSACTION)
-  // =================================================================
   function bindRegisterForm() {
     const modal = document.getElementById("registerModal");
     const form = document.getElementById("formRegister");
@@ -399,7 +687,7 @@ import {
     if (!modal || !form) return;
 
     const params = new URLSearchParams(window.location.search);
-    const refParam = (params.get("r") || params.get("ref") || "").trim();
+    const refParam = normalizeReferralCode(params.get("r") || params.get("ref") || "");
     if (refParam && refInput && !refInput.value) {
       refInput.value = refParam;
     }
@@ -440,11 +728,12 @@ import {
       const password = document.getElementById("regPassword")?.value || "";
       const confirmPassword = document.getElementById("regConfirmPassword")?.value || "";
       const email = (document.getElementById("regEmail")?.value || "").trim().toLowerCase();
-      const phone = (document.getElementById("regPhone")?.value || "").replace(/\s+/g, "").trim();
-      const bank = (document.getElementById("regBank")?.value || "").trim().toUpperCase();
+      const rawPhone = (document.getElementById("regPhone")?.value || "").trim();
+      const cleanPhone = normalizePhoneDigits(rawPhone);
+      const bank = normalizeBankCode(document.getElementById("regBank")?.value || "");
       const accountNumber = (document.getElementById("regAccountNumber")?.value || "").replace(/\s+/g, "").trim();
       const accountName = (document.getElementById("regAccountName")?.value || "").trim().toUpperCase();
-      const referralCode = (document.getElementById("regReferral")?.value || "").trim();
+      const rawReferral = normalizeReferralCode(document.getElementById("regReferral")?.value || "");
 
       if (!username || !password || !confirmPassword || !bank || !accountNumber || !accountName) {
         showInlineError(feedback, "Lengkapi semua kolom wajib terlebih dahulu.");
@@ -460,6 +749,18 @@ import {
       }
       if (password !== confirmPassword) {
         showInlineError(feedback, "Konfirmasi Password tidak cocok.");
+        return;
+      }
+      if (rawReferral && rawReferral === usernameLower) {
+        showInlineError(feedback, "Kode referral tidak boleh menggunakan User Name sendiri.");
+        return;
+      }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showInlineError(feedback, "Format Email tidak valid.");
+        return;
+      }
+      if (rawPhone && (!/^\d{8,16}$/.test(cleanPhone))) {
+        showInlineError(feedback, "Format Nomor HP tidak valid (8-16 digit).");
         return;
       }
       if (!/^\d{5,25}$/.test(accountNumber)) {
@@ -481,30 +782,52 @@ import {
 
       try {
         const userDocRef = doc(firestore, COLLECTION_USERS, usernameLower);
-        const rekLockRef = doc(firestore, `${COLLECTION_USERS}_locks`, `rek_${bank}_${accountNumber}`);
+        const rekLockRef = doc(firestore, COLLECTION_LOCKS, `rek_${bank}_${accountNumber}`);
+        const emailLockRef = email
+          ? doc(firestore, COLLECTION_LOCKS, `email_${encodeURIComponent(email)}`)
+          : null;
+        const phoneLockRef = cleanPhone
+          ? doc(firestore, COLLECTION_LOCKS, `phone_${cleanPhone}`)
+          : null;
+
+        let referredBy = "";
+        if (rawReferral) {
+          const refSnap = await getDoc(doc(firestore, COLLECTION_USERS, rawReferral));
+          if (refSnap.exists()) {
+            referredBy = rawReferral;
+          } else {
+            throw new Error("INVALID_REFERRAL");
+          }
+        }
+
         const passwordHash = await sha256Hex(password);
 
         await runTransaction(firestore, async (transaction) => {
-          const userSnap = await transaction.get(userDocRef);
-          if (userSnap.exists()) {
-            throw new Error("DUPLICATE_USERNAME");
-          }
+          const [userSnap, rekSnap, emailSnap, phoneSnap] = await Promise.all([
+            transaction.get(userDocRef),
+            transaction.get(rekLockRef),
+            emailLockRef ? transaction.get(emailLockRef) : Promise.resolve(null),
+            phoneLockRef ? transaction.get(phoneLockRef) : Promise.resolve(null)
+          ]);
 
-          const rekSnap = await transaction.get(rekLockRef);
-          if (rekSnap.exists()) {
-            throw new Error("DUPLICATE_REKENING");
-          }
+          if (userSnap.exists()) throw new Error("DUPLICATE_USERNAME");
+          if (rekSnap.exists()) throw new Error("DUPLICATE_REKENING");
+          if (emailSnap && emailSnap.exists()) throw new Error("DUPLICATE_EMAIL");
+          if (phoneSnap && phoneSnap.exists()) throw new Error("DUPLICATE_PHONE");
 
           transaction.set(userDocRef, {
             username,
             usernameLower,
             passwordHash,
             email,
-            phone,
+            phone: cleanPhone || rawPhone,
             bank,
             accountNumber,
             accountName,
-            referralCode,
+            referralCode: usernameLower,
+            referredBy,
+            totalDeposited: 0,
+            totalReferralCommission: 0,
             saldo: 0,
             status: "active",
             createdAt: serverTimestamp(),
@@ -517,10 +840,27 @@ import {
             accountNumber,
             createdAt: serverTimestamp()
           });
+
+          if (emailLockRef) {
+            transaction.set(emailLockRef, {
+              email,
+              usernameLower,
+              createdAt: serverTimestamp()
+            });
+          }
+
+          if (phoneLockRef) {
+            transaction.set(phoneLockRef, {
+              phone: cleanPhone,
+              usernameLower,
+              createdAt: serverTimestamp()
+            });
+          }
         });
 
         form.reset();
-        if (referralCode && refInput) refInput.value = referralCode;
+        clearInlineError(feedback);
+        if (refInput) refInput.value = referredBy || refParam || "";
 
         openPopup({
           title: "Selamat Bergabung!",
@@ -542,23 +882,24 @@ import {
         const msg = String(err && err.message ? err.message : "");
         const code = String(err && err.code ? err.code : "");
 
-        if (msg === "DUPLICATE_USERNAME" || code === "already-exists") {
+        if (msg === "INVALID_REFERRAL") {
           openPopup({
-            title: "User Name Sudah Terdaftar",
-            message: `Maaf, User Name "${username}" sudah digunakan oleh akun lain. Silakan gunakan User Name lain.`,
+            title: "Kode Referral Tidak Valid",
+            message: `Kode referral "${rawReferral}" tidak ditemukan. Kosongkan jika tidak punya pengajak.`,
             ok: false,
-            buttonText: "Ganti User Name",
-            onClose: () => {
-              const uInput = document.getElementById("regUsername");
-              if (uInput) {
-                uInput.focus();
-                uInput.select();
-              }
-            }
+            buttonText: "Periksa Kode"
           });
           return;
         }
-
+        if (msg === "DUPLICATE_USERNAME" || code === "already-exists") {
+          openPopup({
+            title: "User Name Sudah Terdaftar",
+            message: `Maaf, User Name "${username}" sudah digunakan oleh akun lain.`,
+            ok: false,
+            buttonText: "Ganti User Name"
+          });
+          return;
+        }
         if (msg === "DUPLICATE_REKENING") {
           openPopup({
             title: "Rekening Sudah Terdaftar",
@@ -568,12 +909,30 @@ import {
           });
           return;
         }
+        if (msg === "DUPLICATE_EMAIL") {
+          openPopup({
+            title: "Email Sudah Terdaftar",
+            message: `Email "${email}" sudah terdaftar pada akun lain.`,
+            ok: false,
+            buttonText: "Ganti Email"
+          });
+          return;
+        }
+        if (msg === "DUPLICATE_PHONE") {
+          openPopup({
+            title: "Nomor HP Sudah Terdaftar",
+            message: `Nomor HP "${rawPhone}" sudah terdaftar pada akun lain.`,
+            ok: false,
+            buttonText: "Ganti Nomor HP"
+          });
+          return;
+        }
 
         openPopup({
           title: "Pendaftaran Gagal",
           message: code === "permission-denied"
             ? "Akses tulis ke Firestore ditolak. Periksa Firestore Rules untuk koleksi pendaftaran_akun."
-            : "Layanan pendaftaran sedang sibuk atau koneksi terputus. Silakan coba beberapa saat lagi.",
+            : "Layanan pendaftaran sedang sibuk atau koneksi terputus.",
           ok: false,
           buttonText: "Tutup"
         });
@@ -587,9 +946,6 @@ import {
     }, true);
   }
 
-  // =================================================================
-  // LOGIN MEMBER & SINKRONISASI SALDO TERBARU
-  // =================================================================
   function bindLoginForm() {
     const loginForm = document.getElementById("loginSection");
     if (!loginForm) return;
@@ -670,9 +1026,7 @@ import {
             lastLoginAt: serverTimestamp(),
             updatedAt: serverTimestamp()
           });
-        } catch (_) {
-          // Abaikan jika aturan Firestore membatasi update field timestamp setelah login
-        }
+        } catch (_) {}
 
         saveMemberSession({
           ...userData,
@@ -708,9 +1062,7 @@ import {
         username: data.username || sess.username
       });
       syncMemberProfileUI();
-    } catch (_) {
-      // Gunakan cache lokal jika offline
-    }
+    } catch (_) {}
   }
 
   function bindLogoutCleanup() {
