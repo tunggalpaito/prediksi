@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KING DARAT - Situs Toto Bandar Togel Darat Yang Resmi Terpercaya</title>
+  <title>KING DARAT - Situs Toto & Bandar Togel Darat Yang Resmi Terpercaya</title>
   <link rel="preconnect" href="https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin />
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://fffiiillleee.com" crossorigin />
   <link rel="stylesheet" href="css/style.css" />
   <style>
     img,
@@ -390,7 +391,7 @@
     </section>
 
     <main class="content">
-      <form class="auth-card glossy-box guest-only" id="loginSection" action="#" method="POST" novalidate>
+      <form class="auth-card glossy-box guest-only" id="loginSection" action="javascript:void(0)" method="get" novalidate>
         <div class="form-group">
           <label for="username">Username</label>
           <input
@@ -592,12 +593,6 @@
           </select>
           <button type="button" class="prediksi-refresh-btn" id="btnRefreshPrediksi">Pasaran</button>
         </div>
-
-        <div class="prediksi-meta-bar">
-          <span>Pasaran: <strong id="predMetaPasaran">-</strong></span>
-          <span>Result: <strong id="predMetaResult">----</strong></span>
-          <span>Kepala: <strong id="predMetaKepala">-</strong></span>
-        </div>
       </div>
 
       <div class="prediksi-center-card" id="prediksiResultCard">
@@ -654,7 +649,7 @@
     </div>
   </div>
 
-    <div class="subpage-overlay hidden-view" id="kodeAlamModal" role="dialog" aria-modal="true" aria-label="Kode Alam Togel">
+  <div class="subpage-overlay hidden-view" id="kodeAlamModal" role="dialog" aria-modal="true" aria-label="Kode Alam Togel">
     <div class="subpage-header">
       <button type="button" class="subpage-back-btn" data-close-modal="kodeAlamModal" aria-label="Kembali">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -677,7 +672,7 @@
           <select id="kodeAlamPasaranSelect" class="tx-select prediksi-select">
             <option value="">Memuat Pasaran...</option>
           </select>
-          <button type="button" class="prediksi-refresh-btn" id="btnRefreshKodeAlam">Sinkron Result</button>
+          <button type="button" class="prediksi-refresh-btn" id="btnRefreshKodeAlam">Result</button>
         </div>
         <div class="prediksi-meta-bar">
           <span>Pasaran: <strong id="kodeAlamMetaPasaran">-</strong></span>
@@ -687,19 +682,18 @@
       </div>
 
       <div class="mb-3">
-  <input
-    type="text"
-    id="kodeAlamSearchInput"
-    class="form-control"
-    placeholder="Cari kode alam, hewan, atau kejadian..."
-    autocomplete="off"
-  />
-</div>
+        <input
+          type="text"
+          id="kodeAlamSearchInput"
+          class="form-control"
+          placeholder="Cari kode alam, hewan, atau kejadian..."
+          autocomplete="off"
+        />
+      </div>
 
       <div id="kodeAlamListContainer" class="tool-card-grid"></div>
     </div>
   </div>
-
 
   <div class="subpage-overlay hidden-view" id="registerModal" role="dialog" aria-modal="true" aria-label="Halaman Daftar">
     <div class="subpage-header">
@@ -716,7 +710,7 @@
     </div>
 
     <div class="subpage-container register-photo-container">
-      <form id="formRegister" class="reg-form reg-photo-form" action="URL_PROSES_DAFTAR" method="POST" novalidate>
+      <form id="formRegister" class="reg-form reg-photo-form" action="javascript:void(0)" method="get" novalidate>
         <h2 class="reg-section-heading">Akun Anda</h2>
 
         <div class="tx-form-group">
@@ -824,18 +818,18 @@
             </div>
 
             <form id="formDepositQris">
-  <div class="tx-form-group">
-    <label for="depoJumlah">Jumlah</label>
-    <input
-      type="text"
-      id="depoJumlah"
-      class="tx-input"
-      inputmode="numeric"
-      autocomplete="off"
-      placeholder="5.000"
-      required
-    />
-  </div>
+              <div class="tx-form-group">
+                <label for="depoJumlah">Jumlah</label>
+                <input
+                  type="text"
+                  id="depoJumlah"
+                  class="tx-input"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="5000"
+                  required
+                />
+              </div>
 
               <div class="tx-form-group">
                 <label for="depoPromo">Kode Promo</label>
@@ -894,7 +888,7 @@
               <div class="qris-merchant-name" id="qrisDynamicNominalLabel" style="color:#111827;">Nominal: 0 IDR</div>
               <div id="depoQrUniqueDetail" style="font-size:12px;font-weight:700;color:#374151;margin-bottom:8px;"></div>
               <div class="qris-img-wrap" style="padding:4px;margin-bottom:8px;">
-                <canvas id="qrisDynamicCanvas" width="220" height="220" style="width:210px;height:210px;max-width:100%;display:block;margin:0 auto;"></canvas>
+                <canvas id="qrisDynamicCanvas" width="400" height="400" style="width:260px;height:260px;aspect-ratio:1/1;max-width:100%;display:block;margin:0 auto;"></canvas>
               </div>
               <div class="qris-scan-note" id="qrisScanNote" style="color:#4b5563;"></div>
             </div>
@@ -922,21 +916,23 @@
                 <li>Rincian pembayaran kamu akan muncul dan mohon periksa kembali apakah sudah sesuai</li>
                 <li>Jika sudah sesuai lanjutkan pembayaran sampai selesai</li>
               </ul>
-              
-                            <div style="font-weight:700;margin-bottom:8px;">Petunjuk video:</div>
-              <div style="background:#18181b;border-radius:8px;padding:10px;text-align:center;color:#ffffff;">
+
+              <div style="font-weight:700;margin-bottom:8px;">Petunjuk video:</div>
+              <div id="depoTutorialGifWrap" style="background:#18181b;border-radius:8px;padding:10px;text-align:center;color:#ffffff;">
                 <img
                   id="depoTutorialGif"
                   src="https://fffiiillleee.com/open-img-pub/named-panel/qris_tut.gif"
+                  data-fallback-src="https://fffiiillleee.com/open-img-pub/named-panel/banks/qris-b.png"
                   alt="Petunjuk video scan QRIS"
-                  loading="lazy"
-                  style="width:100%;max-width:360px;height:auto;border-radius:8px;display:block;margin:0 auto;"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                  style="width:100%;max-width:360px;min-height:140px;height:auto;border-radius:8px;display:block;margin:0 auto;object-fit:contain;background:#27272a;"
                 />
-                <div style="font-size:12px;color:#d4d4d8;margin-top:8px;">Panduan scan QRIS dari galeri</div>
+                <div id="depoTutorialGifCaption" style="font-size:12px;color:#d4d4d8;margin-top:8px;">Panduan scan QRIS dari galeri</div>
               </div>
-              </div>
+            </div>
 
-            <button type="button" id="btnCancelDepositSession"style="width:100%;height:46px;border:none;border-radius:8px;background:#facc15;color:#18181b;font-size:15px;font-weight:800;cursor:pointer;">
+            <button type="button" id="btnCancelDepositSession" style="width:100%;height:46px;border:none;border-radius:8px;background:#facc15;color:#18181b;font-size:15px;font-weight:800;cursor:pointer;">
               Batal Deposit
             </button>
           </div>
@@ -1161,33 +1157,18 @@
 
       <h2 class="ref-section-title">Tips Mencari Referral</h2>
       <div class="ref-tips-box">
-        Bagikan link atau kode referral Anda ke teman, grup media sosial, atau komunitas Anda untuk mendapatkan komisi otomatis seumur hidup setiap kali teman Anda bermain.
+        Bagikan link atau kode referral Anda ke teman, grup media sosial, atau komunitas Anda untuk mendapatkan komisi otomatis seumur hidup setiap kali teman Anda melakukan deposit.
         <ul>
           <li>Sebarkan link pendaftaran di WhatsApp, Facebook, dan Telegram.</li>
           <li>Pastikan teman mendaftar menggunakan link atau kode referral Anda.</li>
-          <li>Komisi masuk otomatis ke saldo akun Anda sesuai persentase permainan.</li>
+          <li id="refKomisiNote">Bonus referral masuk ke saldo akun, dihitung dari deposit per 1 akun komisi 1%.</li>
         </ul>
       </div>
 
       <h2 class="ref-section-title">Komisi</h2>
-      <table class="ref-table komisi-grid">
-        <thead>
-          <tr>
-            <th>Togel 4D</th>
-            <th>Togel 3D</th>
-            <th>Togel 2D</th>
-            <th>Colok</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td id="refKomisi4D">%</td>
-            <td id="refKomisi3D">%</td>
-            <td id="refKomisi2D">%</td>
-            <td id="refKomisiColok">%</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="ref-tips-box">
+        Bonus referral masuk ke saldo akun, dihitung dari deposit per 1 akun komisi 1%.
+      </div>
 
       <h2 class="ref-section-title">Teman Terakhir Yang Bergabung: <span id="refTotalFriendsCount">5</span></h2>
 
@@ -1316,19 +1297,50 @@
       }
     })();
   </script>
-  
+
   <script>
     (function () {
       "use strict";
+      var tutorialGif = document.getElementById("depoTutorialGif");
+      var tutorialCaption = document.getElementById("depoTutorialGifCaption");
+
+      function syncTutorialGif(forceReload) {
+        if (!tutorialGif) return;
+        var primarySrc = "https://fffiiillleee.com/open-img-pub/named-panel/qris_tut.gif";
+        var fallbackSrc = tutorialGif.getAttribute("data-fallback-src") || "https://fffiiillleee.com/open-img-pub/named-panel/banks/qris-b.png";
+
+        if (!tutorialGif.dataset.fallbackApplied) {
+          tutorialGif.onerror = function () {
+            if (!tutorialGif.dataset.fallbackApplied) {
+              tutorialGif.dataset.fallbackApplied = "1";
+              tutorialGif.src = fallbackSrc;
+              if (tutorialCaption) {
+                tutorialCaption.textContent = "Scan QRIS menggunakan aplikasi E-wallet / M-Banking";
+              }
+            }
+          };
+        }
+
+        if (forceReload && !tutorialGif.dataset.fallbackApplied && (!tutorialGif.complete || tutorialGif.naturalWidth === 0)) {
+          tutorialGif.src = primarySrc + "?t=" + Date.now();
+        }
+      }
+
+      syncTutorialGif(false);
+
+      document.addEventListener("click", function (e) {
+        var trigger = e.target && e.target.closest ? e.target.closest('[data-open-modal="depositModal"], #btnContinueDepoConfirm, #btnSubmitDepositStep1') : null;
+        if (trigger) {
+          setTimeout(function () {
+            syncTutorialGif(true);
+          }, 80);
+        }
+      }, true);
+
       function isEditableField(el) {
         if (!el || !el.tagName) return false;
         var tag = el.tagName.toLowerCase();
         return tag === "input" || tag === "textarea" || tag === "select" || Boolean(el.isContentEditable);
-      }
-
-      function isMediaElement(el) {
-        if (!el || !el.closest) return false;
-        return Boolean(el.closest("img, canvas"));
       }
 
       function lockMediaAttributes(root) {
@@ -1359,12 +1371,6 @@
         e.preventDefault();
       }, { capture: true });
 
-      document.addEventListener("touchstart", function (e) {
-        if (isMediaElement(e.target) && e.touches && e.touches.length === 1) {
-          e.preventDefault();
-        }
-      }, { capture: true, passive: false });
-
       document.addEventListener("selectstart", function (e) {
         if (!isEditableField(e.target)) {
           e.preventDefault();
@@ -1386,5 +1392,61 @@
       });
     })();
   </script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      function copyTextFromElement(elId, btn) {
+        var el = document.getElementById(elId);
+        if (!el) return;
+        var text = String(el.textContent || "").trim();
+        if (!text) return;
+
+        function done() {
+          if (!btn) return;
+          var prev = btn.textContent;
+          btn.textContent = "Tersalin";
+          setTimeout(function () {
+            btn.textContent = prev || "Copy";
+          }, 1400);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+
+        function fallbackCopy() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (_) {}
+          document.body.removeChild(ta);
+          done();
+        }
+      }
+
+      var btnLink = document.getElementById("btnCopyRefLink");
+      var btnCode = document.getElementById("btnCopyRefCode");
+      if (btnLink) btnLink.addEventListener("click", function () { copyTextFromElement("refLinkDisplay", btnLink); });
+      if (btnCode) btnCode.addEventListener("click", function () { copyTextFromElement("refCodeDisplay", btnCode); });
+
+      document.addEventListener("click", function (e) {
+        var trigger = e.target && e.target.closest ? e.target.closest('[data-open-modal="referralModal"]') : null;
+        if (trigger && window.KD_ACCOUNT_STORE && typeof window.KD_ACCOUNT_STORE.syncMemberProfileUI === "function") {
+          setTimeout(function () {
+            window.KD_ACCOUNT_STORE.syncMemberProfileUI();
+          }, 50);
+        }
+      });
+    })();
+  </script>
+
 </body>
 </html>
