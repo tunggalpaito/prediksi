@@ -1,6 +1,156 @@
 (function () {
   "use strict";
 
+  const MONTHS_MAP = {
+    jan: "01", januari: "01", january: "01",
+    feb: "02", februari: "02", february: "02",
+    mar: "03", maret: "03", march: "03",
+    apr: "04", april: "04",
+    mei: "05", may: "05",
+    jun: "06", juni: "06", june: "06",
+    jul: "07", juli: "07", july: "07",
+    agu: "08", ags: "08", agustus: "08", aug: "08", august: "08",
+    sep: "09", sept: "09", september: "09",
+    okt: "10", oktober: "10", oct: "10", october: "10",
+    nov: "11", november: "11",
+    des: "12", desember: "12", dec: "12", december: "12"
+  };
+
+  function toJakartaYMD(dateObj) {
+    const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+    if (Number.isNaN(d.getTime())) return "";
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(d);
+    const y = parts.find(p => p.type === "year")?.value;
+    const m = parts.find(p => p.type === "month")?.value;
+    const day = parts.find(p => p.type === "day")?.value;
+    return y && m && day ? `${y}-${m}-${day}` : "";
+  }
+
+  function getJakartaDateParts(dateObj) {
+    const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
+    }).formatToParts(d);
+
+    const map = {};
+    parts.forEach(p => {
+      if (p.type !== "literal") map[p.type] = p.value;
+    });
+
+    const year = parseInt(map.year, 10);
+    const month = parseInt(map.month, 10);
+    const day = parseInt(map.day, 10);
+    const hour = parseInt(map.hour, 10);
+    const minute = parseInt(map.minute, 10);
+    const second = parseInt(map.second, 10);
+
+    const wdShort = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Jakarta",
+      weekday: "short"
+    }).format(d);
+    const wdMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+    return {
+      year,
+      month,
+      day,
+      hour,
+      minute,
+      second,
+      dayOfWeek: wdMap[wdShort] ?? d.getDay(),
+      ymd: `${map.year}-${map.month}-${map.day}`,
+      ddmmyyyy: `${map.day}-${map.month}-${map.year}`
+    };
+  }
+
+  function ymdToDDMMYYYY(ymd) {
+    const m = String(ymd || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : "";
+  }
+
+  function ymdToUTCDate(ymd, h = 0, min = 0, s = 0) {
+    const m = String(ymd || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return null;
+    const y = parseInt(m[1], 10);
+    const mo = parseInt(m[2], 10) - 1;
+    const d = parseInt(m[3], 10);
+    // WIB = UTC+7 -> UTC timestamp = Date.UTC(y, mo, d, h - 7, min, s)
+    return new Date(Date.UTC(y, mo, d, h - 7, min, s, 0));
+  }
+
+  function addDaysToYMD(ymd, deltaDays) {
+    const base = ymdToUTCDate(ymd, 12, 0, 0);
+    if (!base) return "";
+    const shifted = new Date(base.getTime() + deltaDays * 86400000);
+    return toJakartaYMD(shifted);
+  }
+
+  function parseDateToYMD(input) {
+    if (!input) return "";
+    if (typeof input === "object" && typeof input.toDate === "function") {
+      return toJakartaYMD(input.toDate());
+    }
+    if (typeof input === "number") {
+      const ms = input < 1e12 ? input * 1000 : input;
+      return toJakartaYMD(new Date(ms));
+    }
+    const raw = String(input).trim();
+    if (!raw) return "";
+
+    // YYYY-MM-DD atau YYYY/MM/DD atau ISO
+    let m = raw.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+
+    // DD-MM-YYYY atau DD/MM/YYYY (prioritas format ID)
+    m = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+
+    // 19 Des 2026 / 19 December 2026
+    m = raw.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+    if (m) {
+      const mon = MONTHS_MAP[m[2].toLowerCase()];
+      if (mon) return `${m[3]}-${mon}-${m[1].padStart(2, "0")}`;
+    }
+
+    const parsed = new Date(raw);
+    return Number.isNaN(parsed.getTime()) ? "" : toJakartaYMD(parsed);
+  }
+
+  function resolveMarketState({ isClosedBySchedule, isHoliday, latestResult, targetDateYMD }) {
+    const digits = String(latestResult?.number || "").replace(/\D/g, "");
+    const hasValidResult = digits.length >= 4;
+    const resultYMD = parseDateToYMD(latestResult?.date);
+    const isCurrentDateResult = hasValidResult && targetDateYMD && resultYMD === targetDateYMD;
+
+    if (isHoliday || isClosedBySchedule) {
+      return {
+        status: "TUTUP",
+        hasValidResult,
+        isCurrentDateResult,
+        resultYMD
+      };
+    }
+
+    return {
+      status: "BUKA",
+      hasValidResult,
+      isCurrentDateResult,
+      resultYMD
+    };
+  }
+
   const CFG = window.APP_CONFIG || {};
   const FIREBASE_DB_URL = CFG.FIREBASE_DB_URL || "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app";
   const MIN_BET_432D = CFG.MIN_BET_432D || 500;
@@ -10,8 +160,10 @@
   const DEFAULT_BALANCE = CFG.DEFAULT_BALANCE || 331;
   const MIN_DEPOSIT = CFG.MIN_DEPOSIT || 5000;
   const MIN_WITHDRAW = CFG.MIN_WITHDRAW || 50000;
+  const DEPOSIT_EXPIRE_MS = 10 * 60 * 1000;
 
   let kodeAlamSeedOffset = 0;
+  let isSyncingDepoHistory = false;
 
   try {
     localStorage.removeItem("kd_tgl_drafts_v1");
@@ -84,25 +236,19 @@
   }
 
   function formatDateDDMMYYYY(dateObj) {
-    const dd = String(dateObj.getDate()).padStart(2, "0");
-    const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
-    const yyyy = dateObj.getFullYear();
-    return `${dd}-${mm}-${yyyy}`;
+    return getJakartaDateParts(dateObj).ddmmyyyy;
   }
 
   function getTodayFormatted() {
-    return formatDateDDMMYYYY(new Date());
+    return getJakartaDateParts(new Date()).ddmmyyyy;
   }
 
   function getNowDateTimeFormatted() {
-    const d = new Date();
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    const hh = String(d.getHours()).padStart(2, "0");
-    const mi = String(d.getMinutes()).padStart(2, "0");
-    const ss = String(d.getSeconds()).padStart(2, "0");
-    return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+    const p = getJakartaDateParts(new Date());
+    const hh = String(p.hour).padStart(2, "0");
+    const mi = String(p.minute).padStart(2, "0");
+    const ss = String(p.second).padStart(2, "0");
+    return `${p.ymd} ${hh}:${mi}:${ss}`;
   }
 
   function escapeHtml(str) {
@@ -178,9 +324,9 @@
   }
 
   function parseDDMMYYYYToTimestamp(dateStr) {
-    const m = String(dateStr || "").trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
-    if (!m) return 0;
-    return new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10)).getTime();
+    const ymd = parseDateToYMD(dateStr);
+    const dt = ymdToUTCDate(ymd, 0, 0, 0);
+    return dt ? dt.getTime() : 0;
   }
 
   function pickRightmostNumber(val) {
@@ -607,10 +753,10 @@
       2030: "2030-02-03"
     };
 
-    const now = new Date();
-    let activeLunarYear = now.getFullYear();
+    const jktNow = getJakartaDateParts(new Date());
+    let activeLunarYear = jktNow.year;
     const cnyStr = lunarNewYearDates[activeLunarYear];
-    if (cnyStr && now < new Date(`${cnyStr}T00:00:00`)) {
+    if (cnyStr && jktNow.ymd < cnyStr) {
       activeLunarYear -= 1;
     }
 
@@ -1041,13 +1187,225 @@
   let wdHistory = loadAccountHistory("kd_wd_history", DEFAULT_WD_HISTORY);
   let invoiceTogelData = loadAccountHistory("kd_invoices", DEFAULT_INVOICES);
 
+  function parseDepositTimestampMs(item) {
+    if (!item || typeof item !== "object") return 0;
+    const candidates = [item.expiresAt, item.createdAt, item.updatedAt, item.date];
+    for (let i = 0; i < candidates.length; i++) {
+      const val = candidates[i];
+      if (!val) continue;
+      if (typeof val === "number" && Number.isFinite(val)) return val;
+      const str = String(val).trim();
+      const dmy = str.match(/^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (dmy) {
+        const dt = ymdToUTCDate(
+          `${dmy[3]}-${dmy[2]}-${dmy[1]}`,
+          parseInt(dmy[4] || "0", 10),
+          parseInt(dmy[5] || "0", 10),
+          parseInt(dmy[6] || "0", 10)
+        );
+        if (dt) return dt.getTime();
+      }
+      const parsed = Date.parse(str);
+      if (!Number.isNaN(parsed)) return parsed;
+    }
+    return 0;
+  }
+
+  // =================================================================
+  // SINGLE SOURCE OF TRUTH: RIWAYAT DEPOSIT
+  // =================================================================
+  function getCanonicalDepositHistory() {
+    const store = window.KD_ACCOUNT_STORE;
+    if (store && typeof store.getDepositHistory === "function") {
+      const items = store.getDepositHistory();
+      if (Array.isArray(items)) return items;
+    }
+    return Array.isArray(depoHistory) ? depoHistory : [];
+  }
+
+  function getEffectiveDepositStatus(item) {
+    const raw = String((item && item.status) || "pending").toLowerCase();
+    if (raw === "paid" || raw === "settled") return "paid";
+    if (raw === "cancelled") return "cancelled";
+    if (raw === "expired" || raw === "rejected") return "rejected";
+
+    const now = Date.now();
+    if (item && item.expiresAt) {
+      const expMs = typeof item.expiresAt === "number" ? item.expiresAt : Date.parse(item.expiresAt);
+      if (!Number.isNaN(expMs) && now > expMs) return "rejected";
+    }
+
+    const baseMs = parseDepositTimestampMs(item);
+    if (baseMs > 0 && now - baseMs > DEPOSIT_EXPIRE_MS) return "rejected";
+    return "pending";
+  }
+
+  function formatDepositTime(item) {
+    const store = window.KD_ACCOUNT_STORE;
+    const refTime = item.paidAt || item.rejectedAt || item.createdAt || item.updatedAt || item.date;
+    if (store && typeof store.formatDepositDateTime === "function") {
+      const formatted = store.formatDepositDateTime(refTime);
+      if (formatted && formatted !== "-") return formatted;
+    }
+    return item.date || getTodayFormatted();
+  }
+
+  function upsertDepositHistoryRecord(rawDetail, fallbackStatus) {
+    if (!rawDetail || !(rawDetail.rrn || rawDetail.orderId)) return;
+    const store = window.KD_ACCOUNT_STORE;
+    if (store && typeof store.upsertDepositHistoryItem === "function") {
+      store.upsertDepositHistoryItem(rawDetail, fallbackStatus);
+      return;
+    }
+
+    const rrn = String(rawDetail.rrn || rawDetail.orderId);
+    const status = String(rawDetail.status || fallbackStatus || "pending").toLowerCase();
+    const amount = toSafeInt(rawDetail.totalPay ?? rawDetail.totalAmount ?? rawDetail.amount ?? rawDetail.baseAmount, 0);
+    const dateStr = rawDetail.date || getTodayFormatted();
+
+    const idx = depoHistory.findIndex(item => String(item.rrn || item.orderId) === rrn);
+    const prev = idx >= 0 ? depoHistory[idx] : {};
+    const nextStatus = prev.status === "paid" && status !== "paid" ? "paid" : status;
+    const createdAt = prev.createdAt || rawDetail.createdAt || Date.now();
+    const expiresAt = rawDetail.expiresAt || prev.expiresAt || (Number(createdAt) + DEPOSIT_EXPIRE_MS);
+
+    const nextItem = {
+      ...prev,
+      orderId: rawDetail.orderId || prev.orderId || rrn,
+      date: prev.date || dateStr,
+      rrn,
+      amount: amount > 0 ? amount : toSafeInt(prev.amount, 0),
+      status: nextStatus,
+      createdAt,
+      expiresAt,
+      notifMessage: rawDetail.notifMessage || prev.notifMessage || ""
+    };
+
+    if (idx >= 0) {
+      depoHistory[idx] = nextItem;
+    } else {
+      depoHistory.unshift(nextItem);
+    }
+
+    saveAccountHistory("kd_depo_history", depoHistory);
+    renderDepositHistory();
+  }
+
+  function renderDepositHistory() {
+    const tbody = document.getElementById("depoHistoryBody");
+    if (!tbody) return;
+
+    const list = getCanonicalDepositHistory();
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;color:#a1a1aa;">Belum ada riwayat deposit.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map((item) => {
+      const st = getEffectiveDepositStatus(item);
+      const refId = escapeHtml(item.orderId || item.rrn || "-");
+      const reasonText = item.reason ? ` (${escapeHtml(item.reason)})` : "";
+      const timeText = escapeHtml(formatDepositTime(item));
+      const amount = toSafeInt(item.totalAmount ?? item.totalPay ?? item.amount ?? item.baseAmount, 0);
+
+      let badgeHtml = '<span class="badge-status-pending">Menunggu</span>';
+      let subText = `rrn: ${refId} &bull; pending (saldo belum masuk)`;
+
+      if (st === "paid") {
+        badgeHtml = '<span class="badge-status-ok">Diterima</span>';
+        subText = `rrn: ${refId} &#10003; paid`;
+      } else if (st === "cancelled") {
+        badgeHtml = '<span class="badge-status-reject">Dibatalkan</span>';
+        subText = `rrn: ${refId} &bull; cancelled${reasonText}`;
+      } else if (st === "rejected") {
+        badgeHtml = '<span class="badge-status-reject">Ditolak</span>';
+        subText = `rrn: ${refId} &bull; expired/rejected${reasonText}`;
+      }
+
+      return `
+        <tr>
+          <td>
+            <div class="tx-date-row">
+              <span>${timeText}</span>
+              ${badgeHtml}
+            </div>
+            <div class="tx-ref-code">${subText}</div>
+          </td>
+          <td class="tx-amount-cell">${formatIDR(amount)} IDR</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  async function syncPendingDepositsFromWorker() {
+    const statusUrl = String(CFG.DEPOSIT_STATUS_URL || "").trim();
+    const store = window.KD_ACCOUNT_STORE;
+    if (!statusUrl || isSyncingDepoHistory) return;
+
+    const pendingItems = getCanonicalDepositHistory()
+      .filter((it) => getEffectiveDepositStatus(it) === "pending")
+      .slice(0, 10);
+
+    if (!pendingItems.length) return;
+
+    isSyncingDepoHistory = true;
+    try {
+      let changed = false;
+
+      await Promise.all(pendingItems.map(async (it) => {
+        const orderId = String(it.orderId || it.rrn || "").trim();
+        if (!orderId) return;
+
+        const sep = statusUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${statusUrl}${sep}orderId=${encodeURIComponent(orderId)}`, { cache: "no-store" });
+        if (!res.ok) return;
+
+        const data = await res.json();
+        const nextStatus = String((data && data.status) || "").toLowerCase();
+        if (!nextStatus || nextStatus === "pending" || nextStatus === "not_found") return;
+
+        changed = true;
+        if (store && typeof store.upsertDepositHistoryItem === "function") {
+          store.upsertDepositHistoryItem({
+            ...it,
+            orderId,
+            rrn: it.rrn || orderId,
+            status: nextStatus,
+            reason: data.reason || it.reason || null,
+            createdAt: data.createdAt || it.createdAt,
+            paidAt: data.paidAt || null,
+            rejectedAt: data.rejectedAt || null
+          }, nextStatus);
+        } else {
+          upsertDepositHistoryRecord({
+            ...it,
+            orderId,
+            rrn: orderId,
+            status: nextStatus,
+            reason: data.reason || ""
+          }, nextStatus);
+        }
+      }));
+
+      if (changed) {
+        renderDepositHistory();
+      }
+    } catch (_) {
+      // Abaikan error jaringan sementara
+    } finally {
+      isSyncingDepoHistory = false;
+    }
+  }
+
+  window.addEventListener("kd:deposit-history-updated", renderDepositHistory);
+
   function buildFallback7Days(codePrefix, latestPeriodeNum, latestNomor) {
     const rows = [];
-    const today = new Date();
+    const todayYMD = toJakartaYMD(new Date());
     for (let offset = 0; offset < 7; offset++) {
-      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+      const ymd = addDaysToYMD(todayYMD, -offset);
       rows.push({
-        tanggal: formatDateDDMMYYYY(d),
+        tanggal: ymdToDDMMYYYY(ymd),
         periode: `${codePrefix}-${latestPeriodeNum - offset}`,
         nomor: offset === 0 ? String(latestNomor || "----") : "----"
       });
@@ -1057,6 +1415,7 @@
 
   function buildDefaultMarketsList() {
     const masterList = window.MASTER_PASARAN_CONFIG || [];
+    const todayStr = getTodayFormatted();
     return masterList.map((cfg, idx) => ({
       id: cfg.name,
       firebaseKey: cfg.firebaseKey,
@@ -1069,7 +1428,7 @@
       schedules: Array.isArray(cfg.schedules) ? cfg.schedules : null,
       closedDays: Array.isArray(cfg.closedDays) ? cfg.closedDays : null,
       hasLatestDateResult: isValidResultDigits(cfg.defaultNomor),
-      lastUpdatedDate: getTodayFormatted(),
+      lastUpdatedDate: todayStr,
       forceClosed: false,
       history7Days: buildFallback7Days(cfg.code, cfg.defaultPeriode, cfg.defaultNomor)
     }));
@@ -1105,7 +1464,7 @@
   let rowsMacauCount = 10;
 
   // =================================================================
-  // LOGIKA TIMER & STATUS PASARAN
+  // LOGIKA TIMER & STATUS PASARAN (WIB + PRIORITAS RESULT TERBARU)
   // =================================================================
   function parseTimeParts(timeStr) {
     const m = String(timeStr || "").trim().match(/^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?$/);
@@ -1118,11 +1477,9 @@
   }
 
   function isDateStringToday(dateStr) {
-    const ts = parseDDMMYYYYToTimestamp(dateStr);
-    if (!ts) return false;
-    const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    return ts === todayStart;
+    const todayYMD = toJakartaYMD(new Date());
+    const ymd = parseDateToYMD(dateStr);
+    return Boolean(todayYMD && ymd && ymd === todayYMD);
   }
 
   function formatCountdown(sec) {
@@ -1136,21 +1493,15 @@
   function getNextScheduleTimestamp(now, schedules, hasTodayOrLatestResult) {
     if (!Array.isArray(schedules) || schedules.length === 0) return null;
 
+    const todayYMD = toJakartaYMD(now);
     const candidates = [];
     for (let dayOffset = -1; dayOffset <= 2; dayOffset++) {
+      const ymd = addDaysToYMD(todayYMD, dayOffset);
       for (let i = 0; i < schedules.length; i++) {
         const tp = parseTimeParts(schedules[i]);
         if (!tp) continue;
-        const dt = new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          now.getDate() + dayOffset,
-          tp.h,
-          tp.m,
-          tp.s,
-          0
-        );
-        candidates.push(dt.getTime());
+        const dt = ymdToUTCDate(ymd, tp.h, tp.m, tp.s);
+        if (dt) candidates.push(dt.getTime());
       }
     }
     candidates.sort((a, b) => a - b);
@@ -1215,14 +1566,16 @@
     }
 
     const now = new Date();
+    const jktNow = getJakartaDateParts(now);
 
-    if (Array.isArray(market.closedDays) && market.closedDays.includes(now.getDay())) {
+    if (Array.isArray(market.closedDays) && market.closedDays.includes(jktNow.dayOfWeek)) {
       return makeHolidayState();
     }
 
     const hasResultToday = isDateStringToday(market.lastUpdatedDate) && isValidResultDigits(market.nomor);
     const hasAnyValidResult = Boolean(market.hasLatestDateResult) || isValidResultDigits(market.nomor);
 
+    // 1. Cek jadwal multi-sesi terlebih dahulu (dengan prioritas result terbaru)
     if (Array.isArray(market.schedules) && market.schedules.length > 0) {
       const nextTs = getNextScheduleTimestamp(now, market.schedules, hasResultToday || hasAnyValidResult);
       if (!nextTs) {
@@ -1252,40 +1605,35 @@
       };
     }
 
-    const targetCloseToday = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate(),
-      tp.h,
-      tp.m,
-      tp.s,
-      0
-    );
+    const targetCloseToday = ymdToUTCDate(jktNow.ymd, tp.h, tp.m, tp.s);
+    const diffMs = targetCloseToday ? (targetCloseToday.getTime() - now.getTime()) : 1;
 
-    const diffMs = targetCloseToday.getTime() - now.getTime();
+    // 2. Resolve status memakai hasil result terbaru + tanggal WIB hari ini
+    const resolved = resolveMarketState({
+      isClosedBySchedule: diffMs <= 0 && !hasResultToday && !hasAnyValidResult,
+      isHoliday: false,
+      latestResult: { number: market.nomor, date: market.lastUpdatedDate },
+      targetDateYMD: jktNow.ymd
+    });
+
+    if (resolved.status === "TUTUP") {
+      return makeClosedState();
+    }
 
     if (diffMs <= 0) {
-      if (hasResultToday || hasAnyValidResult) {
-        const nextDayClose = new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          now.getDate() + 1,
-          tp.h,
-          tp.m,
-          tp.s,
-          0
-        );
-        const remainingNextSec = Math.max(1, Math.floor((nextDayClose.getTime() - now.getTime()) / 1000));
-        return {
-          isClosed: false,
-          isHoliday: false,
-          isClosingSoon: remainingNextSec <= CLOSING_SOON_THRESHOLD_SEC,
-          label: formatCountdown(remainingNextSec),
-          remainingSec: remainingNextSec,
-          rankRemainingSec: remainingNextSec
-        };
-      }
-      return makeClosedState();
+      const nextYMD = addDaysToYMD(jktNow.ymd, 1);
+      const nextDayClose = ymdToUTCDate(nextYMD, tp.h, tp.m, tp.s);
+      const remainingNextSec = nextDayClose
+        ? Math.max(1, Math.floor((nextDayClose.getTime() - now.getTime()) / 1000))
+        : 86400;
+      return {
+        isClosed: false,
+        isHoliday: false,
+        isClosingSoon: remainingNextSec <= CLOSING_SOON_THRESHOLD_SEC,
+        label: formatCountdown(remainingNextSec),
+        remainingSec: remainingNextSec,
+        rankRemainingSec: remainingNextSec
+      };
     }
 
     const remainingSec = Math.floor(diffMs / 1000);
@@ -1352,13 +1700,17 @@
 
     if (nodeObj && typeof nodeObj === "object") {
       const entries = Object.keys(nodeObj)
-        .filter(k => /^\d{2}-\d{2}-\d{4}$/.test(k.trim()))
-        .map(dateKey => ({
-          tanggal: dateKey.trim(),
-          ts: parseDDMMYYYYToTimestamp(dateKey.trim()),
-          nomor: pickRightmostNumber(nodeObj[dateKey])
-        }))
-        .filter(item => item.nomor && item.nomor !== "----")
+        .map(rawKey => {
+          const ymd = parseDateToYMD(rawKey.trim());
+          const tanggal = ymdToDDMMYYYY(ymd);
+          const dt = ymdToUTCDate(ymd, 0, 0, 0);
+          return {
+            tanggal,
+            ts: dt ? dt.getTime() : 0,
+            nomor: pickRightmostNumber(nodeObj[rawKey])
+          };
+        })
+        .filter(item => item.tanggal && item.nomor && item.nomor !== "----")
         .sort((a, b) => b.ts - a.ts);
 
       if (entries.length > 0) {
@@ -2460,7 +2812,14 @@
     if (typeof detail.saldo !== "undefined") {
       saldoMember = Math.max(0, toSafeInt(detail.saldo, saldoMember));
     }
+    depoHistory = loadAccountHistory("kd_depo_history", DEFAULT_DEPO_HISTORY);
+    wdHistory = loadAccountHistory("kd_wd_history", DEFAULT_WD_HISTORY);
+    invoiceTogelData = loadAccountHistory("kd_invoices", DEFAULT_INVOICES);
     syncAllBalanceUI();
+    renderDepositHistory();
+    syncPendingDepositsFromWorker();
+    renderWithdrawHistory();
+    renderInvoiceTogelList();
   });
 
   // =================================================================
@@ -3366,77 +3725,8 @@
   }
 
   // =================================================================
-  // RENDER RIWAYAT, RESULT, INVOICE & PANDUAN
+  // RENDER WITHDRAW, RESULT, INVOICE & PANDUAN
   // =================================================================
-  function upsertDepositHistoryRecord(rawDetail, fallbackStatus) {
-    if (!rawDetail || !rawDetail.rrn) return;
-    const rrn = String(rawDetail.rrn);
-    const status = String(rawDetail.status || fallbackStatus || "pending").toLowerCase();
-    const amount = toSafeInt(rawDetail.totalPay ?? rawDetail.totalAmount ?? rawDetail.amount, 0);
-    const dateStr = rawDetail.date || getTodayFormatted();
-
-    const idx = depoHistory.findIndex(item => String(item.rrn) === rrn);
-    const prev = idx >= 0 ? depoHistory[idx] : {};
-    const nextStatus = prev.status === "paid" && status !== "paid" ? "paid" : status;
-
-    const nextItem = {
-      ...prev,
-      date: prev.date || dateStr,
-      rrn,
-      amount: amount > 0 ? amount : toSafeInt(prev.amount, 0),
-      status: nextStatus,
-      notifMessage: rawDetail.notifMessage || prev.notifMessage || ""
-    };
-
-    if (idx >= 0) {
-      depoHistory[idx] = nextItem;
-    } else {
-      depoHistory.unshift(nextItem);
-    }
-
-    saveAccountHistory("kd_depo_history", depoHistory);
-    renderDepositHistory();
-  }
-
-  function renderDepositHistory() {
-    const tbody = document.getElementById("depoHistoryBody");
-    if (!tbody) return;
-    if (!Array.isArray(depoHistory) || depoHistory.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;color:#a1a1aa;">Belum ada riwayat deposit.</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = depoHistory.map(item => {
-      const st = String(item.status || "paid").toLowerCase();
-      let badgeHtml = `<span class="badge-status-ok">Diterima</span>`;
-      let subStatus = `rrn: ${escapeHtml(item.rrn)} &#10003; paid`;
-
-      if (st === "pending") {
-        badgeHtml = `<span class="badge-status-pending">Menunggu</span>`;
-        subStatus = `rrn: ${escapeHtml(item.rrn)} &bull; pending (saldo belum masuk)`;
-      } else if (st === "cancelled") {
-        badgeHtml = `<span class="badge-status-reject">Dibatalkan</span>`;
-        subStatus = `rrn: ${escapeHtml(item.rrn)} &bull; cancelled`;
-      } else if (st === "expired") {
-        badgeHtml = `<span class="badge-status-reject">Kadaluarsa</span>`;
-        subStatus = `rrn: ${escapeHtml(item.rrn)} &bull; expired`;
-      }
-
-      return `
-        <tr>
-          <td>
-            <div class="tx-date-row">
-              <span>${escapeHtml(item.date || getTodayFormatted())}</span>
-              ${badgeHtml}
-            </div>
-            <div class="tx-ref-code">${subStatus}</div>
-          </td>
-          <td class="tx-amount-cell">${formatIDR(item.amount)} IDR</td>
-        </tr>
-      `;
-    }).join("");
-  }
-
   function renderWithdrawHistory() {
     const tbody = document.getElementById("wdHistoryBody");
     if (!tbody) return;
@@ -3508,7 +3798,7 @@
     await settleInvoicesWithLiveResults();
 
     if (invoiceTogelData.length === 0) {
-      container.innerHTML = `<div class="promo-empty-state">Belum ada invoice togel pada akun ini.</div>`;
+      container.innerHTML = `<div class="promo-empty-state">Belum ada invoice saat ini.</div>`;
       return;
     }
 
@@ -3572,6 +3862,7 @@
       tabContentRiwayat.classList.remove("hidden-view");
       tabContentQris.classList.add("hidden-view");
       renderDepositHistory();
+      syncPendingDepositsFromWorker();
     } else {
       tabBtnQris.classList.add("active");
       tabBtnRiwayat.classList.remove("active");
@@ -3740,6 +4031,15 @@
   if (tabBtnQris) tabBtnQris.addEventListener("click", () => switchDepoTab("qris"));
   if (tabBtnRiwayat) tabBtnRiwayat.addEventListener("click", () => switchDepoTab("riwayat"));
 
+  document.addEventListener("click", function (e) {
+    if (e.target?.closest?.('[data-depo-tab="riwayat"]')) {
+      setTimeout(() => {
+        renderDepositHistory();
+        syncPendingDepositsFromWorker();
+      }, 50);
+    }
+  });
+
   window.addEventListener("kd:deposit-pending", function (e) {
     upsertDepositHistoryRecord(e.detail, "pending");
   });
@@ -3896,15 +4196,21 @@
 
   window.addEventListener("resize", syncTopHeaderPadding);
 
-  syncTopHeaderPadding();
-  applyAuthViewState();
-  syncOverlayWithCurrentHash();
-  renderPromosiList();
-  renderReferralPage();
-  renderPrediksiModalView();
-  renderKodeAlamModalView();
-  renderShioModalView();
-  syncLiveDataFromFirebase();
-  syncPromosiFromFirebase();
-  setTimeout(syncTopHeaderPadding, 120);
+  async function bootApp() {
+    syncTopHeaderPadding();
+    applyAuthViewState();
+    syncOverlayWithCurrentHash();
+    renderPromosiList();
+    renderReferralPage();
+    renderPrediksiModalView();
+    renderKodeAlamModalView();
+    renderShioModalView();
+
+    // Ambil result terbaru dari Firebase dulu agar jam buka & status memakai data terkini
+    await syncLiveDataFromFirebase();
+    syncPromosiFromFirebase();
+    setTimeout(syncTopHeaderPadding, 120);
+  }
+
+  bootApp();
 })();
