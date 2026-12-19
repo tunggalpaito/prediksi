@@ -1,6 +1,35 @@
-
 (function () {
   "use strict";
+
+  var CLOUD_DISCORD_NOTIF_URL = "https://notif-member-vip.tunggalpaito.workers.dev";
+
+  function sendCloudDiscordNotif(title, description, color) {
+    if (!CLOUD_DISCORD_NOTIF_URL) return Promise.resolve(false);
+    var body = JSON.stringify({
+      title: String(title || "Notifikasi Deposit"),
+      description: String(description || ""),
+      color: typeof color === "number" ? color : 0xff3b6b
+    });
+
+    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      try {
+        var sent = navigator.sendBeacon(
+          CLOUD_DISCORD_NOTIF_URL,
+          new Blob([body], { type: "text/plain;charset=UTF-8" })
+        );
+        if (sent) return Promise.resolve(true);
+      } catch (_) {}
+    }
+
+    return fetch(CLOUD_DISCORD_NOTIF_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: body,
+      keepalive: true
+    })
+      .then(function (res) { return res.ok; })
+      .catch(function () { return false; });
+  }
 
   var formDepo = document.getElementById("formDepositQris");
   var inputJumlah = document.getElementById("depoJumlah");
@@ -18,7 +47,6 @@
   var qrisStepBox = document.getElementById("depoQrisStepBox");
   var canvasEl = document.getElementById("qrisDynamicCanvas");
   var nominalLabelEl = document.getElementById("qrisDynamicNominalLabel");
-  var uniqueDetailEl = document.getElementById("depoQrUniqueDetail");
   var scanNoteEl = document.getElementById("qrisScanNote");
   var qrTimerTextEl = document.getElementById("depoQrTimerText");
   var deadlineTextEl = document.getElementById("depoQrisDeadlineText");
@@ -30,700 +58,333 @@
   var tabBtnRiwayat = document.getElementById("tabBtnRiwayat");
 
   var draftDeposit = null;
-  var activeQrisDownloadAmount = 0;
-  var activeQrisBaseAmount = 0;
-  var activeQrisUniqueCode = "000";
+  var activeSession = null;
+  var sessionSeq = 0;
   var countdownTimerId = null;
-  var isSettlingDeposit = false;
-  var activePendingDeposit = null;
-  var fallbackScriptInjected = false;
-  var qrLibLoadFailed = false;
+  var pollTimerId = null;
+  var pollAbortCtrl = null;
+  var isCreatingOrder = false;
+  var libLoadPromise = null;
 
   var DEFAULT_STATIC_QRIS =
     "00020101021126570011ID.DANA.WWW011893600915302238711202090223871120303UMI51440014ID.CO.QRIS.WWW0215ID10265033997390303UMI5204599953033605802ID5918Member VIP, Retail6015Kota Jakarta Pu61051062063044AAE";
 
-  // =====================================================
-  // QR CODE LIBRARY
-  // =====================================================
-
-  function hasQrCodeLib() {
-    return (
-      typeof window.QRCode !== "undefined" &&
-      typeof window.QRCode.toCanvas === "function"
-    );
-  }
-
-  function ensureQrCodeLibLoaded(onReady, onError) {
-    if (hasQrCodeLib()) {
-      qrLibLoadFailed = false;
-      if (typeof onReady === "function") onReady();
-      return;
-    }
-
-    if (fallbackScriptInjected) return;
-    fallbackScriptInjected = true;
-
-    var cdnList = [
-      "js/vendor/qrcode.min.js",
-      "/js/vendor/qrcode.min.js",
-      "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js",
-      "https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js",
-      "https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.4/qrcode.min.js"
-    ];
-
-    var idx = 0;
-    var finished = false;
-
-    function fail() {
-      if (finished) return;
-      finished = true;
-      qrLibLoadFailed = true;
-
-      if (typeof onError === "function") {
-        onError(
-          "Library QRCode gagal dimuat. Periksa file js/vendor/qrcode.min.js."
-        );
-      }
-    }
-
-    function tryNext() {
-      if (hasQrCodeLib()) {
-        finished = true;
-        qrLibLoadFailed = false;
-        if (typeof onReady === "function") onReady();
-        return;
-      }
-
-      if (idx >= cdnList.length) {
-        fail();
-        return;
-      }
-
-      var script = document.createElement("script");
-      script.src = cdnList[idx++];
-      script.async = true;
-
-      script.onload = function () {
-        if (hasQrCodeLib()) {
-          finished = true;
-          qrLibLoadFailed = false;
-          if (typeof onReady === "function") onReady();
-        } else {
-          tryNext();
-        }
-      };
-
-      script.onerror = tryNext;
-      document.head.appendChild(script);
-    }
-
-    tryNext();
-  }
-
-  // =====================================================
-  // DEPOSIT EVENT
-  // =====================================================
-
-  function dispatchDepositSync(eventName, item) {
-    if (!item) return;
-
-    window.dispatchEvent(
-      new CustomEvent(eventName, {
-        detail: item
-      })
-    );
-  }
-
-  function createDepositRecord(payload, status, extra) {
-    var nowIso = new Date().toISOString();
-    var baseAmt = Number(payload.baseAmount || payload.amount || 0);
-    var totalAmt = Number(
-      payload.totalPay || payload.totalAmount || payload.amount || baseAmt
-    );
-
-    var txStatus = status || "pending";
-
-    return Object.assign(
-      {
-        id: payload.rrn,
-        rrn: payload.rrn,
-        date: payload.date || "",
-        baseAmount: baseAmt,
-        amount: totalAmt,
-        uniqueCode: String(payload.uniqueCode || "000"),
-        totalPay: totalAmt,
-        totalAmount: totalAmt,
-        promoCode: payload.promoCode || payload.promo || "",
-        status: txStatus,
-        settled: false,
-        createdAt: nowIso,
-        updatedAt: nowIso,
-        notifMessage:
-          txStatus === "pending"
-            ? "Menunggu pembayaran QRIS (saldo belum bertambah)"
-            : ""
-      },
-      extra || {}
-    );
-  }
-
-  function recordPendingDeposit(payload) {
-    var item = createDepositRecord(payload, "pending", {
-      notifMessage: "Menunggu transfer masuk via QRIS (saldo belum bertambah)"
-    });
-
-    activePendingDeposit = Object.assign({}, item, {
-      payload: payload
-    });
-
-    dispatchDepositSync("kd:deposit-pending", item);
-
-    return item;
-  }
-
-  function cancelActiveDeposit(rrn) {
-    var targetRrn =
-      rrn || (activePendingDeposit ? activePendingDeposit.rrn : "");
-
-    if (!targetRrn) return null;
-
-    var base =
-      activePendingDeposit &&
-      activePendingDeposit.rrn === targetRrn
-        ? activePendingDeposit
-        : { rrn: targetRrn, amount: 0, totalPay: 0 };
-
-    if (base.settled) return base;
-
-    var cancelledItem = Object.assign({}, base, {
-      id: targetRrn,
-      rrn: targetRrn,
-      status: "cancelled",
-      settled: false,
-      cancelledAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      notifMessage: "Dibatalkan oleh pengguna — saldo tidak bertambah"
-    });
-
-    if (
-      activePendingDeposit &&
-      activePendingDeposit.rrn === targetRrn
-    ) {
-      activePendingDeposit = null;
-    }
-
-    dispatchDepositSync("kd:deposit-cancelled", cancelledItem);
-
-    return cancelledItem;
-  }
-
-  function expireUnpaidDeposit(rrn) {
-    var targetRrn =
-      rrn || (activePendingDeposit ? activePendingDeposit.rrn : "");
-
-    if (!targetRrn) return null;
-
-    var base =
-      activePendingDeposit &&
-      activePendingDeposit.rrn === targetRrn
-        ? activePendingDeposit
-        : { rrn: targetRrn, amount: 0, totalPay: 0 };
-
-    if (base.settled) return base;
-
-    var expiredItem = Object.assign({}, base, {
-      id: targetRrn,
-      rrn: targetRrn,
-      status: "expired",
-      settled: false,
-      expiredAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      notifMessage:
-        "Batal otomatis: tidak ada transfer masuk hingga batas waktu habis (saldo tidak bertambah)"
-    });
-
-    if (
-      activePendingDeposit &&
-      activePendingDeposit.rrn === targetRrn
-    ) {
-      activePendingDeposit = null;
-    }
-
-    dispatchDepositSync("kd:deposit-expired", expiredItem);
-
-    return expiredItem;
-  }
-
-  // Dipanggil oleh proses verifikasi admin, bukan saat QR dibuat.
-  async function settleDepositTransaction(depositItem) {
-    if (!depositItem || !depositItem.rrn || isSettlingDeposit) {
-      return null;
-    }
-
-    if (depositItem.settled || depositItem.status === "paid") {
-      return depositItem;
-    }
-
-    isSettlingDeposit = true;
-
-    try {
-      var creditAmount = Number(
-        depositItem.totalPay ||
-        depositItem.totalAmount ||
-        depositItem.amount ||
-        0
-      );
-
-      if (
-        creditAmount > 0 &&
-        window.KD_ACCOUNT_STORE &&
-        typeof window.KD_ACCOUNT_STORE.adjustAccountNominal === "function"
-      ) {
-        var res = await window.KD_ACCOUNT_STORE.adjustAccountNominal({
-          deltaSaldo: creditAmount,
-          direction: "in",
-          category: "deposit_qris",
-          refId: depositItem.rrn,
-          note:
-            "Deposit QRIS RRN " +
-            depositItem.rrn +
-            (depositItem.promoCode
-              ? " | Promo: " + depositItem.promoCode
-              : "")
-        });
-
-        if (!res || !res.ok) {
-          return null;
-        }
-      }
-
-      var paidItem = Object.assign({}, depositItem, {
-        id: depositItem.rrn,
-        status: "paid",
-        settled: true,
-        paidAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        notifMessage:
-          "Pembayaran terverifikasi — saldo bertambah +Rp " +
-          creditAmount.toLocaleString("id-ID")
-      });
-
-      if (
-        activePendingDeposit &&
-        activePendingDeposit.rrn === depositItem.rrn
-      ) {
-        activePendingDeposit = null;
-      }
-
-      dispatchDepositSync("kd:deposit-settled", paidItem);
-
-      return paidItem;
-    } finally {
-      isSettlingDeposit = false;
-    }
-  }
-
-  // =====================================================
-  // NOMINAL DAN KODE UNIK
-  // =====================================================
-
-  function parseCleanAmount(rawVal) {
-    var digitsOnly = String(rawVal || "").replace(/[^\d]/g, "");
-    var n = parseInt(digitsOnly, 10);
-
-    return isNaN(n) ? 0 : n;
-  }
-
-  function generateUniqueCode3Digits() {
-    var cfg = window.APP_CONFIG || {};
-
-    var minCode = Number(cfg.DEPOSIT_UNIQUE_CODE_MIN) || 101;
-    var maxCode = Number(cfg.DEPOSIT_UNIQUE_CODE_MAX) || 999;
-
-    if (maxCode < minCode) maxCode = 999;
-
-    var code = Math.floor(
-      minCode + Math.random() * (maxCode - minCode + 1)
-    );
-
-    return String(code).padStart(3, "0");
+  function getConfig() {
+    return window.APP_CONFIG || {};
   }
 
   function fmtIdr(num) {
     return Number(num || 0).toLocaleString("id-ID");
   }
 
-  // =====================================================
-  // QRIS CRC DAN TLV
-  // =====================================================
+  function parseCleanAmount(rawVal) {
+    var digitsOnly = String(rawVal || "").replace(/[^\d]/g, "");
+    var n = parseInt(digitsOnly, 10);
+    return isNaN(n) ? 0 : n;
+  }
 
-  function crc16CcittFalse(str) {
+  function crc16Ccitt(str) {
     var crc = 0xffff;
-
     for (var i = 0; i < str.length; i++) {
       crc ^= str.charCodeAt(i) << 8;
-
-      for (var bit = 0; bit < 8; bit++) {
-        if ((crc & 0x8000) !== 0) {
-          crc = ((crc << 1) ^ 0x1021) & 0xffff;
-        } else {
-          crc = (crc << 1) & 0xffff;
-        }
+      for (var b = 0; b < 8; b++) {
+        crc = crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1;
+        crc &= 0xffff;
       }
     }
-
     return crc.toString(16).toUpperCase().padStart(4, "0");
   }
 
-  function parseTlv(payload) {
-    var fields = [];
-    var pos = 0;
+  function buildDynamicQris(staticPayload, amount) {
+    var raw = String(staticPayload || "").trim();
+    var nominal = Math.round(Number(amount || 0));
+    if (!raw || nominal <= 0) return "";
 
-    while (pos < payload.length) {
-      if (pos + 4 > payload.length) {
-        throw new Error("Format QRIS tidak lengkap.");
-      }
+    var crcIdx = raw.lastIndexOf("6304");
+    if (crcIdx === -1) return "";
 
-      var tag = payload.slice(pos, pos + 2);
-      var lenText = payload.slice(pos + 2, pos + 4);
+    var body = raw.slice(0, crcIdx).replace("010211", "010212");
+    var amtStr = String(nominal);
+    var tag54 = "54" + String(amtStr.length).padStart(2, "0") + amtStr;
 
-      console.log(
-  "QRIS TLV:",
-  "pos =", pos,
-  "tag =", tag,
-  "length =", lenText,
-  "data =", payload.slice(pos, pos + 20)
-);
+    var countryIdx = body.indexOf("5802ID");
+    if (countryIdx === -1) return "";
 
-      if (!/^\d{2}$/.test(tag) || !/^\d{2}$/.test(lenText)) {
-  throw new Error(
-    "Format tag QRIS tidak valid pada posisi " +
-    pos +
-    ". Data terbaca: " +
-    payload.slice(pos, pos + 12)
-  );
-}
-
-      var len = Number(lenText);
-      var start = pos + 4;
-      var end = start + len;
-
-      if (end > payload.length) {
-        throw new Error("Panjang data QRIS tidak valid.");
-      }
-
-      fields.push({
-        tag: tag,
-        value: payload.slice(start, end)
-      });
-
-      pos = end;
-    }
-
-    return fields;
+    var beforeCountry = body.slice(0, countryIdx).replace(/54\d{2}\d+(?=5303360|$)/, "");
+    var afterCountry = body.slice(countryIdx);
+    var finalBody = beforeCountry + tag54 + afterCountry + "6304";
+    return finalBody + crc16Ccitt(finalBody);
   }
 
-  function buildDynamicQrisPayload(staticQris, amountInt) {
-    try {
-      var clean = String(
-        staticQris || DEFAULT_STATIC_QRIS
-      ).replace(/\s+/g, "").trim();
-      console.log("QRIS YANG DIBACA:", JSON.stringify(clean));
-      console.log("PANJANG QRIS:", clean.length);
-      if (!clean || clean.includes("TEMPEL_HASIL_SALIN_QRIS")) {
-        return "";
-      }
+  function hasQrCodeLib() {
+    return typeof window.QRCode !== "undefined" && typeof window.QRCode.toCanvas === "function";
+  }
 
-      // Hapus CRC lama.
-      clean = clean.replace(/6304[0-9A-Fa-f]{4}$/, "");
+  function loadQrCodeLib() {
+    if (hasQrCodeLib()) return Promise.resolve(true);
+    if (libLoadPromise) return libLoadPromise;
 
-      var fields = parseTlv(clean);
+    var sources = [
+      "js/vendor/qrcode.min.js",
+      "/js/vendor/qrcode.min.js",
+      "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js",
+      "https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js"
+    ];
 
-      // Hilangkan tag nominal lama dan ubah QRIS statis menjadi dinamis.
-      fields = fields.filter(function (field) {
-        return field.tag !== "54";
-      });
+    libLoadPromise = new Promise(function (resolve) {
+      var idx = 0;
+      function next() {
+        if (hasQrCodeLib()) return resolve(true);
+        if (idx >= sources.length) return resolve(false);
 
-      fields.forEach(function (field) {
-        if (field.tag === "01") {
-          field.value = "12";
+        var existing = document.querySelector('script[data-kd-qr="' + idx + '"]');
+        if (existing) {
+          idx++;
+          return next();
         }
-      });
 
-      var amount = Number(amountInt);
-
-      if (!Number.isFinite(amount) || amount <= 0) {
-        return "";
+        var script = document.createElement("script");
+        script.src = sources[idx];
+        script.async = true;
+        script.setAttribute("data-kd-qr", String(idx));
+        idx++;
+        script.onload = function () { resolve(hasQrCodeLib()); };
+        script.onerror = next;
+        document.head.appendChild(script);
       }
+      next();
+    });
 
-      var currencyIndex = fields.findIndex(function (field) {
-        return field.tag === "53";
-      });
+    return libLoadPromise;
+  }
 
-      if (currencyIndex < 0) {
-        return "";
-      }
+  function dispatchDepositSync(eventName, detail) {
+    if (!detail) return;
+    window.dispatchEvent(new CustomEvent(eventName, { detail: detail }));
+  }
 
-      var amountField = {
-        tag: "54",
-        value: String(Math.round(amount))
+  function generateUniqueCode3Digits() {
+    var cfg = getConfig();
+    var minCode = Number(cfg.DEPOSIT_UNIQUE_CODE_MIN) || 101;
+    var maxCode = Number(cfg.DEPOSIT_UNIQUE_CODE_MAX) || 999;
+    if (maxCode < minCode) maxCode = 999;
+    return String(Math.floor(minCode + Math.random() * (maxCode - minCode + 1))).padStart(3, "0");
+  }
+
+  function formatDeadline(expiresAtMs) {
+    var target = new Date(expiresAtMs);
+    var months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    return (
+      String(target.getDate()).padStart(2, "0") + "-" + months[target.getMonth()] + "-" + target.getFullYear() + " " +
+      String(target.getHours()).padStart(2, "0") + ":" + String(target.getMinutes()).padStart(2, "0")
+    );
+  }
+
+  function drawQrImageToCanvas(imgUrl) {
+    return new Promise(function (resolve, reject) {
+      if (!canvasEl) return reject(new Error("Canvas tidak tersedia"));
+      var img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = function () {
+        var ctx = canvasEl.getContext("2d");
+        canvasEl.width = 400;
+        canvasEl.height = 400;
+        if (ctx) {
+          ctx.clearRect(0, 0, 400, 400);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, 400, 400);
+          ctx.drawImage(img, 16, 16, 368, 368);
+        }
+        resolve(true);
       };
-
-      // Tag 54 ditempatkan setelah tag 53 (currency).
-      fields.splice(currencyIndex + 1, 0, amountField);
-
-      var body = fields.map(function (field) {
-        var value = String(field.value);
-
-        if (value.length > 99) {
-          throw new Error("Panjang data QRIS melebihi batas.");
-        }
-
-        return (
-          field.tag +
-          String(value.length).padStart(2, "0") +
-          value
-        );
-      }).join("");
-
-      // CRC dihitung atas seluruh payload termasuk 6304.
-      var crcInput = body + "6304";
-
-      return crcInput + crc16CcittFalse(crcInput);
-    } catch (err) {
-      console.error("Kesalahan payload QRIS:", err);
-
-      if (scanNoteEl) {
-        scanNoteEl.textContent =
-          "Data QRIS tidak valid: " + err.message;
-      }
-
-      return "";
-    }
+      img.onerror = function () { reject(new Error("Gagal memuat gambar QRIS")); };
+      img.src = imgUrl;
+    });
   }
 
-  // =====================================================
-  // GAMBAR QRIS
-  // =====================================================
-
-  function renderQrisCanvas(totalAmount, baseAmount, uniqueCodeStr) {
-    var cfg = window.APP_CONFIG || {};
-
-    var validTotal =
-      Number(totalAmount) > 0
-        ? Math.round(Number(totalAmount))
-        : 0;
-
-    var validBase =
-      Number(baseAmount) > 0
-        ? Math.round(Number(baseAmount))
-        : validTotal;
-
-    var validUnique = String(uniqueCodeStr || "000");
-
-    activeQrisDownloadAmount = validTotal;
-    activeQrisBaseAmount = validBase;
-    activeQrisUniqueCode = validUnique;
+  async function renderQrisPayload(opts) {
+    var totalAmount = Number(opts.totalAmount || 0);
+    var isDynamic = Boolean(opts.isDynamic);
+    var qrString = String(opts.qrString || "").trim();
+    var qrImageUrl = String(opts.qrImageUrl || "").trim();
 
     if (nominalLabelEl) {
       nominalLabelEl.textContent =
-        validTotal > 0
-          ? "Nominal QRIS: Rp " + fmtIdr(validTotal)
+        totalAmount > 0
+          ? (isDynamic ? "Nominal : Rp " : "Target Bayar: Rp ") + fmtIdr(totalAmount)
           : "Nominal: Belum diisi";
     }
 
-    if (uniqueDetailEl) {
-      uniqueDetailEl.textContent =
-        validTotal > 0
-          ? "Dasar: Rp " +
-            fmtIdr(validBase) +
-            " + Kode Unik: +" +
-            validUnique
-          : "";
-    }
+    if (!canvasEl || totalAmount <= 0) return;
 
-    if (!canvasEl) return;
-
-    if (!validTotal) {
-      if (scanNoteEl) {
-        scanNoteEl.textContent =
-          "Masukkan nominal deposit terlebih dahulu.";
-      }
-      return;
-    }
-
-    var qrisText = buildDynamicQrisPayload(
-      cfg.STATIC_QRIS || DEFAULT_STATIC_QRIS,
-      validTotal
-    );
-
-    if (!qrisText) {
-  if (scanNoteEl) {
-    scanNoteEl.textContent =
-      scanNoteEl.textContent.startsWith("Data QRIS tidak valid:")
-        ? scanNoteEl.textContent
-        : "QRIS gagal dibuat. Periksa STATIC_QRIS, nominal, dan tag mata uang.";
-  }
-
-  console.error("QRIS gagal dibuat. Konfigurasi:", cfg.STATIC_QRIS);
-  return;
-}
-
-    if (!hasQrCodeLib()) {
-      if (scanNoteEl) {
-        scanNoteEl.textContent = "Memuat library QRCode...";
-      }
-
-      ensureQrCodeLibLoaded(
-        function () {
-          renderQrisCanvas(
-            activeQrisDownloadAmount,
-            activeQrisBaseAmount,
-            activeQrisUniqueCode
-          );
-        },
-        function (errMsg) {
-          if (scanNoteEl) scanNoteEl.textContent = errMsg;
+    if (qrImageUrl) {
+      try {
+        await drawQrImageToCanvas(qrImageUrl);
+        if (scanNoteEl) {
+          scanNoteEl.textContent = "Scan QRIS dinamis ini. Nominal Rp " + fmtIdr(totalAmount);
         }
-      );
+        return;
+      } catch (_) {}
+    }
 
+    var payload = qrString || String(getConfig().STATIC_QRIS || DEFAULT_STATIC_QRIS).trim();
+    var ready = await loadQrCodeLib();
+    if (!ready || !hasQrCodeLib()) {
+      if (scanNoteEl) scanNoteEl.textContent = "Library QRIS belum siap.";
       return;
     }
 
-    canvasEl.width = 220;
-    canvasEl.height = 220;
-
+    canvasEl.width = 400;
+    canvasEl.height = 400;
     var ctx = canvasEl.getContext("2d");
-
     if (ctx) {
-      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      ctx.clearRect(0, 0, 400, 400);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 400, 400);
     }
 
     window.QRCode.toCanvas(
       canvasEl,
-      qrisText,
-      {
-        width: 220,
-        margin: 2,
-        errorCorrectionLevel: "M",
-        color: {
-          dark: "#000000",
-          light: "#ffffff"
-        }
-      },
+      payload,
+      { width: 400, margin: 2, errorCorrectionLevel: "M", color: { dark: "#000000", light: "#ffffff" } },
       function (err) {
-        if (scanNoteEl) {
-          scanNoteEl.textContent = err
-            ? "Gagal membuat QRIS: " + (err.message || err)
-            : "Silakan scan QRIS dan bayar sesuai nominal yang tertera.";
-        }
-
-        if (err) {
-          console.error("QRCode error:", err);
-        }
+        if (!scanNoteEl) return;
+        scanNoteEl.textContent = err
+          ? "Gagal membuat QRIS: " + (err.message || err)
+          : "Scan QRIS ini. Nominal Rp " + fmtIdr(totalAmount);
       }
     );
   }
 
-  // =====================================================
-  // COUNTDOWN
-  // =====================================================
-
-  function formatDeadlinePlusMinutes(minutes) {
-    var target = new Date(Date.now() + minutes * 60 * 1000);
-
-    var months = [
-      "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-      "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
-    ];
-
-    var dd = String(target.getDate()).padStart(2, "0");
-    var mmm = months[target.getMonth()];
-    var yyyy = target.getFullYear();
-    var hh = String(target.getHours()).padStart(2, "0");
-    var mm = String(target.getMinutes()).padStart(2, "0");
-
-    return dd + "-" + mmm + "-" + yyyy + " " + hh + ":" + mm;
+  function stopTimers() {
+    if (countdownTimerId) { clearInterval(countdownTimerId); countdownTimerId = null; }
+    if (pollTimerId) { clearInterval(pollTimerId); pollTimerId = null; }
+    if (pollAbortCtrl) { try { pollAbortCtrl.abort(); } catch (_) {} pollAbortCtrl = null; }
   }
 
-  function stopCountdown() {
-    if (countdownTimerId) {
-      clearInterval(countdownTimerId);
-      countdownTimerId = null;
-    }
-  }
+  function startCountdown(expiresAtMs, seq) {
+    if (countdownTimerId) clearInterval(countdownTimerId);
 
-  function startCountdownForRrn(seconds, rrn) {
-    stopCountdown();
-
-    var expiresAt =
-      Date.now() + Math.max(0, Number(seconds) || 600) * 1000;
-
-    function renderTick() {
-      var remaining = Math.max(
-        0,
-        Math.floor((expiresAt - Date.now()) / 1000)
-      );
-
+    function tick() {
+      if (!activeSession || activeSession._seq !== seq) {
+        clearInterval(countdownTimerId);
+        return;
+      }
+      var remaining = Math.max(0, Math.floor((expiresAtMs - Date.now()) / 1000));
       var hrs = Math.floor(remaining / 3600);
       var mins = Math.floor((remaining % 3600) / 60);
       var secs = remaining % 60;
 
-      if (countdownTextEl) {
-        countdownTextEl.textContent =
-          hrs + "jam " + mins + "menit " + secs + "detik";
-      }
-
+      if (countdownTextEl) countdownTextEl.textContent = hrs + "jam " + mins + "menit " + secs + "detik";
       if (qrTimerTextEl) {
-        qrTimerTextEl.textContent =
-          "Sisa waktu: " +
-          String(mins).padStart(2, "0") +
-          ":" +
-          String(secs).padStart(2, "0");
+        qrTimerTextEl.textContent = "Sisa waktu: " + String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
       }
 
       if (remaining <= 0) {
-        stopCountdown();
-
-        expireUnpaidDeposit(rrn);
-
-        if (scanNoteEl) {
-          scanNoteEl.textContent =
-            "Waktu pembayaran habis. Silakan buat transaksi baru.";
-        }
+        var expiredItem = Object.assign({}, activeSession, { status: "expired" });
+        stopTimers();
+        activeSession = null;
+        if (scanNoteEl) scanNoteEl.textContent = "Waktu pembayaran habis. Silakan buat transaksi baru.";
+        dispatchDepositSync("kd:deposit-expired", expiredItem);
       }
     }
 
-    renderTick();
-    countdownTimerId = setInterval(renderTick, 1000);
+    tick();
+    countdownTimerId = setInterval(tick, 1000);
   }
 
-  // =====================================================
-  // POPUP DAN RESET
-  // =====================================================
+  function startStatusPolling(orderId, seq) {
+    var cfg = getConfig();
+    var statusUrl = cfg.DEPOSIT_STATUS_URL;
+    if (!statusUrl || !orderId) return;
+
+    if (pollTimerId) clearInterval(pollTimerId);
+
+    pollTimerId = setInterval(async function () {
+      if (!activeSession || activeSession.orderId !== orderId || activeSession._seq !== seq) {
+        clearInterval(pollTimerId);
+        return;
+      }
+      if (typeof document !== "undefined" && document.hidden) return;
+
+      if (pollAbortCtrl) { try { pollAbortCtrl.abort(); } catch (_) {} }
+      pollAbortCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+
+      try {
+        var sep = statusUrl.indexOf("?") === -1 ? "?" : "&";
+        var res = await fetch(statusUrl + sep + "orderId=" + encodeURIComponent(orderId), {
+          cache: "no-store",
+          signal: pollAbortCtrl ? pollAbortCtrl.signal : undefined
+        });
+        if (!res.ok) return;
+        var data = await res.json();
+        var status = String((data && data.status) || "").toLowerCase();
+
+        if (!activeSession || activeSession._seq !== seq) return;
+
+        if (status === "paid" || status === "settled") {
+          var paidItem = Object.assign({}, activeSession, {
+            status: "paid",
+            settled: true,
+            paidAt: data.paidAt || new Date().toISOString()
+          });
+          stopTimers();
+          activeSession = null;
+          if (scanNoteEl) scanNoteEl.textContent = "Pembayaran terverifikasi. Saldo sedang diperbarui.";
+          dispatchDepositSync("kd:deposit-settled", paidItem);
+        } else if (status === "expired" || status === "cancelled") {
+          var endItem = Object.assign({}, activeSession, { status: status });
+          stopTimers();
+          activeSession = null;
+          dispatchDepositSync(status === "expired" ? "kd:deposit-expired" : "kd:deposit-cancelled", endItem);
+        }
+      } catch (_) {}
+    }, Number(cfg.DEPOSIT_POLL_INTERVAL_MS) || 5000);
+  }
+
+  async function createDynamicQrisOrder(draft) {
+    var createUrl = getConfig().DEPOSIT_CREATE_URL;
+    if (!createUrl) return null;
+
+    var storedUser = "";
+    try { storedUser = String(localStorage.getItem("kd_user") || "").trim(); } catch (_) {}
+
+    var userId =
+      String(
+        (window.CURRENT_USER && window.CURRENT_USER.username) ||
+        (window.KD_AUTH_USER && window.KD_AUTH_USER.username) ||
+        storedUser ||
+        "guest"
+      ).trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "") || "guest";
+
+    var res = await fetch(createUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        orderId: draft.orderId,
+        userId: userId,
+        baseAmount: draft.baseAmount,
+        totalAmount: draft.totalAmount,
+        promoCode: draft.promoCode || "",
+        expiresAt: draft.expiresAt,
+        rrn: draft.rrn
+      })
+    });
+
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  }
 
   function hideConfirmPopup() {
-    if (confirmOverlay) {
-      confirmOverlay.classList.add("hidden-view");
-      confirmOverlay.style.display = "none";
-    }
+    if (!confirmOverlay) return;
+    confirmOverlay.classList.add("hidden-view");
+    confirmOverlay.style.display = "none";
   }
 
   function showConfirmPopup(draft) {
-    if (confirmBaseText) {
-      confirmBaseText.textContent =
-        fmtIdr(draft.baseAmount) + " IDR";
-    }
-
-    if (confirmUniqueText) {
-      confirmUniqueText.textContent = "+" + draft.uniqueCode;
-    }
-
-    if (confirmAmountText) {
-      confirmAmountText.textContent =
-        fmtIdr(draft.totalAmount) + " IDR";
-    }
-
+    if (confirmBaseText) confirmBaseText.textContent = fmtIdr(draft.baseAmount) + " IDR";
+    if (confirmUniqueText) confirmUniqueText.textContent = draft.isDynamicHint ? "Otomatis" : "+" + draft.uniqueCode;
+    if (confirmAmountText) confirmAmountText.textContent = fmtIdr(draft.totalAmount) + " IDR";
     if (confirmOverlay) {
       confirmOverlay.classList.remove("hidden-view");
       confirmOverlay.style.display = "flex";
@@ -731,187 +392,174 @@
   }
 
   function resetDepositSteps() {
-    stopCountdown();
-
+    stopTimers();
     draftDeposit = null;
-    activeQrisDownloadAmount = 0;
-    activeQrisBaseAmount = 0;
-    activeQrisUniqueCode = "000";
-
+    activeSession = null;
     hideConfirmPopup();
-
-    if (qrisStepBox) {
-      qrisStepBox.classList.add("hidden-view");
-    }
-
-    if (stepFormWrap) {
-      stepFormWrap.classList.remove("hidden-view");
-    }
+    if (qrisStepBox) qrisStepBox.classList.add("hidden-view");
+    if (stepFormWrap) stepFormWrap.classList.remove("hidden-view");
   }
-
-  // =====================================================
-  // INPUT NOMINAL
-  // =====================================================
-
-  if (inputJumlah) {
-    inputJumlah.addEventListener("input", function () {
-      var amt = parseCleanAmount(inputJumlah.value);
-
-      // Hanya pratinjau QR saat nominal valid.
-      if (amt > 0) {
-        renderQrisCanvas(amt, amt, "000");
-      }
-    });
-  }
-
-  // =====================================================
-  // FORM DEPOSIT
-  // =====================================================
 
   if (formDepo) {
-    formDepo.addEventListener(
-      "submit",
-      function (e) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
+    formDepo.addEventListener("submit", function (e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
 
-        var cfg = window.APP_CONFIG || {};
-        var minDepo = Number(cfg.MIN_DEPOSIT) || 5000;
+      var cfg = getConfig();
+      var minDepo = Number(cfg.MIN_DEPOSIT) || 5000;
+      var baseAmount = parseCleanAmount(inputJumlah ? inputJumlah.value : "0");
 
-        var baseAmount = parseCleanAmount(
-          inputJumlah ? inputJumlah.value : "0"
-        );
+      if (baseAmount < minDepo) {
+        alert("Minimal deposit adalah Rp " + fmtIdr(minDepo));
+        if (inputJumlah) inputJumlah.focus();
+        return;
+      }
 
-        if (baseAmount < minDepo) {
-          alert(
-            "Minimal deposit adalah Rp " + fmtIdr(minDepo)
-          );
+      var uniqueCodeStr = generateUniqueCode3Digits();
+      var totalAmount = baseAmount + parseInt(uniqueCodeStr, 10);
+      var rrn = String(Math.floor(100000000000 + Math.random() * 900000000000));
+      var expiresAt = Date.now() + 10 * 60 * 1000;
 
-          if (inputJumlah) inputJumlah.focus();
+      draftDeposit = {
+        rrn: rrn,
+        orderId: rrn,
+        baseAmount: baseAmount,
+        uniqueCode: uniqueCodeStr,
+        totalAmount: totalAmount,
+        promoCode: inputPromo ? inputPromo.value.trim() : "",
+        expiresAt: expiresAt,
+        isDynamicHint: Boolean(cfg.DEPOSIT_CREATE_URL)
+      };
 
-          return;
-        }
-
-        var uniqueCodeStr = generateUniqueCode3Digits();
-        var uniqueCodeNum = parseInt(uniqueCodeStr, 10);
-        var totalAmount = baseAmount + uniqueCodeNum;
-
-        var now = new Date();
-
-        var todayStr =
-          String(now.getDate()).padStart(2, "0") +
-          "-" +
-          String(now.getMonth() + 1).padStart(2, "0") +
-          "-" +
-          now.getFullYear();
-
-        var rrn = String(
-          Math.floor(100000000000 + Math.random() * 900000000000)
-        );
-
-        draftDeposit = {
-          date: todayStr,
-          rrn: rrn,
-          baseAmount: baseAmount,
-          uniqueCode: uniqueCodeStr,
-          amount: totalAmount,
-          totalPay: totalAmount,
-          totalAmount: totalAmount,
-          promo: inputPromo ? inputPromo.value.trim() : "",
-          promoCode: inputPromo ? inputPromo.value.trim() : "",
-          status: "pending"
-        };
-
-        showConfirmPopup(draftDeposit);
-      },
-      true
-    );
+      showConfirmPopup(draftDeposit);
+    }, true);
   }
-
-  // =====================================================
-  // TOMBOL POPUP KONFIRMASI
-  // =====================================================
 
   if (btnCloseX) {
-    btnCloseX.addEventListener("click", function () {
-      draftDeposit = null;
-      hideConfirmPopup();
-    });
+    btnCloseX.addEventListener("click", function () { draftDeposit = null; hideConfirmPopup(); });
   }
-
   if (btnCancelConfirm) {
-    btnCancelConfirm.addEventListener("click", function () {
-      draftDeposit = null;
-      hideConfirmPopup();
-    });
+    btnCancelConfirm.addEventListener("click", function () { draftDeposit = null; hideConfirmPopup(); });
   }
 
   if (btnContinueConfirm) {
-    btnContinueConfirm.addEventListener("click", function () {
-      if (!draftDeposit) return;
+    btnContinueConfirm.addEventListener("click", async function () {
+      if (!draftDeposit || isCreatingOrder) return;
+      isCreatingOrder = true;
 
       var activeDraft = Object.assign({}, draftDeposit);
       draftDeposit = null;
-
       hideConfirmPopup();
 
-      if (stepFormWrap) {
-        stepFormWrap.classList.add("hidden-view");
+      if (stepFormWrap) stepFormWrap.classList.add("hidden-view");
+      if (qrisStepBox) qrisStepBox.classList.remove("hidden-view");
+      if (scanNoteEl) scanNoteEl.textContent = "Menyiapkan QRIS...";
+
+      var seq = ++sessionSeq;
+      var expiresAtMs = activeDraft.expiresAt || (Date.now() + 10 * 60 * 1000);
+      var qrString = "";
+      var qrImageUrl = "";
+      var isDynamic = false;
+      var finalTotal = activeDraft.totalAmount;
+      var finalUnique = activeDraft.uniqueCode;
+      var orderId = activeDraft.orderId || activeDraft.rrn;
+
+      try {
+        var apiData = await createDynamicQrisOrder(activeDraft);
+        var orderObj = apiData && apiData.order ? apiData.order : null;
+
+        if (orderObj && orderObj.orderId) orderId = String(orderObj.orderId);
+        else if (apiData && apiData.orderId) orderId = String(apiData.orderId);
+
+        if (orderObj && Number(orderObj.totalAmount) > 0) finalTotal = Number(orderObj.totalAmount);
+        else if (apiData && Number(apiData.totalAmount) > 0) finalTotal = Number(apiData.totalAmount);
+
+        if (orderObj && Number(orderObj.expiresAt) > Date.now()) expiresAtMs = Number(orderObj.expiresAt);
+
+        if (apiData && (apiData.qrString || apiData.qrImageUrl)) {
+          isDynamic = true;
+          qrString = String(apiData.qrString || "").trim();
+          qrImageUrl = String(apiData.qrImageUrl || "").trim();
+          finalUnique = "000";
+          if (apiData.expiresAt) {
+            var parsedExp = Date.parse(apiData.expiresAt);
+            if (!isNaN(parsedExp) && parsedExp > Date.now()) expiresAtMs = parsedExp;
+          }
+        }
+      } catch (err) {
+        console.warn("API QRIS dinamis gagal, konversi QRIS lokal:", err);
       }
 
-      if (qrisStepBox) {
-        qrisStepBox.classList.remove("hidden-view");
+      if (!isDynamic) {
+        var baseStatic = String(getConfig().STATIC_QRIS || DEFAULT_STATIC_QRIS).trim();
+        var dynamicLocal = buildDynamicQris(baseStatic, finalTotal);
+        isDynamic = Boolean(dynamicLocal);
+        qrString = dynamicLocal || baseStatic;
       }
 
-      renderQrisCanvas(
-        activeDraft.totalAmount,
-        activeDraft.baseAmount,
-        activeDraft.uniqueCode
+      isCreatingOrder = false;
+
+      activeSession = {
+        _seq: seq,
+        id: orderId,
+        rrn: orderId,
+        orderId: orderId,
+        baseAmount: activeDraft.baseAmount,
+        uniqueCode: finalUnique,
+        amount: finalTotal,
+        totalPay: finalTotal,
+        totalAmount: finalTotal,
+        promoCode: activeDraft.promoCode,
+        isDynamic: isDynamic,
+        status: "pending",
+        settled: false,
+        createdAt: Date.now(),
+        expiresAt: expiresAtMs
+      };
+
+      if (deadlineTextEl) deadlineTextEl.textContent = formatDeadline(expiresAtMs);
+
+      await renderQrisPayload({
+        totalAmount: finalTotal,
+        baseAmount: activeDraft.baseAmount,
+        uniqueCode: finalUnique,
+        isDynamic: isDynamic,
+        qrString: qrString,
+        qrImageUrl: qrImageUrl
+      });
+
+      if (!activeSession || activeSession._seq !== seq) return;
+
+      dispatchDepositSync("kd:deposit-pending", Object.assign({}, activeSession));
+
+      var storedUser = "";
+      try { storedUser = String(localStorage.getItem("kd_user") || "").trim(); } catch (_) {}
+
+      sendCloudDiscordNotif(
+        "Pengajuan Deposit QRIS (Menunggu ACC)",
+        "Akun: **" + (storedUser || "guest") + "**\n" +
+          "Order ID: **" + orderId + "**\n" +
+          "Nominal Deposit: **Rp" + fmtIdr(activeDraft.baseAmount) + "**\n" +
+          "Total Bayar (Kode Unik): **Rp" + fmtIdr(finalTotal) + "**\n" +
+          "Batas Waktu: **" + formatDeadline(expiresAtMs) + "**",
+        0xf59e0b
       );
 
-      if (deadlineTextEl) {
-        deadlineTextEl.textContent = formatDeadlinePlusMinutes(10);
-      }
-
-      // Simpan status pending. Tidak menambah saldo.
-      recordPendingDeposit(activeDraft);
-
-      startCountdownForRrn(600, activeDraft.rrn);
+      startCountdown(expiresAtMs, seq);
+      startStatusPolling(orderId, seq);
 
       if (inputJumlah) inputJumlah.value = "";
       if (inputPromo) inputPromo.value = "";
     });
   }
 
-  // =====================================================
-  // DOWNLOAD GAMBAR QRIS
-  // =====================================================
-
   if (btnDownloadQris) {
     btnDownloadQris.addEventListener("click", function () {
-      if (!canvasEl || !activeQrisDownloadAmount) {
-        alert("QRIS belum siap untuk diunduh.");
-        return;
-      }
-
-      if (!hasQrCodeLib()) {
-        alert("Library QRCode belum berhasil dimuat.");
-        return;
-      }
-
+      if (!canvasEl || !activeSession) { alert("QRIS belum siap untuk diunduh."); return; }
       try {
-        var dataUrl = canvasEl.toDataURL("image/png");
-
-        var fileName =
-          "qris-deposit-" +
-          activeQrisDownloadAmount +
-          ".png";
-
         var link = document.createElement("a");
-
-        link.href = dataUrl;
-        link.download = fileName;
-
+        link.href = canvasEl.toDataURL("image/png");
+        link.download = "qris-deposit-" + activeSession.totalAmount + ".png";
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -922,81 +570,19 @@
     });
   }
 
-  // =====================================================
-  // BATALKAN TRANSAKSI
-  // =====================================================
-
   if (btnCancelSession) {
     btnCancelSession.addEventListener("click", function () {
-      cancelActiveDeposit();
+      var cancelled = activeSession ? Object.assign({}, activeSession, { status: "cancelled" }) : null;
       resetDepositSteps();
+      if (cancelled) dispatchDepositSync("kd:deposit-cancelled", cancelled);
     });
   }
 
-  if (tabBtnQris) {
-    tabBtnQris.addEventListener("click", function () {
-      resetDepositSteps();
-    });
-  }
-
-  if (tabBtnRiwayat) {
-    tabBtnRiwayat.addEventListener("click", function () {
-      hideConfirmPopup();
-      stopCountdown();
-    });
-  }
-
-  // =====================================================
-  // MUAT QR CODE SAAT HALAMAN SIAP
-  // =====================================================
-
-  function initializeQrisLibrary() {
-    ensureQrCodeLibLoaded(
-      function () {
-        qrLibLoadFailed = false;
-
-        if (scanNoteEl) {
-          scanNoteEl.textContent =
-            "Library QRCode berhasil dimuat.";
-        }
-
-        if (
-          activeQrisDownloadAmount > 0 &&
-          qrisStepBox &&
-          !qrisStepBox.classList.contains("hidden-view")
-        ) {
-          renderQrisCanvas(
-            activeQrisDownloadAmount,
-            activeQrisBaseAmount,
-            activeQrisUniqueCode
-          );
-        }
-      },
-      function (errMsg) {
-        qrLibLoadFailed = true;
-
-        if (scanNoteEl) {
-          scanNoteEl.textContent = errMsg;
-        }
-
-        console.error(errMsg);
-      }
-    );
-  }
-
-  if (document.readyState === "complete") {
-    initializeQrisLibrary();
-  } else {
-    window.addEventListener("load", initializeQrisLibrary);
-  }
-
-  // =====================================================
-  // API UNTUK PANEL ADMIN
-  // =====================================================
+  if (tabBtnQris) { tabBtnQris.addEventListener("click", function () { resetDepositSteps(); }); }
+  if (tabBtnRiwayat) { tabBtnRiwayat.addEventListener("click", function () { hideConfirmPopup(); stopTimers(); }); }
 
   window.KD_DEPOSIT_QRIS = {
-    settleDepositTransaction: settleDepositTransaction,
-    cancelActiveDeposit: cancelActiveDeposit,
-    expireUnpaidDeposit: expireUnpaidDeposit
+    cancelActiveDeposit: function () { if (btnCancelSession) btnCancelSession.click(); },
+    expireUnpaidDeposit: function () { stopTimers(); activeSession = null; }
   };
 })();
