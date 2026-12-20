@@ -7,11 +7,16 @@ on:
     paths-ignore:
       - 'sitemap.xml'
       - 'robots.txt'
+  workflow_dispatch:
 
 permissions:
   contents: write
   pages: write
   id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   fix-sitemap-job:
@@ -27,12 +32,6 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Tarik Perubahan Terbaru
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git pull origin main --rebase
-
       - name: Jalankan Skrip Pembuat Sitemap
         run: node main.js
 
@@ -40,6 +39,8 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Auto-update sitemap.xml dan robots.txt"
+          commit_user_name: "github-actions[bot]"
+          commit_user_email: "github-actions[bot]@users.noreply.github.com"
           file_pattern: "sitemap.xml robots.txt"
           skip_ci: true
 
