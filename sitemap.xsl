@@ -5,13 +5,15 @@
       <head>
         <title>Sitemap XML - Tunggal Paito</title>
         <style>
-          body { font-family: sans-serif; padding: 20px; background: #f9f9f9; }
-          table { width: 100%; border-collapse: collapse; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-          th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
-          th { background: #007bff; color: white; }
-          tr:nth-child(even) { background: #f2f2f2; }
-          a { color: #007bff; text-decoration: none; }
-          a:hover { text-decoration: underline; }
+          body { font-family: sans-serif; padding: 20px; background: #1a0a0d; color: #f5e6e8; }
+          h2 { color: #e8b4bc; border-bottom: 2px solid #800020; padding-bottom: 8px; }
+          table { width: 100%; border-collapse: collapse; background: #261015; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+          th, td { padding: 12px; border: 1px solid #4a1c26; text-align: left; }
+          th { background: #800020; color: #ffffff; }
+          tr:nth-child(even) { background: #2f141a; }
+          tr:hover { background: #3d1a22; }
+          a { color: #f2849e; text-decoration: none; }
+          a:hover { color: #ffb3c6; text-decoration: underline; }
         </style>
       </head>
       <body>
