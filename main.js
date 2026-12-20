@@ -9,16 +9,21 @@ function getFiles(dir, fileList = []) {
     
     files.forEach(file => {
         const filePath = path.join(dir, file);
+        const normalizedPath = filePath.replace(/\\/g, '/');
         
         // Lewatkan direktori atau file sistem yang tidak perlu dimasukkan ke sitemap
         if (
-            filePath.includes('node_modules') || 
-            filePath.includes('.git') || 
-            filePath.includes('.github') || 
-            filePath.includes('data') || 
-            filePath.includes('admin') || 
-            filePath.includes('.admin') || 
+            normalizedPath.includes('node_modules') || 
+            normalizedPath.includes('.git') || 
+            normalizedPath.includes('.github') || 
+            normalizedPath.includes('data') || 
+            normalizedPath.includes('admin') || 
+            normalizedPath.includes('.admin') || 
+            normalizedPath === 'ads' ||
+            normalizedPath.startsWith('ads/') ||
+            normalizedPath.includes('/ads/') ||
             file.startsWith('.') ||
+            file.toLowerCase() === 'readme.md' ||
             file === 'sitemap.xml' || 
             file === '404.html' || 
             file === 'robots.txt'
@@ -63,8 +68,18 @@ function updateSitemap() {
 
     sitemap += `</urlset>`;
     
+    const robotsTxt = [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /ads/',
+        'Disallow: /README',
+        '',
+        `Sitemap: ${DOMAIN}/sitemap.xml`,
+        ''
+    ].join('\n');
+
     fs.writeFileSync('sitemap.xml', sitemap);
-    fs.writeFileSync('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${DOMAIN}/sitemap.xml\n`);
+    fs.writeFileSync('robots.txt', robotsTxt);
     console.log('Sitemap dan Robots.txt berhasil diperbarui secara otomatis dengan tanggal terbaru!');
 }
 
