@@ -179,6 +179,7 @@
 
     // Tabel Indeks / Pelarian standar (selisih 5)
     const PELARIAN = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4];
+    const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
     document.getElementById("yearAuto").textContent = new Date().getFullYear();
 
@@ -190,6 +191,28 @@
       const y = parseInt(parts[2], 10);
       if (Number.isNaN(d) || Number.isNaN(m) || Number.isNaN(y)) return 0;
       return new Date(y, m, d).getTime();
+    }
+
+    function getNextDateStr(dateStr, skipDays = []) {
+      const ts = parseDDMMYYYY(dateStr);
+      if (!ts) return dateStr;
+
+      const dt = new Date(ts);
+      do {
+        dt.setDate(dt.getDate() + 1);
+      } while (skipDays.includes(dt.getDay()));
+
+      const dd = String(dt.getDate()).padStart(2, "0");
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      const yyyy = dt.getFullYear();
+      return `${dd}-${mm}-${yyyy}`;
+    }
+
+    function formatHariTanggal(dateStr) {
+      const ts = parseDDMMYYYY(dateStr);
+      if (!ts) return dateStr;
+      const dt = new Date(ts);
+      return `${NAMA_HARI[dt.getDay()]}, ${dateStr}`;
     }
 
     function extractDraws(rawValue) {
@@ -213,11 +236,18 @@
     };
 
     function generatePredictionFromHistory(entries) {
-      const latestDate = entries[0][0];
+      const latestRawDate = entries[0][0];
       const latestDraws = extractDraws(entries[0][1]);
       const putaranCount = latestDraws.length;
 
-      // Jika baru 1 result (contoh: "12345"), berarti target prediksi berikutnya adalah Putaran 2
+      // Jika sudah masuk 2 result (contoh: "12345,67890"), maju ke hari & tanggal selanjutnya (Putaran 1)
+      // Jika baru 1 result (contoh: "12345"), tetap di tanggal yang sama untuk Putaran 2
+      const targetDate = putaranCount >= 2
+        ? getNextDateStr(latestRawDate, [])
+        : latestRawDate;
+
+      const latestDate = formatHariTanggal(targetDate);
+
       const putaranLabel = putaranCount === 1
         ? "Putaran 2"
         : putaranCount >= 2
@@ -227,8 +257,8 @@
       const predTitleEl = document.getElementById("predTitle");
       if (predTitleEl) {
         predTitleEl.textContent = putaranLabel
-          ? `Prediksi Macau 5D • ${putaranLabel}`
-          : "Prediksi Macau 5D";
+          ? `Prediksi Macau 5D • ${putaranLabel} • ${latestDate}`
+          : `Prediksi Macau 5D • ${latestDate}`;
       }
 
       // Kumpulkan maksimal 7 putaran terakhir (dari putaran terbaru mundur ke belakang)
