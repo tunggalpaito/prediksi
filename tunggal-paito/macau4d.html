@@ -13,7 +13,7 @@
     <!-- HEADER -->
     <header class="header">
       <div class="logo-wrap">
-        <img src="https://tunggalpaito.online/logo.png" alt="Logo TUNGGAL PAITO" />
+        <img src="https://tunggalpaito.online/logo.png" alt="Logo TUNGGAL PAITO" width="76" height="76" loading="eager" />
       </div>
       <h1>TUNGGAL PAITO</h1>
       <div class="accent-divider"></div>
@@ -22,6 +22,22 @@
         <span id="statusText">Menghubungkan...</span>
       </div>
     </header>
+
+    <!-- NAVIGASI ANTAR PASARAN (SEO INTERNAL LINKING) -->
+    <nav class="market-nav" aria-label="Navigasi Pasaran">
+      <a href="https://tunggalpaito.online/tunggal-paito/cambodia">CAMBODIA</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/sydney-pools">SYDNEY POOLS</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/sdy-lotto">SYDNEY LOTTO</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/china">CHINA</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/japan">JAPAN</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/sgp">SGP</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/taiwan">TAIWAN</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/hongkong-pools">HK POOLS</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/hk-lotto">HK LOTTO</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/macau4d" class="active">MACAU 4D</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/macau5d">MACAU 5D</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/bullseye">BULLSEYE</a>
+    </nav>
 
     <!-- IKLAN BERJEJER 3 KE BAWAH -->
     <section class="ad-stack" aria-label="Sponsor">
@@ -111,7 +127,7 @@
       <div class="method-list">
         <div class="method-item">
           <strong>1. Analisis Data Terkini</strong>
-          Seluruh kombinasi disusun berdasarkan pembaruan statistik harian Macau 4D dan diselaraskan dengan pergerakan pola putaran terakhir.
+          Seluruh kombinasi disusun berdasarkan pembaruan statistik harian Macau 4D (multi-putaran) dan diselaraskan dengan pergerakan pola putaran terakhir.
         </div>
         <div class="method-item">
           <strong>2. Panduan Kolaborasi</strong>
@@ -123,7 +139,7 @@
         </div>
       </div>
       <p class="note-disclaimer">
-        Catatan : tunggal paito macau 4d, prediksi toto macau, kepala ekor macau, angka main, line 2d, bbfs 6 digit, live result macau4d.
+        Catatan : tunggal paito macau 4d, prediksi toto macau 4d, kepala ekor macau, angka main, line 2d, bbfs 6 digit, live result macau 4d.
       </p>
     </section>
 
@@ -160,7 +176,6 @@
     const FIREBASE_BASE_URL = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-macau4d.json";
     const AD_LINK = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
     const MAX_RESULTS = 7;
-    const TOTAL_PUTARAN = 6;
 
     // Tabel Indeks / Pelarian standar (selisih 5)
     const PELARIAN = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4];
@@ -189,7 +204,7 @@
 
     let currentPrediction = {
       tanggal: "-",
-      putaranLabel: "Putaran 1",
+      putaranLabel: "",
       kepala: "---",
       ekor: "---",
       am: "--",
@@ -200,24 +215,23 @@
     function generatePredictionFromHistory(entries) {
       const latestDate = entries[0][0];
       const latestDraws = extractDraws(entries[0][1]);
+      const putaranCount = latestDraws.length;
 
-      // Tentukan putaran berikutnya:
-      // Jika hari ini baru 1 result (misal "1234"), maka judul: "Prediksi Macau 4D Putaran 1"
-      // Jika sudah 2 result -> Putaran 2, ..., jika sudah 6 result -> Putaran 1 (hari berikutnya)
-      const countToday = latestDraws.length;
-      let nextPutaran = 1;
-      if (countToday <= 1) {
-        nextPutaran = 1;
-      } else if (countToday >= TOTAL_PUTARAN) {
-        nextPutaran = 1;
-      } else {
-        nextPutaran = countToday;
+      // Jika baru 1 result (contoh: "1234"), tampilkan label Putaran 1
+      const putaranLabel = putaranCount === 1
+        ? "Putaran 1"
+        : putaranCount > 1
+          ? `Putaran ${putaranCount}`
+          : "";
+
+      const predTitleEl = document.getElementById("predTitle");
+      if (predTitleEl) {
+        predTitleEl.textContent = putaranLabel
+          ? `Prediksi Macau 4D • ${putaranLabel}`
+          : "Prediksi Macau 4D";
       }
-      const putaranLabel = `Putaran ${nextPutaran}`;
 
-      document.getElementById("predTitle").textContent = `Prediksi Macau 4D ${putaranLabel}`;
-
-      // Kumpulkan maksimal 7 putaran terakhir (dari terbaru ke terlama)
+      // Kumpulkan maksimal 7 putaran terakhir (dari putaran terbaru mundur ke belakang)
       const draws7 = [];
       for (const [, rawVal] of entries) {
         const list = extractDraws(rawVal).reverse();
@@ -356,7 +370,7 @@
     }
 
     async function fetchFromFirebase() {
-      const res = await fetch(FIREBASE_BASE_URL);
+      const res = await fetch(FIREBASE_BASE_URL, { cache: "no-store" });
       if (!res.ok) throw new Error("Gagal mengambil data");
 
       const data = await res.json();
@@ -395,7 +409,9 @@
           })
           .join("");
 
-        statusEl.textContent = `Live • ${entries[0][0]}`;
+        statusEl.textContent = currentPrediction.putaranLabel
+          ? `Live • ${entries[0][0]} (${currentPrediction.putaranLabel})`
+          : `Live • ${entries[0][0]}`;
       } catch (err) {
         statusEl.textContent = "Gagal memuat data live";
         tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;">Tidak dapat memuat data</td></tr>`;
@@ -440,9 +456,12 @@
       ctx.textAlign = "center";
       ctx.fillText("TUNGGAL PAITO", canvas.width / 2, 92);
 
+      const subtitle = currentPrediction.putaranLabel
+        ? `MACAU 4D • ${currentPrediction.putaranLabel.toUpperCase()} • ${currentPrediction.tanggal}`
+        : `MACAU 4D • ${currentPrediction.tanggal}`;
       ctx.fillStyle = "#A3E635";
-      ctx.font = "bold 24px sans-serif";
-      ctx.fillText(`MACAU 4D ${currentPrediction.putaranLabel.toUpperCase()} • ${currentPrediction.tanggal}`, canvas.width / 2, 132);
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText(subtitle, canvas.width / 2, 132);
 
       // Kepala & Ekor
       drawRoundRect(ctx, 70, 175, 320, 130, 14);
@@ -520,7 +539,7 @@
       ctx.fillText(`© ${new Date().getFullYear()} TUNGGAL PAITO`, canvas.width / 2, 745);
 
       const link = document.createElement("a");
-      link.download = `tunggal-paito-macau4d-p${currentPrediction.putaranLabel.slice(-1)}-${currentPrediction.tanggal}.png`;
+      link.download = `tunggal-paito-macau4d-${currentPrediction.tanggal}.png`;
       link.href = canvas.toDataURL("image/png");
       document.body.appendChild(link);
       link.click();
