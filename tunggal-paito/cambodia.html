@@ -13,7 +13,7 @@
     <!-- HEADER -->
     <header class="header">
       <div class="logo-wrap">
-        <img src="https://tunggalpaito.online/logo.png" alt="Logo TUNGGAL PAITO" />
+        <img src="https://tunggalpaito.online/logo.png" alt="Logo TUNGGAL PAITO" width="76" height="76" loading="eager" />
       </div>
       <h1>TUNGGAL PAITO</h1>
       <div class="accent-divider"></div>
@@ -22,6 +22,22 @@
         <span id="statusText">Menghubungkan...</span>
       </div>
     </header>
+
+    <!-- NAVIGASI ANTAR PASARAN (SEO INTERNAL LINKING) -->
+    <nav class="market-nav" aria-label="Navigasi Pasaran">
+      <a href="https://tunggalpaito.online/tunggal-paito/cambodia" class="active">CAMBODIA</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/sydney-pools">SYDNEY POOLS</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/sdy-lotto">SYDNEY LOTTO</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/china">CHINA</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/japan">JAPAN</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/sgp">SGP</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/taiwan">TAIWAN</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/hongkong-pools">HK POOLS</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/hk-lotto">HK LOTTO</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/macau4d">MACAU 4D</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/macau5d">MACAU 5D</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/bullseye">BULLSEYE</a>
+    </nav>
 
     <!-- IKLAN BERJEJER 3 KE BAWAH -->
     <section class="ad-stack" aria-label="Sponsor">
@@ -336,7 +352,7 @@
     }
 
     async function fetchFromFirebase() {
-      const res = await fetch(FIREBASE_BASE_URL);
+      const res = await fetch(FIREBASE_BASE_URL, { cache: "no-store" });
       if (!res.ok) throw new Error("Gagal mengambil data");
 
       const data = await res.json();
