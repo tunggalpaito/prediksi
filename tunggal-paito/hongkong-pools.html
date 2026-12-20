@@ -264,18 +264,19 @@
         if (!kepalaArr.includes(d) && !ekorArr.includes(d)) ekorArr.push(d);
       }
 
-      // 3. Angka Main: ambil 2 digit dari Kepala (1 paling sering masuk & 1 paling jarang masuk)
-      const kepalaRankedHot = [...kepalaArr].sort((a, b) =>
+      // 3. Angka Main: ambil 2 digit dari 6 digit gabungan Kepala & Ekor (1 paling sering & 1 paling jarang)
+      const pool6 = [...kepalaArr, ...ekorArr];
+      const pool6RankedHot = [...pool6].sort((a, b) =>
         freqAll[b] - freqAll[a] || lastSeen[a] - lastSeen[b] || a - b
       );
-      const kepalaRankedCold = [...kepalaArr].sort((a, b) =>
+      const pool6RankedCold = [...pool6].sort((a, b) =>
         freqAll[a] - freqAll[b] || lastSeen[b] - lastSeen[a] || a - b
       );
 
-      const hotDigit = kepalaRankedHot[0];
-      let coldDigit = kepalaRankedCold[0];
+      const hotDigit = pool6RankedHot[0];
+      let coldDigit = pool6RankedCold[0];
       if (coldDigit === hotDigit) {
-        coldDigit = kepalaRankedCold[1] ?? kepalaArr[1];
+        coldDigit = pool6RankedCold[1] ?? pool6[1];
       }
       const angkaMain = [hotDigit, coldDigit];
 
@@ -507,6 +508,25 @@
     });
 
     loadHkPools();
+
+    // Proteksi dasar anti copy, klik kanan, dan shortcut DevTools
+    document.addEventListener("contextmenu", e => e.preventDefault());
+    document.addEventListener("copy", e => e.preventDefault());
+    document.addEventListener("cut", e => e.preventDefault());
+    document.addEventListener("selectstart", e => e.preventDefault());
+    document.addEventListener("dragstart", e => e.preventDefault());
+
+    document.addEventListener("keydown", e => {
+      const k = e.key.toLowerCase();
+      if (
+        e.key === "F12" ||
+        (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(k)) ||
+        (e.ctrlKey && ["u", "s", "c", "a", "p"].includes(k))
+      ) {
+        e.preventDefault();
+        return false;
+      }
+    });
   </script>
 </body>
 </html>
