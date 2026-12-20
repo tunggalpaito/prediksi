@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TUNGGAL PAITO - Macau 5D</title>
+  <link rel="canonical" href="https://tunggalpaito.online/tunggal-paito/macau5d" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="logo-wrap">
+        <img src="https://tunggalpaito.online/logo.png" alt="Logo TUNGGAL PAITO" />
+      </div>
+      <h1>TUNGGAL PAITO</h1>
+      <div class="accent-divider"></div>
+      <div class="badge-live">
+        <span class="badge-dot"></span>
+        <span id="statusText">Menghubungkan...</span>
+      </div>
+    </header>
+
+    <!-- IKLAN BERJEJER 3 KE BAWAH -->
+    <section class="ad-stack" aria-label="Sponsor">
+      <div class="ad-slot">
+        <script>
+          atOptions = {
+            'key' : '119c8bb3217ed264a8fa223c3197bf69',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+          };
+        </script>
+        <script src="https://crypotential.com/119c8bb3217ed264a8fa223c3197bf69/invoke.js"></script>
+      </div>
+
+      <div class="ad-slot">
+        <script>
+          atOptions = {
+            'key' : '119c8bb3217ed264a8fa223c3197bf69',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+          };
+        </script>
+        <script src="https://crypotential.com/119c8bb3217ed264a8fa223c3197bf69/invoke.js"></script>
+      </div>
+
+      <div class="ad-slot">
+        <script>
+          atOptions = {
+            'key' : '119c8bb3217ed264a8fa223c3197bf69',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+          };
+        </script>
+        <script src="https://crypotential.com/119c8bb3217ed264a8fa223c3197bf69/invoke.js"></script>
+      </div>
+    </section>
+
+    <!-- PREDIKSI UTAMA -->
+    <section class="card">
+      <div class="card-title center">
+        <span id="predTitle">Prediksi Macau 5D</span>
+      </div>
+
+      <div class="pred-grid">
+        <div class="pred-box">
+          <div class="pred-label">Kepala</div>
+          <div class="pred-value" id="kepalaVal">---</div>
+        </div>
+        <div class="pred-box">
+          <div class="pred-label">Ekor</div>
+          <div class="pred-value" id="ekorVal">---</div>
+        </div>
+
+        <div class="pred-box highlight-lime bbfs-full">
+          <div class="pred-label">Angka Main</div>
+          <div class="pred-value" id="amVal">--</div>
+        </div>
+
+        <div class="pred-box highlight-maroon bbfs-full">
+          <div class="pred-label">BBFS 6 Digit</div>
+          <div class="pred-value" id="bbfsVal">------</div>
+        </div>
+      </div>
+
+      <div class="line-2d-header">LINE 2D</div>
+      <div class="line-2d" id="line2dWrap">
+        <span class="pill-2d">--</span>
+      </div>
+    </section>
+
+    <!-- TOMBOL DOWNLOAD GAMBAR + IKLAN -->
+    <button type="button" class="btn-download" id="downloadBtn">
+      Download Gambar Prediksi Macau 5D
+    </button>
+
+    <!-- RANGKUMAN METODE -->
+    <section class="card">
+      <div class="card-title">
+        <span>Keterangan :</span>
+      </div>
+      <div class="method-list">
+        <div class="method-item">
+          <strong>1. Analisis Data Terkini</strong>
+          Seluruh kombinasi disusun berdasarkan pembaruan statistik harian Macau 5D dan diselaraskan dengan pergerakan pola putaran terakhir.
+        </div>
+        <div class="method-item">
+          <strong>2. Panduan Kolaborasi</strong>
+          Gunakan angka BBFS, Angka Main, dan Line 2D di halaman ini sebagai bahan pembanding untuk mempersempit pilihan sesuai strategi masing-masing.
+        </div>
+        <div class="method-item">
+          <strong>3. Catatan Risiko &amp; Kendali</strong>
+          Setiap putaran angka bersifat independen dan acak. Selalu utamakan hiburan serta terapkan batas wajar dalam setiap keputusan.
+        </div>
+      </div>
+      <p class="note-disclaimer">
+        Catatan : tunggal paito macau 5d, prediksi toto macau 5d, kepala ekor macau5d, angka main, line 2d, bbfs 6 digit, live result macau5d.
+      </p>
+    </section>
+
+    <!-- TABEL HISTORIS LIVE FIREBASE -->
+    <section class="card">
+      <div class="card-title">
+        <span>Tabel Historis Macau 5D</span>
+        <span class="card-sub">Data Terkini</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr>
+              <td colspan="2" style="text-align:center;">Mengambil data terakhir dari server...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      &copy; <span id="yearAuto"></span> <span>TUNGGAL PAITO</span>
+    </footer>
+  </div>
+
+  <script>
+    const FIREBASE_BASE_URL = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-macau5d.json";
+    const AD_LINK = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
+    const MAX_RESULTS = 7;
+
+    // Tabel Indeks / Pelarian standar (selisih 5)
+    const PELARIAN = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4];
+
+    document.getElementById("yearAuto").textContent = new Date().getFullYear();
+
+    function parseDDMMYYYY(dateStr) {
+      const parts = String(dateStr || "").trim().split("-");
+      if (parts.length !== 3) return 0;
+      const d = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10) - 1;
+      const y = parseInt(parts[2], 10);
+      if (Number.isNaN(d) || Number.isNaN(m) || Number.isNaN(y)) return 0;
+      return new Date(y, m, d).getTime();
+    }
+
+    function extractDraws(rawValue) {
+      if (Array.isArray(rawValue)) {
+        return rawValue.map(v => String(v).replace(/[^0-9]/g, "")).filter(Boolean);
+      }
+      return String(rawValue || "")
+        .split(/[,|\s/;-]+/)
+        .map(v => v.replace(/[^0-9]/g, ""))
+        .filter(Boolean);
+    }
+
+    let currentPrediction = {
+      tanggal: "-",
+      putaranLabel: "Putaran 1",
+      kepala: "---",
+      ekor: "---",
+      am: "--",
+      bbfs: "------",
+      lines2d: []
+    };
+
+    function generatePredictionFromHistory(entries) {
+      const latestDate = entries[0][0];
+      const latestDraws = extractDraws(entries[0][1]);
+
+      // Tentukan putaran berikutnya:
+      // Jika hari ini baru 1 result (misal "12345"), maka selanjutnya untuk Putaran 2
+      // Jika sudah 2 result ("12345,67890"), maka selanjutnya untuk Putaran 1
+      const nextPutaran = latestDraws.length === 1 ? 2 : 1;
+      const putaranLabel = `Putaran ${nextPutaran}`;
+
+      document.getElementById("predTitle").textContent = `Prediksi Macau 5D ${putaranLabel}`;
+
+      // Kumpulkan maksimal 7 putaran terakhir (dari terbaru ke terlama, ambil 5 digit)
+      const draws7 = [];
+      for (const [, rawVal] of entries) {
+        const list = extractDraws(rawVal).reverse();
+        for (const d of list) {
+          if (draws7.length >= 7) break;
+          draws7.push(d.slice(-5).padStart(5, "0"));
+        }
+        if (draws7.length >= 7) break;
+      }
+
+      const freqAll = Array(10).fill(0);
+      const freqKepala = Array(10).fill(0);
+      const freqEkor = Array(10).fill(0);
+      const lastSeen = Array(10).fill(99);
+
+      draws7.forEach((draw, idx) => {
+        const digits = draw.split("").map(Number);
+        digits.forEach(d => {
+          freqAll[d]++;
+          if (lastSeen[d] === 99) lastSeen[d] = idx;
+        });
+        // Untuk 5D: index 3 = Kepala, index 4 = Ekor
+        freqKepala[digits[3]]++;
+        freqEkor[digits[4]]++;
+      });
+
+      const rankedHot = Array.from({ length: 10 }, (_, d) => ({ d, f: freqAll[d], ls: lastSeen[d] }))
+        .sort((a, b) => b.f - a.f || a.ls - b.ls || a.d - b.d);
+
+      // Kandidat angka pelarian dari angka yang sering muncul (belum 2x result di kepala/ekor)
+      const pelarianPool = [];
+      for (const item of rankedHot) {
+        const pel = PELARIAN[item.d];
+        if (!pelarianPool.includes(pel) && freqKepala[pel] < 2 && freqEkor[pel] < 2) {
+          pelarianPool.push(pel);
+        }
+      }
+
+      // 1. Kepala (3 digit) - pangkas yang sudah keluar >= 2x di posisi Kepala dalam 7 putaran terakhir
+      const kepalaPool = Array.from({ length: 10 }, (_, d) => d)
+        .filter(d => freqKepala[d] < 2)
+        .sort((a, b) => {
+          const aPel = pelarianPool.includes(a) ? 1 : 0;
+          const bPel = pelarianPool.includes(b) ? 1 : 0;
+          return bPel - aPel || freqKepala[a] - freqKepala[b] || freqAll[b] - freqAll[a];
+        });
+
+      const kepalaArr = kepalaPool.slice(0, 3);
+      for (let d = 0; d < 10 && kepalaArr.length < 3; d++) {
+        if (!kepalaArr.includes(d)) kepalaArr.push(d);
+      }
+
+      // 2. Ekor (3 digit) - pangkas >= 2x di Ekor & tidak boleh sama dengan Kepala
+      const ekorPool = Array.from({ length: 10 }, (_, d) => d)
+        .filter(d => freqEkor[d] < 2 && !kepalaArr.includes(d))
+        .sort((a, b) => {
+          const aPel = pelarianPool.includes(a) ? 1 : 0;
+          const bPel = pelarianPool.includes(b) ? 1 : 0;
+          return bPel - aPel || freqEkor[a] - freqEkor[b] || freqAll[b] - freqAll[a];
+        });
+
+      const ekorArr = ekorPool.slice(0, 3);
+      for (let d = 0; d < 10 && ekorArr.length < 3; d++) {
+        if (!kepalaArr.includes(d) && !ekorArr.includes(d)) ekorArr.push(d);
+      }
+
+      // 3. Angka Main: ambil 2 digit dari 6 digit gabungan Kepala & Ekor (1 paling sering & 1 paling jarang)
+      const pool6 = [...kepalaArr, ...ekorArr];
+      const pool6RankedHot = [...pool6].sort((a, b) =>
+        freqAll[b] - freqAll[a] || lastSeen[a] - lastSeen[b] || a - b
+      );
+      const pool6RankedCold = [...pool6].sort((a, b) =>
+        freqAll[a] - freqAll[b] || lastSeen[b] - lastSeen[a] || a - b
+      );
+
+      const hotDigit = pool6RankedHot[0];
+      let coldDigit = pool6RankedCold[0];
+      if (coldDigit === hotDigit) {
+        coldDigit = pool6RankedCold[1] ?? pool6[1];
+      }
+      const angkaMain = [hotDigit, coldDigit];
+
+      // 4. Line 2D: Angka Main vs angka berlawanan Kepala/Ekor (ambil yang memakai Angka Main)
+      const lineSet = new Set();
+      angkaMain.forEach(am => {
+        ekorArr.forEach(e => {
+          if (am !== e) lineSet.add(`${am}${e}`);
+        });
+        kepalaArr.forEach(k => {
+          if (k !== am) lineSet.add(`${k}${am}`);
+        });
+      });
+
+      const lines2d = Array.from(lineSet).slice(0, 10);
+
+      // 5. BBFS 6 Digit: dari Line 2D, jika kurang lengkapi dengan pelarian pilihan terbaik (pangkas >=2x)
+      const bbfsSet = new Set();
+      for (const line of lines2d) {
+        if (bbfsSet.size >= 6) break;
+        bbfsSet.add(Number(line[0]));
+        if (bbfsSet.size >= 6) break;
+        bbfsSet.add(Number(line[1]));
+      }
+      for (const p of pelarianPool) {
+        if (bbfsSet.size >= 6) break;
+        bbfsSet.add(p);
+      }
+      for (const item of rankedHot) {
+        if (bbfsSet.size >= 6) break;
+        if (freqKepala[item.d] < 2 && freqEkor[item.d] < 2) {
+          bbfsSet.add(item.d);
+        }
+      }
+      for (let d = 0; d < 10 && bbfsSet.size < 6; d++) {
+        bbfsSet.add(d);
+      }
+
+      const bbfsArr = Array.from(bbfsSet).slice(0, 6);
+
+      currentPrediction = {
+        tanggal: latestDate,
+        putaranLabel,
+        kepala: kepalaArr.join(""),
+        ekor: ekorArr.join(""),
+        am: angkaMain.join(""),
+        bbfs: bbfsArr.join(""),
+        lines2d
+      };
+
+      document.getElementById("kepalaVal").textContent = currentPrediction.kepala;
+      document.getElementById("ekorVal").textContent = currentPrediction.ekor;
+      document.getElementById("amVal").textContent = currentPrediction.am;
+      document.getElementById("bbfsVal").textContent = currentPrediction.bbfs;
+
+      const wrap = document.getElementById("line2dWrap");
+      wrap.innerHTML = lines2d.map(num => `<span class="pill-2d">${num}</span>`).join("");
+    }
+
+    async function fetchFromFirebase() {
+      const res = await fetch(FIREBASE_BASE_URL);
+      if (!res.ok) throw new Error("Gagal mengambil data");
+
+      const data = await res.json();
+      if (!data || typeof data !== "object") {
+        throw new Error("Format data kosong");
+      }
+
+      return Object.entries(data)
+        .filter(([key]) => parseDDMMYYYY(key) > 0)
+        .sort((a, b) => parseDDMMYYYY(b[0]) - parseDDMMYYYY(a[0]))
+        .slice(0, MAX_RESULTS);
+    }
+
+    async function loadMacau5d() {
+      const statusEl = document.getElementById("statusText");
+      const tbody = document.getElementById("historyBody");
+
+      try {
+        const entries = await fetchFromFirebase();
+        if (!entries.length) throw new Error("Data kosong");
+
+        generatePredictionFromHistory(entries);
+
+        tbody.innerHTML = entries
+          .map(([tanggal, result], idx) => {
+            const cls = idx === 0 ? 'class="latest-row"' : "";
+            const draws = extractDraws(result);
+            const gridHtml = draws.length
+              ? `<div class="result-row-grid">${draws.map(n => `<span class="res-chip">${n}</span>`).join("")}</div>`
+              : String(result);
+
+            return `<tr ${cls}>
+              <td>${tanggal}</td>
+              <td>${gridHtml}</td>
+            </tr>`;
+          })
+          .join("");
+
+        statusEl.textContent = `Live • ${entries[0][0]}`;
+      } catch (err) {
+        statusEl.textContent = "Gagal memuat data live";
+        tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;">Tidak dapat memuat data</td></tr>`;
+      }
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      window.open(AD_LINK, "_blank", "noopener,noreferrer");
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 820;
+      canvas.height = 800;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      grad.addColorStop(0, "#4A0A18");
+      grad.addColorStop(0.55, "#7A1228");
+      grad.addColorStop(1, "#3D0814");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#A3E635";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 40px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("TUNGGAL PAITO", canvas.width / 2, 92);
+
+      ctx.fillStyle = "#A3E635";
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText(`MACAU 5D ${currentPrediction.putaranLabel.toUpperCase()} • ${currentPrediction.tanggal}`, canvas.width / 2, 132);
+
+      // Kepala & Ekor
+      drawRoundRect(ctx, 70, 175, 320, 130, 14);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.fillStyle = "#7A1228";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("KEPALA", 230, 215);
+      ctx.font = "bold 48px sans-serif";
+      ctx.fillText(currentPrediction.kepala, 230, 275);
+
+      drawRoundRect(ctx, 430, 175, 320, 130, 14);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.fillStyle = "#7A1228";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("EKOR", 590, 215);
+      ctx.font = "bold 48px sans-serif";
+      ctx.fillText(currentPrediction.ekor, 590, 275);
+
+      // Angka Main
+      drawRoundRect(ctx, 70, 330, 680, 110, 14);
+      ctx.fillStyle = "#ECFCCB";
+      ctx.fill();
+      ctx.strokeStyle = "#84CC16";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = "#4A0A18";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("ANGKA MAIN", canvas.width / 2, 368);
+      ctx.font = "bold 44px sans-serif";
+      ctx.fillText(currentPrediction.am.split("").join("  "), canvas.width / 2, 418);
+
+      // BBFS 6 Digit
+      drawRoundRect(ctx, 70, 465, 680, 110, 14);
+      ctx.fillStyle = "#4A0A18";
+      ctx.fill();
+      ctx.strokeStyle = "#A3E635";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = "#A3E635";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("BBFS 6 DIGIT", canvas.width / 2, 502);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 44px sans-serif";
+      ctx.fillText(currentPrediction.bbfs.split("").join(" • "), canvas.width / 2, 554);
+
+      // Line 2D
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("LINE 2D", canvas.width / 2, 622);
+
+      const pills = currentPrediction.lines2d.slice(0, 6);
+      const pillW = 92;
+      const pillH = 44;
+      const pillGap = 16;
+      const pStartX = (canvas.width - (pills.length * pillW + (pills.length - 1) * pillGap)) / 2;
+
+      pills.forEach((num, idx) => {
+        const px = pStartX + idx * (pillW + pillGap);
+        drawRoundRect(ctx, px, 642, pillW, pillH, 22);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+        ctx.strokeStyle = "#A3E635";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#7A1228";
+        ctx.font = "bold 24px sans-serif";
+        ctx.fillText(num, px + pillW / 2, 672);
+      });
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.font = "16px sans-serif";
+      ctx.fillText(`© ${new Date().getFullYear()} TUNGGAL PAITO`, canvas.width / 2, 745);
+
+      const link = document.createElement("a");
+      link.download = `tunggal-paito-macau5d-p${currentPrediction.putaranLabel.slice(-1)}-${currentPrediction.tanggal}.png`;
+      link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    loadMacau5d();
+
+    // Proteksi dasar anti copy, klik kanan, dan shortcut DevTools
+    document.addEventListener("contextmenu", e => e.preventDefault());
+    document.addEventListener("copy", e => e.preventDefault());
+    document.addEventListener("cut", e => e.preventDefault());
+    document.addEventListener("selectstart", e => e.preventDefault());
+    document.addEventListener("dragstart", e => e.preventDefault());
+
+    document.addEventListener("keydown", e => {
+      const k = e.key.toLowerCase();
+      if (
+        e.key === "F12" ||
+        (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(k)) ||
+        (e.ctrlKey && ["u", "s", "c", "a", "p"].includes(k))
+      ) {
+        e.preventDefault();
+        return false;
+      }
+    });
+  </script>
+</body>
+</html>
