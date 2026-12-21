@@ -422,6 +422,90 @@ tbody tr.latest-row {
   letter-spacing: 1px;
 }
 
+/* TOMBOL MENYALA INFO ANGKA 4D•3D */
+.btn-glow-4d3d-wrap {
+  margin: 22px 0 10px;
+  text-align: center;
+}
+
+.btn-glow-4d3d {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 15px 20px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #ff1e56, #a3e635, #ffd700, #ff1e56);
+  background-size: 300% 100%;
+  color: #1f0309;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 0.8px;
+  text-decoration: none;
+  text-transform: uppercase;
+  border: 2px solid #ffffff;
+  overflow: hidden;
+  box-shadow:
+    0 0 12px rgba(163, 230, 53, 0.85),
+    0 0 26px rgba(255, 30, 86, 0.75),
+    inset 0 0 10px rgba(255, 255, 255, 0.5);
+  animation:
+    btnGradientFlow 3.2s linear infinite,
+    btnPulseGlow 1.6s ease-in-out infinite alternate;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.btn-glow-4d3d::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.8) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-25deg);
+  animation: btnShineSweep 2.4s ease-in-out infinite;
+}
+
+.btn-glow-4d3d:hover,
+.btn-glow-4d3d:active {
+  transform: scale(0.98);
+  filter: brightness(1.12);
+}
+
+@keyframes btnGradientFlow {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+@keyframes btnPulseGlow {
+  0% {
+    box-shadow:
+      0 0 10px rgba(163, 230, 53, 0.7),
+      0 0 20px rgba(255, 30, 86, 0.6),
+      inset 0 0 8px rgba(255, 255, 255, 0.35);
+  }
+  100% {
+    box-shadow:
+      0 0 20px rgba(255, 215, 0, 1),
+      0 0 38px rgba(255, 30, 86, 0.95),
+      0 0 55px rgba(163, 230, 53, 0.7),
+      inset 0 0 14px rgba(255, 255, 255, 0.65);
+  }
+}
+
+@keyframes btnShineSweep {
+  0%   { left: -75%; }
+  60%  { left: 125%; }
+  100% { left: 125%; }
+}
+
 /* FOOTER */
 footer {
   text-align: center;
