@@ -391,41 +391,51 @@
     </section>
 
     <main class="content">
-      <form class="auth-card glossy-box guest-only" id="loginSection" action="javascript:void(0)" method="get" novalidate>
-        <div class="form-group">
-          <label for="username">Username</label>
-          <input
-            id="username"
-            name="username"
-            type="text"
-            placeholder="username"
-            autocomplete="username"
-            autocapitalize="none"
-            autocorrect="off"
-            spellcheck="false"
-            required
-          />
-        </div>
+      <form class="auth-card glossy-box guest-only" id="loginSection" method="post" autocomplete="on" novalidate>
+  <div class="form-group">
+    <label for="username">Username</label>
+    <input
+      id="username"
+      name="username"
+      type="text"
+      placeholder="username"
+      autocomplete="username"
+      autocapitalize="none"
+      autocorrect="off"
+      spellcheck="false"
+      minlength="4"
+      maxlength="20"
+      pattern="[a-zA-Z0-9_]+"
+      required
+    />
+  </div>
 
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            placeholder="password"
-            autocomplete="current-password"
-            required
-          />
-        </div>
+  <div class="form-group">
+    <label for="password">Password</label>
+    <input
+      id="password"
+      name="password"
+      type="password"
+      placeholder="password"
+      autocomplete="current-password"
+      minlength="6"
+      maxlength="64"
+      required
+    />
+  </div>
 
-        <div id="loginFeedback" class="reg-feedback hidden-view" role="alert" aria-live="polite"></div>
+  <!-- Honeypot anti-bot (jangan diisi oleh manusia) -->
+  <div style="display:none;" aria-hidden="true">
+    <input type="text" name="website_url_check" id="loginHpCheck" tabindex="-1" autocomplete="off" />
+  </div>
 
-        <div class="btn-row">
-          <button class="btn btn-primary" type="submit" id="btnSubmitLogin">Login</button>
-          <button class="btn btn-secondary" type="button" data-open-modal="registerModal">Daftar</button>
-        </div>
-      </form>
+  <div id="loginFeedback" class="reg-feedback hidden-view" role="alert" aria-live="polite"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" type="submit" id="btnSubmitLogin">Login</button>
+    <button class="btn btn-secondary" type="button" data-open-modal="registerModal">Daftar</button>
+  </div>
+</form>
 
       <div class="quick-links guest-only">
         <a class="quick-link-btn" href="URL_WHATSAPP">WhatsApp Official</a>
@@ -710,80 +720,136 @@
     </div>
 
     <div class="subpage-container register-photo-container">
-      <form id="formRegister" class="reg-form reg-photo-form" action="javascript:void(0)" method="get" novalidate>
-        <h2 class="reg-section-heading">Akun Anda</h2>
+      <form id="formRegister" class="reg-form reg-photo-form" method="post" autocomplete="on" novalidate>
+  <h2 class="reg-section-heading">Akun Anda</h2>
 
-        <div class="tx-form-group">
-          <label for="regUsername">User Name</label>
-          <input type="text" id="regUsername" name="username" class="tx-input reg-input" autocomplete="username" required />
-        </div>
+  <div class="tx-form-group">
+    <label for="regUsername">User Name (4–16 karakter, huruf/angka)</label>
+    <input
+      type="text"
+      id="regUsername"
+      name="username"
+      class="tx-input reg-input"
+      autocomplete="username"
+      autocapitalize="none"
+      autocorrect="off"
+      spellcheck="false"
+      minlength="4"
+      maxlength="16"
+      pattern="[a-zA-Z0-9_]+"
+      placeholder="Contoh: budi123"
+      required
+    />
+  </div>
 
-        <div class="tx-form-group">
-          <label for="regPassword">Password</label>
-          <input type="password" id="regPassword" name="password" class="tx-input reg-input" autocomplete="new-password" required />
-        </div>
+  <div class="tx-form-group">
+    <label for="regPassword">Password (minimal 6 karakter)</label>
+    <input
+      type="password"
+      id="regPassword"
+      name="password"
+      class="tx-input reg-input"
+      autocomplete="new-password"
+      minlength="6"
+      maxlength="64"
+      required
+    />
+  </div>
 
-        <div class="tx-form-group">
-          <label for="regConfirmPassword">Konfirmasi Password</label>
-          <input type="password" id="regConfirmPassword" name="confirm_password" class="tx-input reg-input" autocomplete="new-password" required />
-        </div>
+  <div class="tx-form-group">
+    <label for="regConfirmPassword">Konfirmasi Password</label>
+    <input
+      type="password"
+      id="regConfirmPassword"
+      name="confirm_password"
+      class="tx-input reg-input"
+      autocomplete="new-password"
+      minlength="6"
+      maxlength="64"
+      required
+    />
+  </div>
 
-        <h2 class="reg-section-heading">Detil Kontak</h2>
+  <h2 class="reg-section-heading">Detil Kontak</h2>
 
-        <div class="tx-form-group">
-          <label for="regEmail">Email (opsional)</label>
-          <input type="email" id="regEmail" name="email" class="tx-input reg-input" placeholder="Tidak Wajib Diisi" autocomplete="email" />
-        </div>
+  <div class="tx-form-group">
+    <label for="regEmail">Email (opsional)</label>
+    <input type="email" id="regEmail" name="email" class="tx-input reg-input" placeholder="Tidak Wajib Diisi" autocomplete="email" maxlength="100" />
+  </div>
 
-        <div class="tx-form-group">
-          <label for="regPhone">Nomor HP (08xxxxxxxxxxx) (opsional)</label>
-          <input type="tel" id="regPhone" name="phone" class="tx-input reg-input" placeholder="Tidak Wajib Diisi" inputmode="tel" autocomplete="tel" />
-        </div>
+  <div class="tx-form-group">
+    <label for="regPhone">Nomor HP (08xxxxxxxxxxx) (opsional)</label>
+    <input type="tel" id="regPhone" name="phone" class="tx-input reg-input" placeholder="Tidak Wajib Diisi" inputmode="tel" autocomplete="tel" pattern="^08[0-9]{8,13}$" maxlength="15" />
+  </div>
 
-        <div class="tx-form-group">
-          <label for="regBank">Bank</label>
-          <select id="regBank" name="bank" class="tx-select reg-select" required>
-            <option value="BCA" selected>BCA</option>
-            <option value="MANDIRI">MANDIRI</option>
-            <option value="BNI">BNI</option>
-            <option value="BRI">BRI</option>
-            <option value="CIMB">CIMB NIAGA</option>
-            <option value="PERMATA">PERMATA</option>
-            <option value="DANAMON">DANAMON</option>
-            <option value="DANA">DANA</option>
-            <option value="GOPAY">GOPAY</option>
-            <option value="OVO">OVO</option>
-            <option value="SHOPEEPAY">SHOPEEPAY</option>
-            <option value="LINKAJA">LINKAJA</option>
-            <option value="SEABANK">SEABANK</option>
-            <option value="JAGO">BANK JAGO</option>
-          </select>
-        </div>
+  <div class="tx-form-group">
+    <label for="regBank">Bank</label>
+    <select id="regBank" name="bank" class="tx-select reg-select" required>
+      <option value="BCA" selected>BCA</option>
+      <option value="MANDIRI">MANDIRI</option>
+      <option value="BNI">BNI</option>
+      <option value="BRI">BRI</option>
+      <option value="CIMB">CIMB NIAGA</option>
+      <option value="PERMATA">PERMATA</option>
+      <option value="DANAMON">DANAMON</option>
+      <option value="DANA">DANA</option>
+      <option value="GOPAY">GOPAY</option>
+      <option value="OVO">OVO</option>
+      <option value="SHOPEEPAY">SHOPEEPAY</option>
+      <option value="LINKAJA">LINKAJA</option>
+      <option value="SEABANK">SEABANK</option>
+      <option value="JAGO">BANK JAGO</option>
+    </select>
+  </div>
 
-        <div class="tx-form-group">
-          <label for="regAccountNumber">Nomor Rekening</label>
-          <input type="text" id="regAccountNumber" name="account_number" class="tx-input reg-input" inputmode="numeric" required />
-        </div>
+  <div class="tx-form-group">
+    <label for="regAccountNumber">Nomor Rekening (angka saja)</label>
+    <input
+      type="text"
+      id="regAccountNumber"
+      name="account_number"
+      class="tx-input reg-input"
+      inputmode="numeric"
+      pattern="[0-9]{6,20}"
+      minlength="6"
+      maxlength="20"
+      required
+    />
+  </div>
 
-        <div class="tx-form-group">
-          <label for="regAccountName">Nama di Rekening</label>
-          <input type="text" id="regAccountName" name="account_name" class="tx-input reg-input" required />
-        </div>
+  <div class="tx-form-group">
+    <label for="regAccountName">Nama di Rekening</label>
+    <input
+      type="text"
+      id="regAccountName"
+      name="account_name"
+      class="tx-input reg-input"
+      minlength="3"
+      maxlength="50"
+      pattern="[a-zA-Z\s.'-]+"
+      required
+    />
+  </div>
 
-        <div class="tx-form-group">
-          <label for="regReferral">Kode Referral / Afiliasi (jika ada)</label>
-          <input type="text" id="regReferral" name="referral_code" class="tx-input reg-input" />
-        </div>
+  <div class="tx-form-group">
+    <label for="regReferral">Kode Referral / Afiliasi (jika ada)</label>
+    <input type="text" id="regReferral" name="referral_code" class="tx-input reg-input" maxlength="20" pattern="[a-zA-Z0-9_-]*" />
+  </div>
 
-        <div class="reg-feedback hidden-view" id="regFeedback" role="alert" aria-live="polite"></div>
+  <!-- Honeypot anti-bot -->
+  <div style="display:none;" aria-hidden="true">
+    <input type="text" name="reg_hp_check" id="regHpCheck" tabindex="-1" autocomplete="off" />
+  </div>
 
-        <button type="submit" class="reg-submit-btn" id="btnSubmitRegister">Daftar</button>
+  <div class="reg-feedback hidden-view" id="regFeedback" role="alert" aria-live="polite"></div>
 
-        <div class="reg-login-link-wrap">
-          <span>Sudah punya akun?</span>
-          <button type="button" class="reg-login-link-btn" id="btnGoToLogin">Langsung login</button>
-        </div>
-      </form>
+  <button type="submit" class="reg-submit-btn" id="btnSubmitRegister">Daftar</button>
+
+  <div class="reg-login-link-wrap">
+    <span>Sudah punya akun?</span>
+    <button type="button" class="reg-login-link-btn" id="btnGoToLogin">Langsung login</button>
+  </div>
+</form>
     </div>
   </div>
 
@@ -1447,6 +1513,181 @@
       });
     })();
   </script>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // 1. Auto-bersihkan karakter non-angka pada Nomor Rekening & HP
+    var accInput = document.getElementById("regAccountNumber");
+    if (accInput) {
+      accInput.addEventListener("input", function () {
+        this.value = this.value.replace(/\D+/g, "");
+      });
+    }
+
+    var phoneInput = document.getElementById("regPhone");
+    if (phoneInput) {
+      phoneInput.addEventListener("input", function () {
+        this.value = this.value.replace(/[^\d]/g, "");
+      });
+    }
+
+    // 2. Auto-lowercase & bersihkan spasi pada Username
+    ["username", "regUsername"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", function () {
+          this.value = this.value.replace(/[^a-zA-Z0-9_]/g, "").toLowerCase();
+        });
+      }
+    });
+
+    // Helper menampilkan pesan feedback
+    function showFeedback(elId, message, isError) {
+      var el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove("hidden-view");
+      el.style.color = isError ? "#fca5a5" : "#86efac";
+    }
+
+    function clearFeedback(elId) {
+      var el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = "";
+      el.classList.add("hidden-view");
+    }
+
+    // 3. Validasi & Anti-Double-Submit Form Login
+    var loginForm = document.getElementById("loginSection");
+    var btnLogin = document.getElementById("btnSubmitLogin");
+    var lastLoginAttempt = 0;
+
+    if (loginForm) {
+      loginForm.addEventListener("submit", function (e) {
+        clearFeedback("loginFeedback");
+
+        // Cek Honeypot Bot
+        var hp = document.getElementById("loginHpCheck");
+        if (hp && hp.value.trim() !== "") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return false;
+        }
+
+        // Rate limit 2 detik antar percobaan
+        var now = Date.now();
+        if (now - lastLoginAttempt < 2000) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showFeedback("loginFeedback", "Mohon tunggu sebentar sebelum mencoba lagi.", true);
+          return false;
+        }
+
+        var userVal = (document.getElementById("username").value || "").trim();
+        var passVal = document.getElementById("password").value || "";
+
+        if (userVal.length < 4 || passVal.length < 6) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showFeedback("loginFeedback", "Username minimal 4 karakter dan password minimal 6 karakter.", true);
+          return false;
+        }
+
+        lastLoginAttempt = now;
+        if (btnLogin) {
+          btnLogin.disabled = true;
+          btnLogin.textContent = "Memproses...";
+          // Kembalikan tombol otomatis jika handler eksternal gagal merespons
+          setTimeout(function () {
+            btnLogin.disabled = false;
+            btnLogin.textContent = "Login";
+          }, 5000);
+        }
+      }, true);
+    }
+
+    // 4. Validasi & Anti-Double-Submit Form Daftar
+    var regForm = document.getElementById("formRegister");
+    var btnReg = document.getElementById("btnSubmitRegister");
+    var lastRegAttempt = 0;
+
+    if (regForm) {
+      regForm.addEventListener("submit", function (e) {
+        clearFeedback("regFeedback");
+
+        // Cek Honeypot Bot
+        var hp = document.getElementById("regHpCheck");
+        if (hp && hp.value.trim() !== "") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return false;
+        }
+
+        // Rate limit 3 detik antar percobaan
+        var now = Date.now();
+        if (now - lastRegAttempt < 3000) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showFeedback("regFeedback", "Permintaan sedang diproses, mohon tunggu sebentar.", true);
+          return false;
+        }
+
+        var userVal = (document.getElementById("regUsername").value || "").trim();
+        var passVal = document.getElementById("regPassword").value || "";
+        var confirmVal = document.getElementById("regConfirmPassword").value || "";
+        var accNum = (document.getElementById("regAccountNumber").value || "").trim();
+        var accName = (document.getElementById("regAccountName").value || "").trim();
+
+        if (!/^[a-zA-Z0-9_]{4,16}$/.test(userVal)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showFeedback("regFeedback", "Username harus 4-16 karakter (huruf, angka, atau underscore).", true);
+          return false;
+        }
+
+        if (passVal.length < 6) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showFeedback("regFeedback", "Password minimal 6 karakter.", true);
+          return false;
+        }
+
+        if (passVal !== confirmVal) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showFeedback("regFeedback", "Konfirmasi password tidak cocok.", true);
+          return false;
+        }
+
+        if (!/^\d{6,20}$/.test(accNum)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showFeedback("regFeedback", "Nomor rekening harus berupa angka (6-20 digit).", true);
+          return false;
+        }
+
+        if (accName.length < 3) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showFeedback("regFeedback", "Nama di rekening minimal 3 karakter.", true);
+          return false;
+        }
+
+        lastRegAttempt = now;
+        if (btnReg) {
+          btnReg.disabled = true;
+          btnReg.textContent = "Mendaftarkan...";
+          setTimeout(function () {
+            btnReg.disabled = false;
+            btnReg.textContent = "Daftar";
+          }, 6000);
+        }
+      }, true);
+    }
+  })();
+</script>
 
 </body>
 </html>
