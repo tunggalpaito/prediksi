@@ -1,5 +1,10 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
+  getAuth,
+  signInAnonymously,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
   getFirestore,
   doc,
   getDoc,
@@ -26,18 +31,41 @@ import {
   const DEPOSIT_EXPIRE_MS = 10 * 60 * 1000;
 
   let db = null;
+  let auth = null;
   let popupEl = null;
   let popupTimer = null;
   let onPopupCloseCallback = null;
   let refFriendsCache = [];
   let refFriendsPage = 1;
 
-  function initDb() {
-    if (db) return db;
+  function initFirebase() {
+    if (db && auth) return { db, auth };
     if (!WEB_CFG.apiKey || String(WEB_CFG.apiKey).includes("TEMPEL_")) return null;
     const app = getApps().length ? getApps()[0] : initializeApp(WEB_CFG);
     db = getFirestore(app);
-    return db;
+    auth = getAuth(app);
+    return { db, auth };
+  }
+
+  function initDb() {
+    const fb = initFirebase();
+    return fb ? fb.db : null;
+  }
+
+  /**
+   * Memastikan user memiliki sesi Firebase Auth aktif (Anonymous)
+   * dan mengembalikan objek user beserta uid-nya.
+   */
+  async function ensureAuthSession() {
+    const fb = initFirebase();
+    if (!fb || !fb.auth) {
+      throw new Error("FIREBASE_NOT_CONFIGURED");
+    }
+    if (fb.auth.currentUser) {
+      return fb.auth.currentUser;
+    }
+    const cred = await signInAnonymously(fb.auth);
+    return cred.user;
   }
 
   function normalizeAccountKey(raw) {
@@ -206,6 +234,7 @@ import {
     return {
       username,
       accountKey,
+      authUid: String(localStorage.getItem("kd_auth_uid") || "").trim(),
       saldo: Number.isFinite(saldoRaw) ? Math.max(0, Math.round(saldoRaw)) : 0,
       bank: String(localStorage.getItem("kd_bank") || "").trim(),
       accountNumber: String(localStorage.getItem("kd_rekening") || "").trim(),
@@ -224,6 +253,7 @@ import {
     const cleanSaldo = Number.isFinite(saldo) ? Math.max(0, Math.round(saldo)) : 0;
     const ownRef = normalizeReferralCode(userData.referralCode || username);
     const referredBy = normalizeReferralCode(userData.referredBy || "");
+    const authUid = String(userData.authUid || (auth && auth.currentUser ? auth.currentUser.uid : "")).trim();
 
     localStorage.setItem("kd_user", username);
     localStorage.setItem("kd_saldo", String(cleanSaldo));
@@ -232,12 +262,16 @@ import {
     localStorage.setItem("kd_nama_rekening", accountName);
     localStorage.setItem("kd_ref_code", ownRef);
     localStorage.setItem("kd_referred_by", referredBy);
+    if (authUid) {
+      localStorage.setItem("kd_auth_uid", authUid);
+    }
 
     window.dispatchEvent(
       new CustomEvent("kd:account-updated", {
         detail: {
           username,
           accountKey: normalizeAccountKey(username),
+          authUid,
           saldo: cleanSaldo,
           bank,
           accountNumber,
@@ -257,12 +291,18 @@ import {
     localStorage.removeItem("kd_nama_rekening");
     localStorage.removeItem("kd_ref_code");
     localStorage.removeItem("kd_referred_by");
+    localStorage.removeItem("kd_auth_uid");
+
+    if (auth) {
+      signOut(auth).catch(() => {});
+    }
 
     window.dispatchEvent(
       new CustomEvent("kd:account-updated", {
         detail: {
           username: "",
           accountKey: "",
+          authUid: "",
           saldo: 0
         }
       })
@@ -344,6 +384,7 @@ import {
     }
 
     try {
+      await ensureAuthSession();
       const friendsQ = query(
         collection(firestore, COLLECTION_USERS),
         where("referredBy", "==", myCode),
@@ -452,6 +493,8 @@ import {
     const txDocRef = doc(firestore, COLLECTION_TX, txId);
 
     try {
+      const currentUser = await ensureAuthSession();
+
       const result = await runTransaction(firestore, async (transaction) => {
         const userSnap = await transaction.get(userDocRef);
         if (!userSnap.exists()) {
@@ -478,6 +521,7 @@ import {
         transaction.set(txDocRef, {
           txId,
           refId: String(refId || txId),
+          authUid: currentUser.uid,
           username: String(userData.username || accountKey),
           usernameLower: accountKey,
           direction: isIn ? "in" : "out",
@@ -488,7 +532,7 @@ import {
           saldoBefore,
           saldoAfter,
           note: String(note || ""),
-          status: "completed",
+          status: "pending",
           createdAt: serverTimestamp()
         });
 
@@ -498,6 +542,7 @@ import {
       const currentSess = getStoredSession() || { username: accountKey };
       saveMemberSession({
         ...currentSess,
+        authUid: currentUser.uid,
         saldo: result.saldoAfter
       });
       syncMemberProfileUI();
@@ -536,11 +581,13 @@ import {
     const docId = `${sess.accountKey}_dep_${refCode}`;
 
     try {
+      const currentUser = await ensureAuthSession();
       await setDoc(
         doc(firestore, COLLECTION_TX, docId),
         {
           txId: docId,
           refId: refCode,
+          authUid: currentUser.uid,
           username: sess.username,
           usernameLower: sess.accountKey,
           direction: "in",
@@ -781,6 +828,9 @@ import {
       }
 
       try {
+        // Pastikan sesi Firebase Auth (Anonymous) aktif
+        const currentUser = await ensureAuthSession();
+
         const userDocRef = doc(firestore, COLLECTION_USERS, usernameLower);
         const rekLockRef = doc(firestore, COLLECTION_LOCKS, `rek_${bank}_${accountNumber}`);
         const emailLockRef = email
@@ -816,6 +866,7 @@ import {
           if (phoneSnap && phoneSnap.exists()) throw new Error("DUPLICATE_PHONE");
 
           transaction.set(userDocRef, {
+            authUid: currentUser.uid,
             username,
             usernameLower,
             passwordHash,
@@ -931,7 +982,7 @@ import {
         openPopup({
           title: "Pendaftaran Gagal",
           message: code === "permission-denied"
-            ? "Akses tulis ke Firestore ditolak. Periksa Firestore Rules untuk koleksi pendaftaran_akun."
+            ? "Akses tulis ke Firestore ditolak. Periksa Firestore Rules & aktifkan Anonymous Sign-In di Firebase Authentication."
             : "Layanan pendaftaran sedang sibuk atau koneksi terputus.",
           ok: false,
           buttonText: "Tutup"
@@ -1001,6 +1052,9 @@ import {
       }
 
       try {
+        // Pastikan sesi Firebase Auth (Anonymous) aktif saat login
+        const currentUser = await ensureAuthSession();
+
         const userDocRef = doc(firestore, COLLECTION_USERS, usernameLower);
         const snap = await getDoc(userDocRef);
 
@@ -1023,6 +1077,7 @@ import {
 
         try {
           await updateDoc(userDocRef, {
+            authUid: currentUser.uid,
             lastLoginAt: serverTimestamp(),
             updatedAt: serverTimestamp()
           });
@@ -1030,12 +1085,13 @@ import {
 
         saveMemberSession({
           ...userData,
+          authUid: currentUser.uid,
           username: userData.username || username
         });
 
         window.location.replace(window.location.href);
       } catch (err) {
-        showInlineError(loginFeedback, "Gagal memproses login. Periksa koneksi internet Anda.");
+        showInlineError(loginFeedback, "Gagal memproses login. Periksa koneksi & pastikan Anonymous Auth aktif.");
       } finally {
         busy = false;
         if (loginBtn) {
@@ -1053,6 +1109,7 @@ import {
     if (!firestore) return;
 
     try {
+      await ensureAuthSession();
       const snap = await getDoc(doc(firestore, COLLECTION_USERS, sess.accountKey));
       if (!snap.exists()) return;
       const data = snap.data() || {};
