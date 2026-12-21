@@ -128,11 +128,11 @@
     return Number.isNaN(parsed.getTime()) ? "" : toJakartaYMD(parsed);
   }
 
-  function resolveMarketState({ isClosedBySchedule, isHoliday, latestResult, targetDateYMD }) {
+    function resolveMarketState({ isClosedBySchedule, isHoliday, latestResult, targetDateYMD }) {
     const digits = String(latestResult?.number || "").replace(/\D/g, "");
     const hasValidResult = digits.length >= 4;
     const resultYMD = parseDateToYMD(latestResult?.date);
-    const isCurrentDateResult = hasValidResult && targetDateYMD && resultYMD === targetDateYMD;
+    const isCurrentDateResult = Boolean(hasValidResult && targetDateYMD && resultYMD === targetDateYMD);
 
     if (isHoliday || isClosedBySchedule) {
       return {
@@ -143,10 +143,20 @@
       };
     }
 
+    // Jika tanggal terbaru (hari ini WIB) belum masuk angka result terbaru, tetap TUTUP
+    if (!isCurrentDateResult) {
+      return {
+        status: "TUTUP",
+        hasValidResult,
+        isCurrentDateResult: false,
+        resultYMD
+      };
+    }
+
     return {
       status: "BUKA",
       hasValidResult,
-      isCurrentDateResult,
+      isCurrentDateResult: true,
       resultYMD
     };
   }
@@ -1541,7 +1551,7 @@
     };
   }
 
-  function getMarketTimerState(market) {
+    function getMarketTimerState(market) {
     if (!market) {
       return makeClosedState();
     }
@@ -1572,12 +1582,17 @@
       return makeHolidayState();
     }
 
+    // Wajib valid 4-5 digit DAN tanggal result sama dengan tanggal terbaru hari ini (WIB)
     const hasResultToday = isDateStringToday(market.lastUpdatedDate) && isValidResultDigits(market.nomor);
-    const hasAnyValidResult = Boolean(market.hasLatestDateResult) || isValidResultDigits(market.nomor);
 
-    // 1. Cek jadwal multi-sesi terlebih dahulu (dengan prioritas result terbaru)
+    // 1. Jadwal multi-sesi
     if (Array.isArray(market.schedules) && market.schedules.length > 0) {
-      const nextTs = getNextScheduleTimestamp(now, market.schedules, hasResultToday || hasAnyValidResult);
+      // Jika belum ada angka result terbaru di tanggal hari ini -> jangan buka dulu (TUTUP)
+      if (!hasResultToday) {
+        return makeClosedState();
+      }
+
+      const nextTs = getNextScheduleTimestamp(now, market.schedules, hasResultToday);
       if (!nextTs) {
         return makeClosedState();
       }
@@ -1592,6 +1607,62 @@
         rankRemainingSec: remainingSec
       };
     }
+
+    const tp = parseTimeParts(market.jamTutup);
+    if (!tp) {
+      return {
+        isClosed: false,
+        isHoliday: false,
+        isClosingSoon: false,
+        label: "-- : -- : --",
+        remainingSec: Infinity,
+        rankRemainingSec: Infinity
+      };
+    }
+
+    const targetCloseToday = ymdToUTCDate(jktNow.ymd, tp.h, tp.m, tp.s);
+    const diffMs = targetCloseToday ? (targetCloseToday.getTime() - now.getTime()) : 1;
+
+    // 2. Resolve status memakai hasil result terbaru + tanggal WIB hari ini
+    const resolved = resolveMarketState({
+      isClosedBySchedule: diffMs <= 0 && !hasResultToday,
+      isHoliday: false,
+      latestResult: { number: market.nomor, date: market.lastUpdatedDate },
+      targetDateYMD: jktNow.ymd
+    });
+
+    // Jika tanggal terbaru belum masuk result terbaru -> tetap TUTUP
+    if (resolved.status === "TUTUP") {
+      return makeClosedState();
+    }
+
+    if (diffMs <= 0) {
+      // Sudah lewat jam tutup hari ini DAN result hari ini sudah masuk -> buka sesi besok
+      const nextYMD = addDaysToYMD(jktNow.ymd, 1);
+      const nextDayClose = ymdToUTCDate(nextYMD, tp.h, tp.m, tp.s);
+      const remainingNextSec = nextDayClose
+        ? Math.max(1, Math.floor((nextDayClose.getTime() - now.getTime()) / 1000))
+        : 86400;
+      return {
+        isClosed: false,
+        isHoliday: false,
+        isClosingSoon: remainingNextSec <= CLOSING_SOON_THRESHOLD_SEC,
+        label: formatCountdown(remainingNextSec),
+        remainingSec: remainingNextSec,
+        rankRemainingSec: remainingNextSec
+      };
+    }
+
+    const remainingSec = Math.floor(diffMs / 1000);
+    return {
+      isClosed: false,
+      isHoliday: false,
+      isClosingSoon: remainingSec > 0 && remainingSec <= CLOSING_SOON_THRESHOLD_SEC,
+      label: formatCountdown(remainingSec),
+      remainingSec,
+      rankRemainingSec: remainingSec
+    };
+  }
 
     const tp = parseTimeParts(market.jamTutup);
     if (!tp) {
