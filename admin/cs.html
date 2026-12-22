@@ -8,240 +8,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/admin/style.css">
+<link rel="stylesheet" href="style-addon.css">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-<style>
-  .vip-pred-box,
-  .vip-pred-box label,
-  .vip-pred-box input,
-  .vip-pred-box select,
-  .vip-pred-box .status-firebase,
-  .input-result-box,
-  .input-result-box label,
-  .input-result-box input,
-  .input-result-box textarea,
-  .input-result-box select,
-  .input-result-box .status-firebase {
-    text-align: center !important;
-  }
-  .vip-auto-preview {
-    margin-top: 4px;
-    margin-bottom: 6px;
-    padding: 7px 10px;
-    border-radius: 10px;
-    background: rgba(14, 5, 9, 0.88);
-    border: 1px dashed rgba(255, 77, 121, 0.35);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    font-weight: 700;
-    color: #fde68a;
-    text-align: center;
-    word-break: break-word;
-    min-height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .vip-auto-label {
-    font-size: 10.5px;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    color: #fda4af;
-    font-weight: 700;
-    margin-bottom: 2px;
-    text-align: center;
-  }
-  .qris-form-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .qris-preview-strip {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .qris-preview-item {
-    background: rgba(14, 5, 9, 0.9);
-    border: 1px solid rgba(255, 77, 121, 0.24);
-    border-radius: 10px;
-    padding: 8px;
-    text-align: center;
-  }
-  .qris-preview-item img {
-    width: 96px;
-    height: 96px;
-    object-fit: contain;
-    border-radius: 8px;
-    background: #fff;
-    margin: 4px auto 0;
-    display: block;
-  }
-  .qris-preview-caption {
-    font-size: 11px;
-    font-weight: 700;
-    color: #fde68a;
-  }
-
-  .vip-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .vip-stat-card {
-    background: rgba(14, 5, 9, 0.9);
-    border: 1px solid rgba(255, 77, 121, 0.28);
-    border-radius: 10px;
-    padding: 8px 6px;
-    text-align: center;
-  }
-  .vip-stat-num {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 16px;
-    font-weight: 800;
-    color: #fde68a;
-  }
-  .vip-stat-label {
-    font-size: 10.5px;
-    color: #c9a7b0;
-    margin-top: 2px;
-    font-weight: 700;
-  }
-  .vip-renew-info-bar {
-    margin-bottom: 10px;
-    padding: 7px 10px;
-    border-radius: 9px;
-    background: rgba(253, 230, 138, 0.08);
-    border: 1px solid rgba(253, 230, 138, 0.26);
-    font-size: 11px;
-    color: #fde68a;
-    text-align: center;
-    line-height: 1.4;
-  }
-  .vip-toolbar {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
-  .vip-toolbar input,
-  .vip-toolbar select {
-    flex: 1;
-    min-width: 140px;
-    text-align: left !important;
-  }
-  .vip-member-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-height: 460px;
-    overflow-y: auto;
-  }
-  .vip-member-item {
-    background: rgba(14, 5, 9, 0.92);
-    border: 1px solid rgba(255, 77, 121, 0.25);
-    border-radius: 10px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .vip-member-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .vip-member-email {
-    font-weight: 800;
-    font-size: 13px;
-    color: #fff5f7;
-    word-break: break-all;
-  }
-  .vip-badge {
-    font-size: 10.5px;
-    font-weight: 800;
-    padding: 3px 8px;
-    border-radius: 999px;
-    text-transform: uppercase;
-  }
-  .vip-badge-pending {
-    background: rgba(253, 230, 138, 0.16);
-    color: #fde68a;
-    border: 1px solid rgba(253, 230, 138, 0.45);
-  }
-  .vip-badge-active {
-    background: rgba(110, 231, 183, 0.16);
-    color: #6ee7b7;
-    border: 1px solid rgba(110, 231, 183, 0.45);
-  }
-  .vip-badge-expired {
-    background: rgba(253, 164, 175, 0.16);
-    color: #fda4af;
-    border: 1px solid rgba(253, 164, 175, 0.45);
-  }
-  .vip-member-meta {
-    font-size: 11.5px;
-    color: #d4b5bc;
-    line-height: 1.45;
-  }
-  .vip-proof-preview {
-    margin-top: 4px;
-    padding: 8px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px dashed rgba(253, 230, 138, 0.35);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .vip-proof-preview img {
-    width: 72px;
-    height: 72px;
-    object-fit: cover;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: #090306;
-  }
-  .vip-proof-link {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #fde68a;
-    text-decoration: underline;
-  }
-  .vip-member-actions {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .vip-act-btn {
-    border: none;
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 11.5px;
-    font-weight: 800;
-    cursor: pointer;
-    font-family: inherit;
-  }
-  .vip-act-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-  .vip-btn-activate { background: #10b981; color: #052e16; }
-  .vip-btn-pending { background: #f59e0b; color: #271600; }
-  .vip-btn-renew { background: #3b82f6; color: #fff; }
-  .vip-btn-delete { background: #e11d48; color: #fff; }
-  .below-cek-menu-wrap {
-    margin-top: 12px;
-    display: flex;
-    justify-content: center;
-  }
-  @media (max-width: 520px) {
-    .vip-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-</style>
 </head>
 <body>
 <div id="adminLoginOverlay" class="login-overlay" style="display:flex">
@@ -339,11 +110,12 @@
   </div>
 
   <!-- UPDATE RESULT (REALTIME DATABASE) -->
-  <div class="section-title">📡 Update Result</div>
+  <div id="updateResultSection" class="section-title">📡 Update Result</div>
   <div class="input-result-box">
     <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap">
       <label for="marketSelect" style="margin:0">Pilih Pasaran</label>
       <span id="selectionModeBadge" class="mode-badge mode-manual">Mode Manual</span>
+      <span id="macauRoundBadge" class="round-badge">Putaran 0/6</span>
       <button type="button" id="btnResetAutoMarket" class="btn-reset-auto" onclick="resetToAutoMarket()">Ikut Jam WIB</button>
     </div>
     <select id="marketSelect">
@@ -377,6 +149,18 @@
     <label for="inputNumbers">Masukkan Angka Mingguan<br>Pisahkan dengan koma</label>
     <textarea id="inputNumbers" inputmode="numeric" placeholder="Contoh 5D: 12345 atau 12345,67890 | Contoh 4D: 1234,5678"></textarea>
 
+    <div class="result-helper-row">
+      <span id="resultInputPreview" class="result-preview-badge">Menunggu input angka...</span>
+      <label class="auto-paste-toggle" title="Otomatis simpan begitu angka valid di-paste">
+        <input type="checkbox" id="chkAutoSaveOnPaste">
+        <span>Auto-Update saat Paste</span>
+      </label>
+      <label class="auto-paste-toggle" title="Bunyi beep & notifikasi browser saat jam pasaran dimulai">
+        <input type="checkbox" id="chkSoundAlert">
+        <span>Alarm Jam Result</span>
+      </label>
+    </div>
+
     <button type="button" id="btnUpdatePaito" class="btn-kirim" onclick="saveDataPaito()">Update</button>
     <div id="message" class="status-firebase"></div>
 
@@ -388,6 +172,11 @@
     <div class="prediksi-panel">
       <span class="prediksi-label">🔎 Cek Result</span>
       <div id="cekResultButtonsBox" class="prediksi-btn-wrap"></div>
+    </div>
+
+    <div class="prediksi-panel">
+      <span class="prediksi-label">📅 Status Harian (Hari Ini WIB)</span>
+      <div id="dailyStatusChecklist" class="daily-status-grid"></div>
     </div>
 
     <div class="below-cek-menu-wrap">
@@ -548,9 +337,14 @@ const DEFAULT_ADMIN_QRIS_URLS = {
 };
 const LOCAL_QRIS_STORAGE_KEY = "tp_admin_qris_links_v1";
 const HOLIDAY_MISSED_STORAGE_KEY = "tp_missed_holiday_v1";
+const AUTO_SAVE_PASTE_KEY = "tp_auto_save_on_paste_v1";
+const SOUND_ALERT_KEY = "tp_sound_alert_result_v1";
 const VIP_HELP_COL = firestore.collection("vip_help_messages");
 
 let vipHelpUnsub = null;
+let lastSavedResultSnapshot = null; // Undo simpan terakhir
+let lastAlertedScheduleKey = "";    // Penanda alarm jam result agar tidak bunyi berulang
+let initialPageFocused = false;     // Auto fokus sekali saat halaman dibuka/login
 
 function normalizeEmail(raw) {
   return String(raw || "").trim().toLowerCase();
@@ -562,6 +356,93 @@ function isAllowedAdminEmail(email) {
 
 function isAllowedAdminUser(user) {
   return Boolean(user && isAllowedAdminEmail(user.email));
+}
+
+/* [BARU #3] Suara beep singkat + notifikasi browser saat jam result tiba */
+function playResultBeep() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.18);
+  } catch (_) {}
+}
+
+function checkResultTimeAlert() {
+  const chk = document.getElementById("chkSoundAlert");
+  if (!chk || !chk.checked || !isAllowedAdminUser(firebase.auth().currentUser)) return;
+
+  const { totalMinutes, dayOfWeek, dateStr } = getWIBTimeInfo();
+  JADWAL_PASARAN.forEach((item) => {
+    if (isMarketClosedOnDay(item, dayOfWeek)) return;
+    if (totalMinutes === item.startMinute) {
+      const alertKey = `${dateStr}:${item.key}:${item.startMinute}`;
+      if (lastAlertedScheduleKey === alertKey) return;
+      lastAlertedScheduleKey = alertKey;
+
+      playResultBeep();
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(`Jam Result: ${item.label}`, {
+          body: `Waktunya update result ${item.label} (WIB).`
+        });
+      }
+    }
+  });
+}
+
+/* [BARU #2] Salin result terakhir sekali klik */
+function copyLastResultText(btnEl, textToCopy) {
+  const clean = String(textToCopy || "").trim();
+  if (!clean) return;
+  const doneFeedback = () => {
+    if (!btnEl) return;
+    const orig = btnEl.textContent;
+    btnEl.textContent = "✅ Tersalin";
+    setTimeout(() => { btnEl.textContent = orig; }, 1400);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(clean).then(doneFeedback).catch(() => {});
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = clean;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); doneFeedback(); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+}
+
+/* [BARU #5] Kunci tanggal kemarin otomatis untuk pasaran malam (00:00–02:00 WIB) */
+function getSmartInputDateForMarket(marketKey) {
+  const wib = getWIBTimeInfo();
+  const cfg = getMarketConfig(marketKey);
+  const isNightMarket = cfg && cfg.startMinute >= 20 * 60;
+  const isAfterMidnight = wib.totalMinutes >= 0 && wib.totalMinutes <= 2 * 60;
+  if (isNightMarket && isAfterMidnight) {
+    return wib.prevDateStr;
+  }
+  return wib.dateStr;
+}
+
+/* [BARU #1] Cari pasaran jadwal berikutnya hari ini (skip yang libur) */
+function getNextScheduledMarketKey(currentKey) {
+  const { dayOfWeek } = getWIBTimeInfo();
+  const idx = JADWAL_PASARAN.findIndex((m) => m.key === currentKey);
+  if (idx < 0) return currentKey;
+  for (let i = idx + 1; i < JADWAL_PASARAN.length; i++) {
+    if (!isMarketClosedOnDay(JADWAL_PASARAN[i], dayOfWeek)) {
+      return JADWAL_PASARAN[i].key;
+    }
+  }
+  return currentKey;
 }
 
 function initVipHelpMessagesListener() {
@@ -669,11 +550,19 @@ function attachAdminRealtimeDataOnce(user) {
 
   shownMissedPopupSignature = "";
   dismissedMissedModalForSession = false;
+  syncHolidayMarketOptions();
   checkMissedScheduledMarkets();
+  renderDailyStatusChecklist();
   initQrisUrlsListener();
   initVipMembersListener();
   initVipHelpMessagesListener();
   loadVipPredictionPreview();
+
+  // Auto fokus ke bagian Update Result saat halaman pertama kali dibuka/login
+  if (!initialPageFocused) {
+    initialPageFocused = true;
+    setTimeout(() => focusToInputNumbers(true), 250);
+  }
 }
 
 function escapeHtmlAdmin(str) {
@@ -1086,7 +975,7 @@ const JADWAL_PASARAN = [
   { key: "data-macau4d-pt1", dbKey: "data-macau4d", label: "MACAU 4D PT1", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 13 * 60, url: "https://tunggalpaito.online/bbfs2d-macau4d/" },
   { key: "data-sdy", dbKey: "data-sdy", label: "SDYPOL", checkLabel: "SYDNEY", checkUrl: "https://indo200-live.com/togel?q=sydney&sortBy=orderIndex", startMinute: 13 * 60 + 45, url: "https://tunggalpaito.online/bbfs2d-sdy" },
   { key: "data-sdylotto", dbKey: "data-sdylotto", label: "SDYLOT", checkLabel: "SYDNEY LOTTO", checkUrl: "https://indo200-live.com/togel?q=sydney+lotto&sortBy=orderIndex", startMinute: 14 * 60, url: "https://tunggalpaito.online/bbfs2d-sdylotto/" },
-  { key: "data-macau5d-pt1", dbKey: "data-macau5d", label: "MACAU 5D PT1", checkLabel: "MACAU 5D", checkUrl: "https://livedrawmacaupools.page/", startMinute: 15 * 60, url: "https://tunggalpaito.online/bbfs2d-macau5d/" },
+  { key: "data-macau5d-pt1", dbKey: "data-macau5d", label: "MACAU 5D PT1", checkLabel: "MACAU 5D", checkUrl: "https://macauprize.dev/", startMinute: 15 * 60, url: "https://tunggalpaito.online/bbfs2d-macau5d/" },
   { key: "data-china", dbKey: "data-china", label: "CHINA", checkLabel: "CHINA", checkUrl: "https://indo200-live.com/togel?q=china&sortBy=orderIndex", startMinute: 15 * 60 + 30, url: "https://tunggalpaito.online/bbfs2d-china/" },
   { key: "data-macau4d-pt2", dbKey: "data-macau4d", label: "MACAU 4D PT2", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 16 * 60, url: "https://tunggalpaito.online/bbfs2d-macau4d/" },
   { key: "data-japan", dbKey: "data-japan", label: "JAPAN", checkLabel: "JAPAN", checkUrl: "https://indo200-live.com/togel?q=japan&sortBy=orderIndex", startMinute: 17 * 60 + 25, url: "https://tunggalpaito.online/bbfs2d-japan/" },
@@ -1094,7 +983,7 @@ const JADWAL_PASARAN = [
   { key: "data-macau4d-pt3", dbKey: "data-macau4d", label: "MACAU 4D PT3", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 19 * 60, url: "https://tunggalpaito.online/bbfs2d-macau4d/" },
   { key: "data-pcso", dbKey: "data-pcso", label: "PCSO", checkLabel: "PCSO", checkUrl: "https://indo200-live.com/togel?q=pcso&sortBy=orderIndex", startMinute: 20 * 60 + 10, url: "https://tunggalpaito.online/bbfs2d-pcso/", closedDays: [0] },
   { key: "data-taiwan", dbKey: "data-taiwan", label: "TAIWAN", checkLabel: "TAIWAN", checkUrl: "https://indo200-live.com/togel?q=taiwan&sortBy=orderIndex", startMinute: 20 * 60 + 45, url: "https://tunggalpaito.online/bbfs2d-taiwan/" },
-  { key: "data-macau5d-pt2", dbKey: "data-macau5d", label: "MACAU 5D PT2", checkLabel: "MACAU 5D", checkUrl: "https://livedrawmacaupools.page/", startMinute: 21 * 60, url: "https://tunggalpaito.online/bbfs2d-macau5d/" },
+  { key: "data-macau5d-pt2", dbKey: "data-macau5d", label: "MACAU 5D PT2", checkLabel: "MACAU 5D", checkUrl: "https://macauprize.dev/", startMinute: 21 * 60, url: "https://tunggalpaito.online/bbfs2d-macau5d/" },
   { key: "data-macau4d-pt4", dbKey: "data-macau4d", label: "MACAU 4D PT4", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 22 * 60, url: "https://tunggalpaito.online/bbfs2d-macau4d/" },
   { key: "data-hk", dbKey: "data-hk", label: "HKPOL", checkLabel: "HONGKONG", checkUrl: "https://indo200-live.com/togel?q=hongkong&sortBy=orderIndex", startMinute: 23 * 60, url: "https://tunggalpaito.online/bbfs2d-hk" },
   { key: "data-macau4d-pt5", dbKey: "data-macau4d", label: "MACAU 4D PT5", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 23 * 60 + 10, url: "https://tunggalpaito.online/bbfs2d-macau4d/" },
@@ -1110,6 +999,235 @@ let acknowledgedMissedMarketIds = new Set();
 let dismissedMissedModalForSession = false;
 let isCheckingResult = false;
 let focusInputTimer = null;
+
+function isMarketClosedOnDay(item, dayOfWeek) {
+  return Boolean(item && Array.isArray(item.closedDays) && item.closedDays.includes(dayOfWeek));
+}
+
+function getExpectedDigitsForMarket(dbKey) {
+  return dbKey === "data-macau5d" ? 5 : 4;
+}
+
+function getMaxRoundsForMarket(dbKey) {
+  if (dbKey === "data-macau4d") return 6;
+  if (dbKey === "data-macau5d") return 2;
+  return 1;
+}
+
+/* Sembunyikan / skip SGP di dropdown pada hari Selasa (2) dan Jumat (5) WIB */
+function syncHolidayMarketOptions() {
+  const selectEl = document.getElementById("marketSelect");
+  if (!selectEl) return;
+
+  const { dayOfWeek } = getWIBTimeInfo();
+  const isSgpClosedToday = dayOfWeek === 2 || dayOfWeek === 5;
+  const sgpOption = Array.from(selectEl.options).find((opt) => opt.value === "data-sgp");
+
+  if (sgpOption) {
+    sgpOption.hidden = isSgpClosedToday;
+    sgpOption.disabled = isSgpClosedToday;
+  }
+
+  if (isSgpClosedToday && selectEl.value === "data-sgp") {
+    const activeMarket = getScheduledMarketByTime();
+    selectEl.value = activeMarket.key;
+  }
+}
+
+/* Bersihkan karakter non-angka/koma & validasi panjang digit */
+function cleanResultNumbersInput(raw) {
+  return String(raw || "")
+    .replace(/[\r\n\t\s]+/g, ",")
+    .replace(/[^0-9,]/g, "")
+    .replace(/,+/g, ",")
+    .replace(/^,|,$/g, "");
+}
+
+function validateResultNumbers(rawNumbers, dbKey) {
+  const expectedDigits = getExpectedDigitsForMarket(dbKey);
+  const cleaned = cleanResultNumbersInput(rawNumbers);
+  if (!cleaned) {
+    return { valid: false, cleaned: "", items: [], expectedDigits, error: "Angka tidak boleh kosong!" };
+  }
+  const items = cleaned.split(",").filter(Boolean);
+  const invalidItems = items.filter((it) => it.length !== expectedDigits);
+  if (invalidItems.length > 0) {
+    return {
+      valid: false,
+      cleaned,
+      items,
+      expectedDigits,
+      error: `Wajib ${expectedDigits} digit per angka! Salah: ${invalidItems.join(", ")}`
+    };
+  }
+  return { valid: true, cleaned, items, expectedDigits, error: "" };
+}
+
+function updateResultInputPreview() {
+  const inputEl = document.getElementById("inputNumbers");
+  const badge = document.getElementById("resultInputPreview");
+  const marketKey = document.getElementById("marketSelect")?.value;
+  if (!inputEl || !badge || !marketKey) return { valid: false };
+
+  const cfg = getMarketConfig(marketKey);
+  const raw = inputEl.value;
+  if (!raw.trim()) {
+    badge.className = "result-preview-badge";
+    badge.textContent = `Format ${cfg.label}: wajib ${getExpectedDigitsForMarket(cfg.dbKey)} digit`;
+    return { valid: false };
+  }
+
+  const check = validateResultNumbers(raw, cfg.dbKey);
+  if (check.valid) {
+    badge.className = "result-preview-badge is-valid";
+    badge.textContent = `✅ ${check.expectedDigits}D Valid: ${check.items.join(", ")}`;
+  } else {
+    badge.className = "result-preview-badge is-invalid";
+    badge.textContent = `⚠️ ${check.error}`;
+  }
+  return check;
+}
+
+function updateMacauRoundBadge(marketKey, roundCount) {
+  const badge = document.getElementById("macauRoundBadge");
+  if (!badge) return;
+  const cfg = getMarketConfig(marketKey);
+  const maxRounds = getMaxRoundsForMarket(cfg.dbKey);
+  if (maxRounds > 1) {
+    badge.style.display = "inline-block";
+    badge.textContent = `Putaran ${roundCount}/${maxRounds}`;
+  } else {
+    badge.style.display = "none";
+  }
+}
+
+/* Auto-Sync dropdown Update Prediksi VIP mengikuti pasaran result */
+function syncVipPredictionMarket(marketKey) {
+  const cfg = getMarketConfig(marketKey);
+  const vipSelect = document.getElementById("vipPredMarketSelect");
+  if (!vipSelect || !cfg) return;
+  const targetVal = cfg.dbKey;
+  const hasOption = Array.from(vipSelect.options).some((opt) => opt.value === targetVal);
+  if (hasOption && vipSelect.value !== targetVal) {
+    vipSelect.value = targetVal;
+    loadVipPredictionPreview();
+  }
+}
+
+/* Undo penyimpanan result terakhir + [BARU #4] auto-clear & fokus kembali */
+function undoLastSavedResult() {
+  const msgEl = document.getElementById("message");
+  const inputEl = document.getElementById("inputNumbers");
+  if (!lastSavedResultSnapshot || !isAllowedAdminUser(firebase.auth().currentUser)) return;
+
+  const snap = lastSavedResultSnapshot;
+  lastSavedResultSnapshot = null;
+
+  const ref = database.ref(`live/${snap.dbKey}/${snap.formattedDate}`);
+  const task = snap.previousValue === null || snap.previousValue === ""
+    ? ref.remove()
+    : ref.set(snap.previousValue);
+
+  task
+    .then(() => {
+      if (inputEl) inputEl.value = "";
+      updateResultInputPreview();
+      if (msgEl) {
+        msgEl.style.color = "#fde68a";
+        msgEl.textContent = `↩️ Simpanan ${snap.label} (${snap.formattedDate}) berhasil dibatalkan.`;
+      }
+      shownMissedPopupSignature = "";
+      checkMissedScheduledMarkets();
+      renderDailyStatusChecklist();
+      focusToInputNumbers(true);
+      setTimeout(() => showLatestDataPaito(document.getElementById("marketSelect")?.value), 1200);
+    })
+    .catch((err) => {
+      if (msgEl) {
+        msgEl.style.color = "#fda4af";
+        msgEl.textContent = "Gagal Undo: " + err.message;
+      }
+    });
+}
+
+/* Checklist Status Harian (Mini Bar) */
+function selectMarketFromChecklist(marketKey) {
+  const selectEl = document.getElementById("marketSelect");
+  const inputDateEl = document.getElementById("inputDate");
+  if (!selectEl) return;
+
+  selectEl.value = marketKey;
+  if (inputDateEl) inputDateEl.value = getSmartInputDateForMarket(marketKey);
+  isManualMarketSelection = true;
+  updateSelectionModeBadge();
+  refreshAllFormPreviews();
+  focusToInputNumbers(true);
+}
+
+function renderDailyStatusChecklist() {
+  const box = document.getElementById("dailyStatusChecklist");
+  if (!box || !isAllowedAdminUser(firebase.auth().currentUser)) return;
+
+  const { totalMinutes, dayOfWeek, dbDateKey } = getWIBTimeInfo();
+  const seenDb = new Set();
+  const uniqueMarkets = [];
+
+  JADWAL_PASARAN.forEach((item) => {
+    if (item.key === "data-sgp" && (dayOfWeek === 2 || dayOfWeek === 5)) return;
+    if (seenDb.has(item.dbKey)) return;
+    seenDb.add(item.dbKey);
+    uniqueMarkets.push(item);
+  });
+
+  Promise.all(
+    uniqueMarkets.map((item) =>
+      database.ref(`live/${item.dbKey}/${dbDateKey}`).once("value")
+        .then((snap) => {
+          const savedCount = snap.exists() ? getSavedRoundCount(snap.val()) : 0;
+          const isClosed = isMarketClosedOnDay(item, dayOfWeek);
+          const expectedNow = JADWAL_PASARAN.filter(
+            (m) => m.dbKey === item.dbKey && !isMarketClosedOnDay(m, dayOfWeek) && totalMinutes >= m.startMinute
+          ).length;
+          const maxRounds = getMaxRoundsForMarket(item.dbKey);
+
+          let statusClass = "daily-pill-upcoming";
+          let statusIcon = "⏳";
+          if (isClosed) {
+            statusClass = "daily-pill-holiday";
+            statusIcon = "🚫";
+          } else if (expectedNow === 0 && savedCount === 0) {
+            statusClass = "daily-pill-upcoming";
+            statusIcon = "🕒";
+          } else if (savedCount >= Math.max(1, expectedNow)) {
+            statusClass = "daily-pill-done";
+            statusIcon = "✅";
+          } else {
+            statusClass = "daily-pill-missed";
+            statusIcon = "🔴";
+          }
+
+          const shortName = item.dbKey === "data-macau4d"
+            ? `MACAU 4D (${savedCount}/${maxRounds})`
+            : item.dbKey === "data-macau5d"
+              ? `MACAU 5D (${savedCount}/${maxRounds})`
+              : item.label;
+
+          return {
+            key: item.key,
+            label: `${statusIcon} ${shortName}`,
+            statusClass,
+            isClosed
+          };
+        })
+        .catch(() => null)
+    )
+  ).then((pills) => {
+    const validPills = pills.filter(Boolean);
+    box.innerHTML = validPills
+      .map((p) => `<button type="button" class="daily-pill ${p.statusClass}" ${p.isClosed ? "disabled" : ""} onclick="selectMarketFromChecklist('${p.key}')">${escapeHtmlAdmin(p.label)}</button>`)
+      .join("");
+  });
+}
 
 function readHolidayMissedMap() {
   try {
@@ -1242,7 +1360,7 @@ function getScheduledMarketByTime() {
 
   for (let i = 0; i < JADWAL_PASARAN.length; i++) {
     const item = JADWAL_PASARAN[i];
-    const isClosedToday = Array.isArray(item.closedDays) && item.closedDays.includes(dayOfWeek);
+    const isClosedToday = isMarketClosedOnDay(item, dayOfWeek);
     if (!isClosedToday && totalMinutes >= item.startMinute) {
       activeMarket = item;
     }
@@ -1270,7 +1388,7 @@ function getDueCheckTargets() {
   const targets = [];
 
   JADWAL_PASARAN.forEach((item) => {
-    const isClosedYesterday = Array.isArray(item.closedDays) && item.closedDays.includes(prevDayOfWeek);
+    const isClosedYesterday = isMarketClosedOnDay(item, prevDayOfWeek);
     const isNightMarket = item.startMinute >= 20 * 60;
     if (!isClosedYesterday && isNightMarket) {
       targets.push({
@@ -1286,7 +1404,7 @@ function getDueCheckTargets() {
   });
 
   const dueTodayItems = JADWAL_PASARAN.filter((item) => {
-    const isClosedToday = Array.isArray(item.closedDays) && item.closedDays.includes(dayOfWeek);
+    const isClosedToday = isMarketClosedOnDay(item, dayOfWeek);
     return !isClosedToday && totalMinutes >= item.startMinute;
   });
 
@@ -1460,6 +1578,19 @@ function checkMissedScheduledMarkets(autoOpenNextOnSuccess = false) {
         }
       } else {
         closeMissedMarketModal();
+        // [BARU #1] Jika tidak ada yang terlewat setelah simpan sukses, auto-next ke pasaran berikutnya
+        if (autoOpenNextOnSuccess) {
+          const selectEl = document.getElementById("marketSelect");
+          const inputDateEl = document.getElementById("inputDate");
+          if (selectEl) {
+            const nextKey = getNextScheduledMarketKey(selectEl.value);
+            if (nextKey !== selectEl.value) {
+              selectEl.value = nextKey;
+              if (inputDateEl) inputDateEl.value = getSmartInputDateForMarket(nextKey);
+              refreshAllFormPreviews();
+            }
+          }
+        }
       }
     })
     .finally(() => {
@@ -1480,7 +1611,7 @@ function renderPrediksiButtons(selectedKey) {
 
   for (let i = safeStart; i < JADWAL_PASARAN.length; i++) {
     const item = JADWAL_PASARAN[i];
-    const isClosedToday = Array.isArray(item.closedDays) && item.closedDays.includes(dayOfWeek);
+    const isClosedToday = isMarketClosedOnDay(item, dayOfWeek);
     if (isClosedToday) continue;
 
     if (!usedUrls.has(item.url)) {
@@ -1499,11 +1630,13 @@ function renderCekResultButtons(selectedKey) {
   const box = document.getElementById("cekResultButtonsBox");
   if (!box) return;
 
+  const { dayOfWeek } = getWIBTimeInfo();
   const itemsToShow = [];
   const usedUrls = new Set();
 
   function addMarketCheckItem(marketItem) {
     if (!marketItem || !marketItem.checkUrl || usedUrls.has(marketItem.checkUrl)) return;
+    if (marketItem.key === "data-sgp" && (dayOfWeek === 2 || dayOfWeek === 5)) return;
     usedUrls.add(marketItem.checkUrl);
     itemsToShow.push({
       label: marketItem.checkLabel || marketItem.label,
@@ -1528,13 +1661,16 @@ function renderCekResultButtons(selectedKey) {
 
 function autoSetDates() {
   const inputDate = document.getElementById("inputDate");
-  if (inputDate) inputDate.value = getTodayString();
+  const marketKey = document.getElementById("marketSelect")?.value;
+  if (inputDate) inputDate.value = getSmartInputDateForMarket(marketKey);
 }
 
 function applyInitialMarketByTime() {
+  syncHolidayMarketOptions();
   const activeMarket = getScheduledMarketByTime();
   const selectEl = document.getElementById("marketSelect");
   if (selectEl) selectEl.value = activeMarket.key;
+  autoSetDates();
   updateSelectionModeBadge();
   renderPrediksiButtons(activeMarket.key);
   renderCekResultButtons(activeMarket.key);
@@ -1542,7 +1678,6 @@ function applyInitialMarketByTime() {
 
 function resetToAutoMarket() {
   isManualMarketSelection = false;
-  autoSetDates();
   applyInitialMarketByTime();
   refreshAllFormPreviews();
 }
@@ -1581,13 +1716,18 @@ function showLatestDataPaito(marketKey) {
 
   const cfg = getMarketConfig(marketKey);
   const dbPath = cfg.dbKey;
+  const todayDbKey = getWIBTimeInfo().dbDateKey;
 
   msgEl.style.color = "#fda4af";
   msgEl.innerText = "⏳ Memuat data paito terakhir...";
 
   database.ref(`live/${dbPath}`).once("value").then((snapshot) => {
     if (snapshot.exists()) {
-      const latest = getLatestEntryFromObject(snapshot.val());
+      const allObj = snapshot.val() || {};
+      const todayRoundCount = allObj[todayDbKey] ? getSavedRoundCount(allObj[todayDbKey]) : 0;
+      updateMacauRoundBadge(marketKey, todayRoundCount);
+
+      const latest = getLatestEntryFromObject(allObj);
       const items = parsePaitoItems(latest.data);
       const lastValue = items.length > 0 ? items[items.length - 1] : latest.data;
       const roundCount = items.length;
@@ -1596,14 +1736,17 @@ function showLatestDataPaito(marketKey) {
         ? ` • <span style="color:${roundCount > 1 ? "#6ee7b7" : "#fde68a"};">putaran ke-${roundCount}</span>`
         : "";
       const dateInfo = latest.date ? ` • tgl <b>${latest.date}</b>` : "";
+      const copyPayload = `${cfg.label} ${latest.date ? `(${latest.date}) ` : ""}: ${lastValue}`;
 
       msgEl.style.color = "#d4b5bc";
-      msgEl.innerHTML = `📌<b>Data Terakhir ${cfg.label}:</b> <span style="color:#fde68a;font-size:14px;font-weight:800;">${lastValue}</span>${dateInfo}${roundInfo}`;
+      msgEl.innerHTML = `📌<b>Data Terakhir ${escapeHtmlAdmin(cfg.label)}:</b> <span style="color:#fde68a;font-size:14px;font-weight:800;">${escapeHtmlAdmin(lastValue)}</span>${dateInfo}${roundInfo} <button type="button" class="copy-last-btn" onclick="copyLastResultText(this, '${escapeHtmlAdmin(copyPayload)}')">📋 Copy</button>`;
     } else {
+      updateMacauRoundBadge(marketKey, 0);
       msgEl.style.color = "#9c7a82";
       msgEl.innerText = `Belum ada data paito ${cfg.label}`;
     }
   }).catch(() => {
+    updateMacauRoundBadge(marketKey, 0);
     msgEl.innerText = "";
   });
 }
@@ -2179,6 +2322,7 @@ function refreshAllFormPreviews() {
     renderPrediksiButtons(selectedMarket);
     renderCekResultButtons(selectedMarket);
     showLatestDataPaito(selectedMarket);
+    updateResultInputPreview();
   }
 }
 
@@ -2265,6 +2409,7 @@ function logoutAdmin() {
 function saveDataPaito() {
   const msgEl = document.getElementById("message");
   const btnUpdate = document.getElementById("btnUpdatePaito");
+  const inputEl = document.getElementById("inputNumbers");
 
   if (!isAllowedAdminUser(firebase.auth().currentUser)) {
     msgEl.style.color = "#fda4af";
@@ -2276,14 +2421,17 @@ function saveDataPaito() {
   const marketKey = document.getElementById("marketSelect").value;
   const cfg = getMarketConfig(marketKey);
   const dbPath = cfg.dbKey;
-  const rawDate = document.getElementById("inputDate").value || getTodayString();
-  const rawNumbers = document.getElementById("inputNumbers").value.trim();
+  const rawDate = document.getElementById("inputDate").value || getSmartInputDateForMarket(marketKey);
 
-  if (!rawNumbers) {
+  const check = validateResultNumbers(inputEl.value, dbPath);
+  if (!check.valid) {
     msgEl.style.color = "#fda4af";
-    msgEl.textContent = "Angka tidak boleh kosong!";
+    msgEl.textContent = `⚠️ ${check.error}`;
+    updateResultInputPreview();
     return;
   }
+  const cleanNumbers = check.cleaned;
+  inputEl.value = cleanNumbers;
 
   const dateParts = rawDate.split("-");
   const formattedDate = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
@@ -2294,48 +2442,132 @@ function saveDataPaito() {
   msgEl.textContent = `Menyimpan data ${cfg.label}...`;
 
   let currentRound = 1;
+  let prevRawForUndo = null;
 
   ref.once("value").then((snapshot) => {
     const existingObj = snapshot.val();
-    let finalNumbers = rawNumbers;
-    if (existingObj && typeof existingObj === "object" && existingObj[formattedDate]) {
+    let finalNumbers = cleanNumbers;
+
+    if (existingObj && typeof existingObj === "object" && existingObj[formattedDate] !== undefined) {
       const prevData = existingObj[formattedDate];
+      prevRawForUndo = prevData;
       const prevStr = Array.isArray(prevData)
         ? prevData.join(",")
         : (typeof prevData === "string" ? prevData.trim() : "");
-      if (prevStr !== "") finalNumbers = prevStr + "," + rawNumbers;
+
+      if (prevStr !== "") {
+        const prevItems = parsePaitoItems(prevStr);
+        const lastPrevItem = prevItems.length ? prevItems[prevItems.length - 1] : "";
+        if (lastPrevItem && lastPrevItem === check.items[0]) {
+          throw new Error(`DUP_RESULT:${lastPrevItem}`);
+        }
+        finalNumbers = prevStr + "," + cleanNumbers;
+      }
     }
+
     const items = parsePaitoItems(finalNumbers);
     currentRound = items.length > 0 ? items.length : 1;
     return ref.update({ [formattedDate]: finalNumbers });
   }).then(() => {
+    lastSavedResultSnapshot = {
+      dbKey: dbPath,
+      label: cfg.label,
+      formattedDate,
+      previousValue: prevRawForUndo
+    };
+
     const hasRoundSystem = dbPath === "data-macau4d" || dbPath === "data-macau5d";
     const roundSuffix = hasRoundSystem ? ` (putaran ke-${currentRound})` : "";
+    const copyPayload = `${cfg.label} (${formattedDate}): ${cleanNumbers}`;
+
     msgEl.style.color = "#6ee7b7";
-    msgEl.textContent = `Berhasil menyimpan data ${cfg.label} tgl ${formattedDate}${roundSuffix}!`;
-    document.getElementById("inputNumbers").value = "";
+    msgEl.innerHTML = `Berhasil menyimpan data ${escapeHtmlAdmin(cfg.label)} tgl ${escapeHtmlAdmin(formattedDate)}${roundSuffix}! <button type="button" class="copy-last-btn" onclick="copyLastResultText(this, '${escapeHtmlAdmin(copyPayload)}')">📋 Copy</button> <button type="button" class="undo-save-btn" onclick="undoLastSavedResult()">↩️ Undo</button>`;
+
+    inputEl.value = "";
+    updateResultInputPreview();
+    updateMacauRoundBadge(marketKey, currentRound);
+    syncVipPredictionMarket(marketKey);
+
+    // [BARU #4] Auto fokus kembali ke inputNumbers setelah sukses simpan
+    focusToInputNumbers(true);
+
     shownMissedPopupSignature = "";
     checkMissedScheduledMarkets(true);
-    setTimeout(() => showLatestDataPaito(document.getElementById("marketSelect").value), 2500);
+    renderDailyStatusChecklist();
+    setTimeout(() => {
+      if (!msgEl.querySelector(".undo-save-btn")) {
+        showLatestDataPaito(document.getElementById("marketSelect").value);
+      }
+    }, 6000);
   }).catch((err) => {
-    msgEl.style.color = "#fda4af";
-    msgEl.textContent = "Gagal menyimpan: " + err.message;
+    if (String(err.message || "").startsWith("DUP_RESULT:")) {
+      const dupNum = String(err.message).split(":")[1] || "";
+      msgEl.style.color = "#fde68a";
+      msgEl.textContent = `⚠️ Anti-Duplikat: angka ${dupNum} sudah tersimpan di putaran terakhir ${cfg.label} tgl ${formattedDate}.`;
+    } else {
+      msgEl.style.color = "#fda4af";
+      msgEl.textContent = "Gagal menyimpan: " + err.message;
+    }
   }).finally(() => {
     btnUpdate.disabled = false;
   });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  autoSetDates();
   applyInitialMarketByTime();
   refreshAllFormPreviews();
   updateVipFormatPreviews();
   initQrisUrlsListener();
 
+  // Restore toggle Auto-Update saat Paste
+  const autoPasteChk = document.getElementById("chkAutoSaveOnPaste");
+  if (autoPasteChk) {
+    try { autoPasteChk.checked = localStorage.getItem(AUTO_SAVE_PASTE_KEY) === "1"; } catch (_) {}
+    autoPasteChk.addEventListener("change", () => {
+      try { localStorage.setItem(AUTO_SAVE_PASTE_KEY, autoPasteChk.checked ? "1" : "0"); } catch (_) {}
+    });
+  }
+
+  // [BARU #3] Restore toggle Alarm Jam Result + minta izin notifikasi browser
+  const soundChk = document.getElementById("chkSoundAlert");
+  if (soundChk) {
+    try { soundChk.checked = localStorage.getItem(SOUND_ALERT_KEY) === "1"; } catch (_) {}
+    soundChk.addEventListener("change", () => {
+      try { localStorage.setItem(SOUND_ALERT_KEY, soundChk.checked ? "1" : "0"); } catch (_) {}
+      if (soundChk.checked && "Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+      if (soundChk.checked) playResultBeep();
+    });
+  }
+
+  const inputNumbersEl = document.getElementById("inputNumbers");
+  if (inputNumbersEl) {
+    inputNumbersEl.addEventListener("input", () => {
+      const cleaned = cleanResultNumbersInput(inputNumbersEl.value);
+      if (inputNumbersEl.value !== cleaned) inputNumbersEl.value = cleaned;
+      updateResultInputPreview();
+    });
+
+    inputNumbersEl.addEventListener("paste", () => {
+      setTimeout(() => {
+        const cleaned = cleanResultNumbersInput(inputNumbersEl.value);
+        inputNumbersEl.value = cleaned;
+        const check = updateResultInputPreview();
+        if (check.valid && autoPasteChk && autoPasteChk.checked) {
+          saveDataPaito();
+        }
+      }, 20);
+    });
+  }
+
   let lastTrackedKey = document.getElementById("marketSelect")?.value || "";
 
   setInterval(() => {
+    syncHolidayMarketOptions();
     checkMissedScheduledMarkets();
+    renderDailyStatusChecklist();
+    checkResultTimeAlert();
     if (isManualMarketSelection) return;
     const activeMarket = getScheduledMarketByTime();
     if (activeMarket.key !== lastTrackedKey) {
@@ -2343,6 +2575,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const selectEl = document.getElementById("marketSelect");
       if (selectEl) {
         selectEl.value = activeMarket.key;
+        autoSetDates();
         refreshAllFormPreviews();
       }
     }
@@ -2351,6 +2584,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("marketSelect")?.addEventListener("change", (e) => {
     isManualMarketSelection = true;
     lastTrackedKey = e.target.value;
+    autoSetDates();
     updateSelectionModeBadge();
     refreshAllFormPreviews();
   });
@@ -2362,14 +2596,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-      focusToInputNumbers();
-    }
+    if (document.visibilityState === "visible") focusToInputNumbers();
   });
   window.addEventListener("focus", () => focusToInputNumbers());
   window.addEventListener("pageshow", () => focusToInputNumbers());
 
-  document.getElementById("inputNumbers")?.addEventListener("keydown", (e) => {
+  inputNumbersEl?.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       saveDataPaito();
