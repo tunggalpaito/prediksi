@@ -6,6 +6,85 @@
   <title>TUNGGAL PAITO - Sydney Pools</title>
   <link rel="canonical" href="https://tunggalpaito.online/tunggal-paito/sydney-pools" />
   <link rel="stylesheet" href="/tunggal-paito/style.css?v=2" />
+
+  <!-- CSS TAMBAHAN POPUP FLOATING APK MENYALA -->
+  <style>
+    .apk-float-wrap {
+      position: fixed;
+      right: 16px;
+      bottom: 22px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+    }
+
+    .apk-float-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      background: linear-gradient(135deg, #4a0a18, #7a1228);
+      color: #a3e635;
+      font-family: sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-decoration: none;
+      border-radius: 999px;
+      border: 2px solid #a3e635;
+      box-shadow:
+        0 0 10px rgba(163, 230, 53, 0.75),
+        0 0 22px rgba(163, 230, 53, 0.45),
+        inset 0 0 8px rgba(163, 230, 53, 0.35);
+      animation: apkGlowPulse 1.5s infinite ease-in-out;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .apk-float-btn:hover {
+      transform: scale(1.08);
+      background: linear-gradient(135deg, #7a1228, #a3e635);
+      color: #2b050d;
+    }
+
+    .apk-float-close {
+      position: absolute;
+      top: -8px;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      border: 1.5px solid #a3e635;
+      border-radius: 50%;
+      background: #2b050d;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes apkGlowPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow:
+          0 0 8px rgba(163, 230, 53, 0.7),
+          0 0 18px rgba(163, 230, 53, 0.4),
+          inset 0 0 6px rgba(163, 230, 53, 0.25);
+      }
+      50% {
+        transform: scale(1.06);
+        box-shadow:
+          0 0 14px rgba(163, 230, 53, 1),
+          0 0 30px rgba(132, 204, 22, 0.85),
+          inset 0 0 12px rgba(163, 230, 53, 0.55);
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="container">
@@ -177,6 +256,25 @@
     <footer>
       &copy; <span id="yearAuto"></span> <span>TUNGGAL PAITO</span>
     </footer>
+  </div>
+
+  <!-- POPUP KECIL MENYALA DOWNLOAD APK -->
+  <div class="apk-float-wrap" id="apkPopup">
+    <a
+      href="https://drive.google.com/file/d/15KVjwLlZWT5Rzyp9C5dA-OUKTdilAj9G/view?usp=drivesdk"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="apk-float-btn"
+      aria-label="Download APK"
+    >
+      APK
+    </a>
+    <button
+      type="button"
+      class="apk-float-close"
+      aria-label="Tutup popup APK"
+      onclick="document.getElementById('apkPopup').style.display='none';"
+    >&times;</button>
   </div>
 
   <script>
