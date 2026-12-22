@@ -460,7 +460,7 @@
 
       const canvas = document.createElement("canvas");
       canvas.width = 820;
-      canvas.height = 800;
+      canvas.height = 850;
       const ctx = canvas.getContext("2d");
 
       const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -529,20 +529,31 @@
       ctx.font = "bold 44px sans-serif";
       ctx.fillText(currentPrediction.bbfs.split("").join(" • "), canvas.width / 2, 554);
 
-      // Line 2D
+      // Line 2D (10 Line, disusun 5 per baris)
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "bold 18px sans-serif";
       ctx.fillText("LINE 2D", canvas.width / 2, 622);
 
-      const pills = currentPrediction.lines2d.slice(0, 6);
+      const pills = currentPrediction.lines2d.slice(0, 10);
+      const cols = 5;
       const pillW = 92;
       const pillH = 44;
-      const pillGap = 16;
-      const pStartX = (canvas.width - (pills.length * pillW + (pills.length - 1) * pillGap)) / 2;
+      const pillGapX = 16;
+      const pillGapY = 16;
+      const startY = 642;
 
       pills.forEach((num, idx) => {
-        const px = pStartX + idx * (pillW + pillGap);
-        drawRoundRect(ctx, px, 642, pillW, pillH, 22);
+        const row = Math.floor(idx / cols);
+        const col = idx % cols;
+
+        const itemsInRow = Math.min(cols, pills.length - row * cols);
+        const rowWidth = itemsInRow * pillW + (itemsInRow - 1) * pillGapX;
+        const pStartX = (canvas.width - rowWidth) / 2;
+
+        const px = pStartX + col * (pillW + pillGapX);
+        const py = startY + row * (pillH + pillGapY);
+
+        drawRoundRect(ctx, px, py, pillW, pillH, 22);
         ctx.fillStyle = "#FFFFFF";
         ctx.fill();
         ctx.strokeStyle = "#A3E635";
@@ -551,12 +562,12 @@
 
         ctx.fillStyle = "#7A1228";
         ctx.font = "bold 24px sans-serif";
-        ctx.fillText(num, px + pillW / 2, 672);
+        ctx.fillText(num, px + pillW / 2, py + 30);
       });
 
       ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
       ctx.font = "16px sans-serif";
-      ctx.fillText(`© ${new Date().getFullYear()} TUNGGAL PAITO`, canvas.width / 2, 745);
+      ctx.fillText(`© ${new Date().getFullYear()} TUNGGAL PAITO`, canvas.width / 2, 795);
 
       const link = document.createElement("a");
       link.download = `tunggal-paito-hk-lotto-${currentPrediction.tanggal}.png`;
