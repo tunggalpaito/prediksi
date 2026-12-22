@@ -482,37 +482,37 @@
       });
       const tail2dList = Array.from(tail2dSet);
 
-      // 4D (40 LINE)
-      const lines4dSet = new Set();
+      // 4D (40 LINE) - Merata di seluruh 9 pasangan AS x KOP
+      const asKopPairs = [];
       for (const a of asArr) {
         for (const k of kopArr) {
-          for (const t2 of tail2dList) {
-            if (lines4dSet.size >= 40) break;
-            lines4dSet.add(`${a}${k}${t2}`);
-          }
-          if (lines4dSet.size >= 40) break;
+          asKopPairs.push(`${a}${k}`);
         }
-        if (lines4dSet.size >= 40) break;
+      }
+      const lines4dSet = new Set();
+      let idx4 = 0;
+      while (lines4dSet.size < 40 && idx4 < tail2dList.length * asKopPairs.length) {
+        const ak = asKopPairs[idx4 % asKopPairs.length];
+        const t2 = tail2dList[idx4 % tail2dList.length];
+        lines4dSet.add(`${ak}${t2}`);
+        idx4++;
       }
       let padIdx = 0;
       while (lines4dSet.size < 40 && padIdx < 200) {
-        const a = asArr[padIdx % asArr.length];
-        const k = kopArr[(padIdx + 1) % kopArr.length];
+        const ak = asKopPairs[padIdx % asKopPairs.length];
         const kk = kepalaArr[padIdx % kepalaArr.length];
-        const ee = String((padIdx * 3 + a + k) % 10);
-        lines4dSet.add(`${a}${k}${kk}${ee}`);
+        const ee = String((padIdx * 3 + parseInt(ak[0], 10) + parseInt(ak[1], 10)) % 10);
+        lines4dSet.add(`${ak}${kk}${ee}`);
         padIdx++;
       }
       const lines4d = Array.from(lines4dSet).slice(0, 40);
 
-      // 3D (30 LINE)
+      // 3D (30 LINE) - Merata 10 line per masing-masing KOP
       const lines3dSet = new Set();
-      for (const k of kopArr) {
-        for (const t2 of tail2dList) {
-          if (lines3dSet.size >= 30) break;
-          lines3dSet.add(`${k}${t2}`);
-        }
-        if (lines3dSet.size >= 30) break;
+      for (let i = 0; i < tail2dList.length && lines3dSet.size < 30; i++) {
+        const t2 = tail2dList[i];
+        const k = kopArr[i % kopArr.length];
+        lines3dSet.add(`${k}${t2}`);
       }
       let pad3Idx = 0;
       while (lines3dSet.size < 30 && pad3Idx < 200) {
