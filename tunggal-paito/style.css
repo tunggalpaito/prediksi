@@ -622,3 +622,38 @@ footer span {
 }
 .trend-up   { color: #22c55e !important; }
 .trend-down { color: #ef4444 !important; }
+/* Hilangkan lingkaran/border hijau pada status update & jadikan polos di bawah garis hijau */
+.badge-live {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 2px 0 !important;
+  margin-top: 6px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Titik live kelap-kelip warna merah */
+.badge-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #ef4444 !important;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.9) !important;
+  animation: liveBlinkRed 1s infinite ease-in-out !important;
+}
+
+@keyframes liveBlinkRed {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.95);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(0.8);
+    box-shadow: 0 0 2px rgba(239, 68, 68, 0.2);
+  }
+}
