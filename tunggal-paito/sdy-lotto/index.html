@@ -6,6 +6,36 @@
   <title>TUNGGAL PAITO - Sydney Lotto</title>
   <link rel="canonical" href="https://tunggalpaito.online/tunggal-paito/sdy-lotto" />
   <link rel="stylesheet" href="/tunggal-paito/style.css?v=2" />
+  <style>
+    .market-nav a {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 2px;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .nav-jp {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .line-2d-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .jp-accuracy-text {
+      font-size: 0.9em;
+      font-weight: 800;
+    }
+    .jp-high { color: #22c55e !important; }
+    .jp-mid  { color: #facc15 !important; }
+    .jp-low  { color: #ef4444 !important; }
+  </style>
 </head>
 <body>
   <div class="container">
@@ -25,18 +55,54 @@
 
     <!-- NAVIGASI ANTAR PASARAN (SEO INTERNAL LINKING) -->
     <nav class="market-nav" aria-label="Navigasi Pasaran">
-      <a href="https://tunggalpaito.online/tunggal-paito/cambodia/">CAMBODIA</a>
-      <a href="https://tunggalpaito.online/tunggal-paito/sydney-pools/">SYDNEY POOLS</a>
-      <a href="https://tunggalpaito.online/tunggal-paito/sdy-lotto/" class="active">SYDNEY LOTTO</a>
-      <a href="https://tunggalpaito.online/tunggal-paito/china/">CHINA</a>
-      <a href="https://tunggalpaito.online/tunggal-paito/japan/">JAPAN</a>
-      <a href="https://tunggalpaito.online/tunggal-paito/sgp/">SGP</a>
-      <a href="https://tunggalpaito.online/tunggal-paito/taiwan/">TAIWAN</a>
-      <a href="https://tunggalpaito.online/tunggal-paito/hongkong-pools/">HK POOLS</a>
-      <a href="https://tunggalpaito.online/tunggal-paito/hk-lotto/">HK LOTTO</a>
-      <a href="https://tunggalpaito.online/tunggal-paito/macau4d/">MACAU 4D</a>
-      <a href="https://tunggalpaito.online/tunggal-paito/macau5d/">MACAU 5D</a>
-      <a href="https://tunggalpaito.online/tunggal-paito/bullseye/">BULLSEYE</a>
+      <a href="https://tunggalpaito.online/tunggal-paito/cambodia/">
+        <span>CAMBODIA</span>
+        <span class="nav-jp" id="navJpCambodia">--%</span>
+      </a>
+      <a href="https://tunggalpaito.online/tunggal-paito/sydney-pools/">
+        <span>SYDNEY POOLS</span>
+        <span class="nav-jp" id="navJpSydneyPools">--%</span>
+      </a>
+      <a href="https://tunggalpaito.online/tunggal-paito/sdy-lotto/" class="active">
+        <span>SYDNEY LOTTO</span>
+        <span class="nav-jp" id="navJpSdyLotto">--%</span>
+      </a>
+      <a href="https://tunggalpaito.online/tunggal-paito/china/">
+        <span>CHINA</span>
+        <span class="nav-jp" id="navJpChina">--%</span>
+      </a>
+      <a href="https://tunggalpaito.online/tunggal-paito/japan/">
+        <span>JAPAN</span>
+        <span class="nav-jp" id="navJpJapan">--%</span>
+      </a>
+      <a href="https://tunggalpaito.online/tunggal-paito/sgp/">
+        <span>SGP</span>
+        <span class="nav-jp" id="navJpSgp">--%</span>
+      </a>
+      <a href="https://tunggalpaito.online/tunggal-paito/taiwan/">
+        <span>TAIWAN</span>
+        <span class="nav-jp" id="navJpTaiwan">--%</span>
+      </a>
+      <a href="https://tunggalpaito.online/tunggal-paito/hongkong-pools/">
+        <span>HK POOLS</span>
+        <span class="nav-jp" id="navJpHkPools">--%</span>
+      </a>
+      <a href="https://tunggalpaito.online/tunggal-paito/hk-lotto/">
+        <span>HK LOTTO</span>
+        <span class="nav-jp" id="navJpHkLotto">--%</span>
+      </a>
+      <a href="https://tunggalpaito.online/tunggal-paito/macau4d/">
+        <span>MACAU 4D</span>
+        <span class="nav-jp" id="navJpMacau4d">--%</span>
+      </a>
+      <a href="https://tunggalpaito.online/tunggal-paito/macau5d/">
+        <span>MACAU 5D</span>
+        <span class="nav-jp" id="navJpMacau5d">--%</span>
+      </a>
+      <a href="https://tunggalpaito.online/tunggal-paito/bullseye/">
+        <span>BULLSEYE</span>
+        <span class="nav-jp" id="navJpBullseye">--%</span>
+      </a>
     </nav>
 
     <!-- IKLAN BERJEJER 3 KE BAWAH -->
@@ -108,7 +174,10 @@
         </div>
       </div>
 
-      <div class="line-2d-header">LINE 2D</div>
+      <div class="line-2d-header">
+        <span>LINE 2D</span>
+        <span class="jp-accuracy-text" id="line2dJpVal">AKURASI JP --%</span>
+      </div>
       <div class="line-2d" id="line2dWrap">
         <span class="pill-2d">--</span>
       </div>
@@ -183,12 +252,36 @@
     const FIREBASE_BASE_URL = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sdylotto.json";
     const AD_LINK = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
     const MAX_RESULTS = 7;
+    const ACCURACY_DAYS = 3; // Hitung akurasi dari 3 hari terakhir saja
+
+    // Daftar endpoint Firebase untuk semua pasaran di navigasi
+    const NAV_MARKETS = [
+      { id: "navJpCambodia",    url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-cambodia.json" },
+      { id: "navJpSydneyPools", url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sydney-pools.json" },
+      { id: "navJpSdyLotto",    url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sdylotto.json" },
+      { id: "navJpChina",       url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-china.json" },
+      { id: "navJpJapan",       url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-japan.json" },
+      { id: "navJpSgp",         url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sgp.json" },
+      { id: "navJpTaiwan",      url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-taiwan.json" },
+      { id: "navJpHkPools",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-hk.json" },
+      { id: "navJpHkLotto",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-hklotto.json" },
+      { id: "navJpMacau4d",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-macau4d.json" },
+      { id: "navJpMacau5d",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-macau5d.json" },
+      { id: "navJpBullseye",    url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-bullseye.json" }
+    ];
 
     // Tabel Indeks / Pelarian standar (selisih 5)
     const PELARIAN = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4];
     const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
     document.getElementById("yearAuto").textContent = new Date().getFullYear();
+
+    function getJpColorClass(pct) {
+      if (pct >= 80) return "jp-high";
+      if (pct >= 60) return "jp-mid";
+      if (pct <= 50) return "jp-low";
+      return "jp-mid";
+    }
 
     function parseDDMMYYYY(dateStr) {
       const parts = String(dateStr || "").trim().split("-");
@@ -238,23 +331,14 @@
       ekor: "---",
       am: "--",
       bbfs: "------",
-      lines2d: []
+      lines2d: [],
+      jpPercent: 0
     };
 
-    function generatePredictionFromHistory(entries) {
-      const latestRawDate = entries[0][0];
-      const latestDraws = extractDraws(entries[0][1]);
-
-      // Jika result sudah masuk (contoh: "1234"), langsung majukan ke tanggal selanjutnya
-      const targetDate = latestDraws.length > 0
-        ? getNextDateStr(latestRawDate, [])
-        : latestRawDate;
-
-      const latestDate = formatHariTanggal(targetDate);
-
-      // Kumpulkan maksimal 7 putaran terakhir
+    // Fungsi murni perhitungan prediksi dari riwayat sebelum tanggal target
+    function computePrediction(historyEntries) {
       const draws7 = [];
-      for (const [, rawVal] of entries) {
+      for (const [, rawVal] of historyEntries) {
         const list = extractDraws(rawVal);
         for (const d of list) {
           if (draws7.length >= 7) break;
@@ -281,7 +365,6 @@
       const rankedHot = Array.from({ length: 10 }, (_, d) => ({ d, f: freqAll[d], ls: lastSeen[d] }))
         .sort((a, b) => b.f - a.f || a.ls - b.ls || a.d - b.d);
 
-      // Kandidat angka pelarian dari angka yang sering muncul (belum 2x result di kepala/ekor)
       const pelarianPool = [];
       for (const item of rankedHot) {
         const pel = PELARIAN[item.d];
@@ -290,7 +373,7 @@
         }
       }
 
-      // 1. Kepala (3 digit) - pangkas yang sudah keluar >= 2x di posisi Kepala dalam 7 putaran terakhir
+      // 1. Kepala (3 digit)
       const kepalaPool = Array.from({ length: 10 }, (_, d) => d)
         .filter(d => freqKepala[d] < 2)
         .sort((a, b) => {
@@ -304,7 +387,7 @@
         if (!kepalaArr.includes(d)) kepalaArr.push(d);
       }
 
-      // 2. Ekor (3 digit) - pangkas >= 2x di Ekor & tidak boleh sama dengan Kepala
+      // 2. Ekor (3 digit)
       const ekorPool = Array.from({ length: 10 }, (_, d) => d)
         .filter(d => freqEkor[d] < 2 && !kepalaArr.includes(d))
         .sort((a, b) => {
@@ -318,7 +401,7 @@
         if (!kepalaArr.includes(d) && !ekorArr.includes(d)) ekorArr.push(d);
       }
 
-      // 3. Angka Main: ambil 2 digit dari 6 digit gabungan Kepala & Ekor (1 paling sering & 1 paling jarang)
+      // 3. Angka Main
       const pool6 = [...kepalaArr, ...ekorArr];
       const pool6RankedHot = [...pool6].sort((a, b) =>
         freqAll[b] - freqAll[a] || lastSeen[a] - lastSeen[b] || a - b
@@ -334,7 +417,7 @@
       }
       const angkaMain = [hotDigit, coldDigit];
 
-      // 4. Line 2D: Angka Main vs angka berlawanan Kepala/Ekor (ambil yang memakai Angka Main)
+      // 4. Line 2D
       const lineSet = new Set();
       angkaMain.forEach(am => {
         ekorArr.forEach(e => {
@@ -347,7 +430,7 @@
 
       const lines2d = Array.from(lineSet).slice(0, 10);
 
-      // 5. BBFS 6 Digit: dari Line 2D, jika kurang lengkapi dengan pelarian pilihan terbaik (pangkas >=2x)
+      // 5. BBFS 6 Digit
       const bbfsSet = new Set();
       for (const line of lines2d) {
         if (bbfsSet.size >= 6) break;
@@ -371,13 +454,80 @@
 
       const bbfsArr = Array.from(bbfsSet).slice(0, 6);
 
-      currentPrediction = {
-        tanggal: latestDate,
+      return {
         kepala: kepalaArr.join(""),
         ekor: ekorArr.join(""),
         am: angkaMain.join(""),
         bbfs: bbfsArr.join(""),
         lines2d
+      };
+    }
+
+    // Hitung akurasi JP 2D + poin Kepala (10% per 1x masuk) + poin Ekor (10% per 1x masuk)
+    function calculateAccuracy(allEntries, days = ACCURACY_DAYS) {
+      let jpCount = 0;
+      let kepalaHits = 0;
+      let ekorHits = 0;
+      let totalEvaluated = 0;
+
+      for (let i = 0; i < allEntries.length && totalEvaluated < days; i++) {
+        const draws = extractDraws(allEntries[i][1]);
+        if (!draws.length) continue;
+
+        const priorEntries = allEntries.slice(i + 1);
+        if (!priorEntries.length) break;
+
+        const pred = computePrediction(priorEntries);
+
+        const isHit2d = draws.some(d => {
+          const d2 = d.slice(-2).padStart(2, "0");
+          return pred.lines2d.includes(d2);
+        });
+        const isHitKepala = draws.some(d => {
+          const d2 = d.slice(-2).padStart(2, "0");
+          return pred.kepala.includes(d2[0]);
+        });
+        const isHitEkor = draws.some(d => {
+          const d2 = d.slice(-2).padStart(2, "0");
+          return pred.ekor.includes(d2[1]);
+        });
+
+        if (isHit2d) jpCount++;
+        if (isHitKepala) kepalaHits++;
+        if (isHitEkor) ekorHits++;
+        totalEvaluated++;
+      }
+
+      if (totalEvaluated === 0) return 0;
+
+      const jp2dPercent = Math.round((jpCount / totalEvaluated) * 100);
+      const kepalaBonus = kepalaHits * 10;
+      const ekorBonus = ekorHits * 10;
+
+      return Math.min(100, jp2dPercent + kepalaBonus + ekorBonus);
+    }
+
+    function generatePredictionFromHistory(allEntries) {
+      const latestRawDate = allEntries[0][0];
+      const latestDraws = extractDraws(allEntries[0][1]);
+
+      const targetDate = latestDraws.length > 0
+        ? getNextDateStr(latestRawDate, [])
+        : latestRawDate;
+
+      const latestDate = formatHariTanggal(targetDate);
+      const pred = computePrediction(allEntries);
+      const jpPercent = calculateAccuracy(allEntries, ACCURACY_DAYS);
+      const colorClass = getJpColorClass(jpPercent);
+
+      currentPrediction = {
+        tanggal: latestDate,
+        kepala: pred.kepala,
+        ekor: pred.ekor,
+        am: pred.am,
+        bbfs: pred.bbfs,
+        lines2d: pred.lines2d,
+        jpPercent
       };
 
       const predTitleEl = document.getElementById("predTitle");
@@ -391,7 +541,23 @@
       document.getElementById("bbfsVal").textContent = currentPrediction.bbfs;
 
       const wrap = document.getElementById("line2dWrap");
-      wrap.innerHTML = lines2d.map(num => `<span class="pill-2d">${num}</span>`).join("");
+      wrap.innerHTML = pred.lines2d.map(num => `<span class="pill-2d">${num}</span>`).join("");
+
+      // Update persentase JP & warna di navigasi SYDNEY LOTTO
+      const navJpEl = document.getElementById("navJpSdyLotto");
+      if (navJpEl) {
+        navJpEl.textContent = `${jpPercent}%`;
+        navJpEl.classList.remove("jp-high", "jp-mid", "jp-low");
+        navJpEl.classList.add(colorClass);
+      }
+
+      // Update teks & warna di samping LINE 2D
+      const line2dJpEl = document.getElementById("line2dJpVal");
+      if (line2dJpEl) {
+        line2dJpEl.textContent = `AKURASI JP ${jpPercent}%`;
+        line2dJpEl.classList.remove("jp-high", "jp-mid", "jp-low");
+        line2dJpEl.classList.add(colorClass);
+      }
     }
 
     async function fetchFromFirebase() {
@@ -405,8 +571,7 @@
 
       return Object.entries(data)
         .filter(([key]) => parseDDMMYYYY(key) > 0)
-        .sort((a, b) => parseDDMMYYYY(b[0]) - parseDDMMYYYY(a[0]))
-        .slice(0, MAX_RESULTS);
+        .sort((a, b) => parseDDMMYYYY(b[0]) - parseDDMMYYYY(a[0]));
     }
 
     async function loadSdyLotto() {
@@ -414,12 +579,13 @@
       const tbody = document.getElementById("historyBody");
 
       try {
-        const entries = await fetchFromFirebase();
-        if (!entries.length) throw new Error("Data kosong");
+        const allEntries = await fetchFromFirebase();
+        if (!allEntries.length) throw new Error("Data kosong");
 
-        generatePredictionFromHistory(entries);
+        generatePredictionFromHistory(allEntries);
 
-        tbody.innerHTML = entries
+        const displayEntries = allEntries.slice(0, MAX_RESULTS);
+        tbody.innerHTML = displayEntries
           .map(([tanggal, result], idx) => {
             const cls = idx === 0 ? 'class="latest-row"' : "";
             const draws = extractDraws(result);
@@ -434,11 +600,42 @@
           })
           .join("");
 
-        statusEl.textContent = `Update : ${entries[0][0]}`;
+        statusEl.textContent = `Update : ${allEntries[0][0]}`;
       } catch (err) {
         statusEl.textContent = "Gagal memuat data live";
         tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;">Tidak dapat memuat data</td></tr>`;
       }
+    }
+
+    async function loadAllNavAccuracies() {
+      await Promise.allSettled(
+        NAV_MARKETS.map(async (market) => {
+          const el = document.getElementById(market.id);
+          if (!el) return;
+
+          try {
+            const res = await fetch(market.url, { cache: "no-store" });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data || typeof data !== "object") return;
+
+            const entries = Object.entries(data)
+              .filter(([key]) => parseDDMMYYYY(key) > 0)
+              .sort((a, b) => parseDDMMYYYY(b[0]) - parseDDMMYYYY(a[0]));
+
+            if (!entries.length) return;
+
+            const pct = calculateAccuracy(entries, ACCURACY_DAYS);
+            const colorClass = getJpColorClass(pct);
+
+            el.textContent = `${pct}%`;
+            el.classList.remove("jp-high", "jp-mid", "jp-low");
+            el.classList.add(colorClass);
+          } catch (e) {
+            // Biarkan tetap --% jika endpoint tidak ditemukan / gagal
+          }
+        })
+      );
     }
 
     function drawRoundRect(ctx, x, y, w, h, r) {
@@ -532,7 +729,7 @@
       // Line 2D (10 Line, disusun 5 per baris)
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "bold 18px sans-serif";
-      ctx.fillText("LINE 2D", canvas.width / 2, 622);
+      ctx.fillText(`LINE 2D AKURASI JP ${currentPrediction.jpPercent}%`, canvas.width / 2, 622);
 
       const pills = currentPrediction.lines2d.slice(0, 10);
       const cols = 5;
@@ -578,6 +775,7 @@
     });
 
     loadSdyLotto();
+    loadAllNavAccuracies();
 
     // Proteksi dasar anti copy, klik kanan, dan shortcut DevTools
     document.addEventListener("contextmenu", e => e.preventDefault());
