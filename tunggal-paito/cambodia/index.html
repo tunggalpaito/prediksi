@@ -6,6 +6,36 @@
   <title>TUNGGAL PAITO - Cambodia</title>
   <link rel="canonical" href="https://tunggalpaito.online/tunggal-paito/cambodia" />
   <link rel="stylesheet" href="/tunggal-paito/style.css?v=2" />
+  <style>
+    .market-nav a {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 2px;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .nav-jp {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .line-2d-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .jp-accuracy-text {
+      font-size: 0.9em;
+      font-weight: 800;
+    }
+    .jp-high { color: #22c55e !important; }
+    .jp-mid  { color: #facc15 !important; }
+    .jp-low  { color: #ef4444 !important; }
+  </style>
 </head>
 <body>
   <div class="container">
@@ -220,12 +250,20 @@
     const FIREBASE_BASE_URL = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-cambodia.json";
     const AD_LINK = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
     const MAX_RESULTS = 7;
+    const ACCURACY_DAYS = 3; // Hitung akurasi dari 3 hari terakhir saja
 
     // Tabel Indeks / Pelarian standar (selisih 5)
     const PELARIAN = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4];
     const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
     document.getElementById("yearAuto").textContent = new Date().getFullYear();
+
+    function getJpColorClass(pct) {
+      if (pct >= 80) return "jp-high";
+      if (pct >= 60) return "jp-mid";
+      if (pct <= 50) return "jp-low";
+      return "jp-mid";
+    }
 
     function parseDDMMYYYY(dateStr) {
       const parts = String(dateStr || "").trim().split("-");
@@ -407,12 +445,12 @@
       };
     }
 
-    // Hitung akurasi JP 7 hari terakhir (presisi dari backtest data sebelum hari result)
-    function calculate7DayAccuracy(allEntries) {
+    // Hitung akurasi JP dari 3 hari terakhir (lurus, bukan BB)
+    function calculateAccuracy(allEntries, days = ACCURACY_DAYS) {
       let jpCount = 0;
       let totalEvaluated = 0;
 
-      for (let i = 0; i < allEntries.length && totalEvaluated < 7; i++) {
+      for (let i = 0; i < allEntries.length && totalEvaluated < days; i++) {
         const draws = extractDraws(allEntries[i][1]);
         if (!draws.length) continue;
 
@@ -443,7 +481,8 @@
 
       const latestDate = formatHariTanggal(targetDate);
       const pred = computePrediction(allEntries);
-      const jpPercent = calculate7DayAccuracy(allEntries);
+      const jpPercent = calculateAccuracy(allEntries, ACCURACY_DAYS);
+      const colorClass = getJpColorClass(jpPercent);
 
       currentPrediction = {
         tanggal: latestDate,
@@ -468,12 +507,21 @@
       const wrap = document.getElementById("line2dWrap");
       wrap.innerHTML = pred.lines2d.map(num => `<span class="pill-2d">${num}</span>`).join("");
 
-      // Update persentase JP di navigasi & di samping LINE 2D
+      // Update persentase JP & warna di navigasi CAMBODIA
       const navJpEl = document.getElementById("navJpCambodia");
-      if (navJpEl) navJpEl.textContent = `${jpPercent}%`;
+      if (navJpEl) {
+        navJpEl.textContent = `${jpPercent}%`;
+        navJpEl.classList.remove("jp-high", "jp-mid", "jp-low");
+        navJpEl.classList.add(colorClass);
+      }
 
+      // Update teks & warna di samping LINE 2D
       const line2dJpEl = document.getElementById("line2dJpVal");
-      if (line2dJpEl) line2dJpEl.textContent = `AKURASI JP ${jpPercent}%`;
+      if (line2dJpEl) {
+        line2dJpEl.textContent = `AKURASI JP ${jpPercent}%`;
+        line2dJpEl.classList.remove("jp-high", "jp-mid", "jp-low");
+        line2dJpEl.classList.add(colorClass);
+      }
     }
 
     async function fetchFromFirebase() {
@@ -485,7 +533,6 @@
         throw new Error("Format data kosong");
       }
 
-      // Ambil semua data terurut terbaru ke terlama agar backtest 7 hari akurat
       return Object.entries(data)
         .filter(([key]) => parseDDMMYYYY(key) > 0)
         .sort((a, b) => parseDDMMYYYY(b[0]) - parseDDMMYYYY(a[0]));
