@@ -252,6 +252,22 @@
     const MAX_RESULTS = 7;
     const ACCURACY_DAYS = 3; // Hitung akurasi dari 3 hari terakhir saja
 
+    // Daftar endpoint Firebase untuk semua pasaran di navigasi
+    const NAV_MARKETS = [
+      { id: "navJpCambodia",    url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-cambodia.json" },
+      { id: "navJpSydneyPools", url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sydney-pools.json" },
+      { id: "navJpSdyLotto",    url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sdy-lotto.json" },
+      { id: "navJpChina",       url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-china.json" },
+      { id: "navJpJapan",       url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-japan.json" },
+      { id: "navJpSgp",         url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sgp.json" },
+      { id: "navJpTaiwan",      url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-taiwan.json" },
+      { id: "navJpHkPools",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-hongkong-pools.json" },
+      { id: "navJpHkLotto",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-hk-lotto.json" },
+      { id: "navJpMacau4d",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-macau4d.json" },
+      { id: "navJpMacau5d",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-macau5d.json" },
+      { id: "navJpBullseye",    url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-bullseye.json" }
+    ];
+
     // Tabel Indeks / Pelarian standar (selisih 5)
     const PELARIAN = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4];
     const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
@@ -571,6 +587,37 @@
       }
     }
 
+    async function loadAllNavAccuracies() {
+      await Promise.allSettled(
+        NAV_MARKETS.map(async (market) => {
+          const el = document.getElementById(market.id);
+          if (!el) return;
+
+          try {
+            const res = await fetch(market.url, { cache: "no-store" });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data || typeof data !== "object") return;
+
+            const entries = Object.entries(data)
+              .filter(([key]) => parseDDMMYYYY(key) > 0)
+              .sort((a, b) => parseDDMMYYYY(b[0]) - parseDDMMYYYY(a[0]));
+
+            if (!entries.length) return;
+
+            const pct = calculateAccuracy(entries, ACCURACY_DAYS);
+            const colorClass = getJpColorClass(pct);
+
+            el.textContent = `${pct}%`;
+            el.classList.remove("jp-high", "jp-mid", "jp-low");
+            el.classList.add(colorClass);
+          } catch (e) {
+            // Biarkan tetap --% jika endpoint tidak ditemukan / gagal
+          }
+        })
+      );
+    }
+
     function drawRoundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -708,6 +755,7 @@
     });
 
     loadCambodia();
+    loadAllNavAccuracies();
 
     // Proteksi dasar anti copy, klik kanan, dan shortcut DevTools
     document.addEventListener("contextmenu", e => e.preventDefault());
