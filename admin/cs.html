@@ -105,8 +105,11 @@
     <div id="vipHelpList" class="vip-member-list"></div>
   </div>
 
-  <!-- UPDATE RESULT (REALTIME DATABASE) -->
-  <div id="updateResultSection" class="section-title">📡 Update Result</div>
+  <!-- UPDATE RESULT (REALTIME DATABASE) + HISTATS ONLINE -->
+  <div id="updateResultSection" class="section-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    <span>📡 Update Result</span>
+    <div id="histats_counter" style="display:inline-flex;align-items:center;justify-content:flex-end;min-height:24px;"></div>
+  </div>
   <div class="input-result-box">
     <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap">
       <label for="marketSelect" style="margin:0">Pilih Pasaran</label>
@@ -2698,17 +2701,26 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 </script>
+
 <!-- Histats.com START (aync) -->
-<script type="text/javascript">var _Hasync= _Hasync|| [];
-_Hasync.push(['Histats.startgif', '1,5070416,4,10043,"div#histatsC {position: absolute;top:12px;left:12px;z-index:99999;}body>div#histatsC {position: fixed;top:12px;left:12px;z-index:99999;}"']);
+<script type="text/javascript">
+var _Hasync = _Hasync || [];
+_Hasync.push(['Histats.start', '1,5070416,4,10043,0,0,00010000']);
 _Hasync.push(['Histats.fasi', '1']);
 _Hasync.push(['Histats.track_hits', '']);
 (function() {
-var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
-hs.src = ('https://s10.histats.com/js15_gif_as.js');
-(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
-})();</script>
-<noscript><a href="/" alt="free hit counter javascript" target="_blank"><div id="histatsC"><img border="0" src="https://s4is.histats.com/stats/i/5070416.gif?5070416&103"></div></a></noscript>
+  var hs = document.createElement('script');
+  hs.type = 'text/javascript';
+  hs.async = true;
+  hs.src = 'https://s10.histats.com/js15_as.js';
+  (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+})();
+</script>
+<noscript>
+  <a href="https://www.histats.com" target="_blank">
+    <img src="https://sstatic1.histats.com/0.gif?5070416&101" alt="" border="0">
+  </a>
+</noscript>
 <!-- Histats.com END -->
 
 </body>
