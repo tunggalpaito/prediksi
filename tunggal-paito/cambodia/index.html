@@ -6,7 +6,7 @@
   <title>TUNGGAL PAITO - Cambodia</title>
   <link rel="canonical" href="https://tunggalpaito.online/tunggal-paito/cambodia" />
   <link rel="stylesheet" href="/tunggal-paito/style.css?v=2" />
-  <link rel="stylesheet" href="/tunggal-paito/jp-trend.css?v=1" />
+  <link rel="stylesheet" href="/tunggal-paito/jp-trend.css?v=2" />
 </head>
 <body>
   <div class="container">
@@ -174,8 +174,8 @@
           Gunakan angka BBFS, Angka Main, dan Line 2D di halaman ini sebagai bahan pembanding untuk mempersempit pilihan sesuai strategi masing-masing.
         </div>
         <div class="method-item">
-          <strong>3. Catatan Risiko &amp; Kendali</strong>
-          Setiap putaran angka bersifat independen dan acak. Selalu utamakan hiburan serta terapkan batas wajar dalam setiap keputusan.
+          <strong>3. Perhitungan Persentase Akurasi (Sistem Bobot)</strong>
+          Akurasi dihitung dari rata-rata 3 putaran terakhir dengan bobot maksimal 100% per putaran: Line 2D Lurus (35%), BBFS 6 Digit masuk 2D (25%), Angka Main masuk 2D (15%), Kepala (12,5%), dan Ekor (12,5%). Jika persentase merah (&le; 50%) atau turun 2x berturut-turut, sistem otomatis membalik arah logika pencarian angka.
         </div>
       </div>
       <p class="note-disclaimer">
@@ -225,18 +225,18 @@
 
     // Daftar endpoint Firebase yang seragam untuk semua 12 pasaran
     const NAV_MARKETS = [
-      { id: "navJpCambodia",    url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-cambodia.json", reverse: false },
-      { id: "navJpSydneyPools", url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sdy.json", reverse: false },
-      { id: "navJpSdyLotto",    url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sdylotto.json", reverse: false },
-      { id: "navJpChina",       url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-china.json", reverse: false },
-      { id: "navJpJapan",       url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-japan.json", reverse: false },
-      { id: "navJpSgp",         url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sgp.json", reverse: false },
-      { id: "navJpTaiwan",      url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-taiwan.json", reverse: false },
-      { id: "navJpHkPools",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-hk.json", reverse: false },
-      { id: "navJpHkLotto",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-hklotto.json", reverse: false },
-      { id: "navJpMacau4d",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-macau4d.json", reverse: true },
-      { id: "navJpMacau5d",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-macau5d.json", reverse: true },
-      { id: "navJpBullseye",    url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-bullseye.json", reverse: false }
+      { id: "navJpCambodia",    url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-cambodia.json", reverse: false, digits: 4 },
+      { id: "navJpSydneyPools", url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sdy.json", reverse: false, digits: 4 },
+      { id: "navJpSdyLotto",    url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sdylotto.json", reverse: false, digits: 4 },
+      { id: "navJpChina",       url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-china.json", reverse: false, digits: 4 },
+      { id: "navJpJapan",       url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-japan.json", reverse: false, digits: 4 },
+      { id: "navJpSgp",         url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sgp.json", reverse: false, digits: 4 },
+      { id: "navJpTaiwan",      url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-taiwan.json", reverse: false, digits: 4 },
+      { id: "navJpHkPools",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-hk.json", reverse: false, digits: 4 },
+      { id: "navJpHkLotto",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-hklotto.json", reverse: false, digits: 4 },
+      { id: "navJpMacau4d",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-macau4d.json", reverse: true,  digits: 4 },
+      { id: "navJpMacau5d",     url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-macau5d.json", reverse: true,  digits: 5 },
+      { id: "navJpBullseye",    url: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-bullseye.json", reverse: false, digits: 4 }
     ];
 
     const PELARIAN = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4];
@@ -304,13 +304,15 @@
       trend: ""
     };
 
-    function computePrediction(historyEntries, reverseDraws = false) {
+    // invertLogic = false (mode normal: panas & pelarian)
+    // invertLogic = true  (mode berbalik arah: utamakan angka dingin / jarang muncul)
+    function computePrediction(historyEntries, reverseDraws = false, invertLogic = false, digitLen = 4) {
       const draws7 = [];
       for (const [, rawVal] of historyEntries) {
         const list = reverseDraws ? extractDraws(rawVal).reverse() : extractDraws(rawVal);
         for (const d of list) {
           if (draws7.length >= 7) break;
-          draws7.push(d.slice(-4).padStart(4, "0"));
+          draws7.push(d.slice(-digitLen).padStart(digitLen, "0"));
         }
         if (draws7.length >= 7) break;
       }
@@ -319,6 +321,8 @@
       const freqKepala = Array(10).fill(0);
       const freqEkor = Array(10).fill(0);
       const lastSeen = Array(10).fill(99);
+      const kIdx = digitLen - 2;
+      const eIdx = digitLen - 1;
 
       draws7.forEach((draw, idx) => {
         const digits = draw.split("").map(Number);
@@ -326,12 +330,15 @@
           freqAll[d]++;
           if (lastSeen[d] === 99) lastSeen[d] = idx;
         });
-        freqKepala[digits[2]]++;
-        freqEkor[digits[3]]++;
+        freqKepala[digits[kIdx]]++;
+        freqEkor[digits[eIdx]]++;
       });
 
       const rankedHot = Array.from({ length: 10 }, (_, d) => ({ d, f: freqAll[d], ls: lastSeen[d] }))
         .sort((a, b) => b.f - a.f || a.ls - b.ls || a.d - b.d);
+
+      const rankedCold = Array.from({ length: 10 }, (_, d) => ({ d, f: freqAll[d], ls: lastSeen[d] }))
+        .sort((a, b) => a.f - b.f || b.ls - a.ls || a.d - b.d);
 
       const pelarianPool = [];
       for (const item of rankedHot) {
@@ -341,32 +348,47 @@
         }
       }
 
-      // 1. Kepala (3 digit)
-      const kepalaPool = Array.from({ length: 10 }, (_, d) => d)
-        .filter(d => freqKepala[d] < 2)
-        .sort((a, b) => {
-          const aPel = pelarianPool.includes(a) ? 1 : 0;
-          const bPel = pelarianPool.includes(b) ? 1 : 0;
-          return bPel - aPel || freqKepala[a] - freqKepala[b] || freqAll[b] - freqAll[a];
-        });
+      let kepalaArr, ekorArr;
 
-      const kepalaArr = kepalaPool.slice(0, 3);
-      for (let d = 0; d < 10 && kepalaArr.length < 3; d++) {
-        if (!kepalaArr.includes(d)) kepalaArr.push(d);
-      }
+      if (!invertLogic) {
+        // MODE NORMAL (Pelarian + Frekuensi Panas)
+        const kepalaPool = Array.from({ length: 10 }, (_, d) => d)
+          .filter(d => freqKepala[d] < 2)
+          .sort((a, b) => {
+            const aPel = pelarianPool.includes(a) ? 1 : 0;
+            const bPel = pelarianPool.includes(b) ? 1 : 0;
+            return bPel - aPel || freqKepala[a] - freqKepala[b] || freqAll[b] - freqAll[a];
+          });
 
-      // 2. Ekor (3 digit)
-      const ekorPool = Array.from({ length: 10 }, (_, d) => d)
-        .filter(d => freqEkor[d] < 2 && !kepalaArr.includes(d))
-        .sort((a, b) => {
-          const aPel = pelarianPool.includes(a) ? 1 : 0;
-          const bPel = pelarianPool.includes(b) ? 1 : 0;
-          return bPel - aPel || freqEkor[a] - freqEkor[b] || freqAll[b] - freqAll[a];
-        });
+        kepalaArr = kepalaPool.slice(0, 3);
+        for (let d = 0; d < 10 && kepalaArr.length < 3; d++) {
+          if (!kepalaArr.includes(d)) kepalaArr.push(d);
+        }
 
-      const ekorArr = ekorPool.slice(0, 3);
-      for (let d = 0; d < 10 && ekorArr.length < 3; d++) {
-        if (!kepalaArr.includes(d) && !ekorArr.includes(d)) ekorArr.push(d);
+        const ekorPool = Array.from({ length: 10 }, (_, d) => d)
+          .filter(d => freqEkor[d] < 2 && !kepalaArr.includes(d))
+          .sort((a, b) => {
+            const aPel = pelarianPool.includes(a) ? 1 : 0;
+            const bPel = pelarianPool.includes(b) ? 1 : 0;
+            return bPel - aPel || freqEkor[a] - freqEkor[b] || freqAll[b] - freqAll[a];
+          });
+
+        ekorArr = ekorPool.slice(0, 3);
+        for (let d = 0; d < 10 && ekorArr.length < 3; d++) {
+          if (!kepalaArr.includes(d) && !ekorArr.includes(d)) ekorArr.push(d);
+        }
+      } else {
+        // MODE BERBALIK ARAH (Utamakan angka paling dingin / lama tidak muncul di Kepala & Ekor)
+        const kepalaPool = Array.from({ length: 10 }, (_, d) => d)
+          .sort((a, b) => freqKepala[a] - freqKepala[b] || lastSeen[b] - lastSeen[a] || freqAll[a] - freqAll[b]);
+
+        kepalaArr = kepalaPool.slice(0, 3);
+
+        const ekorPool = Array.from({ length: 10 }, (_, d) => d)
+          .filter(d => !kepalaArr.includes(d))
+          .sort((a, b) => freqEkor[a] - freqEkor[b] || lastSeen[b] - lastSeen[a] || freqAll[a] - freqAll[b]);
+
+        ekorArr = ekorPool.slice(0, 3);
       }
 
       // 3. Angka Main
@@ -378,9 +400,13 @@
         freqAll[a] - freqAll[b] || lastSeen[b] - lastSeen[a] || a - b
       );
 
-      const hotDigit = pool6RankedHot[0];
-      let coldDigit = pool6RankedCold[0];
-      if (coldDigit === hotDigit) {
+      let hotDigit, coldDigit;
+      if (!invertLogic) {
+        hotDigit = pool6RankedHot[0];
+        coldDigit = pool6RankedCold[0];
+        if (coldDigit === hotDigit) coldDigit = pool6RankedCold[1] ?? pool6[1];
+      } else {
+        hotDigit = pool6RankedCold[0];
         coldDigit = pool6RankedCold[1] ?? pool6[1];
       }
       const angkaMain = [hotDigit, coldDigit];
@@ -406,15 +432,14 @@
         if (bbfsSet.size >= 6) break;
         bbfsSet.add(Number(line[1]));
       }
+      const fillerSource = invertLogic ? rankedCold : rankedHot;
       for (const p of pelarianPool) {
         if (bbfsSet.size >= 6) break;
         bbfsSet.add(p);
       }
-      for (const item of rankedHot) {
+      for (const item of fillerSource) {
         if (bbfsSet.size >= 6) break;
-        if (freqKepala[item.d] < 2 && freqEkor[item.d] < 2) {
-          bbfsSet.add(item.d);
-        }
+        bbfsSet.add(item.d);
       }
       for (let d = 0; d < 10 && bbfsSet.size < 6; d++) {
         bbfsSet.add(d);
@@ -431,53 +456,62 @@
       };
     }
 
-    // Hitung akurasi JP 2D + bonus +10% Kepala + bonus +10% Ekor + tren panah ↑ / ↓
-    function calculateAccuracy(allEntries, days = ACCURACY_DAYS, reverseDraws = false) {
-      let jpCount = 0;
-      let kepalaHits = 0;
-      let ekorHits = 0;
-      let totalEvaluated = 0;
-      const results = []; // index 0 = putaran terbaru
+    // Evaluasi skor 1 putaran sesuai bobot Opsi 1 (Maksimal 100%)
+    function evaluateRoundScore(draws, pred) {
+      let score = 0;
+      const d2List = draws.map(d => d.slice(-2).padStart(2, "0"));
 
-      for (let i = 0; i < allEntries.length && totalEvaluated < days; i++) {
+      const hitLine2d = d2List.some(d2 => pred.lines2d.includes(d2));
+      const hitBbfs   = d2List.some(d2 => pred.bbfs.includes(d2[0]) && pred.bbfs.includes(d2[1]));
+      const hitAm     = d2List.some(d2 => pred.am.includes(d2[0]) || pred.am.includes(d2[1]));
+      const hitKepala = d2List.some(d2 => pred.kepala.includes(d2[0]));
+      const hitEkor   = d2List.some(d2 => pred.ekor.includes(d2[1]));
+
+      if (hitLine2d) score += 35;
+      if (hitBbfs)   score += 25;
+      if (hitAm)     score += 15;
+      if (hitKepala) score += 12.5;
+      if (hitEkor)   score += 12.5;
+
+      return score;
+    }
+
+    // Hitung akurasi Opsi 1 dari 3 putaran terakhir + deteksi otomatis balik arah
+    function calculateAccuracy(allEntries, days = ACCURACY_DAYS, reverseDraws = false, digitLen = 4) {
+      const normalScores = [];
+
+      for (let i = 0; i < allEntries.length && normalScores.length < days; i++) {
         const draws = extractDraws(allEntries[i][1]);
         if (!draws.length) continue;
 
         const priorEntries = allEntries.slice(i + 1);
         if (!priorEntries.length) break;
 
-        const pred = computePrediction(priorEntries, reverseDraws);
-
-        const isHit2d = draws.some(d => {
-          const d2 = d.slice(-2).padStart(2, "0");
-          return pred.lines2d.includes(d2);
-        });
-        const isHitKepala = draws.some(d => {
-          const d2 = d.slice(-2).padStart(2, "0");
-          return pred.kepala.includes(d2[0]);
-        });
-        const isHitEkor = draws.some(d => {
-          const d2 = d.slice(-2).padStart(2, "0");
-          return pred.ekor.includes(d2[1]);
-        });
-
-        if (isHit2d) jpCount++;
-        if (isHitKepala) kepalaHits++;
-        if (isHitEkor) ekorHits++;
-
-        results.push(isHit2d);
-        totalEvaluated++;
+        const pred = computePrediction(priorEntries, reverseDraws, false, digitLen);
+        normalScores.push(evaluateRoundScore(draws, pred));
       }
 
-      if (totalEvaluated === 0) return { pct: 0, trend: "" };
+      if (!normalScores.length) return { pct: 0, trend: "", shouldInvert: false };
 
-      const jp2dPercent = Math.round((jpCount / totalEvaluated) * 100);
-      const pct = Math.min(100, jp2dPercent + (kepalaHits * 10) + (ekorHits * 10));
+      const avgNormal = Math.round(normalScores.reduce((a, b) => a + b, 0) / normalScores.length);
 
-      // Tanda panah berdasarkan hasil putaran terbaru (index 0): JP = ↑, ZONK = ↓
-      const trend = results.length > 0 ? (results[0] ? "↑" : "↓") : "";
+      // Cek apakah turun 2x berturut-turut (skor putaran 0 < putaran 1 < putaran 2) atau persentase merah (<= 50%)
+      const isDroppingTwice =
+        normalScores.length >= 3 &&
+        normalScores[0] < normalScores[1] &&
+        normalScores[1] < normalScores[2];
 
-      return { pct, trend };
+      const shouldInvert = avgNormal <= 50 || isDroppingTwice;
+
+      // Tanda panah tren berdasarkan perbandingan putaran terbaru (index 0) vs putaran sebelumnya (index 1)
+      let trend = "";
+      if (normalScores.length >= 2) {
+        trend = normalScores[0] >= normalScores[1] ? "↑" : "↓";
+      } else {
+        trend = normalScores[0] >= 50 ? "↑" : "↓";
+      }
+
+      return { pct: avgNormal, trend, shouldInvert };
     }
 
     function renderAccuracyElement(el, prefixText, pct, trend) {
@@ -500,8 +534,10 @@
         : latestRawDate;
 
       const latestDate = formatHariTanggal(targetDate);
-      const pred = computePrediction(allEntries, false);
-      const { pct: jpPercent, trend } = calculateAccuracy(allEntries, ACCURACY_DAYS, false);
+
+      // Evaluasi akurasi terlebih dahulu untuk menentukan mode normal atau berbalik arah
+      const { pct: jpPercent, trend, shouldInvert } = calculateAccuracy(allEntries, ACCURACY_DAYS, false, 4);
+      const pred = computePrediction(allEntries, false, shouldInvert, 4);
 
       currentPrediction = {
         tanggal: latestDate,
@@ -596,7 +632,7 @@
 
             if (!entries.length) return;
 
-            const { pct, trend } = calculateAccuracy(entries, ACCURACY_DAYS, !!market.reverse);
+            const { pct, trend } = calculateAccuracy(entries, ACCURACY_DAYS, !!market.reverse, market.digits || 4);
             renderAccuracyElement(el, "", pct, trend);
           } catch (e) {
             // Biarkan tetap --% jika endpoint gagal dimuat
