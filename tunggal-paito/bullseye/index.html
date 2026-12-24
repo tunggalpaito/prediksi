@@ -439,7 +439,7 @@
           <td class="tp-eval-val" id="evalLine2d">-</td>
         </tr>
       </table>
-      <div class="tp-trend-info flat" id="evalTrendInfo">Memuat tren persentase...</div>
+      <div class="tp-trend-info flat" id="evalTrendInfo">Memuat pencapaian...</div>
       <p class="tp-modal-note">Untuk melihat angka hari ini tekan <strong>Lanjut</strong></p>
       <div class="tp-modal-actions">
         <button type="button" class="tp-btn-cancel" id="evalBtnCancel">Tutup</button>
@@ -449,7 +449,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "3.1.1"; // Naikkan versi agar cache otomatis refresh
+    const APP_VERSION = "3.1.2"; // Naikkan versi agar cache otomatis refresh
     const VERSION_KEY = "tp_bullseye_version";
 
     (function checkAndClearCache() {
@@ -1146,15 +1146,16 @@
         }).join("");
 
         const tEl = document.getElementById("evalTrendInfo");
-        if (data.diff > 0) {
+        const scoreLast = evaluateRoundScore([resStr], data.predPrev);
+        if (scoreLast >= 50) {
           tEl.className = "tp-trend-info up";
-          tEl.textContent = `Akurasi naik +${data.diff}% dibanding putaran sebelumnya`;
-        } else if (data.diff < 0) {
+          tEl.textContent = `Pencapaian putaran sebelumnya: ${scoreLast}% (Akurasi JP saat ini: ${data.pct}%)`;
+        } else if (scoreLast > 0) {
           tEl.className = "tp-trend-info down";
-          tEl.textContent = `Akurasi turun ${data.diff}% dibanding putaran sebelumnya`;
+          tEl.textContent = `Pencapaian putaran sebelumnya: ${scoreLast}% (Akurasi JP saat ini: ${data.pct}%)`;
         } else {
           tEl.className = "tp-trend-info flat";
-          tEl.textContent = `Akurasi stabil (0%) dibanding putaran sebelumnya`;
+          tEl.textContent = `Pencapaian putaran sebelumnya: 0% (Akurasi JP saat ini: ${data.pct}%)`;
         }
       }
 
