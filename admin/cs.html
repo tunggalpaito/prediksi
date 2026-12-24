@@ -174,6 +174,11 @@ hs.src = ('//s10.histats.com/js15_gif_as.js');
 
     <button type="button" id="btnUpdatePaito" class="btn-kirim" onclick="saveDataPaito()">Update</button>
     <div id="message" class="status-firebase"></div>
+    <div id="persistentUndoBar">
+      <button type="button" id="btnPersistentUndo" class="undo-save-btn" onclick="undoLastSavedResult()">
+        ↩️ Undo Simpan Terakhir
+      </button>
+    </div>
 
     <div class="prediksi-panel">
       <span class="prediksi-label">⚡ Prediksi</span>
@@ -1125,7 +1130,21 @@ function syncVipPredictionMarket(marketKey) {
   }
 }
 
-/* Undo penyimpanan result terakhir + [BARU #4] auto-clear & fokus kembali */
+/* Tampilkan / sembunyikan tombol Undo permanen */
+function updatePersistentUndoUI() {
+  const bar = document.getElementById("persistentUndoBar");
+  const btn = document.getElementById("btnPersistentUndo");
+  if (!bar || !btn) return;
+
+  if (lastSavedResultSnapshot) {
+    bar.style.display = "block";
+    btn.textContent = `↩️ Undo ${lastSavedResultSnapshot.label} (${lastSavedResultSnapshot.formattedDate})`;
+  } else {
+    bar.style.display = "none";
+  }
+}
+
+/* Undo penyimpanan result terakhir + auto-clear & fokus kembali */
 function undoLastSavedResult() {
   const msgEl = document.getElementById("message");
   const inputEl = document.getElementById("inputNumbers");
@@ -1133,6 +1152,7 @@ function undoLastSavedResult() {
 
   const snap = lastSavedResultSnapshot;
   lastSavedResultSnapshot = null;
+  updatePersistentUndoUI();
 
   const ref = database.ref(`live/${snap.dbKey}/${snap.formattedDate}`);
   const task = snap.previousValue === null || snap.previousValue === ""
@@ -1141,6 +1161,10 @@ function undoLastSavedResult() {
 
   task
     .then(() => {
+      const slugPasaran = String(snap.dbKey || "").replace(/^data-/, "");
+      if (snap.previousValue === null || snap.previousValue === "") {
+        database.ref(`arsip/${slugPasaran}/${snap.formattedDate}`).remove().catch(() => {});
+      }
       if (inputEl) inputEl.value = "";
       updateResultInputPreview();
       if (msgEl) {
@@ -1459,6 +1483,10 @@ function getDueCheckTargets() {
 
 function openMissedMarketPopup(missedTargets) {
   if (dismissedMissedModalForSession) return;
+
+  // Jangan tampilkan popup saat sedang fokus mengetik angka
+  const inputNumbersEl = document.getElementById("inputNumbers");
+  if (inputNumbersEl && document.activeElement === inputNumbersEl) return;
 
   const modal = document.getElementById("missedMarketModal");
   const textEl = document.getElementById("missedMarketText");
@@ -2417,6 +2445,51 @@ function logoutAdmin() {
   });
 }
 
+/* ================= ARSIP OTOMATIS SUPER SEO ================= */
+const NAMA_HARI_ARSIP = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const NAMA_BULAN_ARSIP = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+function buatJudulArsipSeo(labelPasaran, formattedDate) {
+  const parts = String(formattedDate || "").split("-");
+  if (parts.length !== 3) return `Prediksi ${labelPasaran} ${formattedDate}`;
+  const d = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10);
+  const y = parseInt(parts[2], 10);
+  const dt = new Date(y, m - 1, d);
+  const hari = NAMA_HARI_ARSIP[dt.getDay()] || "";
+  const bulan = NAMA_BULAN_ARSIP[m - 1] || "";
+  return `Prediksi ${labelPasaran} ${hari}, ${d} ${bulan} ${y}`;
+}
+
+function simpanArsipOtomatis(dbKey, labelPasaran, formattedDate, finalResultStr) {
+  const slugPasaran = String(dbKey || "").replace(/^data-/, "");
+  const judul = buatJudulArsipSeo(labelPasaran, formattedDate);
+  const slugLower = judul.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+  return VIP_PREDICTIONS_COL.doc(dbKey).get()
+    .then((doc) => {
+      const pred = doc.exists ? (doc.data() || {}) : {};
+      const payload = {
+        pasaran: slugPasaran,
+        dbKey,
+        namaPasaran: labelPasaran,
+        tanggal: formattedDate,
+        judul,
+        keywords: `${slugLower}, hasil ${slugPasaran} ${formattedDate}, result ${slugPasaran} hari ini, live result ${slugPasaran}, rekam jejak tunggal paito`,
+        result: finalResultStr,
+        bbfs: pred.bbfs || "",
+        line2d: pred.line2d || "",
+        colokBebas: pred.colokBebas || "",
+        angkaTunggal: pred.angkaTunggal || "",
+        updatedAt: Date.now()
+      };
+      return database.ref(`arsip/${slugPasaran}/${formattedDate}`).set(payload);
+    })
+    .catch((err) => {
+      console.warn("Arsip otomatis gagal:", err);
+    });
+}
+
 function saveDataPaito() {
   const msgEl = document.getElementById("message");
   const btnUpdate = document.getElementById("btnUpdatePaito");
@@ -2478,7 +2551,9 @@ function saveDataPaito() {
 
     const items = parsePaitoItems(finalNumbers);
     currentRound = items.length > 0 ? items.length : 1;
-    return ref.update({ [formattedDate]: finalNumbers });
+    return ref.update({ [formattedDate]: finalNumbers }).then(() => {
+      return simpanArsipOtomatis(dbPath, cfg.label, formattedDate, finalNumbers);
+    });
   }).then(() => {
     lastSavedResultSnapshot = {
       dbKey: dbPath,
@@ -2486,6 +2561,7 @@ function saveDataPaito() {
       formattedDate,
       previousValue: prevRawForUndo
     };
+    updatePersistentUndoUI();
 
     const hasRoundSystem = dbPath === "data-macau4d" || dbPath === "data-macau5d";
     const roundSuffix = hasRoundSystem ? ` (putaran ke-${currentRound})` : "";
