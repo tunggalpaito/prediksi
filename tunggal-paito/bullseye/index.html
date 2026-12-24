@@ -449,7 +449,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "3.1.0"; // Naikkan versi agar cache otomatis refresh
+    const APP_VERSION = "3.1.1"; // Naikkan versi agar cache otomatis refresh
     const VERSION_KEY = "tp_bullseye_version";
 
     (function checkAndClearCache() {
@@ -491,7 +491,7 @@
 
     const PELARIAN = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4];
     const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-    const marketEvalCache = {}; // Menyimpan data evaluasi terakhir tiap pasaran untuk pop-up
+    const marketEvalCache = {};
 
     document.getElementById("yearAuto").textContent = new Date().getFullYear();
 
@@ -565,7 +565,6 @@
         }
       }
 
-      // Filter tambahan: buang kepala/ekor yang sudah muncul >= 3x dalam 7 hari terakhir
       if (draws7.length >= 3) {
         const kCount7 = Array(10).fill(0);
         const eCount7 = Array(10).fill(0);
@@ -597,7 +596,6 @@
       return { prunedKepala, prunedEkor, prunedOff2d };
     }
 
-    // Filter lanjutan 2D berbasis 7 hari (seluruh logika statistik yang jarang)
     function isLineBlockedBy7DayRules(line2d, draws7) {
       if (!draws7 || !draws7.length) return false;
       const d2List = draws7.map(d => d.slice(-2).padStart(2, "0"));
@@ -612,28 +610,22 @@
       const isSumMid = sum >= 7 && sum <= 11;
       const isPrime = d => [2, 3, 5, 7].includes(d);
 
-      // 1. Exact repeat kemarin (1%)
       if (d2List[0] === line2d) return true;
-
-      // 2. Pengulangan angka 2D yang sama 3x dalam 3 putaran terakhir
       if (d2List.slice(0, 3).filter(x => x === line2d).length >= 3) return true;
 
-      // 3. Monoton 100% dalam 7 hari (jika 6 hari terakhir sama sifat semua)
       if (d2List.length >= 6) {
         const last6 = d2List.slice(0, 6).map(x => parseInt(x, 10));
-        if (last6.every(x => x % 2 === 1) && val % 2 === 1) return true; // semua ganjil
-        if (last6.every(x => x % 2 === 0) && val % 2 === 0) return true; // semua genap
-        if (last6.every(x => x >= 50) && val >= 50) return true;         // semua besar
-        if (last6.every(x => x < 50) && val < 50) return true;           // semua kecil
-        if (last6.every(x => x % 3 === 0) && val % 3 === 0) return true; // kelipatan 3 beruntun
+        if (last6.every(x => x % 2 === 1) && val % 2 === 1) return true;
+        if (last6.every(x => x % 2 === 0) && val % 2 === 0) return true;
+        if (last6.every(x => x >= 50) && val >= 50) return true;
+        if (last6.every(x => x < 50) && val < 50) return true;
+        if (last6.every(x => x % 3 === 0) && val % 3 === 0) return true;
 
-        // Semua prima pada ekor / kepala 7 hari beruntun
         const last6K = d2List.slice(0, 6).map(x => Number(x[0]));
         const last6E = d2List.slice(0, 6).map(x => Number(x[1]));
         if (last6K.every(isPrime) && isPrime(k)) return true;
         if (last6E.every(isPrime) && isPrime(e)) return true;
 
-        // Tanpa sum tengah sama sekali selama 7 hari
         const noMid6 = d2List.slice(0, 6).every(x => {
           const s = Number(x[0]) + Number(x[1]);
           return s < 7 || s > 11;
@@ -641,26 +633,21 @@
         if (noMid6 && !isSumMid) return true;
       }
 
-      // 4. Twin >= 3x dalam 7 hari
       const twinCount = d2List.filter(x => x[0] === x[1]).length;
       if (twinCount >= 3 && isTwin) return true;
 
-      // 5. Cluster puluhan sama >= 4x dalam 7 hari
       const tensCount = d2List.filter(x => Number(x[0]) === k).length;
       if (tensCount >= 4) return true;
 
-      // 6. Sum ekstrem (0,1,17,18) >= 2x dalam 7 hari
       const extremeCount = d2List.filter(x => {
         const s = Number(x[0]) + Number(x[1]);
         return s === 0 || s === 1 || s === 17 || s === 18;
       }).length;
       if (extremeCount >= 2 && isSumExtreme) return true;
 
-      // 7. Selisih digit besar (|k-e| >= 7) >= 3x dalam 7 hari
       const bigGapCount = d2List.filter(x => Math.abs(Number(x[0]) - Number(x[1])) >= 7).length;
       if (bigGapCount >= 3 && gap >= 7) return true;
 
-      // 8. Angka berurutan >= 4x dalam 7 hari
       const consecCount = d2List.filter(x => Math.abs(Number(x[0]) - Number(x[1])) === 1).length;
       if (consecCount >= 4 && isConsec) return true;
 
@@ -840,7 +827,6 @@
         }
       }
 
-      // Terapkan filter 7 hari ke Line 2D
       const filteredLines = Array.from(rawLineSet).filter(l => !isLineBlockedBy7DayRules(l, draws7));
       const lines2d = (filteredLines.length >= 6 ? filteredLines : Array.from(rawLineSet)).slice(0, 10);
 
@@ -1005,10 +991,13 @@
       renderAccuracyElement(document.getElementById("navJpBullseye"), "", jpPercent, trend);
       renderAccuracyElement(document.getElementById("line2dJpVal"), "AKURASI JP ", jpPercent, trend);
 
-      // Simpan evaluasi putaran sebelumnya untuk Bullseye
+      // Sinkron 100%: hitung strategyMode khusus dari prevEntries (allEntries.slice(1))
       if (allEntries.length >= 2) {
+        const prevEntries = allEntries.slice(1);
         const prevDraws = extractDraws(allEntries[0][1]);
-        const prevPred = computePrediction(allEntries.slice(1), false, strategyMode, 4);
+        const prevAcc = calculateAccuracy(prevEntries, ACCURACY_DAYS, false, 4);
+        const prevPred = computePrediction(prevEntries, false, prevAcc.strategyMode, 4);
+
         marketEvalCache["navJpBullseye"] = {
           name: "Bullseye",
           resultPrev: prevDraws[0] || "----",
@@ -1083,15 +1072,18 @@
 
             if (!entries.length) return;
 
-            const { pct, trend, diff, strategyMode } = calculateAccuracy(entries, ACCURACY_DAYS, !!market.reverse, market.digits || 4);
+            const { pct, trend, diff } = calculateAccuracy(entries, ACCURACY_DAYS, !!market.reverse, market.digits || 4);
             renderAccuracyElement(el, "", pct, trend);
 
-            // Simpan evaluasi putaran sebelumnya ke cache untuk pop-up
+            // Sinkron 100%: hitung strategyMode khusus dari prevEntries (entries.slice(1))
             if (entries.length >= 2) {
+              const prevEntries = entries.slice(1);
               const prevDraws = market.reverse
                 ? extractDraws(entries[0][1]).reverse()
                 : extractDraws(entries[0][1]);
-              const prevPred = computePrediction(entries.slice(1), !!market.reverse, strategyMode, market.digits || 4);
+              const prevAcc = calculateAccuracy(prevEntries, ACCURACY_DAYS, !!market.reverse, market.digits || 4);
+              const prevPred = computePrediction(prevEntries, !!market.reverse, prevAcc.strategyMode, market.digits || 4);
+
               marketEvalCache[market.id] = {
                 name: market.name,
                 resultPrev: prevDraws[0] || "----",
