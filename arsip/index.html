@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arsip Prediksi - Tunggal Paito</title>
+<meta name="description" content="Arsip prediksi dan hasil result lengkap BBFS, Line 2D, Colok Bebas, dan Angka Tunggal dari Tunggal Paito.">
+<meta name="keywords" content="arsip prediksi, tunggal paito, hasil result hari ini, live result, bbfs, colok bebas">
+<link rel="canonical" href="https://tunggalpaito.online/arsip/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<style>
+  :root {
+    --bg: #12060a;
+    --card: #1d0a10;
+    --card-border: rgba(251, 113, 133, 0.18);
+    --text: #fff5f7;
+    --muted: #c9a7b0;
+    --accent: #fb7185;
+    --gold: #fde68a;
+    --green: #6ee7b7;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top, #2a0d16 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 18px 14px 40px;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    padding: 18px 14px 20px;
+    background: rgba(29, 10, 16, 0.85);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    margin-bottom: 14px;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #12060a;
+    background: linear-gradient(135deg, #fde68a 0%, #fbbf24 100%);
+    padding: 9px 18px;
+    border-radius: 999px;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+
+  .nav-btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.92;
+  }
+
+  .nav-btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 10px;
+    margin-bottom: 12px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .toolbar select,
+  .toolbar input[type="date"] {
+    width: 100%;
+    background: #12060a;
+    color: var(--text);
+    color-scheme: dark;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .toolbar select:focus,
+  .toolbar input[type="date"]:focus {
+    border-color: var(--accent);
+  }
+
+  .btn-reset {
+    background: rgba(251, 113, 133, 0.16);
+    color: var(--gold);
+    border: 1px solid rgba(253, 230, 138, 0.35);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-reset:hover {
+    background: rgba(251, 113, 133, 0.3);
+  }
+
+  @media (max-width: 560px) {
+    .toolbar {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .status-bar {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding: 0 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .archive-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+  }
+
+  .archive-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .market-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: #12060a;
+    background: var(--gold);
+    padding: 3px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .date-text {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .result-box {
+    background: rgba(110, 231, 183, 0.08);
+    border: 1px solid rgba(110, 231, 183, 0.28);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+    text-transform: uppercase;
+  }
+
+  .result-value {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold);
+    word-break: break-word;
+    text-align: right;
+  }
+
+  .pred-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .pred-item {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+
+  .pred-item span {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .pred-item b {
+    font-family: "JetBrains Mono", monospace;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  .pred-item.full {
+    grid-column: span 2;
+  }
+
+  .seo-keywords {
+    font-size: 10.5px;
+    color: rgba(201, 167, 176, 0.7);
+    border-top: 1px dashed rgba(255, 255, 255, 0.08);
+    padding-top: 6px;
+  }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px dashed var(--card-border);
+    border-radius: 14px;
+    font-size: 13.5px;
+  }
+
+  .load-more-wrap {
+    text-align: center;
+    margin-top: 18px;
+  }
+
+  .btn-load-more {
+    background: rgba(251, 113, 133, 0.18);
+    color: var(--text);
+    border: 1px solid rgba(251, 113, 133, 0.45);
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-load-more:hover {
+    background: rgba(251, 113, 133, 0.32);
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 28px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  footer span {
+    color: var(--gold);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>ARSIP PREDIKSI</h1>
+    <a href="https://tunggalpaito.online/angka-tunggal/sydney-pools" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M5 16L3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5zm0 2h14v2H5v-2z"/>
+      </svg>
+      TUNGGAL PAITO
+    </a>
+  </header>
+
+  <div class="toolbar">
+    <select id="filterPasaran" aria-label="Pilih Pasaran" onchange="onFilterChange()">
+      <option value="all">Semua Pasaran</option>
+    </select>
+    <input type="date" id="filterDate" aria-label="Pilih Tanggal" onchange="onFilterChange()">
+    <button type="button" class="btn-reset" onclick="resetFilters()">Semua</button>
+  </div>
+
+  <div class="status-bar">
+    <span id="statusText">Memuat arsip...</span>
+    <span id="countText"></span>
+  </div>
+
+  <main id="archiveList" class="archive-grid">
+    <div class="empty-state">⏳ Sedang menyiapkan data arsip...</div>
+  </main>
+
+  <div id="loadMoreWrap" class="load-more-wrap" style="display:none;">
+    <button type="button" class="btn-load-more" onclick="loadMore()">Tampilkan Lebih Banyak</button>
+  </div>
+
+  <footer>
+    <p>&copy; <span id="footerYear">2026</span> <span>TUNGGAL PAITO</span>. All Rights Reserved.</p>
+  </footer>
+</div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCUaQixhT9BARrtqM6roT73FbDihy8WLAA",
+  authDomain: "komentar-web-f9e2e.firebaseapp.com",
+  databaseURL: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "komentar-web-f9e2e",
+  storageBucket: "komentar-web-f9e2e.firebasestorage.app",
+  messagingSenderId: "126095632925",
+  appId: "1:126095632925:web:77383efdc2daea2e7034f4",
+  measurementId: "G-C3CVJPFTMN"
+};
+
+firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+
+const PAGE_SIZE = 30;
+let allArchives = [];
+let visibleLimit = PAGE_SIZE;
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function toIsoDate(ddmmyyyy) {
+  const parts = String(ddmmyyyy || "").split("-");
+  if (parts.length !== 3) return "";
+  const d = parts[0].padStart(2, "0");
+  const m = parts[1].padStart(2, "0");
+  const y = parts[2];
+  return `${y}-${m}-${d}`;
+}
+
+function toTimestamp(ddmmyyyy) {
+  const parts = String(ddmmyyyy || "").split("-");
+  if (parts.length !== 3) return 0;
+  return new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10)).getTime() || 0;
+}
+
+function populateMarketFilter(items) {
+  const selectEl = document.getElementById("filterPasaran");
+  if (!selectEl) return;
+
+  const map = new Map();
+  items.forEach((it) => {
+    if (it.pasaran && !map.has(it.pasaran)) {
+      map.set(it.pasaran, it.namaPasaran || it.pasaran.toUpperCase());
+    }
+  });
+
+  const sorted = Array.from(map.entries()).sort((a, b) => a[1].localeCompare(b[1]));
+  selectEl.innerHTML = `<option value="all">Semua Pasaran (${sorted.length})</option>` +
+    sorted.map(([slug, label]) => `<option value="${escapeHtml(slug)}">${escapeHtml(label)}</option>`).join("");
+}
+
+function onFilterChange() {
+  visibleLimit = PAGE_SIZE;
+  renderArchives();
+}
+
+function resetFilters() {
+  document.getElementById("filterPasaran").value = "all";
+  document.getElementById("filterDate").value = "";
+  onFilterChange();
+}
+
+function getFilteredArchives() {
+  const marketFilter = document.getElementById("filterPasaran")?.value || "all";
+  const dateFilter = document.getElementById("filterDate")?.value || "";
+
+  return allArchives.filter((item) => {
+    if (marketFilter !== "all" && item.pasaran !== marketFilter) return false;
+    if (dateFilter && item._isoDate !== dateFilter) return false;
+    return true;
+  });
+}
+
+function renderArchives() {
+  const listEl = document.getElementById("archiveList");
+  const statusEl = document.getElementById("statusText");
+  const countEl = document.getElementById("countText");
+  const loadMoreWrap = document.getElementById("loadMoreWrap");
+  if (!listEl) return;
+
+  const filtered = getFilteredArchives();
+  const sliced = filtered.slice(0, visibleLimit);
+
+  if (statusEl) {
+    statusEl.textContent = filtered.length
+      ? `Menampilkan ${sliced.length} dari ${filtered.length} arsip.`
+      : "Tidak ada arsip untuk pilihan ini.";
+  }
+  if (countEl) {
+    countEl.textContent = `Total: ${allArchives.length} data`;
+  }
+
+  if (!sliced.length) {
+    listEl.innerHTML = `<div class="empty-state">Belum ada arsip untuk pasaran atau tanggal tersebut.</div>`;
+    if (loadMoreWrap) loadMoreWrap.style.display = "none";
+    return;
+  }
+
+  listEl.innerHTML = sliced.map((item) => {
+    const label = item.namaPasaran || String(item.pasaran || "-").toUpperCase();
+    const judul = item.judul || `Prediksi ${label} ${item.tanggal || ""}`;
+    const resultStr = item.result || "-";
+    const bbfs = item.bbfs || "-";
+    const cb = item.colokBebas || "-";
+    const tunggal = item.angkaTunggal || "-";
+    const line2d = item.line2d || "";
+
+    return `
+      <article class="archive-card">
+        <div class="card-head">
+          <span class="market-badge">${escapeHtml(label)}</span>
+          <span class="date-text">${escapeHtml(item.tanggal || "-")}</span>
+        </div>
+        <h2 class="card-title">${escapeHtml(judul)}</h2>
+        <div class="result-box">
+          <span class="result-label">Result</span>
+          <span class="result-value">${escapeHtml(resultStr)}</span>
+        </div>
+        <div class="pred-grid">
+          <div class="pred-item">
+            <span>BBFS</span>
+            <b>${escapeHtml(bbfs)}</b>
+          </div>
+          <div class="pred-item">
+            <span>Colok Bebas</span>
+            <b>${escapeHtml(cb)}</b>
+          </div>
+          <div class="pred-item full">
+            <span>Angka Tunggal</span>
+            <b>${escapeHtml(tunggal)}</b>
+          </div>
+          ${line2d ? `
+          <div class="pred-item full">
+            <span>Line 2D</span>
+            <b>${escapeHtml(line2d)}</b>
+          </div>` : ""}
+        </div>
+        ${item.keywords ? `<div class="seo-keywords">${escapeHtml(item.keywords)}</div>` : ""}
+      </article>
+    `;
+  }).join("");
+
+  if (loadMoreWrap) {
+    loadMoreWrap.style.display = filtered.length > visibleLimit ? "block" : "none";
+  }
+}
+
+function loadMore() {
+  visibleLimit += PAGE_SIZE;
+  renderArchives();
+}
+
+function loadAllArchives() {
+  const statusEl = document.getElementById("statusText");
+  const listEl = document.getElementById("archiveList");
+
+  database.ref("arsip").once("value")
+    .then((snap) => {
+      const root = snap.val() || {};
+      const items = [];
+
+      Object.keys(root).forEach((slug) => {
+        const byDate = root[slug] || {};
+        if (typeof byDate !== "object") return;
+        Object.keys(byDate).forEach((dateKey) => {
+          const entry = byDate[dateKey];
+          if (entry && typeof entry === "object") {
+            const tgl = entry.tanggal || dateKey;
+            items.push({
+              pasaran: entry.pasaran || slug,
+              tanggal: tgl,
+              ...entry,
+              _isoDate: toIsoDate(tgl),
+              _sortTs: Number(entry.updatedAt) || toTimestamp(tgl)
+            });
+          }
+        });
+      });
+
+      items.sort((a, b) => b._sortTs - a._sortTs);
+      allArchives = items;
+      populateMarketFilter(allArchives);
+      renderArchives();
+    })
+    .catch(() => {
+      if (statusEl) statusEl.textContent = "Arsip sementara tidak dapat dimuat.";
+      if (listEl) listEl.innerHTML = `<div class="empty-state">Mohon maaf, data arsip sementara belum tersedia. Silakan coba beberapa saat lagi.</div>`;
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const fy = document.getElementById("footerYear");
+  if (fy) fy.textContent = String(new Date().getFullYear());
+  loadAllArchives();
+});
+</script>
+</body>
+</html>
