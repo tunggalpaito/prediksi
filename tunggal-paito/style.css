@@ -82,31 +82,42 @@ body {
   margin: 0 auto;
 }
 
+/* STATUS LIVE POLOS + TITIK MERAH KELAP-KELIP */
 .badge-live {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 2px 0;
+  margin-top: 6px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid var(--lime-bright);
   color: var(--white);
-  padding: 5px 14px;
-  border-radius: 999px;
   font-size: 0.82rem;
   font-weight: 600;
 }
 
 .badge-dot {
-  width: 8px;
-  height: 8px;
-  background: var(--lime-bright);
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  box-shadow: 0 0 8px var(--lime-bright);
-  animation: pulse 1.6s infinite;
+  background-color: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.9);
+  animation: liveBlinkRed 1s infinite ease-in-out;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.85); }
+@keyframes liveBlinkRed {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.95);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(0.8);
+    box-shadow: 0 0 2px rgba(239, 68, 68, 0.2);
+  }
 }
 
 /* NAVIGASI PASARAN RAPI & RESPONSIF (12 ITEM SIMETRIS) */
@@ -120,8 +131,10 @@ body {
 
 .market-nav a {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 2px;
   text-align: center;
   text-decoration: none;
   background: rgba(255, 255, 255, 0.14);
@@ -133,7 +146,7 @@ body {
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.2px;
-  line-height: 1.15;
+  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -150,7 +163,6 @@ body {
   transform: scale(0.97);
 }
 
-/* Responsif untuk layar Tablet & HP kecil */
 @media (max-width: 560px) {
   .market-nav {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -167,6 +179,49 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* PERATAAN PERSENTASE & PANAH TREN */
+.nav-jp,
+.jp-accuracy-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.nav-jp {
+  font-size: 0.72rem;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.nav-jp .jp-val {
+  display: inline-block;
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.jp-accuracy-text {
+  font-size: 0.9em;
+  font-weight: 800;
+}
+
+.jp-high { color: #22c55e !important; }
+.jp-mid  { color: #facc15 !important; }
+.jp-low  { color: #ef4444 !important; }
+
+.trend-arrow {
+  display: inline-block;
+  width: 12px;
+  text-align: center;
+  flex-shrink: 0;
+  font-weight: 900;
+  margin-left: 2px;
+}
+.trend-up   { color: #22c55e !important; }
+.trend-down { color: #ef4444 !important; }
 
 /* ADS DENGAN BALUTAN PUTIH */
 .ad-stack {
@@ -297,7 +352,10 @@ body {
 
 /* LINE 2D */
 .line-2d-header {
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   font-size: 0.82rem;
   font-weight: 800;
   color: var(--maroon);
@@ -519,141 +577,233 @@ footer span {
   font-weight: 700;
 }
 
-/* Tampilan nama pasaran & persentase JP di dalam tombol navigasi */
-.market-nav a {
-  display: flex;
-  flex-direction: column;
+/* POP-UP EVALUASI PREDIKSI SEBELUMNYA */
+.tp-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 5, 10, 0.78);
+  backdrop-filter: blur(4px);
+  display: none;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  line-height: 1.2;
+  z-index: 9999;
+  padding: 16px;
 }
-
-.nav-jp {
-  font-size: 0.72rem;
-  font-weight: 700;
-  opacity: 0.9;
-}
-
-/* Header LINE 2D dengan teks AKURASI JP di sampingnya */
-.line-2d-header {
+.tp-modal-overlay.show {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
 }
-
-.jp-accuracy-text {
-  font-size: 0.85em;
-  font-weight: 700;
-  opacity: 0.95;
+.tp-modal-box {
+  background: #fff;
+  color: #2b0912;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  border: 2px solid #a3e635;
+  font-family: system-ui, -apple-system, sans-serif;
 }
-.market-nav a {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 2px;
-  line-height: 1.2;
-}
-
-.nav-jp {
-  display: block;
-  font-size: 0.72rem;
+.tp-modal-title {
+  font-size: 16px;
   font-weight: 800;
-  margin-top: 2px;
+  color: #7a1228;
+  text-align: center;
+  margin: 0 0 6px;
 }
-
-.line-2d-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+.tp-modal-sub {
+  text-align: center;
+  font-size: 13px;
+  color: #4a0a18;
+  margin: 0 0 14px;
 }
-
-.jp-accuracy-text {
-  font-size: 0.9em;
+.tp-result-badge {
+  display: inline-block;
+  background: #4a0a18;
+  color: #a3e635;
   font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 8px;
+  letter-spacing: 2px;
+  font-size: 15px;
+  margin-left: 4px;
 }
-
-/* Warna persentase JP */
-.jp-high { color: #22c55e !important; } /* Hijau 80%+ */
-.jp-mid  { color: #facc15 !important; } /* Kuning 60%+ */
-.jp-low  { color: #ef4444 !important; } /* Merah 50%- */
-
-.market-nav a {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 2px;
-  line-height: 1.2;
+.tp-eval-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  background: #faf5f6;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.tp-eval-table td {
+  padding: 7px 6px;
+  vertical-align: top;
+  border-bottom: 1px dashed #e5cfd5;
+}
+.tp-eval-table tr:last-child td {
+  border-bottom: none;
+}
+.tp-eval-label {
+  width: 96px;
+  font-weight: 700;
+  color: #4a0a18;
+  white-space: nowrap;
+  padding-left: 10px !important;
+}
+.tp-eval-colon {
+  width: 12px;
+  font-weight: 700;
+  color: #4a0a18;
   text-align: center;
 }
-
-.nav-jp {
-  display: block;
-  font-size: 0.72rem;
+.tp-eval-val {
+  font-weight: 600;
+  color: #333;
+  line-height: 1.5;
+  padding-right: 10px !important;
+}
+.hit-pink {
+  background: #ff2d87;
+  color: #ffffff;
   font-weight: 800;
-  margin-top: 2px;
-  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 6px;
+  display: inline-block;
+  margin: 1px 2px 1px 0;
+}
+.miss-chip {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: #ece3e6;
+  color: #4a0a18;
+  margin: 1px 2px 1px 0;
+}
+.tp-trend-info {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
+.tp-trend-info.up {
+  background: #ecfccb;
+  color: #365314;
+  border: 1px solid #84cc16;
+}
+.tp-trend-info.down {
+  background: #ffe4e6;
+  color: #9f1239;
+  border: 1px solid #fb7185;
+}
+.tp-trend-info.flat {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+.tp-modal-note {
+  text-align: center;
+  font-size: 12.5px;
+  color: #555;
+  margin: 0 0 12px;
+}
+.tp-modal-actions {
+  display: flex;
+  gap: 10px;
+}
+.tp-btn-cancel {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #d1c4c8;
+  background: #fff;
+  color: #4a0a18;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tp-btn-continue {
+  flex: 2;
+  padding: 10px;
+  border: none;
+  background: linear-gradient(135deg, #7a1228, #4a0a18);
+  color: #a3e635;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
 }
 
-.line-2d-header {
+/* POPUP FLOATING APK MENYALA (OPSIONAL UNTUK SYDNEY POOLS) */
+.apk-float-wrap {
+  position: fixed;
+  right: 16px;
+  bottom: 22px;
+  z-index: 9998;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
 }
-
-.jp-accuracy-text {
-  font-size: 0.9em;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.jp-high { color: #22c55e !important; }
-.jp-mid  { color: #facc15 !important; }
-.jp-low  { color: #ef4444 !important; }
-
-.trend-arrow {
-  font-weight: 900;
-  margin-left: 2px;
-}
-.trend-up   { color: #22c55e !important; }
-.trend-down { color: #ef4444 !important; }
-/* Hilangkan lingkaran/border hijau pada status update & jadikan polos di bawah garis hijau */
-.badge-live {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 2px 0 !important;
-  margin-top: 6px !important;
+.apk-float-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  padding: 10px 18px;
+  background: linear-gradient(135deg, #4a0a18, #7a1228);
+  color: #a3e635;
+  font-family: sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-decoration: none;
+  border-radius: 999px;
+  border: 2px solid #a3e635;
+  box-shadow:
+    0 0 10px rgba(163, 230, 53, 0.75),
+    0 0 22px rgba(163, 230, 53, 0.45),
+    inset 0 0 8px rgba(163, 230, 53, 0.35);
+  animation: apkGlowPulse 1.5s infinite ease-in-out;
+  transition: transform 0.2s ease, background 0.2s ease;
 }
-
-/* Titik live kelap-kelip warna merah */
-.badge-dot {
-  width: 9px;
-  height: 9px;
+.apk-float-btn:hover {
+  transform: scale(1.08);
+  background: linear-gradient(135deg, #7a1228, #a3e635);
+  color: #2b050d;
+}
+.apk-float-close {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #a3e635;
   border-radius: 50%;
-  background-color: #ef4444 !important;
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.9) !important;
-  animation: liveBlinkRed 1s infinite ease-in-out !important;
+  background: #2b050d;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
 }
-
-@keyframes liveBlinkRed {
+@keyframes apkGlowPulse {
   0%, 100% {
-    opacity: 1;
     transform: scale(1);
-    box-shadow: 0 0 8px rgba(239, 68, 68, 0.95);
+    box-shadow:
+      0 0 8px rgba(163, 230, 53, 0.7),
+      0 0 18px rgba(163, 230, 53, 0.4),
+      inset 0 0 6px rgba(163, 230, 53, 0.25);
   }
   50% {
-    opacity: 0.25;
-    transform: scale(0.8);
-    box-shadow: 0 0 2px rgba(239, 68, 68, 0.2);
+    transform: scale(1.06);
+    box-shadow:
+      0 0 14px rgba(163, 230, 53, 1),
+      0 0 30px rgba(132, 204, 22, 0.85),
+      inset 0 0 12px rgba(163, 230, 53, 0.55);
   }
 }
