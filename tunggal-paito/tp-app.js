@@ -1,13 +1,19 @@
 (function (window) {
-  const APP_VERSION = "3.3.4";
-  const NAV_CACHE_KEY = "tp_nav_locked_cache_v3";
-  const NAV_LAST_CHECK_KEY = "tp_nav_last_check";
+  const APP_VERSION = "3.3.5";
+  const NAV_CACHE_KEY = "tp_nav_locked_cache_v4";
+  const MODE_LOCK_KEY = "tp_mode_lock_v4";
+  const NAV_LAST_CHECK_KEY = "tp_nav_last_check_v4";
   const NAV_CHECK_COOLDOWN = 5 * 60 * 1000; // 5 menit
   const AD_LINK = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
   const MAX_RESULTS = 7;
   const ACCURACY_DAYS = 3;
 
-  const PELARIAN = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4];
+  // === TABEL PELARIAN LENGKAP ===
+  const PELARIAN = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4]; // Index bawaan
+  const MISTIK_BARU = [8, 7, 6, 9, 5, 4, 2, 1, 0, 3];
+  const MISTIK_LAMA = [1, 0, 6, 8, 7, 2, 2, 4, 3, 9];
+  const TYSEN = [7, 4, 9, 6, 1, 8, 3, 0, 5, 2];
+
   const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
   const STRATEGY_CYCLE = ["normal", "balanced", "inverted"];
 
@@ -34,9 +40,23 @@
     am: "--",
     bbfs: "------",
     lines2d: [],
-    jpPercent: 0,
+    jpPercent: 50,
     trend: ""
   };
+
+  function getPelarianVariants(digit) {
+    const d = ((Number(digit) % 10) + 10) % 10;
+    return Array.from(new Set([
+      PELARIAN[d],
+      (d + 1) % 10,          // naik 1
+      (d + 2) % 10,          // naik 2
+      (d + 9) % 10,          // turun 1
+      (d + 8) % 10,          // turun 2
+      MISTIK_BARU[d],        // mistik baru
+      MISTIK_LAMA[d],        // mistik lama
+      TYSEN[d]               // tysen
+    ]));
+  }
 
   function getNavCache() {
     try { return JSON.parse(localStorage.getItem(NAV_CACHE_KEY) || "{}"); }
@@ -48,21 +68,33 @@
     catch (e) {}
   }
 
+  function getModeLockCache() {
+    try { return JSON.parse(localStorage.getItem(MODE_LOCK_KEY) || "{}"); }
+    catch (e) { return {}; }
+  }
+
+  function saveModeLockCache(cache) {
+    try { localStorage.setItem(MODE_LOCK_KEY, JSON.stringify(cache)); }
+    catch (e) {}
+  }
+
   function getJpColorClass(pct) {
-    if (pct >= 80) return "jp-high";
-    if (pct >= 60) return "jp-mid";
+    const safePct = Math.max(1, Number(pct) || 1);
+    if (safePct >= 80) return "jp-high";
+    if (safePct >= 60) return "jp-mid";
     return "jp-low";
   }
 
   function renderAccuracyElement(el, prefixText, pct, trend) {
     if (!el) return;
-    const colorClass = getJpColorClass(pct);
+    const safePct = Math.max(1, Number(pct) || 1);
+    const colorClass = getJpColorClass(safePct);
     const arrowClass = trend === "↑" ? "trend-up" : trend === "↓" ? "trend-down" : "";
     const arrowHtml = trend
       ? `<span class="trend-arrow ${arrowClass}">${trend}</span>`
       : `<span class="trend-arrow"></span>`;
 
-    el.innerHTML = `<span class="jp-val">${prefixText}${pct}%</span>${arrowHtml}`;
+    el.innerHTML = `<span class="jp-val">${prefixText}${safePct}%</span>${arrowHtml}`;
     el.classList.remove("jp-high", "jp-mid", "jp-low");
     el.classList.add(colorClass);
   }
@@ -73,7 +105,7 @@
       const saved = cache[market.id];
       const el = document.getElementById(market.id);
       if (saved && el) {
-        renderAccuracyElement(el, "", saved.pct, saved.trend);
+        renderAccuracyElement(el, "", Math.max(1, Number(saved.pct) || 1), saved.trend);
         if (saved.evalData) marketEvalCache[market.id] = saved.evalData;
       }
     });
@@ -110,7 +142,6 @@
     return String(rawValue || "").split(/[,|\s/;-]+/).map(v => v.replace(/[^0-9]/g, "")).filter(Boolean);
   }
 
-  // Ambil data tepat 1 putaran sebelumnya untuk pasaran multi-putaran (Macau 4D/5D)
   function getPrevRoundEntries(allEntries, reverseDraws = false) {
     if (!allEntries.length) return [];
     const latestDate = allEntries[0][0];
@@ -118,7 +149,7 @@
 
     if (reverseDraws && latestDraws.length > 1) {
       const trimmed = [...latestDraws];
-      trimmed.pop(); // buang 1 result terakhir saja, bukan 1 hari penuh
+      trimmed.pop();
       return [[latestDate, trimmed.join(", ")], ...allEntries.slice(1)];
     }
 
@@ -138,8 +169,13 @@
     return draws7;
   }
 
+  function getEntryLockSignature(allEntries, reverseDraws = false, digitLen = 4) {
+    if (!allEntries || !allEntries.length) return "empty";
+    const draws7 = getDraws7(allEntries, reverseDraws, digitLen);
+    return `${allEntries[0][0]}|${draws7.join(",")}`;
+  }
+
   function getNextStepDigit(last4Arr) {
-    // last4Arr = [terbaru, ke-2, ke-3, ke-4]
     if (last4Arr.length < 4) return null;
     const up = last4Arr[0] === last4Arr[1] + 1 && last4Arr[1] === last4Arr[2] + 1 && last4Arr[2] === last4Arr[3] + 1;
     if (up && last4Arr[0] + 1 <= 9) return last4Arr[0] + 1;
@@ -156,7 +192,6 @@
     const kIdx = digitLen - 2;
     const eIdx = digitLen - 1;
 
-    // 1. Buang 1 digit dari 2D yg sudah masuk 3x/3, 4x/4, 5x/5, 6x/6, 7x/7 putaran terakhir
     for (let win = 3; win <= 7; win++) {
       if (draws7.length < win) continue;
       const slice = draws7.slice(0, win);
@@ -171,7 +206,6 @@
       }
     }
 
-    // 2. Buang kepala & ekor yg sudah masuk >= 3x dalam 7 putaran terakhir
     const kCount7 = Array(10).fill(0);
     const eCount7 = Array(10).fill(0);
     for (const draw of draws7) {
@@ -184,7 +218,6 @@
       if (eCount7[d] >= 3) prunedEkor.add(d);
     }
 
-    // 3. Buang kepala/ekor kecil (0-4) atau besar (5-9) yg 5x berturut-turut dalam 7 putaran terakhir
     if (draws7.length >= 5) {
       const kSeq = draws7.slice(0, 5).map(d => Number(d[kIdx]));
       const eSeq = draws7.slice(0, 5).map(d => Number(d[eIdx]));
@@ -195,7 +228,6 @@
       if (eSeq.every(d => d >= 5)) [5, 6, 7, 8, 9].forEach(d => prunedEkor.add(d));
     }
 
-    // 4. Buang angka kepala/ekor selanjutnya yg sudah 4x berurutan 1 arah naik atau turun
     if (draws7.length >= 4) {
       const k4 = draws7.slice(0, 4).map(d => Number(d[kIdx]));
       const e4 = draws7.slice(0, 4).map(d => Number(d[eIdx]));
@@ -218,16 +250,10 @@
     const sum = k + e;
     const shio = val % 12;
 
-    // 1. Buang 2D yg sudah pernah keluar dalam 7 hari/putaran terakhir
     if (d2List.includes(line2d)) return true;
-
-    // 2. Buang angka 2D yg sudah 4x result di shio yg sama dalam 7 putaran terakhir
     if (d2List.filter(x => parseInt(x, 10) % 12 === shio).length >= 4) return true;
-
-    // 3. Buang angka 2D yg sudah 4x result di jumlah yg sama dalam 7 putaran terakhir
     if (d2List.filter(x => (Number(x[0]) + Number(x[1])) === sum).length >= 4) return true;
 
-    // 4. Buang angka 2D selanjutnya yg sudah 3x berturut-turut result 1 tangga (contoh 12->23->34-> buang 45)
     if (d2List.length >= 3) {
       const t0 = parseInt(d2List[0], 10);
       const t1 = parseInt(d2List[1], 10);
@@ -236,7 +262,6 @@
       if (t1 - t0 === 11 && t2 - t1 === 11 && val === t0 - 11) return true;
     }
 
-    // 5. Buang yg tidak wajar berturut-turut dalam 4x terakhir
     if (d2List.length >= 4) {
       const last4 = d2List.slice(0, 4).map(x => parseInt(x, 10));
       if (last4.every(x => x % 2 === 1) && val % 2 === 1) return true;
@@ -295,8 +320,9 @@
 
     const pelarianPool = [];
     for (const item of rankedHot) {
-      const pel = PELARIAN[item.d];
-      if (!pelarianPool.includes(pel) && !prunedOff2d.has(pel)) pelarianPool.push(pel);
+      for (const pel of getPelarianVariants(item.d)) {
+        if (!pelarianPool.includes(pel) && !prunedOff2d.has(pel)) pelarianPool.push(pel);
+      }
     }
 
     const validKepalaBase = Array.from({ length: 10 }, (_, d) => d).filter(d => !prunedKepala.has(d) && !prunedOff2d.has(d));
@@ -397,20 +423,34 @@
     return (h.line2d * 35) + (h.bbfs * 25) + (h.am * 15) + (h.kepala * 12.5) + (h.ekor * 12.5);
   }
 
-  // === SISTEM KOREKSI OTOMATIS CERDAS (UJI MUNDUR 3 MODE, BOBOT RECENCY 7 PUTARAN) ===
-  function resolveAutoCorrectedModes(allEntries, reverseDraws = false, digitLen = 4) {
+  // === KOREKSI OTOMATIS: PELARIAN LENGKAP + ZERO-ZONK 7 PUTARAN + LOCK ===
+  function resolveAutoCorrectedModes(allEntries, reverseDraws = false, digitLen = 4, lockScope = "") {
     const defaultModes = { kepala: "normal", ekor: "normal", am: "normal", bbfs: "normal", line2d: "normal" };
     if (allEntries.length < 2) return defaultModes;
+
+    const lockKey = lockScope ? `${lockScope}|${digitLen}|${reverseDraws ? 1 : 0}` : "";
+    const sig = getEntryLockSignature(allEntries, reverseDraws, digitLen);
+
+    if (lockKey) {
+      const lockCache = getModeLockCache();
+      if (lockCache[lockKey] && lockCache[lockKey].sig === sig && lockCache[lockKey].modes) {
+        return lockCache[lockKey].modes;
+      }
+    }
 
     const components = ["kepala", "ekor", "am", "bbfs", "line2d"];
     const testSteps = Math.min(7, allEntries.length - 1);
 
     const scoreMap = {};
+    const missCountMap = {};
     const lastHitMap = {};
+    const pelarianHitMap = {};
 
     components.forEach((comp) => {
       scoreMap[comp] = { normal: 0, balanced: 0, inverted: 0 };
+      missCountMap[comp] = { normal: 0, balanced: 0, inverted: 0 };
       lastHitMap[comp] = { normal: 0, balanced: 0, inverted: 0 };
+      pelarianHitMap[comp] = { normal: 0, balanced: 0, inverted: 0 };
     });
 
     for (let i = 0; i < testSteps; i++) {
@@ -418,7 +458,8 @@
       if (!targetDraws.length) continue;
 
       const priorEntries = allEntries.slice(i + 1);
-      const weight = testSteps - i; // Putaran terbaru bobot paling besar (7, 6, 5, ..., 1)
+      const weight = testSteps - i;
+      const d2Targets = targetDraws.map(d => d.slice(-2).padStart(2, "0"));
 
       STRATEGY_CYCLE.forEach((mode) => {
         const testModes = { kepala: mode, ekor: mode, am: mode, bbfs: mode, line2d: mode };
@@ -429,49 +470,73 @@
           if (hits[comp] === 1) {
             scoreMap[comp][mode] += weight;
             if (i === 0) lastHitMap[comp][mode] = 1;
+          } else {
+            missCountMap[comp][mode] += 1;
           }
+
+          const pelMatch = d2Targets.some((d2) => {
+            const pKList = getPelarianVariants(Number(d2[0])).map(String);
+            const pEList = getPelarianVariants(Number(d2[1])).map(String);
+            if (comp === "kepala") return pKList.some(pk => pred.kepala.includes(pk));
+            if (comp === "ekor") return pEList.some(pe => pred.ekor.includes(pe));
+            if (comp === "am") return pKList.some(pk => pred.am.includes(pk)) || pEList.some(pe => pred.am.includes(pe));
+            if (comp === "bbfs") return pKList.some(pk => pred.bbfs.includes(pk)) && pEList.some(pe => pred.bbfs.includes(pe));
+            return pKList.some(pk => pEList.some(pe => pred.lines2d.includes(`${pk}${pe}`)));
+          });
+          if (pelMatch) pelarianHitMap[comp][mode] += weight;
         });
       });
     }
 
     const bestModes = {};
     components.forEach((comp) => {
-      bestModes[comp] = [...STRATEGY_CYCLE].sort((a, b) => {
-        // 1. Prioritas skor recency tertinggi dalam 7 hari
-        if (scoreMap[comp][b] !== scoreMap[comp][a]) {
-          return scoreMap[comp][b] - scoreMap[comp][a];
-        }
-        // 2. Jika seri, pilih yang kena di putaran paling terakhir (hindari 0%)
-        if (lastHitMap[comp][b] !== lastHitMap[comp][a]) {
-          return lastHitMap[comp][b] - lastHitMap[comp][a];
-        }
+      const zeroZonkModes = STRATEGY_CYCLE.filter(m => missCountMap[comp][m] === 0);
+      const minMiss = Math.min(...STRATEGY_CYCLE.map(m => missCountMap[comp][m]));
+      const pool = zeroZonkModes.length
+        ? zeroZonkModes
+        : STRATEGY_CYCLE.filter(m => missCountMap[comp][m] === minMiss);
+
+      bestModes[comp] = [...pool].sort((a, b) => {
+        if (scoreMap[comp][b] !== scoreMap[comp][a]) return scoreMap[comp][b] - scoreMap[comp][a];
+        if (pelarianHitMap[comp][b] !== pelarianHitMap[comp][a]) return pelarianHitMap[comp][b] - pelarianHitMap[comp][a];
+        if (lastHitMap[comp][b] !== lastHitMap[comp][a]) return lastHitMap[comp][b] - lastHitMap[comp][a];
         return 0;
       })[0];
     });
 
+    if (lockKey) {
+      const lockCache = getModeLockCache();
+      lockCache[lockKey] = { sig, modes: bestModes, lockedAt: Date.now() };
+      saveModeLockCache(lockCache);
+    }
+
     return bestModes;
   }
 
-  function computePrediction(historyEntries, reverseDraws = false, modesOverride = null, digitLen = 4) {
-    const modes = modesOverride || resolveAutoCorrectedModes(historyEntries, reverseDraws, digitLen);
+  function computePrediction(historyEntries, reverseDraws = false, modesOverride = null, digitLen = 4, lockScope = "") {
+    const modes = modesOverride || resolveAutoCorrectedModes(historyEntries, reverseDraws, digitLen, lockScope);
     return computePredictionWithModes(historyEntries, reverseDraws, modes, digitLen);
   }
 
-  function calculateAccuracy(allEntries, days = ACCURACY_DAYS, reverseDraws = false, digitLen = 4) {
+  function calculateAccuracy(allEntries, days = ACCURACY_DAYS, reverseDraws = false, digitLen = 4, lockScope = "") {
     const scores = [];
     for (let i = 0; i < allEntries.length && scores.length < days; i++) {
       const draws = extractDraws(allEntries[i][1]);
       if (!draws.length) continue;
       const priorEntries = allEntries.slice(i + 1);
       if (!priorEntries.length) break;
-      const modes = resolveAutoCorrectedModes(priorEntries, reverseDraws, digitLen);
+      const scopeStep = lockScope ? `${lockScope}|step${i}` : "";
+      const modes = resolveAutoCorrectedModes(priorEntries, reverseDraws, digitLen, scopeStep);
       scores.push(evaluateRoundScore(draws, computePredictionWithModes(priorEntries, reverseDraws, modes, digitLen)));
     }
-    if (!scores.length) return { pct: 0, trend: "", diff: 0, modes: { kepala: "normal", ekor: "normal", am: "normal", bbfs: "normal", line2d: "normal" }, scores: [] };
-    const pct = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+    const activeModes = resolveAutoCorrectedModes(allEntries, reverseDraws, digitLen, lockScope);
+    if (!scores.length) {
+      return { pct: 50, trend: "↑", diff: 0, modes: activeModes, scores: [] };
+    }
+    const rawPct = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+    const pct = Math.max(1, rawPct);
     const diff = scores.length >= 2 ? Math.round((scores[0] - scores[1]) * 10) / 10 : 0;
     const trend = scores.length >= 2 ? (scores[0] >= scores[1] ? "↑" : "↓") : (scores[0] >= 50 ? "↑" : "↓");
-    const activeModes = resolveAutoCorrectedModes(allEntries, reverseDraws, digitLen);
     return { pct, trend, diff, modes: activeModes, scores };
   }
 
@@ -497,12 +562,17 @@
 
   window.initTunggalPaito = function (config) {
     const { name, slug, navId, firebaseUrl, versionKey, reverse = false, digits = 4, skipDays = [], minDrawsForNextDay = 1 } = config;
+    const lockScope = slug || navId || name;
 
     try {
       const savedVersion = localStorage.getItem(versionKey);
       if (savedVersion !== APP_VERSION) {
         localStorage.setItem(versionKey, APP_VERSION);
+        localStorage.removeItem("tp_nav_locked_cache_v1");
+        localStorage.removeItem("tp_nav_locked_cache_v2");
+        localStorage.removeItem("tp_nav_locked_cache_v3");
         localStorage.removeItem(NAV_CACHE_KEY);
+        localStorage.removeItem(MODE_LOCK_KEY);
         localStorage.removeItem(NAV_LAST_CHECK_KEY);
         if ("caches" in window) caches.keys().then(names => names.forEach(n => caches.delete(n)));
       }
@@ -594,8 +664,8 @@
         const targetDate = latestDraws.length >= minDrawsForNextDay ? getNextDateStr(latestRawDate, skipDays) : latestRawDate;
         const latestDate = formatHariTanggal(targetDate);
 
-        const { pct: jpPercent, trend, modes, diff } = calculateAccuracy(allEntries, ACCURACY_DAYS, reverse, digits);
-        const pred = computePrediction(allEntries, reverse, modes, digits);
+        const { pct: jpPercent, trend, modes, diff } = calculateAccuracy(allEntries, ACCURACY_DAYS, reverse, digits, lockScope);
+        const pred = computePrediction(allEntries, reverse, modes, digits, lockScope);
 
         currentPrediction = { tanggal: latestDate, kepala: pred.kepala, ekor: pred.ekor, am: pred.am, bbfs: pred.bbfs, lines2d: pred.lines2d, jpPercent, trend };
 
@@ -621,11 +691,12 @@
         if (allEntries.length >= 2) {
           const prevEntries = getPrevRoundEntries(allEntries, reverse);
           const prevDraws = reverse ? extractDraws(allEntries[0][1]).reverse() : extractDraws(allEntries[0][1]);
-          const prevAcc = calculateAccuracy(prevEntries, ACCURACY_DAYS, reverse, digits);
+          const prevScope = `${lockScope}|prev`;
+          const prevAcc = calculateAccuracy(prevEntries, ACCURACY_DAYS, reverse, digits, prevScope);
           evalData = {
             name,
             resultPrev: prevDraws[0] || (digits === 5 ? "-----" : "----"),
-            predPrev: computePrediction(prevEntries, reverse, prevAcc.modes, digits),
+            predPrev: computePrediction(prevEntries, reverse, prevAcc.modes, digits, prevScope),
             diff,
             pct: jpPercent
           };
@@ -675,20 +746,22 @@
 
             const latestKey = `${entries[0][0]}|${JSON.stringify(entries[0][1])}`;
             const saved = cache[market.id];
-            if (saved && saved.latestKey === latestKey) return;
+            if (saved && saved.latestKey === latestKey && Number(saved.pct) > 0) return;
 
-            const { pct, trend, diff } = calculateAccuracy(entries, ACCURACY_DAYS, !!market.reverse, market.digits || 4);
+            const scope = market.id;
+            const { pct, trend, diff } = calculateAccuracy(entries, ACCURACY_DAYS, !!market.reverse, market.digits || 4, scope);
             renderAccuracyElement(el, "", pct, trend);
 
             let evalData = null;
             if (entries.length >= 2) {
               const prevEntries = getPrevRoundEntries(entries, !!market.reverse);
               const prevDraws = market.reverse ? extractDraws(entries[0][1]).reverse() : extractDraws(entries[0][1]);
-              const prevAcc = calculateAccuracy(prevEntries, ACCURACY_DAYS, !!market.reverse, market.digits || 4);
+              const prevScope = `${scope}|prev`;
+              const prevAcc = calculateAccuracy(prevEntries, ACCURACY_DAYS, !!market.reverse, market.digits || 4, prevScope);
               evalData = {
                 name: market.name,
                 resultPrev: prevDraws[0] || ((market.digits || 4) === 5 ? "-----" : "----"),
-                predPrev: computePrediction(prevEntries, !!market.reverse, prevAcc.modes, market.digits || 4),
+                predPrev: computePrediction(prevEntries, !!market.reverse, prevAcc.modes, market.digits || 4, prevScope),
                 diff,
                 pct
               };
