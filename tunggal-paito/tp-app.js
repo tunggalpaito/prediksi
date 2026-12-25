@@ -1,5 +1,5 @@
 (function (window) {
-  const APP_VERSION = "3.3.2";
+  const APP_VERSION = "3.3.3";
   const NAV_CACHE_KEY = "tp_nav_locked_cache_v3";
   const NAV_LAST_CHECK_KEY = "tp_nav_last_check";
   const NAV_CHECK_COOLDOWN = 5 * 60 * 1000; // 5 menit
@@ -108,6 +108,21 @@
   function extractDraws(rawValue) {
     if (Array.isArray(rawValue)) return rawValue.map(v => String(v).replace(/[^0-9]/g, "")).filter(Boolean);
     return String(rawValue || "").split(/[,|\s/;-]+/).map(v => v.replace(/[^0-9]/g, "")).filter(Boolean);
+  }
+
+  // Ambil data tepat 1 putaran sebelumnya untuk pasaran multi-putaran (Macau 4D/5D)
+  function getPrevRoundEntries(allEntries, reverseDraws = false) {
+    if (!allEntries.length) return [];
+    const latestDate = allEntries[0][0];
+    const latestDraws = extractDraws(allEntries[0][1]);
+
+    if (reverseDraws && latestDraws.length > 1) {
+      const trimmed = [...latestDraws];
+      trimmed.pop(); // buang 1 result terakhir saja, bukan 1 hari penuh
+      return [[latestDate, trimmed.join(", ")], ...allEntries.slice(1)];
+    }
+
+    return allEntries.slice(1);
   }
 
   function getDraws7(historyEntries, reverseDraws = false, digitLen = 4) {
@@ -583,7 +598,16 @@
         currentPrediction = { tanggal: latestDate, kepala: pred.kepala, ekor: pred.ekor, am: pred.am, bbfs: pred.bbfs, lines2d: pred.lines2d, jpPercent, trend };
 
         const predTitleEl = document.getElementById("predTitle");
-        if (predTitleEl) predTitleEl.textContent = `Prediksi ${name} • ${latestDate}`;
+        if (predTitleEl) {
+          if (minDrawsForNextDay > 1 && latestDraws.length > 0) {
+            const putaranLabel = latestDraws.length < minDrawsForNextDay
+              ? `Putaran ${latestDraws.length}`
+              : "Putaran 1";
+            predTitleEl.textContent = `Prediksi ${name} • ${putaranLabel} • ${latestDate}`;
+          } else {
+            predTitleEl.textContent = `Prediksi ${name} • ${latestDate}`;
+          }
+        }
 
         const lastResSeed = (reverse ? [...latestDraws].reverse()[0] : latestDraws[0]) || "";
         animateFromLastResult(lastResSeed, pred);
@@ -593,7 +617,7 @@
 
         let evalData = null;
         if (allEntries.length >= 2) {
-          const prevEntries = allEntries.slice(1);
+          const prevEntries = getPrevRoundEntries(allEntries, reverse);
           const prevDraws = reverse ? extractDraws(allEntries[0][1]).reverse() : extractDraws(allEntries[0][1]);
           const prevAcc = calculateAccuracy(prevEntries, ACCURACY_DAYS, reverse, digits);
           evalData = {
@@ -656,7 +680,7 @@
 
             let evalData = null;
             if (entries.length >= 2) {
-              const prevEntries = entries.slice(1);
+              const prevEntries = getPrevRoundEntries(entries, !!market.reverse);
               const prevDraws = market.reverse ? extractDraws(entries[0][1]).reverse() : extractDraws(entries[0][1]);
               const prevAcc = calculateAccuracy(prevEntries, ACCURACY_DAYS, !!market.reverse, market.digits || 4);
               evalData = {
