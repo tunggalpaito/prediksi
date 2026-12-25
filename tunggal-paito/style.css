@@ -242,7 +242,7 @@ body {
 .trend-up   { color: #22c55e !important; }
 .trend-down { color: #ef4444 !important; }
 
-/* ADS DENGAN BALUTAN PUTIH (TERKUNCI LEBAR & TINGGI ANTI-GESER) */
+/* ADS DENGAN BALUTAN PUTIH (TERKUNCI PENUH ANTI-GESER & ANTI-KEDIP) */
 .ad-stack {
   background: var(--white);
   border-radius: 16px;
@@ -257,6 +257,7 @@ body {
   gap: 10px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
   border-top: 5px solid var(--lime);
+  contain: layout;
 }
 
 .ad-slot {
@@ -274,6 +275,7 @@ body {
   justify-content: center;
   align-items: center;
   line-height: 0;
+  contain: strict; /* Kunci penuh ukuran bingkai iklan */
 }
 
 .ad-slot iframe {
@@ -319,7 +321,7 @@ body {
   font-weight: 700;
 }
 
-/* GRID PREDIKSI (TERKUNCI LEBAR & TINGGI ANTI-GESER) */
+/* GRID PREDIKSI (TERKUNCI PENUH ANTI-GESER & ANTI-KEDIP) */
 .pred-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -340,6 +342,7 @@ body {
   justify-content: center;
   overflow: hidden;
   position: relative;
+  contain: layout;
 }
 
 .pred-box.highlight-maroon {
@@ -386,7 +389,7 @@ body {
   grid-column: 1 / -1;
 }
 
-/* ANIMASI DRAMATIS & ELEGAN BERJENJANG */
+/* ANIMASI DRAMATIS & ELEGAN BERJENJANG (TANPA KEDIP BINGKAI) */
 @keyframes tpRevealDramatic {
   0% {
     opacity: 0;
@@ -411,22 +414,16 @@ body {
 }
 
 .pred-value.tp-waiting {
-  opacity: 0.3;
-  filter: blur(2px);
+  opacity: 0.7;
+  filter: none;
 }
 
 .pred-value.tp-reveal {
   animation: tpRevealDramatic 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes tpBoxFlash {
-  0%   { box-shadow: 0 0 0 rgba(163, 230, 53, 0); }
-  40%  { box-shadow: 0 0 22px rgba(163, 230, 53, 0.75); }
-  100% { box-shadow: 0 0 0 rgba(163, 230, 53, 0); }
-}
-
 .pred-box.tp-box-flash {
-  animation: tpBoxFlash 0.9s ease-out;
+  animation: none !important; /* Matikan kedip/flash pada bingkai */
 }
 
 /* LINE 2D */
