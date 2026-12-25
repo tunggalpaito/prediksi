@@ -1,5 +1,5 @@
 (function (window) {
-  const APP_VERSION = "3.1.7";
+  const APP_VERSION = "3.1.8";
   const NAV_CACHE_KEY = "tp_nav_locked_cache_v1";
   const NAV_LAST_CHECK_KEY = "tp_nav_last_check";
   const NAV_CHECK_COOLDOWN = 5 * 60 * 1000; // 5 menit
@@ -437,15 +437,18 @@
       const seedAm     = last2 || "--";
       const seedBbfs   = cleanRes || "----";
 
-      // 1. Isi SEMUA kotak dulu dengan angka dari result terakhir
+      // 1. Isi semua kotak dengan result terakhir & tahan Line 2D tetap "--"
       const elK = document.getElementById("kepalaVal");
       const elE = document.getElementById("ekorVal");
       const elA = document.getElementById("amVal");
       const elB = document.getElementById("bbfsVal");
+      const elLine2d = document.getElementById("line2dWrap");
+
       if (elK) elK.textContent = seedKepala;
       if (elE) elE.textContent = seedEkor;
       if (elA) elA.textContent = seedAm;
       if (elB) elB.textContent = seedBbfs;
+      if (elLine2d) elLine2d.innerHTML = `<span class="pill-2d">--</span>`;
 
       // 2. Jeda 1 detik agar pengunjung sempat melihat result terakhirnya
       await new Promise(r => setTimeout(r, 1000));
@@ -456,6 +459,11 @@
       await runStageFromSeed("ekorVal",   seedEkor,   pred.ekor);
       await runStageFromSeed("amVal",     seedAm,     pred.am);
       await runStageFromSeed("bbfsVal",   seedBbfs,   pred.bbfs);
+
+      // 4. Barulah Line 2D muncul setelah BBFS selesai
+      if (elLine2d) {
+        elLine2d.innerHTML = pred.lines2d.map(n => `<span class="pill-2d">${n}</span>`).join("");
+      }
     }
 
     async function loadMainMarket() {
@@ -487,8 +495,6 @@
 
         const lastResSeed = (reverse ? [...latestDraws].reverse()[0] : latestDraws[0]) || "";
         animateFromLastResult(lastResSeed, pred);
-
-        document.getElementById("line2dWrap").innerHTML = pred.lines2d.map(n => `<span class="pill-2d">${n}</span>`).join("");
 
         renderAccuracyElement(document.getElementById(navId), "", jpPercent, trend);
         renderAccuracyElement(document.getElementById("line2dJpVal"), "AKURASI JP ", jpPercent, trend);
