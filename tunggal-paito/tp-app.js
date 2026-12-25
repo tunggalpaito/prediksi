@@ -1,5 +1,5 @@
 (function (window) {
-  const APP_VERSION = "3.1.6";
+  const APP_VERSION = "3.1.7";
   const NAV_CACHE_KEY = "tp_nav_locked_cache_v1";
   const NAV_LAST_CHECK_KEY = "tp_nav_last_check";
   const NAV_CHECK_COOLDOWN = 5 * 60 * 1000; // 5 menit
@@ -383,44 +383,79 @@
   window.initTunggalPaito = function (config) {
     const { name, slug, navId, firebaseUrl, versionKey, reverse = false, digits = 4, skipDays = [] } = config;
 
+    // Perbarui versi cache secara diam-diam (TANPA reload paksa agar halaman tidak berkedip)
     try {
       const savedVersion = localStorage.getItem(versionKey);
       if (savedVersion !== APP_VERSION) {
         localStorage.setItem(versionKey, APP_VERSION);
         if ("caches" in window) caches.keys().then(names => names.forEach(n => caches.delete(n)));
-        if (savedVersion !== null) { window.location.reload(); return; }
       }
     } catch (e) {}
 
     const yearEl = document.getElementById("yearAuto");
     if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-    function animatePredictionCascade(targetId, finalText, delayMs) {
-      const el = document.getElementById(targetId);
-      if (!el) return;
-      const box = el.closest(".pred-box");
-      const textStr = String(finalText || "");
+    // Helper: animasi santai 1 elemen dari angka awal (result terakhir) ke angka prediksi
+    function runStageFromSeed(targetId, seedText, finalText) {
+      return new Promise((resolve) => {
+        const el = document.getElementById(targetId);
+        if (!el) return resolve();
 
-      el.classList.remove("tp-reveal");
-      el.classList.add("tp-waiting");
-      if (box) box.classList.remove("tp-box-flash");
+        const targetStr = String(finalText || "");
+        const seedStr = String(seedText || "");
 
-      // Efek acak cepat (slot/suspense) sebelum angka asli dikunci
-      const spinInterval = setInterval(() => {
-        el.textContent = textStr.replace(/\d/g, () => Math.floor(Math.random() * 10));
-      }, 65);
+        el.textContent = seedStr;
+        el.classList.remove("tp-reveal");
 
-      setTimeout(() => {
-        clearInterval(spinInterval);
-        el.textContent = textStr;
-        el.classList.remove("tp-waiting");
-        void el.offsetWidth; // Reset animasi
-        el.classList.add("tp-reveal");
-        if (box) {
-          void box.offsetWidth;
-          box.classList.add("tp-box-flash");
-        }
-      }, delayMs);
+        // Jeda santai sejenak sebelum angka mulai bergerak
+        setTimeout(() => {
+          let steps = 0;
+          const totalSteps = 14; // Putaran santai (~1.4 detik per kotak)
+          const spinInterval = setInterval(() => {
+            steps++;
+            if (steps < totalSteps) {
+              el.textContent = targetStr.replace(/\d/g, () => Math.floor(Math.random() * 10));
+            } else {
+              clearInterval(spinInterval);
+              el.textContent = targetStr;
+              void el.offsetWidth;
+              el.classList.add("tp-reveal");
+              setTimeout(resolve, 650); // Jeda santai sebelum pindah ke kotak berikutnya
+            }
+          }, 105);
+        }, 450);
+      });
+    }
+
+    async function animateFromLastResult(lastResultStr, pred) {
+      const cleanRes = String(lastResultStr || "").replace(/[^0-9]/g, "");
+      const resPad = cleanRes.padStart(4, "0");
+      const last2 = resPad.slice(-2);
+
+      const seedKepala = last2[0] || "-";
+      const seedEkor   = last2[1] || "-";
+      const seedAm     = last2 || "--";
+      const seedBbfs   = cleanRes || "----";
+
+      // 1. Isi SEMUA kotak dulu dengan angka dari result terakhir
+      const elK = document.getElementById("kepalaVal");
+      const elE = document.getElementById("ekorVal");
+      const elA = document.getElementById("amVal");
+      const elB = document.getElementById("bbfsVal");
+      if (elK) elK.textContent = seedKepala;
+      if (elE) elE.textContent = seedEkor;
+      if (elA) elA.textContent = seedAm;
+      if (elB) elB.textContent = seedBbfs;
+
+      // 2. Jeda 1 detik agar pengunjung sempat melihat result terakhirnya
+      await new Promise(r => setTimeout(r, 1000));
+
+      // 3. Animasi bergantian satu-persatu secara santai:
+      //    Kepala -> Ekor -> Angka Main -> BBFS
+      await runStageFromSeed("kepalaVal", seedKepala, pred.kepala);
+      await runStageFromSeed("ekorVal",   seedEkor,   pred.ekor);
+      await runStageFromSeed("amVal",     seedAm,     pred.am);
+      await runStageFromSeed("bbfsVal",   seedBbfs,   pred.bbfs);
     }
 
     async function loadMainMarket() {
@@ -449,10 +484,10 @@
 
         const predTitleEl = document.getElementById("predTitle");
         if (predTitleEl) predTitleEl.textContent = `Prediksi ${name} • ${latestDate}`;
-        animatePredictionCascade("kepalaVal", pred.kepala, 350);  // Tahap 1: Kepala
-        animatePredictionCascade("ekorVal",   pred.ekor,   850);  // Tahap 2: Ekor
-        animatePredictionCascade("amVal",     pred.am,     1400); // Tahap 3: Angka Main
-        animatePredictionCascade("bbfsVal",   pred.bbfs,   2000); // Tahap 4: BBFS 6 Digit
+
+        const lastResSeed = (reverse ? [...latestDraws].reverse()[0] : latestDraws[0]) || "";
+        animateFromLastResult(lastResSeed, pred);
+
         document.getElementById("line2dWrap").innerHTML = pred.lines2d.map(n => `<span class="pill-2d">${n}</span>`).join("");
 
         renderAccuracyElement(document.getElementById(navId), "", jpPercent, trend);
@@ -537,7 +572,7 @@
             }
 
             cache[market.id] = { latestKey, pct, trend, evalData };
-            saveNavCache(cache); // Langsung simpan begitu 1 pasaran selesai
+            saveNavCache(cache);
           } catch (e) {}
         })
       );
