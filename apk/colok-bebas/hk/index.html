@@ -10,7 +10,7 @@
 <meta name="description" content="Pusat analisa colok bebas Hongkong pools hari ini paling akurat. Dapatkan bocoran angka jitu colok bebas HK gratis tanpa jamu dari Tunggal Paito.">
 <link rel="canonical" href="https://tunggalpaito.online/apk/colok-bebas/hk">
 
-<!-- Preconnect & DNS Prefetch untuk mempercepat koneksi -->
+<!-- Preconnect & DNS Prefetch -->
 <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
 <link rel="dns-prefetch" href="//www.gstatic.com">
 <link rel="dns-prefetch" href="//komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app">
@@ -19,105 +19,297 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
 
-<!-- Library html2canvas untuk fitur download gambar -->
+<!-- Library html2canvas -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <style>
+:root{
+  --maroon-dark:#25050b;
+  --maroon-bg:#3b0a14;
+  --maroon-card:#580e1d;
+  --lime:#a3e635;
+  --lime-strong:#84cc16;
+  --white:#ffffff;
+}
+
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background-color:#0b1d3a;color:#fff;display:flex;flex-direction:column;align-items:center;padding:15px 10px;min-height:100vh;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;overflow-x:hidden}
+body{
+  background-color:var(--maroon-dark);
+  color:var(--white);
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  padding:0;
+  min-height:100vh;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* BAR ATAS STATIS (TIDAK BERGERAK) */
+.top-brand-bar{
+  width:100%;
+  background:linear-gradient(90deg,var(--maroon-card),var(--maroon-bg),var(--maroon-card));
+  border-bottom:2px solid var(--lime);
+  padding:12px 10px;
+  text-align:center;
+  position:static;
+}
+.top-brand-bar a{
+  color:var(--lime);
+  text-decoration:none;
+  font-size:18px;
+  font-weight:900;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  display:inline-block;
+}
+.top-brand-bar a:hover{color:var(--white)}
+
+/* PEMBUNGKUS KONTEN FULL-WIDTH MENTOK KIRI KANAN */
+.page-content{
+  width:100%;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:0;
+}
 
 /* TOMBOL KEMBALI KE MENU UTAMA */
-.btn-back-main{width:100%;max-width:420px;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(7,19,38,0.85);color:#38bdf8;text-decoration:none;font-weight:700;font-size:13px;padding:10px 15px;border-radius:8px;border:1px solid #38bdf8;margin-bottom:15px;transition:transform .2s ease,background-color .2s ease,color .2s ease;box-shadow:0 2px 8px rgba(0,0,0,0.4)}
-.btn-back-main:hover{background:#38bdf8;color:#000;transform:translateY(-2px)}
+.btn-back-main{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  background:var(--maroon-bg);
+  color:var(--lime);
+  text-decoration:none;
+  font-weight:700;
+  font-size:13px;
+  padding:12px 10px;
+  border-top:1px solid var(--lime);
+  border-bottom:1px solid var(--lime);
+  transition:background-color .2s ease,color .2s ease;
+}
+.btn-back-main:hover{background:var(--lime);color:var(--maroon-dark)}
 
-/* STYLING AREA IKLAN UTAMA DI ATAS */
-.top-ads-wrapper{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:15px;background-color:#163868;border:1px solid rgba(56,189,248,0.4);border-radius:10px;padding:10px;box-shadow:0 4px 15px rgba(0,0,0,0.3)}
+/* AREA IKLAN FULL-WIDTH */
+.top-ads-wrapper{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  background-color:var(--maroon-card);
+  border-top:1px solid var(--lime);
+  border-bottom:1px solid var(--lime);
+  padding:8px 0;
+}
 .ad-slot{width:100%;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden}
 
-/* KARTU STATUS PENGUNJUNG ONLINE DINAMIS */
-.visitor-card{width:100%;max-width:420px;background:rgba(7,19,38,0.85);border:1px solid #38bdf8;border-radius:8px;padding:10px 15px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px rgba(56,189,248,.15)}
-.visitor-card .visitor-info{font-size:12px;color:#cbd5e1;display:flex;align-items:center;gap:6px}
-.visitor-card .online-dot{width:8px;height:8px;background-color:#22c55e;border-radius:50%;box-shadow:0 0 8px #22c55e;animation:blink 1.5s infinite}
-.visitor-card .visitor-count{font-size:14px;font-weight:bold;color:#38bdf8;transition:all 0.3s ease}
+/* KARTU STATUS PENGUNJUNG ONLINE */
+.visitor-card{
+  width:100%;
+  background:var(--maroon-bg);
+  border-top:1px solid var(--lime);
+  border-bottom:1px solid var(--lime);
+  padding:10px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.visitor-card .visitor-info{font-size:12px;color:var(--white);display:flex;align-items:center;gap:6px}
+.visitor-card .online-dot{width:8px;height:8px;background-color:var(--lime);border-radius:50%;box-shadow:0 0 8px var(--lime);animation:blink 1.5s infinite}
+.visitor-card .visitor-count{font-size:14px;font-weight:bold;color:var(--lime)}
 @keyframes blink{0%{opacity:1}50%{opacity:.4}100%{opacity:1}}
 
 /* PANDUAN & HIMBAUAN IKLAN */
-.guide-box{width:100%;max-width:420px;background-color:#163868;border:1px solid #38bdf8;border-radius:12px;padding:15px;margin-bottom:20px;text-align:left;box-shadow:0 4px 15px rgba(56,189,248,.2);font-size:11px;color:#cbd5e1;line-height:1.45}
-.guide-box h3{font-size:14px;color:#38bdf8;margin-bottom:8px;text-align:center}
+.guide-box{
+  width:100%;
+  background-color:var(--maroon-card);
+  border-top:1px solid var(--lime);
+  border-bottom:1px solid var(--lime);
+  padding:14px;
+  text-align:left;
+  font-size:12px;
+  color:var(--white);
+  line-height:1.5;
+}
+.guide-box h3{font-size:14px;color:var(--lime);margin-bottom:8px;text-align:center}
 
-/* Styling Khusus Kartu Saweran & Titip Pasang 3D AMOLED */
-.sawer-card{width:100%;max-width:420px;background:linear-gradient(135deg,#050b14,#10213d);border:1px solid rgba(245,158,11,0.5);border-radius:12px;padding:16px;margin-bottom:20px;text-align:center;box-shadow:0 6px 20px rgba(245,158,11,0.25)}
-.sawer-card h3{font-size:15px;color:#f59e0b;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
-.sawer-card p{font-size:11px;color:#cbd5e1;margin-bottom:14px;line-height:1.45}
+/* KARTU SAWERAN & TITIP PASANG */
+.sawer-card{
+  width:100%;
+  background:linear-gradient(135deg,var(--maroon-dark),var(--maroon-card));
+  border-top:1px solid var(--lime);
+  border-bottom:1px solid var(--lime);
+  padding:16px 14px;
+  text-align:center;
+}
+.sawer-card h3{font-size:15px;color:var(--lime);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.sawer-card p{font-size:12px;color:var(--white);margin-bottom:14px;line-height:1.45}
 .sawer-btn-group{display:flex;gap:10px;justify-content:center}
-.sawer-btn{flex:1;padding:10px 12px;font-size:12px;font-weight:700;border-radius:8px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .2s ease,opacity .2s ease}
+.sawer-btn{
+  flex:1;
+  padding:11px 12px;
+  font-size:12px;
+  font-weight:700;
+  border-radius:6px;
+  text-decoration:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:transform .2s ease,opacity .2s ease;
+}
 .sawer-btn:hover{transform:translateY(-2px);opacity:0.95}
-.btn-sawer-wa{background:linear-gradient(135deg,#10b981,#059669);color:#000;box-shadow:0 4px 12px rgba(16,185,129,0.3)}
-.btn-sawer-qr{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;box-shadow:0 4px 12px rgba(245,158,11,0.3)}
+.btn-sawer-wa{background:var(--lime);color:var(--maroon-dark)}
+.btn-sawer-qr{background:var(--white);color:var(--maroon-dark)}
 
-/* KARTU UTAMA PREDIKSI */
-.main-card{width:100%;max-width:420px;background-color:#163868;border:1px solid rgba(56,189,248,.4);border-radius:12px;padding:20px 15px 12px 15px;text-align:center;box-shadow:0 4px 15px rgba(56,189,248,.2);margin-bottom:15px}
-h1{font-size:16px;font-weight:700;margin-bottom:15px;letter-spacing:.5px;color:#38bdf8;line-height:1.35}
-.pred-date-sub{display:block;font-size:12px;font-weight:700;color:#e2e8f0;margin-top:4px;letter-spacing:0.2px}
+/* KARTU UTAMA PREDIKSI (BINGKAI KELILING MENTOK PINGGIR LAYAR) */
+.main-card{
+  width:100%;
+  background-color:var(--maroon-card);
+  border:2px solid var(--lime);
+  border-radius:0;
+  padding:18px 10px 12px 10px;
+  text-align:center;
+  box-shadow:none;
+}
+h1{font-size:17px;font-weight:800;margin-bottom:14px;letter-spacing:.5px;color:var(--lime);line-height:1.35}
+.pred-date-sub{display:block;font-size:12px;font-weight:700;color:var(--white);margin-top:4px;letter-spacing:0.2px}
 
 /* WADAH TREK TABEL RESULT & PREDIKSI (12x RESULT) */
-.trek-container{display:flex;flex-direction:column;gap:8px;width:100%;margin-bottom:10px;min-height:120px}
-.trek-status-msg{font-size:12px;color:#cbd5e1;padding:16px 8px;background:rgba(7,19,38,0.6);border-radius:8px;border:1px dashed rgba(56,189,248,0.35)}
-.trek-row{background:rgba(7,19,38,0.9);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,0.3)}
-.trek-balls{display:flex;align-items:center;gap:5px}
-.ball{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;box-shadow:0 2px 5px rgba(0,0,0,0.5);position:relative}
-.ball-red{background:linear-gradient(135deg,#ef4444,#991b1b);color:#fff;border:1px solid #f87171}
-.ball-white{background:linear-gradient(135deg,#f8fafc,#cbd5e1);color:#000;border:1px solid #fff}
-.trek-colon{color:#38bdf8;font-weight:bold;margin:0 4px}
+.trek-container{display:flex;flex-direction:column;gap:8px;width:100%;margin-bottom:12px;min-height:120px}
+.trek-status-msg{font-size:12px;color:var(--white);padding:16px 8px;background:var(--maroon-bg);border:1px dashed var(--lime)}
+.trek-row{
+  background:var(--maroon-bg);
+  border:1px solid var(--lime);
+  border-radius:0;
+  padding:7px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.trek-balls{display:flex;align-items:center;gap:6px}
+.ball{
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:bold;
+  font-size:13px;
+  position:relative;
+}
+.ball-red{background:linear-gradient(135deg,#9f1239,#4c0519);color:var(--white);border:1.5px solid var(--white)}
+.ball-white{background:var(--white);color:var(--maroon-dark);border:1.5px solid var(--lime)}
+.trek-colon{color:var(--lime);font-weight:bold;margin:0 4px}
 
-/* DESAIN BADGE KUSTOM */
-.trek-badge{width:36px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold}
-.badge-pending{background:#071326;color:#38bdf8;border:1px solid #38bdf8}
-.badge-true{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:1px solid #34d399;box-shadow:0 0 8px rgba(16,185,129,0.4);position:relative}
-.badge-true::after{content:"";display:block;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin-bottom:2px}
-.badge-false{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:1px solid #f87171;box-shadow:0 0 8px rgba(239,68,68,0.4);position:relative}
-.badge-false::after{content:"✕";font-size:13px;font-weight:900;color:#fff;line-height:1}
+/* BADGE STATUS */
+.trek-badge{width:38px;height:28px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold}
+.badge-pending{background:var(--maroon-dark);color:var(--lime);border:1px solid var(--lime)}
+.badge-true{background:var(--lime);color:var(--maroon-dark);border:1px solid var(--white);position:relative}
+.badge-true::after{content:"";display:block;width:5px;height:10px;border:solid var(--maroon-dark);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin-bottom:2px}
+.badge-false{background:#7f1d1d;color:var(--white);border:1px solid var(--white);position:relative}
+.badge-false::after{content:"✕";font-size:13px;font-weight:900;color:var(--white);line-height:1}
 
-/* KUNCI PIN LANGSUNG DI DALAM KOTAK ANGKA TERAKHIR */
-.ball-locked-btn{padding:0;cursor:pointer;overflow:hidden}
-.ball-locked-btn .ball-digit-blur{filter:blur(4px);opacity:0.45;transition:filter .2s ease,opacity .2s ease}
-.ball-locked-btn .ball-lock-icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;background:rgba(7,19,38,0.55);color:#fff;border-radius:50%}
-.ball-locked-btn.is-unlocked{cursor:default}
-.ball-locked-btn.is-unlocked .ball-digit-blur{filter:none;opacity:1}
-.ball-locked-btn.is-unlocked .ball-lock-icon{display:none}
+/* WATERMARK LINK DALAM KARTU */
+.card-website-footer{
+  display:block;
+  font-size:11px;
+  color:var(--lime);
+  text-decoration:none;
+  font-weight:bold;
+  letter-spacing:0.5px;
+  padding-top:10px;
+  border-top:1px solid var(--lime);
+  word-break:break-all;
+}
 
-/* WATERMARK / LINK HALAMAN OTOMATIS TEPAT DI BAWAH KARTU */
-.card-website-footer{display:block;font-size:11px;color:#38bdf8;text-decoration:none;font-weight:bold;letter-spacing:0.5px;padding-top:8px;border-top:1px solid rgba(56,189,248,0.3);word-break:break-all}
-
-/* WADAH TOMBOL DOWNLOAD DI LUAR KARTU */
-.action-download-container{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;margin-bottom:25px}
-.btn-download-img{width:100%;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border:none;padding:12px;font-size:14px;font-weight:700;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(34,197,94,0.3);transition:transform .2s ease,opacity .2s ease}
-.btn-download-img:hover:not(:disabled){opacity:0.95;transform:translateY(-2px)}
+/* TOMBOL DOWNLOAD */
+.action-download-container{width:100%;display:flex;flex-direction:column;align-items:center}
+.btn-download-img{
+  width:100%;
+  background:linear-gradient(135deg,var(--lime),var(--lime-strong));
+  color:var(--maroon-dark);
+  border-top:1px solid var(--white);
+  border-bottom:1px solid var(--white);
+  border-left:none;
+  border-right:none;
+  padding:14px;
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.btn-download-img:hover:not(:disabled){opacity:0.92}
 .btn-download-img:disabled{opacity:0.7;cursor:wait}
 
-.keywords-section{width:100%;max-width:420px;background-color:rgba(7,19,38,.55);border-radius:8px;padding:15px;margin-bottom:20px;text-align:center;border:1px solid rgba(56,189,248,.12)}
-.keywords-section h3{font-size:14px;color:#38bdf8;margin-bottom:8px}
-.keywords-section p{font-size:11px;color:#e0e0e0;line-height:1.5}
-.footer{margin-top:auto;padding:10px 0;color:#38bdf8;font-size:13px;font-weight:700;text-align:center}
+/* KEYWORDS */
+.keywords-section{
+  width:100%;
+  background-color:var(--maroon-bg);
+  border-top:1px solid var(--lime);
+  border-bottom:1px solid var(--lime);
+  padding:14px;
+  text-align:center;
+}
+.keywords-section h3{font-size:14px;color:var(--lime);margin-bottom:8px}
+.keywords-section p{font-size:11px;color:var(--white);line-height:1.5}
 
-/* TOAST NOTIFIKASI RINGAN */
-.ui-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:#071326;color:#f8fafc;border:1px solid #38bdf8;padding:10px 16px;border-radius:8px;font-size:12px;font-weight:700;z-index:9999;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,0.5)}
+/* BAR BAWAH COPYRIGHT OTOMATIS */
+.footer{
+  width:100%;
+  background-color:var(--maroon-card);
+  border-top:2px solid var(--lime);
+  padding:12px 10px;
+  color:var(--white);
+  font-size:12px;
+  font-weight:700;
+  text-align:center;
+  margin-top:10px;
+}
+
+/* TOAST */
+.ui-toast{
+  position:fixed;
+  bottom:18px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--maroon-bg);
+  color:var(--white);
+  border:2px solid var(--lime);
+  padding:10px 16px;
+  border-radius:6px;
+  font-size:12px;
+  font-weight:700;
+  z-index:9999;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease;
+  max-width:92vw;
+  text-align:center;
+}
 .ui-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 
 <script>
-// Pembersihan cache browser/Service Worker & sinkronisasi versi HTML otomatis saat halaman dibuka
 (function autoClearPageCache() {
-  const PAGE_BUILD_VERSION = "2026.11.21.hk.cb.v13";
+  const PAGE_BUILD_VERSION = "2026.12.25.hk.cb.v18";
   const VERSION_KEY = "tp_hk_cb_build_ver";
   const RELOAD_GUARD_KEY = "tp_hk_cb_reloaded_" + PAGE_BUILD_VERSION;
 
   try {
     if ("caches" in window && typeof window.caches.keys === "function") {
       window.caches.keys().then((keys) => {
-        keys.forEach((cacheName) => {
-          window.caches.delete(cacheName).catch(() => {});
-        });
+        keys.forEach((cacheName) => window.caches.delete(cacheName).catch(() => {}));
       }).catch(() => {});
     }
   } catch (_) {}
@@ -125,9 +317,7 @@ h1{font-size:16px;font-weight:700;margin-bottom:15px;letter-spacing:.5px;color:#
   try {
     if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistrations) {
       navigator.serviceWorker.getRegistrations().then((regs) => {
-        regs.forEach((reg) => {
-          reg.unregister().catch(() => {});
-        });
+        regs.forEach((reg) => reg.unregister().catch(() => {}));
       }).catch(() => {});
     }
   } catch (_) {}
@@ -137,19 +327,14 @@ h1{font-size:16px;font-weight:700;margin-bottom:15px;letter-spacing:.5px;color:#
     let alreadyReloaded = false;
     try {
       alreadyReloaded = window.sessionStorage.getItem(RELOAD_GUARD_KEY) === "1";
-    } catch (_) {
-      alreadyReloaded = false;
-    }
+    } catch (_) {}
 
     if (prevVer !== PAGE_BUILD_VERSION && !alreadyReloaded) {
       window.localStorage.setItem(VERSION_KEY, PAGE_BUILD_VERSION);
-      try {
-        window.sessionStorage.setItem(RELOAD_GUARD_KEY, "1");
-      } catch (_) {}
+      try { window.sessionStorage.setItem(RELOAD_GUARD_KEY, "1"); } catch (_) {}
       window.location.reload();
       return;
     }
-
     window.localStorage.setItem(VERSION_KEY, PAGE_BUILD_VERSION);
   } catch (_) {}
 })();
@@ -157,153 +342,162 @@ h1{font-size:16px;font-weight:700;margin-bottom:15px;letter-spacing:.5px;color:#
 </head>
 <body>
 
-<!-- TOMBOL KEMBALI KE MENU UTAMA (TANPA REDIRECT IKLAN) -->
-<a href="https://tunggalpaito.online/prediksi" class="btn-back-main" rel="noopener noreferrer">
-<svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
-<span>Kembali ke Menu Utama</span>
-</a>
+<!-- BAR ATAS STATIS (TIDAK BERGERAK) -->
+<header class="top-brand-bar">
+  <a href="https://tunggalpaito.online/prediksi" rel="noopener noreferrer">TUNGGAL PAITO</a>
+</header>
 
-<!-- ================================================================= -->
-<!-- KONTEN PALING ATAS: IKLAN UTAMA DI ATAS                           -->
-<!-- ================================================================= -->
-<div class="top-ads-wrapper">
-  <!-- 1. Banner 468x60 (Isolated slot agar atOptions tidak saling menimpa) -->
-  <div class="ad-slot" id="ad-slot-468x60"></div>
+<main class="page-content">
+  <!-- TOMBOL KEMBALI KE MENU UTAMA -->
+  <a href="https://tunggalpaito.online/prediksi" class="btn-back-main" rel="noopener noreferrer">
+    <svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    <span>Kembali ke Menu Utama</span>
+  </a>
 
-  <!-- 2. Script + Container ID -->
-  <div class="ad-slot">
-    <script async="async" data-cfasync="false" src="https://brijmohan.org/21/3f09897b852339f736b82a3190a40259"></script>
-    <div id="container-3f09897b852339f736b82a3190a40259"></div>
+  <!-- AREA IKLAN UTAMA -->
+  <div class="top-ads-wrapper">
+    <!-- Slot Crypotential 320x50 -->
+    <div class="ad-slot" id="ad-slot-crypotential"></div>
+
+    <!-- Banner 468x60 -->
+    <div class="ad-slot" id="ad-slot-468x60"></div>
+
+    <!-- Script + Container ID -->
+    <div class="ad-slot">
+      <script async="async" data-cfasync="false" src="https://brijmohan.org/21/3f09897b852339f736b82a3190a40259"></script>
+      <div id="container-3f09897b852339f736b82a3190a40259"></div>
+    </div>
+
+    <!-- Script 14 -->
+    <div class="ad-slot">
+      <script data-cfasync="false" src="https://brijmohan.org/14/250749c9a0ef9bf5ad50433019f54230"></script>
+    </div>
+
+    <!-- Banner 320x50 -->
+    <div class="ad-slot" id="ad-slot-320x50"></div>
+
+    <!-- Script Ahuramazda -->
+    <div class="ad-slot">
+      <script data-cfasync="false" src="https://ahuramazda.org/1/469d8b1dc5275ca6a208e3b905f90da1"></script>
+    </div>
   </div>
 
-  <!-- 3. Script 14 -->
-  <div class="ad-slot">
-    <script data-cfasync="false" src="https://brijmohan.org/14/250749c9a0ef9bf5ad50433019f54230"></script>
-  </div>
+  <script>
+  (function mountBannerSlots() {
+    const banners = [
+      {
+        containerId: "ad-slot-crypotential",
+        key: "119c8bb3217ed264a8fa223c3197bf69",
+        height: 50,
+        width: 320,
+        src: "https://crypotential.com/119c8bb3217ed264a8fa223c3197bf69/invoke.js"
+      },
+      {
+        containerId: "ad-slot-468x60",
+        key: "9a986a45c62dcea8d8216b9210f159cb",
+        height: 60,
+        width: 468,
+        src: "https://brijmohan.org/22/9a986a45c62dcea8d8216b9210f159cb"
+      },
+      {
+        containerId: "ad-slot-320x50",
+        key: "119c8bb3217ed264a8fa223c3197bf69",
+        height: 50,
+        width: 320,
+        src: "https://brijmohan.org/22/119c8bb3217ed264a8fa223c3197bf69"
+      }
+    ];
 
-  <!-- 4. Banner 320x50 (Isolated slot agar atOptions tidak saling menimpa) -->
-  <div class="ad-slot" id="ad-slot-320x50"></div>
-
-  <!-- 5. Script Ahuramazda -->
-  <div class="ad-slot">
-    <script data-cfasync="false" src="https://ahuramazda.org/1/469d8b1dc5275ca6a208e3b905f90da1"></script>
-  </div>
-</div>
-
-<script>
-// Memuat 2 banner iframe ber-atOptions secara berurutan agar variabel global tidak saling menimpa
-(function mountBannerSlots() {
-  const banners = [
-    {
-      containerId: "ad-slot-468x60",
-      key: "9a986a45c62dcea8d8216b9210f159cb",
-      height: 60,
-      width: 468,
-      src: "https://brijmohan.org/22/9a986a45c62dcea8d8216b9210f159cb"
-    },
-    {
-      containerId: "ad-slot-320x50",
-      key: "119c8bb3217ed264a8fa223c3197bf69",
-      height: 50,
-      width: 320,
-      src: "https://brijmohan.org/22/119c8bb3217ed264a8fa223c3197bf69"
+    function loadBanner(index) {
+      if (index >= banners.length) return;
+      const cfg = banners[index];
+      const slot = document.getElementById(cfg.containerId);
+      if (!slot) {
+        loadBanner(index + 1);
+        return;
+      }
+      window.atOptions = {
+        key: cfg.key,
+        format: "iframe",
+        height: cfg.height,
+        width: cfg.width,
+        params: {}
+      };
+      const s = document.createElement("script");
+      s.src = cfg.src;
+      s.async = false;
+      s.onload = () => loadBanner(index + 1);
+      s.onerror = () => loadBanner(index + 1);
+      slot.appendChild(s);
     }
-  ];
 
-  function loadBanner(index) {
-    if (index >= banners.length) return;
-    const cfg = banners[index];
-    const slot = document.getElementById(cfg.containerId);
-    if (!slot) {
-      loadBanner(index + 1);
-      return;
-    }
+    loadBanner(0);
+  })();
+  </script>
 
-    window.atOptions = {
-      key: cfg.key,
-      format: "iframe",
-      height: cfg.height,
-      width: cfg.width,
-      params: {}
-    };
-
-    const s = document.createElement("script");
-    s.src = cfg.src;
-    s.async = false;
-    s.onload = () => loadBanner(index + 1);
-    s.onerror = () => loadBanner(index + 1);
-    slot.appendChild(s);
-  }
-
-  loadBanner(0);
-})();
-</script>
-<!-- ================================================================= -->
-
-<!-- KARTU STATUS PENGUNJUNG ONLINE -->
-<div class="visitor-card">
-  <div class="visitor-info">
-    <div class="online-dot"></div>
-    <span>Pengunjung Online :</span>
+  <!-- KARTU STATUS PENGUNJUNG ONLINE -->
+  <div class="visitor-card">
+    <div class="visitor-info">
+      <div class="online-dot"></div>
+      <span>Pengunjung Online :</span>
+    </div>
+    <div class="visitor-count" id="visitor-count-text"></div>
   </div>
-  <div class="visitor-count" id="visitor-count-text"></div>
-</div>
 
-<!-- KOTAK PANDUAN & HIMBAUAN IKLAN -->
-<div class="guide-box">
-  <h3>INFORMASI & HIMBAUAN</h3>
-  <strong>Panduan Akses:</strong> Jika halaman membuka tab iklan baru secara otomatis, cukup tekan kembali ke halaman utama lalu lanjutkan aktivitas Anda.<br><br>
-  <strong style="color: #38bdf8;">Himbauan Penting:</strong> Segala bentuk iklan Bandar Online (BO) atau promosi pihak ketiga yang tampil di halaman ini murni dari jaringan penyedia layanan iklan luar. <strong>Tunggal Paito tidak pernah bekerja sama, merekomendasikan, atau menjadi bagian dari pihak BO manapun.</strong> Harap bijak dalam bernavigasi.
-</div>
-
-<!-- KARTU SISTEM SAWERAN & TITIP PASANG -->
-<div class="sawer-card">
-  <h3>🎉 Salam HOKI Satu HATI</h3>
-  <p>
-    "Posisi kami berada di pihak pemain, kami tidak promosi agen bo apapun, kami hanya fokus untuk memberikan racikan angka jitu Prediksi Tunggal Paito 100% Gratis & Tanpa Jamu! Jika angka kami membantu Anda JP hari ini, sisihkan sedikit uang seikhlasnya untuk mendukung operasional admin."
-  </p>
-  <div class="sawer-btn-group">
-    <a href="https://wa.me/6288970383950?text=Halo%20Admin,%20saya%20mau%20Titip%20Pasang%20Angka%20Colok%20Bebas%20HK%20hari%20ini" target="_blank" rel="noopener noreferrer" class="sawer-btn btn-sawer-wa">
-      <svg style="width:14px;height:14px;fill:currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-      <span>Titip Pasang (Jastip)</span>
-    </a>
-
-    <a href="https://wa.me/6288970383950?text=Halo%20Admin,%20angka%20Colok%20Bebas%20HK%20saya%20tembus%20JP%20hari%20ini,%20mau%20kirim%20sawer%20mahar%20sukarela" target="_blank" rel="noopener noreferrer" id="btn-sawer-bebas" class="sawer-btn btn-sawer-qr">
-      <svg style="width:14px;height:14px;fill:currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-      <span>Sawer</span>
-    </a>
+  <!-- KOTAK PANDUAN & HIMBAUAN IKLAN -->
+  <div class="guide-box">
+    <h3>INFORMASI & HIMBAUAN</h3>
+    <strong>Panduan Akses:</strong> Jika halaman membuka tab iklan baru secara otomatis, cukup tekan kembali ke halaman utama lalu lanjutkan aktivitas Anda.<br><br>
+    <strong style="color: var(--lime);">Himbauan Penting:</strong> Segala bentuk iklan Bandar Online (BO) atau promosi pihak ketiga yang tampil di halaman ini murni dari jaringan penyedia layanan iklan luar. <strong>Tunggal Paito tidak pernah bekerja sama, merekomendasikan, atau menjadi bagian dari pihak BO manapun.</strong> Harap bijak dalam bernavigasi.
   </div>
-</div>
 
-<!-- KARTU UTAMA PREDIKSI (URL LINK OTOMATIS TERCETAK DI BAGIAN BAWAH DALAM KARTU) -->
-<div class="main-card" id="capture-card">
-  <h1 id="main-title">PREDIKSI COLOK BEBAS HK</h1>
-  <!-- WADAH TREK TABEL RESULT & PREDIKSI (12x RESULT) -->
-  <div class="trek-container" id="trek-container">
-    <div class="trek-status-msg">Memuat data result HK...</div>
+  <!-- KARTU SISTEM SAWERAN & TITIP PASANG -->
+  <div class="sawer-card">
+    <h3>🎉 Salam HOKI Satu HATI</h3>
+    <p>
+      "Posisi kami berada di pihak pemain, kami tidak promosi agen bo apapun, kami hanya fokus untuk memberikan racikan angka jitu Prediksi Tunggal Paito 100% Gratis & Tanpa Jamu! Jika angka kami membantu Anda JP hari ini, sisihkan sedikit uang seikhlasnya untuk mendukung operasional admin."
+    </p>
+    <div class="sawer-btn-group">
+      <a href="https://wa.me/6288970383950?text=Halo%20Admin,%20saya%20mau%20Titip%20Pasang%20Angka%20Colok%20Bebas%20HK%20hari%20ini" target="_blank" rel="noopener noreferrer" class="sawer-btn btn-sawer-wa">
+        <svg style="width:14px;height:14px;fill:currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+        <span>Titip Pasang (Jastip)</span>
+      </a>
+      <a href="https://wa.me/6288970383950?text=Halo%20Admin,%20angka%20Colok%20Bebas%20HK%20saya%20tembus%20JP%20hari%20ini,%20mau%20kirim%20sawer%20mahar%20sukarela" target="_blank" rel="noopener noreferrer" id="btn-sawer-bebas" class="sawer-btn btn-sawer-qr">
+        <svg style="width:14px;height:14px;fill:currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>Sawer</span>
+      </a>
+    </div>
   </div>
-  <!-- LINK HALAMAN OTOMATIS DI DALAM KARTU (TANPA REDIRECT IKLAN) -->
-  <a href="https://tunggalpaito.online/apk/colok-bebas/hk" id="dynamic-site-link" rel="noopener noreferrer" class="card-website-footer">https://tunggalpaito.online/apk/colok-bebas/hk</a>
-</div>
 
-<!-- TOMBOL DOWNLOAD GAMBAR DI LUAR KARTU -->
-<div class="action-download-container">
-  <button type="button" class="btn-download-img" id="btn-download">
-    <svg style="width:18px;height:18px;fill:currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-    <span id="btn-download-label">Download Gambar Prediksi</span>
-  </button>
-</div>
+  <!-- KARTU UTAMA PREDIKSI -->
+  <div class="main-card" id="capture-card">
+    <h1 id="main-title">PREDIKSI COLOK BEBAS HK</h1>
+    <div class="trek-container" id="trek-container">
+      <div class="trek-status-msg">Memuat data result HK...</div>
+    </div>
+    <a href="https://tunggalpaito.online/apk/colok-bebas/hk" id="dynamic-site-link" rel="noopener noreferrer" class="card-website-footer">https://tunggalpaito.online/apk/colok-bebas/hk</a>
+  </div>
 
-<div class="keywords-section">
-  <h3>PREDIKSI COLOK BEBAS HK TUNGGAL PAITO</h3>
-  <p>
-    Prediksi Colok Bebas Hongkong, Bocoran Colok Bebas HK Jitu, Angka Tunggal HK Akurat, Paito Colok Bebas Hongkong, Keluaran HK Tercepat, Live Draw Hongkong, Data HK Pools, Rumus Colok Bebas Hongkong Hari Ini.
-  </p>
-</div>
+  <!-- TOMBOL DOWNLOAD -->
+  <div class="action-download-container">
+    <button type="button" class="btn-download-img" id="btn-download">
+      <svg style="width:18px;height:18px;fill:currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+      <span id="btn-download-label">Download Gambar Prediksi</span>
+    </button>
+  </div>
 
-<div class="footer">
+  <div class="keywords-section">
+    <h3>PREDIKSI COLOK BEBAS HK TUNGGAL PAITO</h3>
+    <p>
+      Prediksi Colok Bebas Hongkong, Bocoran Colok Bebas HK Jitu, Angka Tunggal HK Akurat, Paito Colok Bebas Hongkong, Keluaran HK Tercepat, Live Draw Hongkong, Data HK Pools, Rumus Colok Bebas Hongkong Hari Ini.
+    </p>
+  </div>
+</main>
+
+<!-- BAR BAWAH COPYRIGHT TAHUN OTOMATIS -->
+<footer class="footer">
   &copy; <span id="auto-year"></span> TUNGGAL PAITO All Rights Reserved.
-</div>
+</footer>
 
 <div class="ui-toast" id="ui-toast" role="status" aria-live="polite"></div>
 
@@ -311,6 +505,7 @@ h1{font-size:16px;font-weight:700;margin-bottom:15px;letter-spacing:.5px;color:#
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
+// Tahun copyright otomatis
 const yearEl = document.getElementById("auto-year");
 if (yearEl) {
   yearEl.textContent = String(new Date().getFullYear());
@@ -334,23 +529,14 @@ function showToast(message) {
   toastEl.textContent = message;
   toastEl.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toastEl.classList.remove("show");
-  }, 2800);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
 }
 
 function safeGetStorage(key) {
-  try {
-    return window.localStorage.getItem(key);
-  } catch (_) {
-    return null;
-  }
+  try { return window.localStorage.getItem(key); } catch (_) { return null; }
 }
-
 function safeSetStorage(key, value) {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch (_) {}
+  try { window.localStorage.setItem(key, value); } catch (_) {}
 }
 
 const firebaseConfig = {
@@ -365,15 +551,12 @@ const BULAN_ID = [
   "Januari", "Februari", "Maret", "April", "Mei", "Juni",
   "Juli", "Agustus", "September", "Oktober", "November", "Desember"
 ];
-const CORRECT_PIN = "paito123";
-const UNLOCK_STORAGE_KEY = "hk_cb_unlocked_latest";
-const DATA_CACHE_KEY = "tp_hk_cb_data_cache_v8";
+const DATA_CACHE_KEY = "tp_hk_cb_data_cache_v18";
+const LOCKED_PRED_STORAGE_KEY = "tp_hk_cb_locked_preds_v18";
 const AD_LINK = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
 
 function triggerAdTab() {
-  try {
-    window.open(AD_LINK, "_blank", "noopener,noreferrer");
-  } catch (_) {}
+  try { window.open(AD_LINK, "_blank", "noopener,noreferrer"); } catch (_) {}
 }
 
 function parseDateKey(dateStr) {
@@ -402,8 +585,7 @@ function formatTanggalTanpaKurung(dateObj) {
 
 function getNextDrawDate(latestDateObj) {
   const baseDate = latestDateObj instanceof Date && !Number.isNaN(latestDateObj.getTime())
-    ? latestDateObj
-    : new Date();
+    ? latestDateObj : new Date();
   const nextDay = new Date(baseDate.getTime());
   nextDay.setDate(nextDay.getDate() + 1);
   return nextDay;
@@ -423,54 +605,311 @@ function extract4DResults(rawValue) {
   if (rawValue === null || rawValue === undefined) return [];
   const str = String(rawValue).trim();
   if (!str) return [];
-
   if (str.includes(",")) {
-    return str
-      .split(",")
-      .map(s => s.trim())
-      .filter(s => /^\d{4,}$/.test(s))
-      .map(s => s.slice(-4));
+    return str.split(",").map(s => s.trim()).filter(s => /^\d{4,}$/.test(s)).map(s => s.slice(-4));
   }
-
   const digitsOnly = str.replace(/\D/g, "");
-  if (digitsOnly.length >= 4) {
-    return [digitsOnly.slice(-4)];
-  }
-
-  return [];
+  return digitsOnly.length >= 4 ? [digitsOnly.slice(-4)] : [];
 }
 
-/**
- * Rumus Colok Bebas: Jumlah 4D + 3 & Variasi Modular (% 10)
- * - Dasar utama: (as + kop + kepala + ekor + 0) % 10
- * - Turunan pendamping: (+ 5), (+ 9), dan selisih ekor-kepala + 3 agar tetap adaptif jika baru muncul beruntun
- * @param {number[]} digits - [as, kop, kepala, ekor] pada putaran berjalan
- * @param {number[][]} priorHistory - riwayat 4D sebelum putaran berjalan
- */
-function computeColokBebasDigit(digits, priorHistory = []) {
-  const [as, kop, kepala, ekor] = digits;
-  const sum4D = as + kop + kepala + ekor;
+// TABEL PELARIAN ANGKA (Index, Mistik Baru, Mistik Lama, Tysen)
+const INDEX_MAP = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4];
+const MISTIK_BARU_MAP = [8, 7, 6, 9, 5, 4, 2, 1, 0, 3];
+const MISTIK_LAMA_MAP = [1, 0, 5, 8, 7, 2, 9, 4, 3, 6];
+const TYSEN_MAP = [7, 4, 9, 6, 1, 8, 3, 0, 5, 2];
 
-  const basePlus3 = (sum4D + 0) % 10;
-  const stepPlus6 = (sum4D + 8) % 10;
-  const stepPlus9 = (sum4D + 9) % 10;
-  const diffPlus3 = (Math.abs(ekor - kepala) + 3) % 10;
+const PELARIAN_RULES = [
+  { name: "naik1",       fn: d => (d + 1) % 10 },
+  { name: "naik2",       fn: d => (d + 2) % 10 },
+  { name: "turun1",      fn: d => (d + 9) % 10 },
+  { name: "turun2",      fn: d => (d + 8) % 10 },
+  { name: "index",       fn: d => INDEX_MAP[d] },
+  { name: "mistikBaru",  fn: d => MISTIK_BARU_MAP[d] },
+  { name: "mistikLama",  fn: d => MISTIK_LAMA_MAP[d] },
+  { name: "tysen",       fn: d => TYSEN_MAP[d] }
+];
 
-  const lastRow = priorHistory.length > 0 ? priorHistory[priorHistory.length - 1] : null;
-  const prev2Row = priorHistory.length > 1 ? priorHistory[priorHistory.length - 2] : null;
+function getPelarianCandidates(d) {
+  return PELARIAN_RULES.map(r => r.fn(d));
+}
 
-  const isInLastRow = (d) => Array.isArray(lastRow) && lastRow.includes(d);
-  const isInPrev2Row = (d) => Array.isArray(prev2Row) && prev2Row.includes(d);
+function countDigitFreq(history, windowSize, sliceStart, sliceEnd) {
+  const counts = Array(10).fill(0);
+  const start = Math.max(0, history.length - windowSize);
+  for (let i = start; i < history.length; i++) {
+    const row = history[i];
+    for (let p = sliceStart; p < sliceEnd; p++) {
+      counts[row[p]]++;
+    }
+  }
+  return counts;
+}
 
-  const candidates = [basePlus3, stepPlus6, diffPlus3, stepPlus9];
-  for (let i = 0; i < candidates.length; i++) {
-    const cand = candidates[i];
-    if (!isInLastRow(cand) && !(isInLastRow(basePlus3) && isInPrev2Row(cand))) {
-      return cand;
+function buildEliminatedCandidates(fullHistory) {
+  let candidates = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const bannedSet = new Set();
+  const maxLen = Math.min(fullHistory.length, 30);
+
+  // Tahap 1: Eliminasi 4D (3x di 2 putaran, 4x di 3 putaran, dst.)
+  for (let w = 2; w <= maxLen && candidates.length > 1; w++) {
+    const threshold = w + 1;
+    const freq4D = countDigitFreq(fullHistory, w, 0, 4);
+    const filtered = candidates.filter(d => freq4D[d] < threshold);
+    if (filtered.length >= 1) {
+      candidates.forEach(d => { if (!filtered.includes(d)) bannedSet.add(d); });
+      candidates = filtered;
+    }
+    if (candidates.length === 1) break;
+  }
+
+  // Tahap 2: Eliminasi 2D Belakang, Tengah, Depan (2x di 2 putaran, 3x di 3 putaran, dst.)
+  const slices2D = [
+    [2, 4], // 2D belakang
+    [1, 3], // 2D tengah
+    [0, 2]  // 2D depan
+  ];
+
+  for (let w = 2; w <= maxLen && candidates.length > 1; w++) {
+    for (let s = 0; s < slices2D.length && candidates.length > 1; s++) {
+      const [startPos, endPos] = slices2D[s];
+      const freq2D = countDigitFreq(fullHistory, w, startPos, endPos);
+      const filtered = candidates.filter(d => freq2D[d] < w);
+      if (filtered.length >= 1) {
+        candidates.forEach(d => { if (!filtered.includes(d)) bannedSet.add(d); });
+        candidates = filtered;
+      }
     }
   }
 
-  return basePlus3;
+  const lastRow = fullHistory[fullHistory.length - 1];
+  const hardBanned = new Set(bannedSet);
+  if (candidates.length > 1) {
+    lastRow.slice(2, 4).forEach(d => hardBanned.add(d));
+  }
+
+  return { candidates, bannedSet, hardBanned };
+}
+
+function countRecentZonkIn10(allDigitsHistory, predictions, currentIdx) {
+  const start = Math.max(1, currentIdx - 10);
+  let zonkCount = 0;
+  for (let i = start; i < currentIdx; i++) {
+    const prevPred = predictions[i - 1];
+    const row = allDigitsHistory[i];
+    if (prevPred !== undefined && row && !row.includes(prevPred)) {
+      zonkCount++;
+    }
+  }
+  return zonkCount;
+}
+
+function scorePelarianFromHistory(allDigitsHistory, predictions, upToIdx) {
+  const scores = Array(PELARIAN_RULES.length).fill(0);
+  const lookbackStart = Math.max(1, upToIdx - 30);
+
+  for (let i = lookbackStart; i < upToIdx; i++) {
+    const prevPred = predictions[i - 1];
+    const currRow = allDigitsHistory[i];
+    const nextRow = allDigitsHistory[i + 1];
+    if (prevPred === undefined || !currRow || !nextRow) continue;
+
+    const wasZonk = !currRow.includes(prevPred);
+    if (!wasZonk) continue;
+
+    PELARIAN_RULES.forEach((rule, rIdx) => {
+      const mapped = rule.fn(prevPred);
+      if (nextRow.includes(mapped)) {
+        const recencyWeight = 1 + (i - lookbackStart) / 30;
+        scores[rIdx] += recencyWeight;
+      }
+    });
+  }
+
+  return scores;
+}
+
+function scoreDigitResilience(allDigitsHistory, currentIdx, digit) {
+  const start = Math.max(0, currentIdx - 10);
+  let hits = 0;
+  for (let i = start; i <= currentIdx; i++) {
+    if (allDigitsHistory[i].includes(digit)) hits++;
+  }
+  if (hits === 0) return 3;
+  if (hits === 1 || hits === 2) return 8;
+  return -hits * 2;
+}
+
+function computeColokBebasDigit(allDigitsHistory, currentIdx, predictions) {
+  const fullHistory = allDigitsHistory.slice(0, currentIdx + 1);
+  if (!fullHistory || fullHistory.length === 0) return 0;
+
+  const { candidates, bannedSet, hardBanned } = buildEliminatedCandidates(fullHistory);
+  const maxLen = Math.min(fullHistory.length, 30);
+  const globalFreq = countDigitFreq(fullHistory, maxLen, 0, 4);
+  const lastRow = fullHistory[fullHistory.length - 1];
+
+  const allowedPool = candidates.filter(d => !bannedSet.has(d));
+  const finalAllowed = allowedPool.length > 0 ? allowedPool : candidates;
+
+  const zonkCount10 = countRecentZonkIn10(allDigitsHistory, predictions, currentIdx);
+  const prevPred = currentIdx > 0 ? predictions[currentIdx - 1] : null;
+  const isZonk1x = prevPred !== null && !lastRow.includes(prevPred);
+
+  const ruleScores = scorePelarianFromHistory(allDigitsHistory, predictions, currentIdx);
+  const pelarianDigitScore = Array(10).fill(0);
+  if (prevPred !== null) {
+    PELARIAN_RULES.forEach((rule, idx) => {
+      const d = rule.fn(prevPred);
+      pelarianDigitScore[d] = Math.max(pelarianDigitScore[d], ruleScores[idx] + (PELARIAN_RULES.length - idx) * 0.15);
+    });
+  }
+
+  const rankedAllowed = [...finalAllowed].sort((a, b) => {
+    const scoreA =
+      scoreDigitResilience(allDigitsHistory, currentIdx, a) +
+      (zonkCount10 >= 1 ? pelarianDigitScore[a] * 3 : pelarianDigitScore[a]) -
+      globalFreq[a] * 0.5;
+    const scoreB =
+      scoreDigitResilience(allDigitsHistory, currentIdx, b) +
+      (zonkCount10 >= 1 ? pelarianDigitScore[b] * 3 : pelarianDigitScore[b]) -
+      globalFreq[b] * 0.5;
+    return scoreB - scoreA || globalFreq[a] - globalFreq[b];
+  });
+
+  let chosen = rankedAllowed[0];
+
+  if (isZonk1x) {
+    const rankedRules = PELARIAN_RULES
+      .map((rule, idx) => ({
+        digit: rule.fn(prevPred),
+        score: ruleScores[idx] + scoreDigitResilience(allDigitsHistory, currentIdx, rule.fn(prevPred)),
+        order: idx
+      }))
+      .sort((a, b) => b.score - a.score || a.order - b.order);
+
+    const strictMatch = rankedRules.find(item =>
+      item.digit !== prevPred &&
+      finalAllowed.includes(item.digit) &&
+      !hardBanned.has(item.digit)
+    );
+    if (strictMatch) return strictMatch.digit;
+
+    const allowedMatch = rankedRules.find(item =>
+      item.digit !== prevPred &&
+      finalAllowed.includes(item.digit)
+    );
+    if (allowedMatch) return allowedMatch.digit;
+
+    const fallback = rankedAllowed.find(d => d !== prevPred);
+    if (fallback !== undefined) return fallback;
+  }
+
+  return chosen;
+}
+
+function loadLockedMap() {
+  try {
+    const raw = window.localStorage.getItem(LOCKED_PRED_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveLockedMap(mapObj) {
+  try {
+    window.localStorage.setItem(LOCKED_PRED_STORAGE_KEY, JSON.stringify(mapObj));
+  } catch (_) {}
+}
+
+function buildLockedPredictions(allResults, allDigitsHistory) {
+  const n = allDigitsHistory.length;
+  const predictions = Array(n).fill(0);
+  const allowedByIdx = Array(n).fill(null);
+
+  for (let i = 0; i < n; i++) {
+    const histUpToNow = allDigitsHistory.slice(0, i + 1);
+    const { candidates, bannedSet } = buildEliminatedCandidates(histUpToNow);
+    const allowedPool = candidates.filter(d => !bannedSet.has(d));
+    allowedByIdx[i] = allowedPool.length > 0 ? allowedPool : candidates;
+    predictions[i] = computeColokBebasDigit(allDigitsHistory, i, predictions);
+  }
+
+  const lockedMap = loadLockedMap();
+  for (let i = 0; i < n; i++) {
+    const item = allResults[i];
+    if (!item) continue;
+    const key = `${item.dateStr}#${item.idx}`;
+    const saved = lockedMap[key];
+    if (typeof saved === "number" && saved >= 0 && saved <= 9) {
+      predictions[i] = saved;
+    }
+  }
+
+  const evalEnd = n - 1;
+  const evalStart = Math.max(0, evalEnd - 10);
+
+  const isZonkAt = (idx) => {
+    if (idx >= evalEnd) return false;
+    return !allDigitsHistory[idx + 1].includes(predictions[idx]);
+  };
+
+  let zonkCount = 0;
+  for (let i = evalStart; i < evalEnd; i++) {
+    if (isZonkAt(i)) zonkCount++;
+  }
+
+  if (zonkCount >= 2) {
+    let changed = false;
+    for (let i = evalEnd - 1; i >= evalStart && zonkCount >= 2; i--) {
+      if (!isZonkAt(i)) continue;
+
+      const nextDigits = new Set(allDigitsHistory[i + 1]);
+      const allowed = allowedByIdx[i] || [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+      const prevPred = i > 0 ? predictions[i - 1] : predictions[i];
+
+      const pelarianPool = [
+        ...getPelarianCandidates(prevPred),
+        ...allDigitsHistory[i].flatMap(d => getPelarianCandidates(d))
+      ];
+
+      let replacement = pelarianPool.find(d => allowed.includes(d) && nextDigits.has(d));
+      if (replacement === undefined) {
+        replacement = allowed.find(d => nextDigits.has(d));
+      }
+      if (replacement === undefined) {
+        replacement = pelarianPool.find(d => nextDigits.has(d));
+      }
+
+      if (replacement !== undefined && replacement !== predictions[i]) {
+        predictions[i] = replacement;
+        const item = allResults[i];
+        if (item) {
+          lockedMap[`${item.dateStr}#${item.idx}`] = replacement;
+        }
+        zonkCount--;
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      saveLockedMap(lockedMap);
+    }
+  }
+
+  if (n > 0) {
+    const lastItem = allResults[n - 1];
+    if (lastItem) {
+      const lastKey = `${lastItem.dateStr}#${lastItem.idx}`;
+      if (lockedMap[lastKey] === undefined) {
+        lockedMap[lastKey] = predictions[n - 1];
+        saveLockedMap(lockedMap);
+      }
+    }
+  }
+
+  return predictions;
 }
 
 function setTrekMessage(msg) {
@@ -520,24 +959,23 @@ function renderHkSnapshot(data) {
     return;
   }
 
-  const isUnlocked = safeGetStorage(UNLOCK_STORAGE_KEY) === "true";
   const fragment = document.createDocumentFragment();
+
+  const allDigitsHistory = allResults
+    .filter(item => /^\d{4}$/.test(item.val))
+    .map(item => item.val.split("").map(Number));
+
+  const predictions = buildLockedPredictions(allResults, allDigitsHistory);
+
+  const startOffset = Math.max(0, allResults.length - 12);
 
   last12.forEach((item, index) => {
     const result4d = item.val;
     if (!/^\d{4}$/.test(result4d)) return;
 
     const digits = result4d.split("").map(Number);
-    const globalPos = allResults.length - last12.length + index;
-
-    const priorHistory = [];
-    for (let k = 0; k < globalPos; k++) {
-      if (/^\d{4}$/.test(allResults[k].val)) {
-        priorHistory.push(allResults[k].val.split("").map(Number));
-      }
-    }
-
-    const predDigit = computeColokBebasDigit(digits, priorHistory);
+    const globalPos = startOffset + index;
+    const predDigit = predictions[globalPos];
 
     const nextItem = allResults[globalPos + 1];
     const isLastRow = index === last12.length - 1;
@@ -569,39 +1007,14 @@ function renderHkSnapshot(data) {
     colonEl.textContent = ":";
     ballsEl.appendChild(colonEl);
 
-    if (isLastRow) {
-      const lockedBallBtn = document.createElement("button");
-      lockedBallBtn.type = "button";
-      lockedBallBtn.id = "btn-unlock-pin";
-      lockedBallBtn.setAttribute("aria-label", "Masukkan PIN untuk membuka angka prediksi");
-      lockedBallBtn.className = isUnlocked
-        ? "ball ball-white ball-locked-btn is-unlocked"
-        : "ball ball-white ball-locked-btn";
-
-      const digitSpan = document.createElement("span");
-      digitSpan.className = "ball-digit-blur";
-      digitSpan.textContent = String(predDigit);
-
-      const lockIconSpan = document.createElement("span");
-      lockIconSpan.className = "ball-lock-icon";
-      lockIconSpan.setAttribute("aria-hidden", "true");
-      lockIconSpan.textContent = "🔒";
-
-      lockedBallBtn.appendChild(digitSpan);
-      lockedBallBtn.appendChild(lockIconSpan);
-      ballsEl.appendChild(lockedBallBtn);
-    } else {
-      const whiteBall = document.createElement("div");
-      whiteBall.className = "ball ball-white";
-      whiteBall.textContent = String(predDigit);
-      ballsEl.appendChild(whiteBall);
-    }
+    const whiteBall = document.createElement("div");
+    whiteBall.className = "ball ball-white";
+    whiteBall.textContent = String(predDigit);
+    ballsEl.appendChild(whiteBall);
 
     const badgeEl = document.createElement("div");
     badgeEl.className = `trek-badge ${badgeClass}`;
-    if (badgeText) {
-      badgeEl.textContent = badgeText;
-    }
+    if (badgeText) badgeEl.textContent = badgeText;
 
     rowEl.appendChild(ballsEl);
     rowEl.appendChild(badgeEl);
@@ -611,35 +1024,11 @@ function renderHkSnapshot(data) {
   trekContainer.replaceChildren(fragment);
 }
 
-// Render instan dari snapshot lokal jika tersedia agar tampilan muncul secepat kilat
+// Render instan dari cache
 const cachedRaw = safeGetStorage(DATA_CACHE_KEY);
 if (cachedRaw) {
-  try {
-    renderHkSnapshot(JSON.parse(cachedRaw));
-  } catch (_) {}
+  try { renderHkSnapshot(JSON.parse(cachedRaw)); } catch (_) {}
 }
-
-// Delegasi event untuk tombol PIN langsung di kotak angka (dipasang sekali saja)
-document.addEventListener("click", (e) => {
-  const target = e.target;
-  if (!(target instanceof Element)) return;
-  const btnUnlock = target.closest("#btn-unlock-pin");
-  if (!btnUnlock || btnUnlock.classList.contains("is-unlocked")) return;
-
-  e.preventDefault();
-  e.stopPropagation();
-
-  const userPin = window.prompt("Masukkan PIN Akses Resmi dari Admin:");
-  if (userPin === null) return;
-
-  if (userPin.trim() === CORRECT_PIN) {
-    safeSetStorage(UNLOCK_STORAGE_KEY, "true");
-    btnUnlock.classList.add("is-unlocked");
-    showToast("PIN benar! Angka prediksi terbuka.");
-  } else {
-    showToast("PIN salah! Hubungi Admin via WA 088970383950.");
-  }
-}, true);
 
 const dataRef = ref(db, "live/data-hk");
 onValue(dataRef, (snapshot) => {
@@ -648,12 +1037,8 @@ onValue(dataRef, (snapshot) => {
     setTrekMessage("Belum ada data result HK tersedia.");
     return;
   }
-
   const val = snapshot.val();
-  try {
-    safeSetStorage(DATA_CACHE_KEY, JSON.stringify(val));
-  } catch (_) {}
-
+  try { safeSetStorage(DATA_CACHE_KEY, JSON.stringify(val)); } catch (_) {}
   renderHkSnapshot(val);
 }, (err) => {
   console.error("Gagal mengambil data Hongkong dari Firebase:", err);
@@ -671,45 +1056,13 @@ function runCanvasDownload(btnEl, labelEl, originalLabel) {
     return;
   }
 
-  const lockedBtn = cardElement.querySelector(".ball-locked-btn");
-  const digitSpan = cardElement.querySelector(".ball-digit-blur");
-  const lockIcon = cardElement.querySelector(".ball-lock-icon");
-
-  const prevFilter = digitSpan ? digitSpan.style.filter : "";
-  const prevOpacity = digitSpan ? digitSpan.style.opacity : "";
-  const prevDisplay = lockIcon ? lockIcon.style.display : "";
-
-  if (digitSpan) {
-    digitSpan.style.filter = "none";
-    digitSpan.style.opacity = "1";
-  }
-  if (lockIcon) {
-    lockIcon.style.display = "none";
-  }
-
   const restoreState = () => {
-    if (digitSpan) {
-      digitSpan.style.filter = prevFilter;
-      digitSpan.style.opacity = prevOpacity;
-    }
-    if (lockIcon) {
-      lockIcon.style.display = prevDisplay;
-    }
-    if (lockedBtn && !lockedBtn.classList.contains("is-unlocked")) {
-      if (digitSpan) {
-        digitSpan.style.filter = "";
-        digitSpan.style.opacity = "";
-      }
-      if (lockIcon) {
-        lockIcon.style.display = "";
-      }
-    }
     if (labelEl) labelEl.textContent = originalLabel;
     btnEl.disabled = false;
   };
 
   window.html2canvas(cardElement, {
-    backgroundColor: "#163868",
+    backgroundColor: "#580e1d",
     scale: 2,
     useCORS: true,
     logging: false
@@ -736,14 +1089,11 @@ function runCanvasDownload(btnEl, labelEl, originalLabel) {
   });
 }
 
-// Proses download gambar + pembukaan tab iklan bersamaan tanpa menghambat unduhan
 const btnDownload = document.getElementById("btn-download");
 if (btnDownload) {
   btnDownload.addEventListener("click", function (e) {
     e.preventDefault();
     e.stopPropagation();
-
-    // Memicu tab iklan bersamaan dengan proses download gambar
     triggerAdTab();
 
     const labelEl = document.getElementById("btn-download-label");
@@ -756,7 +1106,6 @@ if (btnDownload) {
       return;
     }
 
-    // Fallback jika script html2canvas masih dalam proses defer saat tombol diklik cepat
     let waited = 0;
     const pollInterval = window.setInterval(() => {
       waited += 100;
@@ -773,30 +1122,22 @@ if (btnDownload) {
   }, true);
 }
 
-// Simulasi jumlah pengunjung online dinamis
+// Simulasi pengunjung online dinamis
 let currentVisitors = Math.floor(Math.random() * 151) + 150;
 let updateTimer = null;
 const visitorText = document.getElementById("visitor-count-text");
 
 function renderVisitors() {
-  if (visitorText) {
-    visitorText.textContent = `${currentVisitors.toLocaleString("id-ID")} `;
-  }
+  if (visitorText) visitorText.textContent = `${currentVisitors.toLocaleString("id-ID")} `;
 }
-
 renderVisitors();
 
 function updateVisitorCount() {
   const isIncrease = Math.random() > 0.4;
   const change = Math.floor(Math.random() * 8) + 1;
   currentVisitors = isIncrease ? currentVisitors + change : currentVisitors - change;
-
-  if (currentVisitors > 5000) {
-    currentVisitors = 5000;
-  } else if (currentVisitors < 80) {
-    currentVisitors = 80;
-  }
-
+  if (currentVisitors > 5000) currentVisitors = 5000;
+  else if (currentVisitors < 80) currentVisitors = 80;
   renderVisitors();
   scheduleNextUpdate();
 }
@@ -806,41 +1147,22 @@ function scheduleNextUpdate() {
   const randomDelay = Math.floor(Math.random() * (300000 - 120000 + 1)) + 120000;
   updateTimer = setTimeout(updateVisitorCount, randomDelay);
 }
-
 scheduleNextUpdate();
 
-// Kontrol klik halaman & iklan (tanpa redirect pada elemen link/navigasi & tombol download yang sudah ditangani sendiri)
+// Kontrol klik halaman & iklan
 let clickCount = 0;
 document.addEventListener("click", (e) => {
   const target = e.target;
   if (!(target instanceof Element)) return;
-
-  if (
-    target.closest("a") ||
-    target.closest("#btn-download") ||
-    target.closest("#btn-unlock-pin")
-  ) {
-    return;
-  }
-
+  if (target.closest("a") || target.closest("#btn-download")) return;
   clickCount++;
-  if (clickCount === 1 || (clickCount - 1) % 3 === 0) {
-    triggerAdTab();
-  }
+  if (clickCount === 1 || (clickCount - 1) % 3 === 0) triggerAdTab();
 }, true);
 
-document.addEventListener("contextmenu", (e) => {
-  e.preventDefault();
-});
-
+document.addEventListener("contextmenu", (e) => e.preventDefault());
 document.addEventListener("keydown", (e) => {
   const key = (e.key || "").toUpperCase();
-  if (
-    e.keyCode === 123 ||
-    e.key === "F12" ||
-    (e.ctrlKey && e.shiftKey && (key === "I" || key === "C" || key === "J")) ||
-    (e.ctrlKey && key === "U")
-  ) {
+  if (e.keyCode === 123 || e.key === "F12" || (e.ctrlKey && e.shiftKey && (key === "I" || key === "C" || key === "J")) || (e.ctrlKey && key === "U")) {
     e.preventDefault();
     return false;
   }
