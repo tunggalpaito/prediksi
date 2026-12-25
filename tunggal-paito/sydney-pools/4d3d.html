@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>TUNGGAL PAITO - Sydney Pools 4D &amp; 3D</title>
   <link rel="canonical" href="https://tunggalpaito.online/tunggal-paito/sydney-pools/4d3d" />
-  <link rel="stylesheet" href="/tunggal-paito/style.css?v=2" />
+  <link rel="stylesheet" href="/tunggal-paito/style.css?v=10" />
 
   <!-- CSS GRID RESPONSIF RAPI UNTUK LINE 4D (40 LINE) & 3D (30 LINE) -->
   <style>
@@ -68,11 +71,14 @@
       <div class="logo-wrap">
         <img src="https://tunggalpaito.online/logo.png" alt="Logo TUNGGAL PAITO" width="76" height="76" loading="eager" />
       </div>
-      <h1>TUNGGAL PAITO</h1>
-      <div class="accent-divider"></div>
-      <div class="badge-live">
-        <span class="badge-dot"></span>
-        <span id="statusText">Menghubungkan...</span>
+      <div class="header-brand">
+        <h1>TUNGGAL PAITO</h1>
+        <div class="accent-divider">
+          <div class="badge-live">
+            <span class="badge-dot"></span>
+            <span id="statusText">Menghubungkan...</span>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -95,41 +101,15 @@
     <!-- IKLAN BERJEJER 3 KE BAWAH -->
     <section class="ad-stack" aria-label="Sponsor">
       <div class="ad-slot">
-        <script>
-          atOptions = {
-            'key' : '119c8bb3217ed264a8fa223c3197bf69',
-            'format' : 'iframe',
-            'height' : 50,
-            'width' : 320,
-            'params' : {}
-          };
-        </script>
+        <script>atOptions={'key':'119c8bb3217ed264a8fa223c3197bf69','format':'iframe','height':50,'width':320,'params':{}};</script>
         <script src="https://crypotential.com/119c8bb3217ed264a8fa223c3197bf69/invoke.js"></script>
       </div>
-
       <div class="ad-slot">
-        <script>
-          atOptions = {
-            'key' : '119c8bb3217ed264a8fa223c3197bf69',
-            'format' : 'iframe',
-            'height' : 50,
-            'width' : 320,
-            'params' : {}
-          };
-        </script>
+        <script>atOptions={'key':'119c8bb3217ed264a8fa223c3197bf69','format':'iframe','height':50,'width':320,'params':{}};</script>
         <script src="https://crypotential.com/119c8bb3217ed264a8fa223c3197bf69/invoke.js"></script>
       </div>
-
       <div class="ad-slot">
-        <script>
-          atOptions = {
-            'key' : '119c8bb3217ed264a8fa223c3197bf69',
-            'format' : 'iframe',
-            'height' : 50,
-            'width' : 320,
-            'params' : {}
-          };
-        </script>
+        <script>atOptions={'key':'119c8bb3217ed264a8fa223c3197bf69','format':'iframe','height':50,'width':320,'params':{}};</script>
         <script src="https://crypotential.com/119c8bb3217ed264a8fa223c3197bf69/invoke.js"></script>
       </div>
     </section>
@@ -174,15 +154,7 @@
 
       <!-- SLOT IKLAN DI ANTARA ANGKA 4D DAN 3D -->
       <div class="ad-between-4d3d" aria-label="Sponsor Tengah">
-        <script>
-          atOptions = {
-            'key' : '119c8bb3217ed264a8fa223c3197bf69',
-            'format' : 'iframe',
-            'height' : 50,
-            'width' : 320,
-            'params' : {}
-          };
-        </script>
+        <script>atOptions={'key':'119c8bb3217ed264a8fa223c3197bf69','format':'iframe','height':50,'width':320,'params':{}};</script>
         <script src="https://crypotential.com/119c8bb3217ed264a8fa223c3197bf69/invoke.js"></script>
       </div>
 
@@ -262,6 +234,7 @@
     const FIREBASE_BASE_URL = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sdy.json";
     const AD_LINK = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
     const MAX_RESULTS = 7;
+    const ACCURACY_DAYS = 3;
 
     const PELARIAN = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4];
     const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
@@ -310,6 +283,385 @@
         .filter(Boolean);
     }
 
+    // === LOGIKA TERBARU 2D (SAMA DENGAN TP-APP.JS) ===
+    function getPrunedDigits(draws7, digitLen = 4) {
+      const prunedKepala = new Set();
+      const prunedEkor = new Set();
+      const prunedOff2d = new Set();
+      const kIdx = digitLen - 2;
+      const eIdx = digitLen - 1;
+
+      for (let win = 2; win <= 7; win++) {
+        if (draws7.length < win) continue;
+        const slice = draws7.slice(0, win);
+        const kCount = Array(10).fill(0);
+        const eCount = Array(10).fill(0);
+        for (const draw of slice) {
+          const digits = draw.split("").map(Number);
+          kCount[digits[kIdx]]++;
+          eCount[digits[eIdx]]++;
+        }
+        for (let d = 0; d < 10; d++) {
+          if (kCount[d] >= win) prunedKepala.add(d);
+          if (eCount[d] >= win) prunedEkor.add(d);
+        }
+      }
+
+      if (draws7.length >= 3) {
+        const kCount7 = Array(10).fill(0);
+        const eCount7 = Array(10).fill(0);
+        for (const draw of draws7) {
+          const digits = draw.split("").map(Number);
+          kCount7[digits[kIdx]]++;
+          eCount7[digits[eIdx]]++;
+        }
+        for (let d = 0; d < 10; d++) {
+          if (kCount7[d] >= 3) prunedKepala.add(d);
+          if (eCount7[d] >= 3) prunedEkor.add(d);
+        }
+      }
+
+      for (let win = 3; win <= 7; win++) {
+        if (draws7.length < win) continue;
+        const slice = draws7.slice(0, win);
+        const c2d = Array(10).fill(0);
+        for (const draw of slice) {
+          const digits = draw.split("").map(Number);
+          c2d[digits[kIdx]]++;
+          c2d[digits[eIdx]]++;
+        }
+        for (let d = 0; d < 10; d++) {
+          if (c2d[d] >= win) prunedOff2d.add(d);
+        }
+      }
+
+      return { prunedKepala, prunedEkor, prunedOff2d };
+    }
+
+    function isLineBlockedBy7DayRules(line2d, draws7) {
+      if (!draws7 || !draws7.length) return false;
+      const d2List = draws7.map(d => d.slice(-2).padStart(2, "0"));
+      const k = Number(line2d[0]);
+      const e = Number(line2d[1]);
+      const val = parseInt(line2d, 10);
+      const sum = k + e;
+      const gap = Math.abs(k - e);
+      const isTwin = k === e;
+      const isConsec = gap === 1;
+      const isSumExtreme = sum === 0 || sum === 1 || sum === 17 || sum === 18;
+      const isSumMid = sum >= 7 && sum <= 11;
+      const isPrime = d => [2, 3, 5, 7].includes(d);
+
+      if (d2List[0] === line2d) return true;
+      if (d2List.slice(0, 3).filter(x => x === line2d).length >= 3) return true;
+
+      if (d2List.length >= 6) {
+        const last6 = d2List.slice(0, 6).map(x => parseInt(x, 10));
+        if (last6.every(x => x % 2 === 1) && val % 2 === 1) return true;
+        if (last6.every(x => x % 2 === 0) && val % 2 === 0) return true;
+        if (last6.every(x => x >= 50) && val >= 50) return true;
+        if (last6.every(x => x < 50) && val < 50) return true;
+        if (last6.every(x => x % 3 === 0) && val % 3 === 0) return true;
+
+        const last6K = d2List.slice(0, 6).map(x => Number(x[0]));
+        const last6E = d2List.slice(0, 6).map(x => Number(x[1]));
+        if (last6K.every(isPrime) && isPrime(k)) return true;
+        if (last6E.every(isPrime) && isPrime(e)) return true;
+
+        const noMid6 = d2List.slice(0, 6).every(x => {
+          const s = Number(x[0]) + Number(x[1]);
+          return s < 7 || s > 11;
+        });
+        if (noMid6 && !isSumMid) return true;
+      }
+
+      const twinCount = d2List.filter(x => x[0] === x[1]).length;
+      if (twinCount >= 3 && isTwin) return true;
+
+      const tensCount = d2List.filter(x => Number(x[0]) === k).length;
+      if (tensCount >= 4) return true;
+
+      const extremeCount = d2List.filter(x => {
+        const s = Number(x[0]) + Number(x[1]);
+        return s === 0 || s === 1 || s === 17 || s === 18;
+      }).length;
+      if (extremeCount >= 2 && isSumExtreme) return true;
+
+      const bigGapCount = d2List.filter(x => Math.abs(Number(x[0]) - Number(x[1])) >= 7).length;
+      if (bigGapCount >= 3 && gap >= 7) return true;
+
+      const consecCount = d2List.filter(x => Math.abs(Number(x[0]) - Number(x[1])) === 1).length;
+      if (consecCount >= 4 && isConsec) return true;
+
+      return false;
+    }
+
+    function computePrediction2D(historyEntries, reverseDraws = false, strategyMode = "normal", digitLen = 4) {
+      const draws7 = [];
+      for (const [, rawVal] of historyEntries) {
+        const list = reverseDraws ? extractDraws(rawVal).reverse() : extractDraws(rawVal);
+        for (const d of list) {
+          if (draws7.length >= 7) break;
+          draws7.push(d.slice(-digitLen).padStart(digitLen, "0"));
+        }
+        if (draws7.length >= 7) break;
+      }
+
+      const { prunedKepala, prunedEkor, prunedOff2d } = getPrunedDigits(draws7, digitLen);
+
+      const freqAll = Array(10).fill(0);
+      const freqKepala = Array(10).fill(0);
+      const freqEkor = Array(10).fill(0);
+      const lastSeen = Array(10).fill(99);
+      const kIdx = digitLen - 2;
+      const eIdx = digitLen - 1;
+
+      draws7.forEach((draw, idx) => {
+        const digits = draw.split("").map(Number);
+        digits.forEach(d => {
+          freqAll[d]++;
+          if (lastSeen[d] === 99) lastSeen[d] = idx;
+        });
+        freqKepala[digits[kIdx]]++;
+        freqEkor[digits[eIdx]]++;
+      });
+
+      const lastDrawNum = draws7.length ? parseInt(draws7[0].slice(-2), 10) : 0;
+
+      const rankedHot = Array.from({ length: 10 }, (_, d) => ({ d, f: freqAll[d], ls: lastSeen[d] }))
+        .sort((a, b) => b.f - a.f || a.ls - b.ls || ((a.d + lastDrawNum) % 10) - ((b.d + lastDrawNum) % 10));
+
+      const rankedCold = Array.from({ length: 10 }, (_, d) => ({ d, f: freqAll[d], ls: lastSeen[d] }))
+        .sort((a, b) => a.f - b.f || b.ls - a.ls || ((a.d + lastDrawNum) % 10) - ((b.d + lastDrawNum) % 10));
+
+      const pelarianPool = [];
+      for (const item of rankedHot) {
+        const pel = PELARIAN[item.d];
+        if (!pelarianPool.includes(pel) && !prunedOff2d.has(pel)) {
+          pelarianPool.push(pel);
+        }
+      }
+
+      const validKepalaBase = Array.from({ length: 10 }, (_, d) => d)
+        .filter(d => !prunedKepala.has(d) && !prunedOff2d.has(d));
+
+      const validEkorBase = Array.from({ length: 10 }, (_, d) => d)
+        .filter(d => !prunedEkor.has(d) && !prunedOff2d.has(d));
+
+      let kepalaArr, ekorArr;
+
+      if (strategyMode === "normal") {
+        const kepalaPool = [...validKepalaBase].sort((a, b) => {
+          const aPel = pelarianPool.includes(a) ? 1 : 0;
+          const bPel = pelarianPool.includes(b) ? 1 : 0;
+          return bPel - aPel || freqKepala[a] - freqKepala[b] || freqAll[b] - freqAll[a];
+        });
+        kepalaArr = kepalaPool.slice(0, 3);
+
+        const ekorPool = validEkorBase
+          .filter(d => !kepalaArr.includes(d))
+          .sort((a, b) => {
+            const aPel = pelarianPool.includes(a) ? 1 : 0;
+            const bPel = pelarianPool.includes(b) ? 1 : 0;
+            return bPel - aPel || freqEkor[a] - freqEkor[b] || freqAll[b] - freqAll[a];
+          });
+        ekorArr = ekorPool.slice(0, 3);
+      } else if (strategyMode === "balanced") {
+        const kepalaPool = [...validKepalaBase].sort((a, b) => {
+          const scoreA = lastSeen[a] * 2 - freqKepala[a] + (pelarianPool.includes(a) ? 1 : 0);
+          const scoreB = lastSeen[b] * 2 - freqKepala[b] + (pelarianPool.includes(b) ? 1 : 0);
+          return scoreB - scoreA || ((a + lastDrawNum) % 10) - ((b + lastDrawNum) % 10);
+        });
+        kepalaArr = kepalaPool.slice(0, 3);
+
+        const ekorPool = validEkorBase
+          .filter(d => !kepalaArr.includes(d))
+          .sort((a, b) => {
+            const scoreA = lastSeen[a] * 2 - freqEkor[a] + (pelarianPool.includes(a) ? 1 : 0);
+            const scoreB = lastSeen[b] * 2 - freqEkor[b] + (pelarianPool.includes(b) ? 1 : 0);
+            return scoreB - scoreA || ((a + lastDrawNum) % 10) - ((b + lastDrawNum) % 10);
+          });
+        ekorArr = ekorPool.slice(0, 3);
+      } else {
+        const kepalaPool = [...validKepalaBase].sort((a, b) =>
+          freqKepala[a] - freqKepala[b] || lastSeen[b] - lastSeen[a] || freqAll[a] - freqAll[b]
+        );
+        kepalaArr = kepalaPool.slice(0, 3);
+
+        const ekorPool = validEkorBase
+          .filter(d => !kepalaArr.includes(d))
+          .sort((a, b) =>
+            freqEkor[a] - freqEkor[b] || lastSeen[b] - lastSeen[a] || freqAll[a] - freqAll[b]
+          );
+        ekorArr = ekorPool.slice(0, 3);
+      }
+
+      const fallbackOrder = Array.from({ length: 10 }, (_, d) => d)
+        .filter(d => !prunedOff2d.has(d))
+        .concat(Array.from({ length: 10 }, (_, d) => d));
+
+      for (const d of fallbackOrder) {
+        if (kepalaArr.length >= 3) break;
+        if (!kepalaArr.includes(d) && !prunedKepala.has(d)) kepalaArr.push(d);
+      }
+      for (const d of fallbackOrder) {
+        if (kepalaArr.length >= 3) break;
+        if (!kepalaArr.includes(d)) kepalaArr.push(d);
+      }
+
+      for (const d of fallbackOrder) {
+        if (ekorArr.length >= 3) break;
+        if (!kepalaArr.includes(d) && !ekorArr.includes(d) && !prunedEkor.has(d)) ekorArr.push(d);
+      }
+      for (const d of fallbackOrder) {
+        if (ekorArr.length >= 3) break;
+        if (!kepalaArr.includes(d) && !ekorArr.includes(d)) ekorArr.push(d);
+      }
+
+      const pool6 = [...kepalaArr, ...ekorArr].filter(d => !prunedOff2d.has(d));
+      const basePool6 = pool6.length >= 2 ? pool6 : [...kepalaArr, ...ekorArr];
+
+      const pool6RankedHot = [...basePool6].sort((a, b) =>
+        freqAll[b] - freqAll[a] || lastSeen[a] - lastSeen[b] || a - b
+      );
+      const pool6RankedCold = [...basePool6].sort((a, b) =>
+        freqAll[a] - freqAll[b] || lastSeen[b] - lastSeen[a] || a - b
+      );
+
+      let hotDigit, coldDigit;
+      if (strategyMode === "inverted") {
+        hotDigit = pool6RankedCold[0];
+        coldDigit = pool6RankedCold[1] ?? basePool6[1];
+      } else if (strategyMode === "balanced") {
+        hotDigit = pool6RankedHot[0];
+        coldDigit = pool6RankedCold[1] ?? pool6RankedCold[0];
+        if (coldDigit === hotDigit) coldDigit = basePool6[1];
+      } else {
+        hotDigit = pool6RankedHot[0];
+        coldDigit = pool6RankedCold[0];
+        if (coldDigit === hotDigit) coldDigit = pool6RankedCold[1] ?? basePool6[1];
+      }
+      const angkaMain = [hotDigit, coldDigit];
+
+      const rawLineSet = new Set();
+      angkaMain.forEach(am => {
+        ekorArr.forEach(e => {
+          if (am !== e) rawLineSet.add(`${am}${e}`);
+        });
+        kepalaArr.forEach(k => {
+          if (k !== am) rawLineSet.add(`${k}${am}`);
+        });
+      });
+      for (const k of kepalaArr) {
+        for (const e of ekorArr) {
+          if (k !== e) rawLineSet.add(`${k}${e}`);
+        }
+      }
+
+      const filteredLines = Array.from(rawLineSet).filter(l => !isLineBlockedBy7DayRules(l, draws7));
+      const lines2d = (filteredLines.length >= 6 ? filteredLines : Array.from(rawLineSet)).slice(0, 10);
+
+      const bbfsSet = new Set();
+      for (const line of lines2d) {
+        if (bbfsSet.size >= 6) break;
+        const d0 = Number(line[0]);
+        const d1 = Number(line[1]);
+        if (!prunedOff2d.has(d0)) bbfsSet.add(d0);
+        if (bbfsSet.size >= 6) break;
+        if (!prunedOff2d.has(d1)) bbfsSet.add(d1);
+      }
+      const fillerSource = strategyMode === "inverted" ? rankedCold : rankedHot;
+      for (const p of pelarianPool) {
+        if (bbfsSet.size >= 6) break;
+        if (!prunedOff2d.has(p)) bbfsSet.add(p);
+      }
+      for (const item of fillerSource) {
+        if (bbfsSet.size >= 6) break;
+        if (!prunedOff2d.has(item.d)) bbfsSet.add(item.d);
+      }
+      for (let d = 0; d < 10 && bbfsSet.size < 6; d++) {
+        bbfsSet.add(d);
+      }
+
+      return {
+        kepalaArr,
+        ekorArr,
+        angkaMain,
+        kepala: kepalaArr.join(""),
+        ekor: ekorArr.join(""),
+        am: angkaMain.join(""),
+        bbfs: Array.from(bbfsSet).slice(0, 6).join(""),
+        lines2d
+      };
+    }
+
+    function evaluateRoundScore(draws, pred) {
+      let score = 0;
+      const d2List = draws.map(d => d.slice(-2).padStart(2, "0"));
+
+      const hitLine2d = d2List.some(d2 => pred.lines2d.includes(d2));
+      const hitBbfs   = d2List.some(d2 => pred.bbfs.includes(d2[0]) && pred.bbfs.includes(d2[1]));
+      const hitAm     = d2List.some(d2 => pred.am.includes(d2[0]) || pred.am.includes(d2[1]));
+      const hitKepala = d2List.some(d2 => pred.kepala.includes(d2[0]));
+      const hitEkor   = d2List.some(d2 => pred.ekor.includes(d2[1]));
+
+      if (hitLine2d) score += 35;
+      if (hitBbfs)   score += 25;
+      if (hitAm)     score += 15;
+      if (hitKepala) score += 12.5;
+      if (hitEkor)   score += 12.5;
+
+      return score;
+    }
+
+    function evaluateStrategy(allEntries, days, reverseDraws, digitLen, strategyMode) {
+      const scores = [];
+      for (let i = 0; i < allEntries.length && scores.length < days; i++) {
+        const draws = extractDraws(allEntries[i][1]);
+        if (!draws.length) continue;
+
+        const priorEntries = allEntries.slice(i + 1);
+        if (!priorEntries.length) break;
+
+        const pred = computePrediction2D(priorEntries, reverseDraws, strategyMode, digitLen);
+        scores.push(evaluateRoundScore(draws, pred));
+      }
+
+      if (!scores.length) return { pct: 0, scores: [], isDroppingTwice: false };
+
+      const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+      const isDroppingTwice =
+        scores.length >= 3 &&
+        scores[0] < scores[1] &&
+        scores[1] < scores[2];
+
+      return { pct: avg, scores, isDroppingTwice };
+    }
+
+    function getBestStrategyMode(allEntries, days = ACCURACY_DAYS, reverseDraws = false, digitLen = 4) {
+      const normalEval = evaluateStrategy(allEntries, days, reverseDraws, digitLen, "normal");
+      if (!normalEval.scores.length) return "normal";
+
+      if (normalEval.pct <= 50 || normalEval.isDroppingTwice) {
+        const balancedEval = evaluateStrategy(allEntries, days, reverseDraws, digitLen, "balanced");
+        const invertedEval = evaluateStrategy(allEntries, days, reverseDraws, digitLen, "inverted");
+
+        const candidates = [
+          { mode: "balanced", evalData: balancedEval },
+          { mode: "inverted", evalData: invertedEval },
+          { mode: "normal",   evalData: normalEval }
+        ].sort((a, b) => {
+          const dropA = a.evalData.isDroppingTwice ? 1 : 0;
+          const dropB = b.evalData.isDroppingTwice ? 1 : 0;
+          return dropA - dropB || b.evalData.pct - a.evalData.pct;
+        });
+
+        return candidates[0].mode;
+      }
+
+      return "normal";
+    }
+
     let currentPrediction = {
       tanggal: "-",
       asPool: "---",
@@ -331,7 +683,12 @@
 
       const latestDate = formatHariTanggal(targetDate);
 
-      // Kumpulkan maksimal 7 putaran terakhir
+      // 1. PANGGIL LOGIKA TERBARU UNTUK KEPALA, EKOR, ANGKA MAIN, DAN LINE 2D
+      const strategyMode = getBestStrategyMode(entries, ACCURACY_DAYS, false, 4);
+      const pred2D = computePrediction2D(entries, false, strategyMode, 4);
+      const { kepalaArr, ekorArr, angkaMain, lines2d } = pred2D;
+
+      // 2. Kumpulkan maksimal 7 putaran terakhir untuk perhitungan AS & KOP
       const draws7 = [];
       for (const [, rawVal] of entries) {
         const list = extractDraws(rawVal);
@@ -345,8 +702,6 @@
       const freqAll = Array(10).fill(0);
       const freqAs = Array(10).fill(0);
       const freqKop = Array(10).fill(0);
-      const freqKepala = Array(10).fill(0);
-      const freqEkor = Array(10).fill(0);
       const lastSeen = Array(10).fill(99);
 
       draws7.forEach((draw, idx) => {
@@ -357,21 +712,10 @@
         });
         freqAs[digits[0]]++;
         freqKop[digits[1]]++;
-        freqKepala[digits[2]]++;
-        freqEkor[digits[3]]++;
       });
 
       const rankedHot = Array.from({ length: 10 }, (_, d) => ({ d, f: freqAll[d], ls: lastSeen[d] }))
         .sort((a, b) => b.f - a.f || a.ls - b.ls || a.d - b.d);
-
-      // Pelarian pool untuk 2D (Kepala/Ekor belum >=2x)
-      const pelarianPool = [];
-      for (const item of rankedHot) {
-        const pel = PELARIAN[item.d];
-        if (!pelarianPool.includes(pel) && freqKepala[pel] < 2 && freqEkor[pel] < 2) {
-          pelarianPool.push(pel);
-        }
-      }
 
       // Pelarian pool untuk AS/KOP (AS/KOP belum >=2x)
       const pelarianPoolAsKop = [];
@@ -382,50 +726,7 @@
         }
       }
 
-      // === LOGIKA 2D ASLI (KEPALA & EKOR) ===
-      const kepalaPool = Array.from({ length: 10 }, (_, d) => d)
-        .filter(d => freqKepala[d] < 2)
-        .sort((a, b) => {
-          const aPel = pelarianPool.includes(a) ? 1 : 0;
-          const bPel = pelarianPool.includes(b) ? 1 : 0;
-          return bPel - aPel || freqKepala[a] - freqKepala[b] || freqAll[b] - freqAll[a];
-        });
-
-      const kepalaArr = kepalaPool.slice(0, 3);
-      for (let d = 0; d < 10 && kepalaArr.length < 3; d++) {
-        if (!kepalaArr.includes(d)) kepalaArr.push(d);
-      }
-
-      const ekorPool = Array.from({ length: 10 }, (_, d) => d)
-        .filter(d => freqEkor[d] < 2 && !kepalaArr.includes(d))
-        .sort((a, b) => {
-          const aPel = pelarianPool.includes(a) ? 1 : 0;
-          const bPel = pelarianPool.includes(b) ? 1 : 0;
-          return bPel - aPel || freqEkor[a] - freqEkor[b] || freqAll[b] - freqAll[a];
-        });
-
-      const ekorArr = ekorPool.slice(0, 3);
-      for (let d = 0; d < 10 && ekorArr.length < 3; d++) {
-        if (!kepalaArr.includes(d) && !ekorArr.includes(d)) ekorArr.push(d);
-      }
-
-      const pool6 = [...kepalaArr, ...ekorArr];
-      const pool6RankedHot = [...pool6].sort((a, b) =>
-        freqAll[b] - freqAll[a] || lastSeen[a] - lastSeen[b] || a - b
-      );
-      const pool6RankedCold = [...pool6].sort((a, b) =>
-        freqAll[a] - freqAll[b] || lastSeen[b] - lastSeen[a] || a - b
-      );
-
-      const hotDigit = pool6RankedHot[0];
-      let coldDigit = pool6RankedCold[0];
-      if (coldDigit === hotDigit) {
-        coldDigit = pool6RankedCold[1] ?? pool6[1];
-      }
-      const angkaMain = [hotDigit, coldDigit];
-
-      // === LOGIKA AS & KOP (SAMA PERSIS DENGAN 2D: >=2x MATI / DIPANGKAS) ===
-      // 1. AS (3 digit) - pangkas yang sudah keluar >= 2x di posisi AS dalam 7 putaran terakhir
+      // === LOGIKA AS & KOP (>=2x MATI / DIPANGKAS) ===
       const asPool = Array.from({ length: 10 }, (_, d) => d)
         .filter(d => freqAs[d] < 2)
         .sort((a, b) => {
@@ -442,7 +743,6 @@
         if (!asArr.includes(d)) asArr.push(d);
       }
 
-      // 2. KOP (3 digit) - pangkas >= 2x di KOP & tidak boleh sama dengan AS
       const kopPool = Array.from({ length: 10 }, (_, d) => d)
         .filter(d => freqKop[d] < 2 && !asArr.includes(d))
         .sort((a, b) => {
@@ -459,8 +759,8 @@
         if (!asArr.includes(d) && !kopArr.includes(d)) kopArr.push(d);
       }
 
-      // Racik pasangan 2D inti dari Kepala x Ekor
-      const tail2dSet = new Set();
+      // Racik pasangan 2D inti: prioritas line 2D terbaru lalu kombinasi Kepala x Ekor & AM
+      const tail2dSet = new Set(lines2d);
       kepalaArr.forEach(k => {
         ekorArr.forEach(e => {
           if (k !== e) tail2dSet.add(`${k}${e}`);
@@ -472,7 +772,8 @@
           tail2dSet.add(`${x}${am}`);
         }
       });
-      const tail2dList = Array.from(tail2dSet);
+      const filteredTail2d = Array.from(tail2dSet).filter(l => !isLineBlockedBy7DayRules(l, draws7));
+      const tail2dList = filteredTail2d.length >= 10 ? filteredTail2d : Array.from(tail2dSet);
 
       // 4D (40 LINE) - Merata di seluruh 9 pasangan AS x KOP
       const asKopPairs = [];
@@ -520,9 +821,9 @@
         tanggal: latestDate,
         asPool: asArr.join(""),
         kopPool: kopArr.join(""),
-        kepala: kepalaArr.join(""),
-        ekor: ekorArr.join(""),
-        am: angkaMain.join(""),
+        kepala: pred2D.kepala,
+        ekor: pred2D.ekor,
+        am: pred2D.am,
         lines4d,
         lines3d
       };
@@ -548,7 +849,7 @@
     }
 
     async function fetchFromFirebase() {
-      const res = await fetch(FIREBASE_BASE_URL, { cache: "no-store" });
+      const res = await fetch(`${FIREBASE_BASE_URL}?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error("Gagal mengambil data");
 
       const data = await res.json();
@@ -558,8 +859,7 @@
 
       return Object.entries(data)
         .filter(([key]) => parseDDMMYYYY(key) > 0)
-        .sort((a, b) => parseDDMMYYYY(b[0]) - parseDDMMYYYY(a[0]))
-        .slice(0, MAX_RESULTS);
+        .sort((a, b) => parseDDMMYYYY(b[0]) - parseDDMMYYYY(a[0]));
     }
 
     async function loadSdyPools() {
@@ -567,12 +867,13 @@
       const tbody = document.getElementById("historyBody");
 
       try {
-        const entries = await fetchFromFirebase();
-        if (!entries.length) throw new Error("Data kosong");
+        const allEntries = await fetchFromFirebase();
+        if (!allEntries.length) throw new Error("Data kosong");
 
-        generatePredictionFromHistory(entries);
+        generatePredictionFromHistory(allEntries);
 
-        tbody.innerHTML = entries
+        const displayEntries = allEntries.slice(0, MAX_RESULTS);
+        tbody.innerHTML = displayEntries
           .map(([tanggal, result], idx) => {
             const cls = idx === 0 ? 'class="latest-row"' : "";
             const draws = extractDraws(result);
@@ -587,7 +888,7 @@
           })
           .join("");
 
-        statusEl.textContent = `Update : ${entries[0][0]}`;
+        statusEl.textContent = `Update : ${allEntries[0][0]}`;
       } catch (err) {
         statusEl.textContent = "Gagal memuat data live";
         tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;">Tidak dapat memuat data</td></tr>`;
