@@ -83,7 +83,7 @@
     <script>
       (function () {
         try {
-          var cache = JSON.parse(localStorage.getItem("tp_nav_locked_cache_v1") || "{}");
+          var cache = JSON.parse(localStorage.getItem("tp_nav_locked_cache_v3") || "{}");
           Object.keys(cache).forEach(function (id) {
             var el = document.getElementById(id);
             var d = cache[id];
@@ -235,7 +235,7 @@
     </div>
   </div>
 
-  <script src="/tunggal-paito/tp-app.js?v=8"></script>
+  <script src="/tunggal-paito/tp-app.js?v=3.3.0"></script>
   <script>
     initTunggalPaito({
       name: "Macau 4D",
@@ -246,6 +246,32 @@
       reverse: true,
       digits: 4
     });
+
+    // Otomatis tambahkan label "Putaran X" pada judul prediksi sesuai jumlah draw di baris terbaru tabel historis
+    (function () {
+      var tbody = document.getElementById("historyBody");
+      var predTitle = document.getElementById("predTitle");
+      if (!tbody || !predTitle) return;
+
+      function applyPutaranTitle() {
+        var latestRow = tbody.querySelector("tr.latest-row");
+        if (!latestRow) return;
+        var count = latestRow.querySelectorAll(".res-chip").length;
+        if (!count) return;
+        var label = "Putaran " + count;
+        var current = predTitle.textContent.trim();
+        if (current.indexOf(label) !== -1) return;
+        if (current.indexOf("Prediksi Macau 4D • ") === 0) {
+          predTitle.textContent = current.replace("Prediksi Macau 4D • ", "Prediksi Macau 4D • " + label + " • ");
+        } else {
+          predTitle.textContent = "Prediksi Macau 4D • " + label;
+        }
+      }
+
+      var observer = new MutationObserver(applyPutaranTitle);
+      observer.observe(tbody, { childList: true, subtree: true });
+      observer.observe(predTitle, { childList: true, characterData: true, subtree: true });
+    })();
   </script>
 </body>
 </html>
