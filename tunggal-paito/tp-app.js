@@ -481,7 +481,7 @@
   }
 
   window.initTunggalPaito = function (config) {
-    const { name, slug, navId, firebaseUrl, versionKey, reverse = false, digits = 4, skipDays = [] } = config;
+    const { name, slug, navId, firebaseUrl, versionKey, reverse = false, digits = 4, skipDays = [], minDrawsForNextDay = 1 } = config;
 
     try {
       const savedVersion = localStorage.getItem(versionKey);
@@ -574,7 +574,7 @@
 
         const latestRawDate = allEntries[0][0];
         const latestDraws = extractDraws(allEntries[0][1]);
-        const targetDate = latestDraws.length > 0 ? getNextDateStr(latestRawDate, skipDays) : latestRawDate;
+        const targetDate = latestDraws.length >= minDrawsForNextDay ? getNextDateStr(latestRawDate, skipDays) : latestRawDate;
         const latestDate = formatHariTanggal(targetDate);
 
         const { pct: jpPercent, trend, modes, diff } = calculateAccuracy(allEntries, ACCURACY_DAYS, reverse, digits);
