@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <title>TUNGGAL PAITO - Hongkong Lotto</title>
   <link rel="canonical" href="https://tunggalpaito.online/tunggal-paito/hk-lotto" />
-  <link rel="stylesheet" href="/tunggal-paito/style.css?v=6" />
+  <link rel="stylesheet" href="/tunggal-paito/style.css?v=10" />
 </head>
 <body>
   <div class="container">
@@ -18,11 +18,14 @@
       <div class="logo-wrap">
         <img src="https://tunggalpaito.online/logo.png" alt="Logo TUNGGAL PAITO" width="76" height="76" loading="eager" />
       </div>
-      <h1>TUNGGAL PAITO</h1>
-      <div class="accent-divider"></div>
-      <div class="badge-live">
-        <span class="badge-dot"></span>
-        <span id="statusText">Menghubungkan...</span>
+      <div class="header-brand">
+        <h1>TUNGGAL PAITO</h1>
+        <div class="accent-divider">
+          <div class="badge-live">
+            <span class="badge-dot"></span>
+            <span id="statusText">Menghubungkan...</span>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -78,9 +81,20 @@
       </a>
     </nav>
     <script>
-      if (typeof renderNavFromCacheInstant === "function") {
-        renderNavFromCacheInstant();
-      }
+      (function () {
+        try {
+          var cache = JSON.parse(localStorage.getItem("tp_nav_locked_cache_v1") || "{}");
+          Object.keys(cache).forEach(function (id) {
+            var el = document.getElementById(id);
+            var d = cache[id];
+            if (!el || !d) return;
+            var cls = d.pct >= 80 ? "jp-high" : (d.pct >= 60 ? "jp-mid" : "jp-low");
+            var aCls = d.trend === "↑" ? "trend-up" : (d.trend === "↓" ? "trend-down" : "");
+            el.innerHTML = '<span class="jp-val">' + d.pct + '%</span><span class="trend-arrow ' + aCls + '">' + (d.trend || "") + '</span>';
+            el.classList.add(cls);
+          });
+        } catch (e) {}
+      })();
     </script>
 
     <!-- IKLAN BERJEJER 3 KE BAWAH -->
@@ -221,7 +235,7 @@
     </div>
   </div>
 
-  <script src="/tunggal-paito/tp-app.js?v=3"></script>
+  <script src="/tunggal-paito/tp-app.js?v=4"></script>
   <script>
     initTunggalPaito({
       name: "Hongkong Lotto",
