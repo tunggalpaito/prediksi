@@ -1,5 +1,5 @@
 (function (window) {
-  const APP_VERSION = "3.3.1";
+  const APP_VERSION = "3.3.2";
   const NAV_CACHE_KEY = "tp_nav_locked_cache_v3";
   const NAV_LAST_CHECK_KEY = "tp_nav_last_check";
   const NAV_CHECK_COOLDOWN = 5 * 60 * 1000; // 5 menit
@@ -734,7 +734,9 @@
       ctx.strokeStyle = "#A3E635"; ctx.lineWidth = 4; ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
 
       ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 40px sans-serif"; ctx.textAlign = "center"; ctx.fillText("TUNGGAL PAITO", canvas.width / 2, 92);
-      ctx.fillStyle = "#A3E635"; ctx.font = "bold 24px sans-serif"; ctx.fillText(`${name.toUpperCase()} • ${currentPrediction.tanggal}`, canvas.width / 2, 132);
+      const predTitleText = (document.getElementById("predTitle")?.textContent || "").replace(/^Prediksi\s+/i, "").trim();
+      ctx.fillStyle = "#A3E635"; ctx.font = "bold 24px sans-serif";
+      ctx.fillText(predTitleText ? predTitleText.toUpperCase() : `${name.toUpperCase()} • ${currentPrediction.tanggal}`, canvas.width / 2, 132);
 
       drawRoundRect(ctx, 70, 175, 320, 130, 14); ctx.fillStyle = "#FFFFFF"; ctx.fill();
       ctx.fillStyle = "#7A1228"; ctx.font = "bold 18px sans-serif"; ctx.fillText("KEPALA", 230, 215); ctx.font = "bold 48px sans-serif"; ctx.fillText(currentPrediction.kepala, 230, 275);
