@@ -1,5 +1,5 @@
 (function (window) {
-  const APP_VERSION = "3.3.3";
+  const APP_VERSION = "3.3.4";
   const NAV_CACHE_KEY = "tp_nav_locked_cache_v3";
   const NAV_LAST_CHECK_KEY = "tp_nav_last_check";
   const NAV_CHECK_COOLDOWN = 5 * 60 * 1000; // 5 menit
@@ -502,6 +502,8 @@
       const savedVersion = localStorage.getItem(versionKey);
       if (savedVersion !== APP_VERSION) {
         localStorage.setItem(versionKey, APP_VERSION);
+        localStorage.removeItem(NAV_CACHE_KEY);
+        localStorage.removeItem(NAV_LAST_CHECK_KEY);
         if ("caches" in window) caches.keys().then(names => names.forEach(n => caches.delete(n)));
       }
     } catch (e) {}
