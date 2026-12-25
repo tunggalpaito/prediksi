@@ -1,5 +1,5 @@
 (function (window) {
-  const APP_VERSION = "3.1.5";
+  const APP_VERSION = "3.1.6";
   const NAV_CACHE_KEY = "tp_nav_locked_cache_v1";
   const NAV_LAST_CHECK_KEY = "tp_nav_last_check";
   const NAV_CHECK_COOLDOWN = 5 * 60 * 1000; // 5 menit
@@ -395,6 +395,34 @@
     const yearEl = document.getElementById("yearAuto");
     if (yearEl) yearEl.textContent = new Date().getFullYear();
 
+    function animatePredictionCascade(targetId, finalText, delayMs) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const box = el.closest(".pred-box");
+      const textStr = String(finalText || "");
+
+      el.classList.remove("tp-reveal");
+      el.classList.add("tp-waiting");
+      if (box) box.classList.remove("tp-box-flash");
+
+      // Efek acak cepat (slot/suspense) sebelum angka asli dikunci
+      const spinInterval = setInterval(() => {
+        el.textContent = textStr.replace(/\d/g, () => Math.floor(Math.random() * 10));
+      }, 65);
+
+      setTimeout(() => {
+        clearInterval(spinInterval);
+        el.textContent = textStr;
+        el.classList.remove("tp-waiting");
+        void el.offsetWidth; // Reset animasi
+        el.classList.add("tp-reveal");
+        if (box) {
+          void box.offsetWidth;
+          box.classList.add("tp-box-flash");
+        }
+      }, delayMs);
+    }
+
     async function loadMainMarket() {
       const statusEl = document.getElementById("statusText");
       const tbody = document.getElementById("historyBody");
@@ -421,10 +449,10 @@
 
         const predTitleEl = document.getElementById("predTitle");
         if (predTitleEl) predTitleEl.textContent = `Prediksi ${name} • ${latestDate}`;
-        document.getElementById("kepalaVal").textContent = pred.kepala;
-        document.getElementById("ekorVal").textContent = pred.ekor;
-        document.getElementById("amVal").textContent = pred.am;
-        document.getElementById("bbfsVal").textContent = pred.bbfs;
+        animatePredictionCascade("kepalaVal", pred.kepala, 350);  // Tahap 1: Kepala
+        animatePredictionCascade("ekorVal",   pred.ekor,   850);  // Tahap 2: Ekor
+        animatePredictionCascade("amVal",     pred.am,     1400); // Tahap 3: Angka Main
+        animatePredictionCascade("bbfsVal",   pred.bbfs,   2000); // Tahap 4: BBFS 6 Digit
         document.getElementById("line2dWrap").innerHTML = pred.lines2d.map(n => `<span class="pill-2d">${n}</span>`).join("");
 
         renderAccuracyElement(document.getElementById(navId), "", jpPercent, trend);
