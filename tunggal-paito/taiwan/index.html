@@ -85,7 +85,8 @@
         try {
           localStorage.removeItem("tp_nav_locked_cache_v1");
           localStorage.removeItem("tp_nav_locked_cache_v2");
-          var cache = JSON.parse(localStorage.getItem("tp_nav_locked_cache_v3") || "{}");
+          localStorage.removeItem("tp_nav_locked_cache_v3");
+          var cache = JSON.parse(localStorage.getItem("tp_nav_locked_cache_v4") || "{}");
           Object.keys(cache).forEach(function (id) {
             var el = document.getElementById(id);
             var d = cache[id];
@@ -237,7 +238,7 @@
     </div>
   </div>
 
-  <script src="/tunggal-paito/tp-app.js?v=3.3.4"></script>
+  <script src="/tunggal-paito/tp-app.js?v=3.3.5"></script>
   <script>
     initTunggalPaito({
       name: "Taiwan",
