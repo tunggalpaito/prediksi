@@ -83,7 +83,7 @@
     <script>
       (function () {
         try {
-          var cache = JSON.parse(localStorage.getItem("tp_nav_locked_cache_v1") || "{}");
+          var cache = JSON.parse(localStorage.getItem("tp_nav_locked_cache_v3") || "{}");
           Object.keys(cache).forEach(function (id) {
             var el = document.getElementById(id);
             var d = cache[id];
@@ -235,7 +235,7 @@
     </div>
   </div>
 
-  <script src="/tunggal-paito/tp-app.js?v=8"></script>
+  <script src="/tunggal-paito/tp-app.js?v=3.3.0"></script>
   <script>
     initTunggalPaito({
       name: "Macau 5D",
@@ -246,6 +246,32 @@
       reverse: true,
       digits: 5
     });
+
+    // Otomatis tambahkan label "Putaran 2" jika 1 result (12345) atau "Putaran 1" jika 2 result (12345,67890)
+    (function () {
+      var tbody = document.getElementById("historyBody");
+      var predTitle = document.getElementById("predTitle");
+      if (!tbody || !predTitle) return;
+
+      function applyPutaranTitle() {
+        var latestRow = tbody.querySelector("tr.latest-row");
+        if (!latestRow) return;
+        var count = latestRow.querySelectorAll(".res-chip").length;
+        if (!count) return;
+        var label = count === 1 ? "Putaran 2" : "Putaran 1";
+        var current = predTitle.textContent.trim();
+        if (current.indexOf(label) !== -1) return;
+        if (current.indexOf("Prediksi Macau 5D • ") === 0) {
+          predTitle.textContent = current.replace("Prediksi Macau 5D • ", "Prediksi Macau 5D • " + label + " • ");
+        } else {
+          predTitle.textContent = "Prediksi Macau 5D • " + label;
+        }
+      }
+
+      var observer = new MutationObserver(applyPutaranTitle);
+      observer.observe(tbody, { childList: true, subtree: true });
+      observer.observe(predTitle, { childList: true, characterData: true, subtree: true });
+    })();
   </script>
 </body>
 </html>
