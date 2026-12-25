@@ -1,5 +1,5 @@
 (function (window) {
-  const APP_VERSION = "3.3.0";
+  const APP_VERSION = "3.3.1";
   const NAV_CACHE_KEY = "tp_nav_locked_cache_v3";
   const NAV_LAST_CHECK_KEY = "tp_nav_last_check";
   const NAV_CHECK_COOLDOWN = 5 * 60 * 1000; // 5 menit
