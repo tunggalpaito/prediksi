@@ -1,5 +1,5 @@
 (function (window) {
-  const APP_VERSION = "3.1.4";
+  const APP_VERSION = "3.1.5";
   const NAV_CACHE_KEY = "tp_nav_locked_cache_v1";
   const NAV_LAST_CHECK_KEY = "tp_nav_last_check";
   const NAV_CHECK_COOLDOWN = 5 * 60 * 1000; // 5 menit
@@ -473,7 +473,6 @@
 
       const cache = getNavCache();
       const ts = Date.now();
-      let cacheChanged = false;
 
       await Promise.allSettled(
         NAV_MARKETS.map(async (market) => {
@@ -510,12 +509,11 @@
             }
 
             cache[market.id] = { latestKey, pct, trend, evalData };
-            cacheChanged = true;
+            saveNavCache(cache); // Langsung simpan begitu 1 pasaran selesai
           } catch (e) {}
         })
       );
 
-      if (cacheChanged) saveNavCache(cache);
       try { localStorage.setItem(NAV_LAST_CHECK_KEY, String(Date.now())); } catch (e) {}
     }
 
