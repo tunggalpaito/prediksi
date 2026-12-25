@@ -1,6 +1,6 @@
 (function (window) {
-  const APP_VERSION = "3.2.0";
-  const NAV_CACHE_KEY = "tp_nav_locked_cache_v2";
+  const APP_VERSION = "3.3.0";
+  const NAV_CACHE_KEY = "tp_nav_locked_cache_v3";
   const NAV_LAST_CHECK_KEY = "tp_nav_last_check";
   const NAV_CHECK_COOLDOWN = 5 * 60 * 1000; // 5 menit
   const AD_LINK = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
@@ -249,12 +249,7 @@
     });
   }
 
-  function getNextMode(mode) {
-    const idx = STRATEGY_CYCLE.indexOf(mode);
-    return STRATEGY_CYCLE[(idx + 1) % STRATEGY_CYCLE.length];
-  }
-
-  // === HITUNG PREDIKSI DENGAN MODE PER-KOMPONEN (KOREKSI OTOMATIS ANTI-MONOTON) ===
+  // === HITUNG PREDIKSI DENGAN MODE PER-KOMPONEN ===
   function computePredictionWithModes(historyEntries, reverseDraws, modes, digitLen = 4) {
     const mKepala = modes.kepala || "normal";
     const mEkor   = modes.ekor   || "normal";
@@ -387,31 +382,59 @@
     return (h.line2d * 35) + (h.bbfs * 25) + (h.am * 15) + (h.kepala * 12.5) + (h.ekor * 12.5);
   }
 
-  // === SISTEM KOREKSI OTOMATIS PER-KOMPONEN ===
+  // === SISTEM KOREKSI OTOMATIS CERDAS (UJI MUNDUR 3 MODE, BOBOT RECENCY 7 PUTARAN) ===
   function resolveAutoCorrectedModes(allEntries, reverseDraws = false, digitLen = 4) {
-    let modes = { kepala: "normal", ekor: "normal", am: "normal", bbfs: "normal", line2d: "normal" };
-    if (allEntries.length < 2) return modes;
+    const defaultModes = { kepala: "normal", ekor: "normal", am: "normal", bbfs: "normal", line2d: "normal" };
+    if (allEntries.length < 2) return defaultModes;
 
-    const latestDraws = extractDraws(allEntries[0][1]);
-    const prevEntries = allEntries.slice(1);
-    const predPrev = computePredictionWithModes(prevEntries, reverseDraws, modes, digitLen);
-    const hitNow = evaluateComponentHits(latestDraws, predPrev);
+    const components = ["kepala", "ekor", "am", "bbfs", "line2d"];
+    const testSteps = Math.min(7, allEntries.length - 1);
 
-    let hitBefore = { kepala: 1, ekor: 1, am: 1, bbfs: 1, line2d: 1 };
-    if (allEntries.length >= 3) {
-      const drawsBefore = extractDraws(allEntries[1][1]);
-      const predBefore = computePredictionWithModes(allEntries.slice(2), reverseDraws, modes, digitLen);
-      hitBefore = evaluateComponentHits(drawsBefore, predBefore);
-    }
+    const scoreMap = {};
+    const lastHitMap = {};
 
-    // Jika komponen turun dari putaran sebelumnya (atau meleset), otomatis ganti strateginya
-    ["kepala", "ekor", "am", "bbfs", "line2d"].forEach((comp) => {
-      if (hitNow[comp] < hitBefore[comp] || hitNow[comp] === 0) {
-        modes[comp] = getNextMode(modes[comp]);
-      }
+    components.forEach((comp) => {
+      scoreMap[comp] = { normal: 0, balanced: 0, inverted: 0 };
+      lastHitMap[comp] = { normal: 0, balanced: 0, inverted: 0 };
     });
 
-    return modes;
+    for (let i = 0; i < testSteps; i++) {
+      const targetDraws = extractDraws(allEntries[i][1]);
+      if (!targetDraws.length) continue;
+
+      const priorEntries = allEntries.slice(i + 1);
+      const weight = testSteps - i; // Putaran terbaru bobot paling besar (7, 6, 5, ..., 1)
+
+      STRATEGY_CYCLE.forEach((mode) => {
+        const testModes = { kepala: mode, ekor: mode, am: mode, bbfs: mode, line2d: mode };
+        const pred = computePredictionWithModes(priorEntries, reverseDraws, testModes, digitLen);
+        const hits = evaluateComponentHits(targetDraws, pred);
+
+        components.forEach((comp) => {
+          if (hits[comp] === 1) {
+            scoreMap[comp][mode] += weight;
+            if (i === 0) lastHitMap[comp][mode] = 1;
+          }
+        });
+      });
+    }
+
+    const bestModes = {};
+    components.forEach((comp) => {
+      bestModes[comp] = [...STRATEGY_CYCLE].sort((a, b) => {
+        // 1. Prioritas skor recency tertinggi dalam 7 hari
+        if (scoreMap[comp][b] !== scoreMap[comp][a]) {
+          return scoreMap[comp][b] - scoreMap[comp][a];
+        }
+        // 2. Jika seri, pilih yang kena di putaran paling terakhir (hindari 0%)
+        if (lastHitMap[comp][b] !== lastHitMap[comp][a]) {
+          return lastHitMap[comp][b] - lastHitMap[comp][a];
+        }
+        return 0;
+      })[0];
+    });
+
+    return bestModes;
   }
 
   function computePrediction(historyEntries, reverseDraws = false, modesOverride = null, digitLen = 4) {
