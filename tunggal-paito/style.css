@@ -242,25 +242,30 @@ body {
 .trend-up   { color: #22c55e !important; }
 .trend-down { color: #ef4444 !important; }
 
-/* ADS DENGAN BALUTAN PUTIH */
+/* ADS DENGAN BALUTAN PUTIH (TERKUNCI LEBAR & TINGGI ANTI-GESER) */
 .ad-stack {
   background: var(--white);
   border-radius: 16px;
   padding: 14px 12px;
   margin: 6px auto 16px;
   width: 100%;
+  min-height: 204px; /* 3 slot x 50px + 2 gap x 10px + padding 28px + border */
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
   border-top: 5px solid var(--lime);
 }
 
 .ad-slot {
-  width: 100%;
-  max-width: 320px;
+  width: 320px;
+  max-width: 100%;
   height: 50px;
+  min-height: 50px;
+  max-height: 50px;
+  flex-shrink: 0;
   border-radius: 8px;
   overflow: hidden;
   background: var(--off-white);
@@ -314,7 +319,7 @@ body {
   font-weight: 700;
 }
 
-/* GRID PREDIKSI */
+/* GRID PREDIKSI (TERKUNCI LEBAR & TINGGI ANTI-GESER) */
 .pred-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -328,6 +333,13 @@ body {
   border-radius: 12px;
   padding: 14px 10px;
   text-align: center;
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
 }
 
 .pred-box.highlight-maroon {
@@ -359,6 +371,11 @@ body {
   font-weight: 900;
   color: var(--maroon);
   letter-spacing: 2px;
+  min-height: 1.3em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .pred-box.highlight-maroon .pred-value {
@@ -367,6 +384,49 @@ body {
 
 .bbfs-full {
   grid-column: 1 / -1;
+}
+
+/* ANIMASI DRAMATIS & ELEGAN BERJENJANG */
+@keyframes tpRevealDramatic {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.86);
+    filter: blur(8px);
+    letter-spacing: 8px;
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.06);
+    filter: blur(0px);
+    letter-spacing: 3px;
+    text-shadow: 0 0 18px rgba(163, 230, 53, 0.9), 0 0 6px rgba(255, 255, 255, 0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+    letter-spacing: 2px;
+    text-shadow: none;
+  }
+}
+
+.pred-value.tp-waiting {
+  opacity: 0.3;
+  filter: blur(2px);
+}
+
+.pred-value.tp-reveal {
+  animation: tpRevealDramatic 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes tpBoxFlash {
+  0%   { box-shadow: 0 0 0 rgba(163, 230, 53, 0); }
+  40%  { box-shadow: 0 0 22px rgba(163, 230, 53, 0.75); }
+  100% { box-shadow: 0 0 0 rgba(163, 230, 53, 0); }
+}
+
+.pred-box.tp-box-flash {
+  animation: tpBoxFlash 0.9s ease-out;
 }
 
 /* LINE 2D */
