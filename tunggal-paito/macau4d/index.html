@@ -247,28 +247,56 @@
       digits: 4
     });
 
-    // Otomatis tambahkan label "Putaran X" pada judul prediksi sesuai jumlah draw di baris terbaru tabel historis
+    // Tahan tanggal tetap di hari yang sama selama result belum genap 6x,
+    // lalu otomatis pindah ke hari berikutnya (Putaran 1) saat sudah genap 6x.
     (function () {
       var tbody = document.getElementById("historyBody");
       var predTitle = document.getElementById("predTitle");
       if (!tbody || !predTitle) return;
 
-      function applyPutaranTitle() {
+      var HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+      function parseDate(str) {
+        var p = String(str || "").trim().split("-");
+        if (p.length !== 3) return null;
+        var dt = new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10));
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+
+      function formatHariTgl(dt) {
+        var dd = String(dt.getDate()).padStart(2, "0");
+        var mm = String(dt.getMonth() + 1).padStart(2, "0");
+        var yyyy = dt.getFullYear();
+        return HARI[dt.getDay()] + ", " + dd + "-" + mm + "-" + yyyy;
+      }
+
+      function applyPutaranAndDate() {
         var latestRow = tbody.querySelector("tr.latest-row");
         if (!latestRow) return;
+
+        var dateTd = latestRow.querySelector("td");
+        var rawDate = dateTd ? dateTd.textContent.trim() : "";
+        var dt = parseDate(rawDate);
         var count = latestRow.querySelectorAll(".res-chip").length;
-        if (!count) return;
-        var label = "Putaran " + count;
-        var current = predTitle.textContent.trim();
-        if (current.indexOf(label) !== -1) return;
-        if (current.indexOf("Prediksi Macau 4D • ") === 0) {
-          predTitle.textContent = current.replace("Prediksi Macau 4D • ", "Prediksi Macau 4D • " + label + " • ");
+        if (!count || !dt) return;
+
+        var targetTitle = "";
+        if (count < 6) {
+          // Belum cukup 6x: tetap di tanggal terbaru
+          targetTitle = "Prediksi Macau 4D • Putaran " + count + " • " + formatHariTgl(dt);
         } else {
-          predTitle.textContent = "Prediksi Macau 4D • " + label;
+          // Sudah genap 6x: lanjut ke hari berikutnya (Putaran 1)
+          var nextDt = new Date(dt.getTime());
+          nextDt.setDate(nextDt.getDate() + 1);
+          targetTitle = "Prediksi Macau 4D • Putaran 1 • " + formatHariTgl(nextDt);
+        }
+
+        if (predTitle.textContent.trim() !== targetTitle) {
+          predTitle.textContent = targetTitle;
         }
       }
 
-      var observer = new MutationObserver(applyPutaranTitle);
+      var observer = new MutationObserver(applyPutaranAndDate);
       observer.observe(tbody, { childList: true, subtree: true });
       observer.observe(predTitle, { childList: true, characterData: true, subtree: true });
     })();
