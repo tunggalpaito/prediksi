@@ -83,7 +83,7 @@
     <script>
       (function () {
         try {
-          var cache = JSON.parse(localStorage.getItem("tp_nav_locked_cache_v1") || "{}");
+          var cache = JSON.parse(localStorage.getItem("tp_nav_locked_cache_v3") || "{}");
           Object.keys(cache).forEach(function (id) {
             var el = document.getElementById(id);
             var d = cache[id];
@@ -235,7 +235,7 @@
     </div>
   </div>
 
-  <script src="/tunggal-paito/tp-app.js?v=6"></script>
+  <script src="/tunggal-paito/tp-app.js?v=3.3.0"></script>
   <script>
     initTunggalPaito({
       name: "SGP",
@@ -244,7 +244,8 @@
       firebaseUrl: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-sgp.json",
       versionKey: "tp_sgp_version",
       reverse: false,
-      digits: 4
+      digits: 4,
+      skipDays: [2, 5] // Selasa (2) & Jumat (5) libur
     });
   </script>
 </body>
