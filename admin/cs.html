@@ -504,6 +504,7 @@ const LOCAL_QRIS_STORAGE_KEY = "tp_admin_qris_links_v1";
 const HOLIDAY_MISSED_STORAGE_KEY = "tp_missed_holiday_v1";
 const UNDO_HISTORY_STORAGE_KEY = "tp_admin_undo_history_v1";
 const MAX_UNDO_HISTORY = 20;
+const MISSED_LOOKBACK_DAYS = 3;
 const VIP_HELP_COL = firestore.collection("vip_help_messages");
 const CUSTOM_NAV_DB_PATH = "nav_custom";
 const SITE_ORIGIN = "https://tunggalpaito.online";
@@ -643,6 +644,7 @@ function undoSavedResultAt(index = 0) {
         msgEl.textContent = `↩️ Simpanan ${target.label} (${target.formattedDate}) dibatalkan.`;
       }
       shownMissedPopupSignature = "";
+      acknowledgedMissedMarketIds.clear();
       checkMissedScheduledMarkets();
       renderDailyStatusChecklist();
       showLatestDataPaito(document.getElementById("marketSelect")?.value);
@@ -1081,6 +1083,7 @@ function attachAdminRealtimeDataOnce(user) {
 
   shownMissedPopupSignature = "";
   dismissedMissedModalForSession = false;
+  acknowledgedMissedMarketIds.clear();
   syncHolidayMarketOptions();
   checkMissedScheduledMarkets();
   renderDailyStatusChecklist();
@@ -1449,9 +1452,9 @@ function renderDailyStatusChecklist() {
 function readHolidayMissedMap() {
   try {
     const raw = JSON.parse(localStorage.getItem(HOLIDAY_MISSED_STORAGE_KEY) || "{}");
-    const todayWib = getWIBTimeInfo().dateStr;
+    const minDate = buildWibDayInfo(-MISSED_LOOKBACK_DAYS).dateStr;
     const cleaned = {};
-    Object.keys(raw || {}).forEach((k) => { if (raw[k]?.dateStr >= todayWib) cleaned[k] = raw[k]; });
+    Object.keys(raw || {}).forEach((k) => { if (raw[k]?.dateStr >= minDate) cleaned[k] = raw[k]; });
     return cleaned;
   } catch (_) { return {}; }
 }
@@ -1486,22 +1489,32 @@ function updateSelectionModeBadge() {
 function formatDbDateKeyFromUTCDate(d) { return `${String(d.getUTCDate()).padStart(2, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${d.getUTCFullYear()}`; }
 function formatInputDateFromUTCDate(d) { return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`; }
 
+function buildWibDayInfo(dayOffset = 0) {
+  const parts = {};
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+    .formatToParts(new Date()).forEach((p) => { parts[p.type] = p.value; });
+  const baseUtc = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day) + dayOffset));
+  return {
+    dateStr: formatInputDateFromUTCDate(baseUtc),
+    dbDateKey: formatDbDateKeyFromUTCDate(baseUtc),
+    dayOfWeek: baseUtc.getUTCDay()
+  };
+}
+
 function getWIBTimeInfo() {
   const parts = {};
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
     .formatToParts(new Date()).forEach((p) => { parts[p.type] = p.value; });
-  const year = Number(parts.year), month = Number(parts.month), day = Number(parts.day);
   const hour = Number(parts.hour === "24" ? "0" : parts.hour), minute = Number(parts.minute);
-  const todayUtc = new Date(Date.UTC(year, month - 1, day));
-  const yesterdayUtc = new Date(Date.UTC(year, month - 1, day - 1));
+  const t = buildWibDayInfo(0), y = buildWibDayInfo(-1);
   return {
-    dateStr: formatInputDateFromUTCDate(todayUtc),
-    prevDateStr: formatInputDateFromUTCDate(yesterdayUtc),
-    dbDateKey: formatDbDateKeyFromUTCDate(todayUtc),
-    prevDbDateKey: formatDbDateKeyFromUTCDate(yesterdayUtc),
+    dateStr: t.dateStr,
+    prevDateStr: y.dateStr,
+    dbDateKey: t.dbDateKey,
+    prevDbDateKey: y.dbDateKey,
     totalMinutes: hour * 60 + minute,
-    dayOfWeek: todayUtc.getUTCDay(),
-    prevDayOfWeek: yesterdayUtc.getUTCDay()
+    dayOfWeek: t.dayOfWeek,
+    prevDayOfWeek: y.dayOfWeek
   };
 }
 
@@ -1521,26 +1534,45 @@ function getSavedRoundCount(raw) {
 }
 
 function getDueCheckTargets() {
-  const { totalMinutes, dayOfWeek, prevDayOfWeek, dbDateKey, prevDbDateKey, dateStr, prevDateStr } = getWIBTimeInfo();
+  const { totalMinutes } = getWIBTimeInfo();
   const targets = [];
-  JADWAL_PASARAN.forEach((item) => {
-    if (!isMarketClosedOnDay(item, prevDayOfWeek) && item.startMinute >= 20 * 60) {
-      targets.push({ id: `prev:${item.key}:${prevDbDateKey}`, key: item.key, dbKey: item.dbKey, dbDateKey: prevDbDateKey, inputDateStr: prevDateStr, label: `${item.label} (Kemarin ${prevDbDateKey})`, expectedMinRounds: 1 });
-    }
-  });
-  const dueToday = JADWAL_PASARAN.filter((item) => !isMarketClosedOnDay(item, dayOfWeek) && totalMinutes >= item.startMinute);
-  const countByDb = {};
-  dueToday.forEach((i) => { countByDb[i.dbKey] = (countByDb[i.dbKey] || 0) + 1; });
-  const seen = new Set();
-  dueToday.forEach((item) => {
-    if (item.dbKey === "data-macau4d" || item.dbKey === "data-macau5d") {
-      if (seen.has(item.dbKey)) return;
-      seen.add(item.dbKey);
-      targets.push({ id: `today:${item.dbKey}:${dbDateKey}:r${countByDb[item.dbKey]}`, key: item.key, dbKey: item.dbKey, dbDateKey, inputDateStr: dateStr, label: `${item.dbKey === "data-macau4d" ? "MACAU 4D" : "MACAU 5D"} (Putaran ke-${countByDb[item.dbKey]})`, expectedMinRounds: countByDb[item.dbKey] });
-    } else {
-      targets.push({ id: `today:${item.key}:${dbDateKey}`, key: item.key, dbKey: item.dbKey, dbDateKey, inputDateStr: dateStr, label: item.label, expectedMinRounds: 1 });
-    }
-  });
+  for (let offset = -MISSED_LOOKBACK_DAYS; offset <= 0; offset++) {
+    const day = buildWibDayInfo(offset);
+    const activeMarkets = JADWAL_PASARAN.filter((item) => {
+      if (isMarketClosedOnDay(item, day.dayOfWeek)) return false;
+      if (offset === 0) return totalMinutes >= item.startMinute;
+      return true;
+    });
+    const countByDb = {};
+    activeMarkets.forEach((m) => { countByDb[m.dbKey] = (countByDb[m.dbKey] || 0) + 1; });
+    const seen = new Set();
+    activeMarkets.forEach((item) => {
+      if (item.dbKey === "data-macau4d" || item.dbKey === "data-macau5d") {
+        if (seen.has(item.dbKey)) return;
+        seen.add(item.dbKey);
+        const expRounds = countByDb[item.dbKey];
+        targets.push({
+          id: `${item.dbKey}:${day.dbDateKey}:r${expRounds}`,
+          key: item.key,
+          dbKey: item.dbKey,
+          dbDateKey: day.dbDateKey,
+          inputDateStr: day.dateStr,
+          label: `${item.dbKey === "data-macau4d" ? "MACAU 4D" : "MACAU 5D"} (${day.dbDateKey} • ${expRounds}x)`,
+          expectedMinRounds: expRounds
+        });
+      } else {
+        targets.push({
+          id: `${item.key}:${day.dbDateKey}`,
+          key: item.key,
+          dbKey: item.dbKey,
+          dbDateKey: day.dbDateKey,
+          inputDateStr: day.dateStr,
+          label: `${item.label} (${day.dbDateKey})`,
+          expectedMinRounds: 1
+        });
+      }
+    });
+  }
   return targets;
 }
 
@@ -1556,7 +1588,7 @@ function openMissedMarketPopup(missedTargets) {
   if (sig === shownMissedPopupSignature && modal.classList.contains("is-open")) return;
   shownMissedPopupSignature = sig;
   firstMissedMarketTarget = actionable[0];
-  textEl.textContent = `Hai Admin Maaf Mengganggu\nPasaran yang jadwalnya sudah terlewat dan belum ter-update adalah:\n(${actionable.map((m) => m.label).join(", ")}) 🙏`;
+  textEl.textContent = `Hai Admin Maaf Mengganggu\nHasil kroscek tanggal & pasaran terlewat yang belum di-update:\n• ${actionable.map((m) => m.label).join("\n• ")} 🙏`;
   modal.classList.add("is-open");
 }
 
@@ -1597,9 +1629,11 @@ function checkMissedScheduledMarkets(autoOpenNextOnSuccess = false) {
   const targets = getDueCheckTargets();
   if (!targets.length) { latestMissedTargets = []; renderCekResultButtons(document.getElementById("marketSelect")?.value); closeMissedMarketModal(); return; }
   missedPopupCheckInFlight = true;
-  Promise.all(targets.map((target) => database.ref(`live/${target.dbKey}/${target.dbDateKey}`).once("value").then((snap) => ({
-    target, isUpdated: (snap.exists() ? getSavedRoundCount(snap.val()) : 0) >= target.expectedMinRounds
-  })).catch(() => ({ target, isUpdated: true })))).then((results) => {
+  Promise.all(targets.map((target) =>
+    database.ref(`live/${target.dbKey}/${target.dbDateKey}`).once("value")
+      .then((snap) => ({ target, isUpdated: (snap.exists() ? getSavedRoundCount(snap.val()) : 0) >= target.expectedMinRounds }))
+      .catch(() => ({ target, isUpdated: false, checkError: true }))
+  )).then((results) => {
     const missed = results.filter((r) => !r.isUpdated && !isTargetMarkedHoliday(r.target)).map((r) => r.target);
     latestMissedTargets = missed;
     renderCekResultButtons(document.getElementById("marketSelect")?.value);
@@ -1638,11 +1672,9 @@ function renderPrediksiButtons(selectedKey) {
 function renderCekResultButtons(selectedKey) {
   const box = document.getElementById("cekResultButtonsBox");
   if (!box) return;
-  const { dayOfWeek } = getWIBTimeInfo();
   const items = [], used = new Set();
   const add = (m) => {
     if (!m?.checkUrl || used.has(m.checkUrl)) return;
-    if (m.key === "data-sgp" && (dayOfWeek === 2 || dayOfWeek === 5)) return;
     used.add(m.checkUrl);
     items.push({ label: m.checkLabel || m.label, url: m.checkUrl });
   };
