@@ -1,0 +1,342 @@
+:root{
+  --maroon-dark:#25050b;
+  --maroon-bg:#3b0a14;
+  --maroon-card:#580e1d;
+  --lime:#a3e635;
+  --lime-strong:#84cc16;
+  --white:#ffffff;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+html,body{width:100%;overflow-x:hidden}
+body{
+  background-color:var(--maroon-dark);
+  color:var(--white);
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  padding:0;
+  min-height:100vh;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* BAR ATAS STATIS (TIDAK BERGERAK) */
+.top-brand-bar{
+  width:100%;
+  background:linear-gradient(90deg,var(--maroon-card),var(--maroon-bg),var(--maroon-card));
+  border-bottom:2px solid var(--lime);
+  padding:12px 10px;
+  text-align:center;
+  position:static;
+}
+.top-brand-bar a{
+  color:var(--lime);
+  text-decoration:none;
+  font-size:18px;
+  font-weight:900;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  display:inline-block;
+}
+.top-brand-bar a:hover{color:var(--white)}
+
+/* NAVIGASI PASARAN TERKUNCI (3 KOLOM KE SAMPING, STATIS & ANTI-GESER) */
+.pasaran-nav{
+  width:100%;
+  background-color:var(--maroon-bg);
+  border-top:1px solid var(--lime);
+  border-bottom:2px solid var(--lime);
+  padding:8px 6px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  position:static;
+  min-height:142px;
+  contain:layout style;
+}
+.pasaran-nav a{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  background-color:var(--maroon-card);
+  color:var(--white);
+  border:1px solid var(--lime);
+  text-decoration:none;
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  line-height:1.15;
+  height:30px;
+  padding:2px 4px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  letter-spacing:0.2px;
+}
+.pasaran-nav a:hover{
+  background-color:var(--lime);
+  color:var(--maroon-dark);
+}
+.pasaran-nav a.active{
+  background-color:var(--lime);
+  color:var(--maroon-dark);
+  border-color:var(--white);
+  font-weight:900;
+}
+
+/* BLOK NAVIGASI BAWAH (PREDIKSI LENGKAP) */
+.pasaran-nav-wrap{
+  width:100%;
+  background-color:var(--maroon-bg);
+  border-top:2px solid var(--lime);
+  border-bottom:2px solid var(--lime);
+  padding:8px 6px;
+}
+.pasaran-nav-title{
+  font-size:12px;
+  font-weight:800;
+  color:var(--lime);
+  text-align:center;
+  letter-spacing:0.4px;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+.pasaran-nav-wrap .pasaran-nav{
+  border:none;
+  padding:0;
+  min-height:142px;
+}
+
+/* PEMBUNGKUS KONTEN FULL-WIDTH MENTOK KIRI KANAN */
+.page-content{
+  width:100%;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:0;
+}
+
+/* TOMBOL KEMBALI KE MENU UTAMA */
+.btn-back-main{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  background:var(--maroon-bg);
+  color:var(--lime);
+  text-decoration:none;
+  font-weight:700;
+  font-size:13px;
+  padding:12px 10px;
+  border-top:1px solid var(--lime);
+  border-bottom:1px solid var(--lime);
+  transition:background-color .2s ease,color .2s ease;
+}
+.btn-back-main:hover{background:var(--lime);color:var(--maroon-dark)}
+
+/* AREA IKLAN FULL-WIDTH */
+.top-ads-wrapper{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  background-color:var(--maroon-card);
+  border-top:1px solid var(--lime);
+  border-bottom:1px solid var(--lime);
+  padding:8px 0;
+}
+.ad-slot{width:100%;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden}
+
+/* KARTU STATUS PENGUNJUNG ONLINE */
+.visitor-card{
+  width:100%;
+  background:var(--maroon-bg);
+  border-top:1px solid var(--lime);
+  border-bottom:1px solid var(--lime);
+  padding:10px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.visitor-card .visitor-info{font-size:12px;color:var(--white);display:flex;align-items:center;gap:6px}
+.visitor-card .online-dot{width:8px;height:8px;background-color:var(--lime);border-radius:50%;box-shadow:0 0 8px var(--lime);animation:blink 1.5s infinite}
+.visitor-card .visitor-count{font-size:14px;font-weight:bold;color:var(--lime)}
+@keyframes blink{0%{opacity:1}50%{opacity:.4}100%{opacity:1}}
+
+/* PANDUAN & HIMBAUAN IKLAN */
+.guide-box{
+  width:100%;
+  background-color:var(--maroon-card);
+  border-top:1px solid var(--lime);
+  border-bottom:1px solid var(--lime);
+  padding:14px;
+  text-align:left;
+  font-size:12px;
+  color:var(--white);
+  line-height:1.5;
+}
+.guide-box h3{font-size:14px;color:var(--lime);margin-bottom:8px;text-align:center}
+
+/* KARTU SAWERAN & TITIP PASANG */
+.sawer-card{
+  width:100%;
+  background:linear-gradient(135deg,var(--maroon-dark),var(--maroon-card));
+  border-top:1px solid var(--lime);
+  border-bottom:1px solid var(--lime);
+  padding:16px 14px;
+  text-align:center;
+}
+.sawer-card h3{font-size:15px;color:var(--lime);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.sawer-card p{font-size:12px;color:var(--white);margin-bottom:14px;line-height:1.45}
+.sawer-btn-group{display:flex;gap:10px;justify-content:center}
+.sawer-btn{
+  flex:1;
+  padding:11px 12px;
+  font-size:12px;
+  font-weight:700;
+  border-radius:6px;
+  text-decoration:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:transform .2s ease,opacity .2s ease;
+}
+.sawer-btn:hover{transform:translateY(-2px);opacity:0.95}
+.btn-sawer-wa{background:var(--lime);color:var(--maroon-dark)}
+.btn-sawer-qr{background:var(--white);color:var(--maroon-dark)}
+
+/* KARTU UTAMA PREDIKSI (BINGKAI KELILING MENTOK PINGGIR LAYAR) */
+.main-card{
+  width:100%;
+  background-color:var(--maroon-card);
+  border:2px solid var(--lime);
+  border-radius:0;
+  padding:18px 10px 12px 10px;
+  text-align:center;
+  box-shadow:none;
+}
+h1{font-size:17px;font-weight:800;margin-bottom:14px;letter-spacing:.5px;color:var(--lime);line-height:1.35}
+.pred-date-sub{display:block;font-size:12px;font-weight:700;color:var(--white);margin-top:4px;letter-spacing:0.2px}
+
+/* WADAH TREK TABEL RESULT & PREDIKSI (12x RESULT) */
+.trek-container{display:flex;flex-direction:column;gap:8px;width:100%;margin-bottom:12px;min-height:120px}
+.trek-status-msg{font-size:12px;color:var(--white);padding:16px 8px;background:var(--maroon-bg);border:1px dashed var(--lime)}
+.trek-row{
+  background:var(--maroon-bg);
+  border:1px solid var(--lime);
+  border-radius:0;
+  padding:7px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.trek-balls{display:flex;align-items:center;gap:6px}
+.ball{
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:bold;
+  font-size:13px;
+  position:relative;
+}
+.ball-red{background:linear-gradient(135deg,#9f1239,#4c0519);color:var(--white);border:1.5px solid var(--white)}
+.ball-white{background:var(--white);color:var(--maroon-dark);border:1.5px solid var(--lime)}
+.trek-colon{color:var(--lime);font-weight:bold;margin:0 4px}
+
+/* BADGE STATUS */
+.trek-badge{width:38px;height:28px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold}
+.badge-pending{background:var(--maroon-dark);color:var(--lime);border:1px solid var(--lime)}
+.badge-true{background:var(--lime);color:var(--maroon-dark);border:1px solid var(--white);position:relative}
+.badge-true::after{content:"";display:block;width:5px;height:10px;border:solid var(--maroon-dark);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin-bottom:2px}
+.badge-false{background:#7f1d1d;color:var(--white);border:1px solid var(--white);position:relative}
+.badge-false::after{content:"✕";font-size:13px;font-weight:900;color:var(--white);line-height:1}
+
+/* WATERMARK LINK DALAM KARTU */
+.card-website-footer{
+  display:block;
+  font-size:11px;
+  color:var(--lime);
+  text-decoration:none;
+  font-weight:bold;
+  letter-spacing:0.5px;
+  padding-top:10px;
+  border-top:1px solid var(--lime);
+  word-break:break-all;
+}
+
+/* TOMBOL DOWNLOAD */
+.action-download-container{width:100%;display:flex;flex-direction:column;align-items:center}
+.btn-download-img{
+  width:100%;
+  background:linear-gradient(135deg,var(--lime),var(--lime-strong));
+  color:var(--maroon-dark);
+  border-top:1px solid var(--white);
+  border-bottom:1px solid var(--white);
+  border-left:none;
+  border-right:none;
+  padding:14px;
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.btn-download-img:hover:not(:disabled){opacity:0.92}
+.btn-download-img:disabled{opacity:0.7;cursor:wait}
+
+/* KEYWORDS */
+.keywords-section{
+  width:100%;
+  background-color:var(--maroon-bg);
+  border-top:1px solid var(--lime);
+  border-bottom:1px solid var(--lime);
+  padding:14px;
+  text-align:center;
+}
+.keywords-section h3{font-size:14px;color:var(--lime);margin-bottom:8px}
+.keywords-section p{font-size:11px;color:var(--white);line-height:1.5}
+
+/* BAR BAWAH COPYRIGHT OTOMATIS */
+.footer{
+  width:100%;
+  background-color:var(--maroon-card);
+  border-top:2px solid var(--lime);
+  padding:12px 10px;
+  color:var(--white);
+  font-size:12px;
+  font-weight:700;
+  text-align:center;
+}
+
+/* TOAST */
+.ui-toast{
+  position:fixed;
+  bottom:18px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--maroon-bg);
+  color:var(--white);
+  border:2px solid var(--lime);
+  padding:10px 16px;
+  border-radius:6px;
+  font-size:12px;
+  font-weight:700;
+  z-index:9999;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease;
+  max-width:92vw;
+  text-align:center;
+}
+.ui-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
