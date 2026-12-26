@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PREDIKSI SYDNEY POOLS HARI INI - TUNGGAL PAITO</title>
-  <meta name="description" content="Prediksi Sydney Pools hari ini oleh Tunggal Paito: BBFS 6 digit, Angka Kuat 2D, dan Line 2D pilihan dengan unduhan gambar siap pakai.">
+  <meta name="description" content="Prediksi Sydney Pools hari ini oleh Tunggal Paito: BBFS 6 digit, Angka Kuat 2D, dan Line 2D pilihan.">
   <link rel="canonical" href="https://tunggalpaito.online/angka/sdy-hari-ini/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="PREDIKSI SYDNEY POOLS HARI INI - TUNGGAL PAITO">
@@ -12,6 +12,7 @@
   <meta property="og:url" content="https://tunggalpaito.online/angka/sdy-hari-ini/">
 
   <link rel="preconnect" href="https://tunggalpaito.online" crossorigin>
+  <link rel="preconnect" href="https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
   <link rel="preconnect" href="https://crypotential.com" crossorigin>
   <link rel="dns-prefetch" href="https://crypotential.com">
 
@@ -73,7 +74,7 @@
     <footer>
       <div>&copy; <span id="tahun-copyright"></span> <strong>TUNGGAL PAITO</strong></div>
       <div class="disclaimer">
-        Catatan: Prediksi Sydney Pools, Prediksi SDY Hari Ini, Bocoran SDY Siang Ini, Paito Warna SDY, Live Draw Sydney Pools, Data Result SDY, BBFS 6 Digit, Angka Main SDY, Angka Kuat 2D, Line 2D Jitu, Rumus SDY Akurat, dan Syair SDY.
+        Catatan: Prediksi Sydney Pools, Prediksi SDY Hari Ini, Bocoran SDY, Paito Warna SDY, Live Draw Sydney Pools, Data Result SDY, BBFS 6 Digit, Angka Main SDY, Angka Kuat 2D, Line 2D Jitu, Rumus SDY Akurat, dan Syair SDY.
       </div>
     </footer>
   </div>
@@ -103,6 +104,24 @@
       const elStatus = document.getElementById(_r([115,116,97,116,117,115,45,100,111,119,110,108,111,97,100]));
       const btnDownload = document.getElementById(_r([98,116,110,45,100,111,119,110,108,111,97,100,45,112,114,101,100,105,107,115,105]));
 
+      const FIREBASE_DB_URL = 'https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app';
+      const FALLBACK_SDY = {
+        '20-12-2026': '1234',
+        '21-12-2026': '5678',
+        '22-12-2026': '9012',
+        '23-12-2026': '3456',
+        '24-12-2026': '7890',
+        '25-12-2026': '2468',
+        '26-12-2026': '1357'
+      };
+
+      const TABEL_KONVERSI = {
+        index:      { 0:5, 1:6, 2:7, 3:8, 4:9, 5:0, 6:1, 7:2, 8:3, 9:4 },
+        mistikLama: { 0:1, 1:0, 2:6, 3:8, 4:5, 5:4, 6:2, 7:9, 8:3, 9:7 },
+        mistikBaru: { 0:8, 1:7, 2:6, 3:9, 4:5, 5:4, 6:2, 7:1, 8:0, 9:3 },
+        taysen:     { 0:7, 1:4, 2:6, 3:2, 4:1, 5:8, 6:2, 7:0, 8:5, 9:3 }
+      };
+
       let dataPrediksiAktif = { tanggal: '', bbfs: '', tunggal: '', line2d: [] };
       let sudahTerunduh = false;
 
@@ -112,82 +131,261 @@
         return new Date(utc + (7 * 3600000));
       }
 
-      function hashPasaran(nama) {
-        const teks = String(nama || 'SDY').trim().toUpperCase();
-        let hash = 2166136261;
-        for (let i = 0; i < teks.length; i++) {
-          hash ^= teks.charCodeAt(i);
-          hash = Math.imul(hash, 16777619);
+      // Mendukung DD-MM-YYYY, DD/MM/YYYY, YYYY-MM-DD, YYYY/MM/DD
+      function parseTanggalKey(key) {
+        const s = String(key || '').trim();
+        let m = s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+        if (m) {
+          const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+          return { year: y, month: mo, day: d, ts: Date.UTC(y, mo - 1, d) };
         }
-        return (hash >>> 0) % 99991;
+        m = s.match(/^(\d{4})[-/](\d{2})[-/](\d{2})$/);
+        if (m) {
+          const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+          return { year: y, month: mo, day: d, ts: Date.UTC(y, mo - 1, d) };
+        }
+        return null;
       }
 
-      function buatGeneratorAcak(seed) {
-        return function() {
-          seed = (seed * 9301 + 49297) % 233280;
-          return seed / 233280;
+      function normalisasiHasil4D(rawVal) {
+        if (rawVal == null) return [];
+        const parts = String(rawVal).split(/[,\s;|]+/);
+        const out = [];
+        for (let i = 0; i < parts.length; i++) {
+          const cleaned = parts[i].replace(/[^0-9]/g, '');
+          if (cleaned.length >= 4) {
+            out.push(cleaned.slice(-4));
+          }
+        }
+        return out;
+      }
+
+      function normalisasiRiwayat(rawObj, tanggalAcuan) {
+        const entries = [];
+        const maxTs = Date.UTC(tanggalAcuan.getFullYear(), tanggalAcuan.getMonth(), tanggalAcuan.getDate()) + 86400000;
+
+        Object.keys(rawObj || {}).forEach(function(key) {
+          const parsed = parseTanggalKey(key);
+          if (!parsed || parsed.ts > maxTs) return;
+          const codes = normalisasiHasil4D(rawObj[key]);
+          codes.forEach(function(code, idx) {
+            entries.push({
+              key: key,
+              year: parsed.year,
+              month: parsed.month,
+              day: parsed.day,
+              baseTs: parsed.ts,
+              ts: parsed.ts + idx,
+              code: code,
+              d2: code.slice(-2)
+            });
+          });
+        });
+
+        entries.sort(function(a, b) { return a.ts - b.ts; });
+        return entries;
+      }
+
+      function formatTanggalID(dateObj) {
+        return dateObj.toLocaleDateString('id-ID', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+        });
+      }
+
+      // Otomatis memajukan 1 hari dari tanggal result terakhir
+      function hitungTanggalPrediksiBerikutnya(riwayatEntries, fallbackDate) {
+        if (!riwayatEntries.length) return fallbackDate;
+        const last = riwayatEntries[riwayatEntries.length - 1];
+        const nextDate = new Date(last.year, last.month - 1, last.day);
+        nextDate.setDate(nextDate.getDate() + 1);
+        return nextDate;
+      }
+
+      function mod10(n) { return ((n % 10) + 10) % 10; }
+
+      function getPelarianDigit(d) {
+        const n = Number(d);
+        return {
+          naik1: mod10(n + 1),
+          naik2: mod10(n + 2),
+          turun1: mod10(n - 1),
+          turun2: mod10(n - 2),
+          index: TABEL_KONVERSI.index[n],
+          mistikBaru: TABEL_KONVERSI.mistikBaru[n],
+          mistikLama: TABEL_KONVERSI.mistikLama[n],
+          taysen: TABEL_KONVERSI.taysen[n]
         };
       }
 
-      function acakArray(arr, rand) {
-        const s = arr.slice();
-        for (let i = s.length - 1; i > 0; i--) {
-          const j = Math.floor(rand() * (i + 1));
-          const t = s[i]; s[i] = s[j]; s[j] = t;
+      function isMonoton(digits) {
+        let asc = true, desc = true;
+        for (let i = 1; i < digits.length; i++) {
+          if (digits[i] !== mod10(digits[i - 1] + 1)) asc = false;
+          if (digits[i] !== mod10(digits[i - 1] - 1)) desc = false;
         }
-        return s;
+        return asc || desc;
       }
 
-      function perbaruiHalaman() {
-        const sekarang = new Date(getWaktuWIB().getTime() - 60000);
-        elTahun.textContent = sekarang.getFullYear();
+      function isPalindrome(str) {
+        return str === str.split('').reverse().join('');
+      }
 
-        const teksTanggal = sekarang.toLocaleDateString('id-ID', {
-          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      function hitungSkorPelarian2D(pair, tigaTerakhir) {
+        const a = Number(pair[0]);
+        const b = Number(pair[1]);
+        const bobotPosisi = [1.0, 1.35, 1.8];
+        let skor = 0;
+
+        tigaTerakhir.forEach(function(item, idx) {
+          const w = bobotPosisi[idx] || 1;
+          const d2Prev = item.d2;
+          const pA = getPelarianDigit(d2Prev[0]);
+          const pB = getPelarianDigit(d2Prev[1]);
+
+          const checks = [
+            ['naik1',      '' + pA.naik1 + pB.naik1,           3.0],
+            ['naik2',      '' + pA.naik2 + pB.naik2,           2.6],
+            ['turun1',     '' + pA.turun1 + pB.turun1,         2.8],
+            ['turun2',     '' + pA.turun2 + pB.turun2,         2.4],
+            ['index',      '' + pA.index + pB.index,           3.2],
+            ['mistikBaru', '' + pA.mistikBaru + pB.mistikBaru, 3.1],
+            ['mistikLama', '' + pA.mistikLama + pB.mistikLama, 2.9],
+            ['taysen',     '' + pA.taysen + pB.taysen,         3.3]
+          ];
+
+          checks.forEach(function(c) {
+            if (pair === c[1]) skor += c[2] * w;
+          });
+
+          ['naik1','naik2','turun1','turun2','index','mistikBaru','mistikLama','taysen'].forEach(function(nama) {
+            if (pA[nama] === a || pB[nama] === a) skor += 0.85 * w;
+            if (pA[nama] === b || pB[nama] === b) skor += 0.85 * w;
+          });
         });
+
+        return skor;
+      }
+
+      function lolosFilterJarang(pair, riwayatSeminggu) {
+        const a = Number(pair[0]);
+        const b = Number(pair[1]);
+        const last = riwayatSeminggu[riwayatSeminggu.length - 1];
+        const prev = riwayatSeminggu[riwayatSeminggu.length - 2];
+
+        if (a === b) return false;
+        if (last && pair === last.d2) return false;
+        if (last && pair === (last.d2[1] + last.d2[0])) return false;
+        if (isMonoton([a, b])) return false;
+        if (isPalindrome(pair)) return false;
+        const sum = a + b;
+        if (sum <= 1 || sum >= 17) return false;
+
+        let freqWeek = 0;
+        for (let i = 0; i < riwayatSeminggu.length; i++) {
+          if (riwayatSeminggu[i].d2 === pair) freqWeek++;
+        }
+        if (freqWeek >= 3) return false;
+        if (last && prev && last.d2 === pair && prev.d2 === pair) return false;
+        if (last && pair === (last.code[3] + last.code[2])) return false;
+
+        return true;
+      }
+
+      function hitungPrediksiDariRiwayat(riwayatEntries) {
+        const seminggu = riwayatEntries.slice(-7);
+        const tigaTerakhir = seminggu.slice(-3);
+
+        const kandidat = [];
+        for (let n = 0; n < 100; n++) {
+          const pair = String(n).padStart(2, '0');
+          if (!lolosFilterJarang(pair, seminggu)) continue;
+          kandidat.push({ pair: pair, skor: hitungSkorPelarian2D(pair, tigaTerakhir) });
+        }
+
+        const pool = kandidat.length >= 10 ? kandidat : (function(){
+          const arr = [];
+          for (let n = 0; n < 100; n++) {
+            const pair = String(n).padStart(2, '0');
+            if (pair[0] === pair[1]) continue;
+            arr.push({ pair: pair, skor: hitungSkorPelarian2D(pair, tigaTerakhir) });
+          }
+          return arr;
+        })();
+
+        pool.sort(function(x, y) {
+          if (y.skor !== x.skor) return y.skor - x.skor;
+          return x.pair.localeCompare(y.pair);
+        });
+
+        const sepuluhLine2D = pool.slice(0, 10).map(function(x) { return x.pair; });
+
+        const bbfsSet = new Set();
+        for (let i = 0; i < pool.length && bbfsSet.size < 6; i++) {
+          bbfsSet.add(Number(pool[i].pair[0]));
+          if (bbfsSet.size < 6) bbfsSet.add(Number(pool[i].pair[1]));
+        }
+        for (let d = 0; d <= 9 && bbfsSet.size < 6; d++) {
+          bbfsSet.add(d);
+        }
+        const bbfs = Array.from(bbfsSet).slice(0, 6).sort(function(a, b) { return a - b; });
+
+        const topPair = sepuluhLine2D[0] || '01';
+        return {
+          bbfs: bbfs.join(' '),
+          tunggal: topPair[0] + ' * ' + topPair[1],
+          line2d: sepuluhLine2D
+        };
+      }
+
+      async function ambilDataFirebaseSDY() {
+        const url = FIREBASE_DB_URL + '/live/data-sdy.json';
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const json = await res.json();
+          if (!json || typeof json !== 'object') throw new Error('Data kosong');
+          return json;
+        } catch (err) {
+          return FALLBACK_SDY;
+        }
+      }
+
+      async function perbaruiHalaman() {
+        const sekarang = new Date(getWaktuWIB().getTime() - 60000);
+        btnDownload.disabled = false;
+        btnDownload.style.opacity = '';
+        btnDownload.style.cursor = 'pointer';
+        elStatus.textContent = '';
+
+        const rawData = await ambilDataFirebaseSDY();
+        const entries = normalisasiRiwayat(rawData, sekarang);
+        const tanggalTarget = hitungTanggalPrediksiBerikutnya(entries, sekarang);
+        const teksTanggal = formatTanggalID(tanggalTarget);
+
+        elTahun.textContent = tanggalTarget.getFullYear();
         elTanggal.textContent = teksTanggal;
 
-        const namaPasaran = (document.body.getAttribute('data-pasaran') || 'SDY').toUpperCase();
-        const seedHarian = (sekarang.getFullYear() * 10000) + ((sekarang.getMonth() + 1) * 100) + sekarang.getDate();
-        const seedGabungan = ((seedHarian * 100000) + hashPasaran(namaPasaran)) % 233280;
-        const rand = buatGeneratorAcak(seedGabungan === 0 ? 1 : seedGabungan);
+        const hasil = hitungPrediksiDariRiwayat(entries);
 
-        let bbfs = [];
-        while (true) {
-          const kandidat = acakArray([0,1,2,3,4,5,6,7,8,9], rand).slice(0, 6);
-          let g = 0, k = 0;
-          for (let i = 0; i < 6; i++) {
-            if (kandidat[i] % 2 !== 0) g++;
-            if (kandidat[i] <= 4) k++;
-          }
-          if (g === 3 && k === 3) { bbfs = kandidat.sort(function(a,b){ return a - b; }); break; }
-        }
-
-        const semua2D = [];
-        for (let i = 0; i < 6; i++) {
-          for (let j = 0; j < 6; j++) {
-            if (i !== j) semua2D.push('' + bbfs[i] + bbfs[j]);
-          }
-        }
-
-        const sepuluhLine2D = acakArray(semua2D, rand).slice(0, 10);
-        const formatTunggal = sepuluhLine2D[0][0] + ' * ' + sepuluhLine2D[0][1];
-        const formatBbfs = bbfs.join(' ');
-
-        elBbfs.textContent = formatBbfs;
-        elTunggal.textContent = formatTunggal;
+        elBbfs.textContent = hasil.bbfs;
+        elTunggal.textContent = hasil.tunggal;
 
         const frag = document.createDocumentFragment();
-        for (let idx = 0; idx < 10; idx++) {
+        for (let idx = 0; idx < hasil.line2d.length; idx++) {
           const div = document.createElement('div');
           div.className = 'item-2d';
-          div.textContent = sepuluhLine2D[idx];
+          div.textContent = hasil.line2d[idx];
           frag.appendChild(div);
         }
         el2d.innerHTML = '';
         el2d.appendChild(frag);
 
-        dataPrediksiAktif = { tanggal: teksTanggal, bbfs: formatBbfs, tunggal: formatTunggal, line2d: sepuluhLine2D };
+        dataPrediksiAktif = {
+          tanggal: teksTanggal,
+          bbfs: hasil.bbfs,
+          tunggal: hasil.tunggal,
+          line2d: hasil.line2d
+        };
       }
 
       function gambarKapsulLimau(ctx, x, y, w, h, text, fontStr) {
