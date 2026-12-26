@@ -12,10 +12,21 @@
 <style>
   .custom-nav-row {
     display: grid;
-    grid-template-columns: 1fr 1.4fr auto;
+    grid-template-columns: 1fr 1.35fr auto;
     gap: 8px;
     margin-bottom: 8px;
     align-items: center;
+  }
+  .custom-nav-url-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .custom-nav-url-preview {
+    font-size: 11px;
+    color: #fde68a;
+    font-family: "JetBrains Mono", monospace;
+    word-break: break-all;
   }
   .custom-nav-btn-del {
     padding: 9px 12px;
@@ -50,6 +61,7 @@
     background: rgba(24, 7, 13, 0.72);
     border: 1px solid rgba(255, 255, 255, 0.12);
     font-size: 12px;
+    flex-wrap: wrap;
   }
   @media (max-width: 600px) {
     .custom-nav-row {
@@ -293,12 +305,12 @@
     <div id="vipPredStatus" class="status-firebase"></div>
   </div>
 
-  <!-- FORM KHUSUS KIRIM NAV BARU (FIREBASE RTDB: nav_custom/<target>) -->
-  <div class="section-title">🧭 Kirim Nav Baru (Dinamis)</div>
+  <!-- FORM NAV BARU (GLOBAL + DOMAIN OTOMATIS + BEBAS BANYAK LINK) -->
+  <div class="section-title">🧭 Kirim Nav Baru (Global / Domain Otomatis)</div>
   <div class="input-result-box">
-    <label for="customNavTarget">Target Halaman</label>
+    <label for="customNavTarget">Halaman Target</label>
     <select id="customNavTarget" onchange="loadCustomNavFromFirebase()">
-      <option value="global">Semua Pasaran (Global)</option>
+      <option value="global">Global (Semua Halaman)</option>
       <option value="cambodia">Cambodia</option>
       <option value="sydney-pools">Sydney Pools</option>
       <option value="sdy-lotto">Sydney Lotto</option>
@@ -314,15 +326,15 @@
     </select>
 
     <label for="customNavTitle">Judul Nav</label>
-    <input type="text" id="customNavTitle" placeholder="Contoh: COLOK MACAU & TAMBAHAN" autocomplete="off">
+    <input type="text" id="customNavTitle" placeholder="Contoh: COLOK BEBAS & MENU TAMBAHAN" autocomplete="off">
 
-    <label>Isi &amp; Link Nav (Judul Tombol + URL)</label>
+    <label>Nama Nav &amp; Path/Link (Otomatis ke https://tunggalpaito.online/...)</label>
     <div id="customNavItemsWrap"></div>
     <button type="button" class="btn-kirim btn-timpa" style="margin-top:6px" onclick="addCustomNavItemRow()">+ Tambah Baris Nav</button>
 
     <label class="custom-nav-toggle">
       <input type="checkbox" id="customNavEnabled" checked>
-      <span>Tampilkan nav ini di halaman tujuan</span>
+      <span>Aktifkan nav baru ini</span>
     </label>
 
     <div class="bo-btn-row" style="margin-top:12px">
@@ -439,10 +451,9 @@ const DEFAULT_ADMIN_QRIS_URLS = {
 };
 const LOCAL_QRIS_STORAGE_KEY = "tp_admin_qris_links_v1";
 const HOLIDAY_MISSED_STORAGE_KEY = "tp_missed_holiday_v1";
-const AUTO_SAVE_PASTE_KEY = "tp_auto_save_on_paste_v1";
-const SOUND_ALERT_KEY = "tp_sound_alert_result_v1";
 const VIP_HELP_COL = firestore.collection("vip_help_messages");
 const CUSTOM_NAV_DB_PATH = "nav_custom";
+const SITE_ORIGIN = "https://tunggalpaito.online";
 
 let vipHelpUnsub = null;
 let customNavListUnsub = null;
@@ -450,7 +461,19 @@ let lastSavedResultSnapshot = null;
 let lastAlertedScheduleKey = "";
 let initialPageFocused = false;
 
-/* ================= FORM KHUSUS KIRIM NAV BARU ================= */
+/* ================= FORM NAV BARU (DOMAIN OTOMATIS + BEBAS LINK) ================= */
+function buildDomainNavUrl(rawPathOrUrl) {
+  const trimmed = String(rawPathOrUrl || "").trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) {
+    return isSafeHttpUrl(trimmed) ? trimmed : "";
+  }
+  const cleanPath = trimmed.replace(/^\/+/, "");
+  if (!cleanPath || /[<>"]/.test(cleanPath)) return "";
+  const fullUrl = `${SITE_ORIGIN}/${cleanPath}`;
+  return isSafeHttpUrl(fullUrl) ? fullUrl : "";
+}
+
 function addCustomNavItemRow(label = "", url = "") {
   const wrap = document.getElementById("customNavItemsWrap");
   if (!wrap) return;
@@ -460,14 +483,29 @@ function addCustomNavItemRow(label = "", url = "") {
   const inpLabel = document.createElement("input");
   inpLabel.type = "text";
   inpLabel.className = "custom-nav-label";
-  inpLabel.placeholder = "Judul isi (cth: Colok Macau 4D)";
+  inpLabel.placeholder = "Nama nav (cth: Cambodia)";
   inpLabel.value = label;
+
+  const urlCol = document.createElement("div");
+  urlCol.className = "custom-nav-url-col";
 
   const inpUrl = document.createElement("input");
   inpUrl.type = "text";
   inpUrl.className = "custom-nav-url";
-  inpUrl.placeholder = "https://tunggalpaito.online/...";
+  inpUrl.placeholder = "Path (cth: tunggal-paito/cb/cambodia)";
   inpUrl.value = url;
+
+  const preview = document.createElement("div");
+  preview.className = "custom-nav-url-preview";
+  const updatePreview = () => {
+    const resolved = buildDomainNavUrl(inpUrl.value);
+    preview.textContent = resolved ? `→ ${resolved}` : "→ https://tunggalpaito.online/...";
+  };
+  inpUrl.addEventListener("input", updatePreview);
+  updatePreview();
+
+  urlCol.appendChild(inpUrl);
+  urlCol.appendChild(preview);
 
   const btnDel = document.createElement("button");
   btnDel.type = "button";
@@ -476,7 +514,7 @@ function addCustomNavItemRow(label = "", url = "") {
   btnDel.addEventListener("click", () => row.remove());
 
   row.appendChild(inpLabel);
-  row.appendChild(inpUrl);
+  row.appendChild(urlCol);
   row.appendChild(btnDel);
   wrap.appendChild(row);
 }
@@ -544,16 +582,17 @@ function saveCustomNavToFirebase() {
   const enabled = Boolean(document.getElementById("customNavEnabled")?.checked);
   const rows = Array.from(document.querySelectorAll("#customNavItemsWrap .custom-nav-row"));
 
-  const items = rows.map((row) => ({
-    label: (row.querySelector(".custom-nav-label")?.value || "").trim(),
-    url: (row.querySelector(".custom-nav-url")?.value || "").trim(),
-    newTab: false
-  })).filter((it) => it.label && isSafeHttpUrl(it.url));
+  const items = rows.map((row) => {
+    const label = (row.querySelector(".custom-nav-label")?.value || "").trim();
+    const rawUrl = (row.querySelector(".custom-nav-url")?.value || "").trim();
+    const url = buildDomainNavUrl(rawUrl);
+    return { label, url, newTab: false };
+  }).filter((it) => it.label && it.url);
 
   if (!items.length) {
     if (statusEl) {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Isi minimal 1 baris Judul Isi & URL valid (http/https).";
+      statusEl.textContent = "Isi minimal 1 baris Nama Nav & Path/Link yang valid.";
     }
     return;
   }
@@ -616,22 +655,40 @@ function initCustomNavListListener() {
       listEl.innerHTML = `<div style="color:#9c7a82;font-size:12px;">Belum ada nav dinamis aktif.</div>`;
       return;
     }
-    listEl.innerHTML = keys.map((k) => {
+    listEl.innerHTML = "";
+    keys.forEach((k) => {
       const item = val[k] || {};
       const count = Array.isArray(item.items) ? item.items.length : 0;
       const stateTxt = item.enabled === false ? "Nonaktif" : "Aktif";
-      return `
-        <div class="custom-nav-saved-item">
-          <div>
-            <b>${escapeHtmlAdmin(k)}</b> — ${escapeHtmlAdmin(item.title || "-")} (${count} link, ${stateTxt})
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="vip-act-btn vip-btn-activate" onclick="loadCustomNavFromFirebase('${escapeHtmlAdmin(k)}')">Edit</button>
-            <button type="button" class="vip-act-btn vip-btn-delete" onclick="deleteCustomNavFromFirebase('${escapeHtmlAdmin(k)}')">Hapus</button>
-          </div>
-        </div>
-      `;
-    }).join("");
+
+      const row = document.createElement("div");
+      row.className = "custom-nav-saved-item";
+
+      const info = document.createElement("div");
+      info.innerHTML = `<b>${escapeHtmlAdmin(k)}</b> — ${escapeHtmlAdmin(item.title || "-")} (${count} link, ${stateTxt})`;
+
+      const actions = document.createElement("div");
+      actions.style.display = "flex";
+      actions.style.gap = "6px";
+
+      const btnEdit = document.createElement("button");
+      btnEdit.type = "button";
+      btnEdit.className = "vip-act-btn vip-btn-activate";
+      btnEdit.textContent = "Edit";
+      btnEdit.addEventListener("click", () => loadCustomNavFromFirebase(k));
+
+      const btnDel = document.createElement("button");
+      btnDel.type = "button";
+      btnDel.className = "vip-act-btn vip-btn-delete";
+      btnDel.textContent = "Hapus";
+      btnDel.addEventListener("click", () => deleteCustomNavFromFirebase(k));
+
+      actions.appendChild(btnEdit);
+      actions.appendChild(btnDel);
+      row.appendChild(info);
+      row.appendChild(actions);
+      listEl.appendChild(row);
+    });
   };
   ref.on("value", handler);
   customNavListUnsub = () => ref.off("value", handler);
@@ -1015,8 +1072,6 @@ const TAB_ID = "tab_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now
 const LOCK_STORAGE_KEY = "panel_cs_active_email_locks_v1";
 const LOCK_TTL_MS = 12000;
 let currentLockedEmail = "";
-let suppressAuthNoticeOnce = false;
-let authNoticeMessage = "";
 
 function readEmailLocks() {
   try {
@@ -1097,7 +1152,6 @@ let acknowledgedMissedMarketIds = new Set();
 let dismissedMissedModalForSession = false;
 let isCheckingResult = false;
 let focusInputTimer = null;
-let isLoggingInAdmin = false;
 
 function isMarketClosedOnDay(item, dayOfWeek) { return Boolean(item?.closedDays?.includes(dayOfWeek)); }
 function getExpectedDigitsForMarket(dbKey) { return dbKey === "data-macau5d" ? 5 : 4; }
@@ -1657,8 +1711,7 @@ function refreshAllFormPreviews() {
 
 function setLoginError(msg) {
   const el = document.getElementById("loginErrorMsg");
-  authNoticeMessage = String(msg || "");
-  if (el) { el.style.color = "#fda4af"; el.innerText = authNoticeMessage; }
+  if (el) { el.style.color = "#fda4af"; el.innerText = String(msg || ""); }
 }
 
 function loginAdmin() {
@@ -1670,7 +1723,10 @@ function loginAdmin() {
   if (isEmailUsedInAnotherTab(email)) { setLoginError("❌ Email sedang dipakai di tab lain!"); return; }
   isLoggingInAdmin = true;
   firebase.auth().signInWithEmailAndPassword(email, password)
-    .then((cred) => { if (!claimEmailLock(cred.user.email)) return firebase.auth().signOut(); attachAdminRealtimeDataOnce(cred.user); })
+    .then((cred) => {
+      if (!claimEmailLock(cred.user.email)) return firebase.auth().signOut();
+      attachAdminRealtimeDataOnce(cred.user);
+    })
     .catch((err) => setLoginError("❌ " + err.message))
     .finally(() => { isLoggingInAdmin = false; });
 }
@@ -1679,7 +1735,6 @@ function logoutAdmin() {
   releaseEmailLock(currentLockedEmail);
   detachAdminVipListeners();
   closeMissedMarketModal();
-  suppressAuthNoticeOnce = true;
   firebase.auth().signOut();
 }
 
@@ -1734,7 +1789,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateResultInputPreview();
   });
   inputNumbersEl?.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveDataPaito(); } });
-  document.getElementById("marketSelect")?.addEventListener("change", (e) => {
+  document.getElementById("marketSelect")?.addEventListener("change", () => {
     isManualMarketSelection = true;
     autoSetDates();
     updateSelectionModeBadge();
@@ -1751,7 +1806,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const logoutBtn = document.getElementById("btnLogout");
       if (user && isAllowedAdminUser(user) && claimEmailLock(user.email)) {
         if (overlay) overlay.style.display = "none";
-        if (statusBadge) { statusBadge.className = "auth-status-badge status-logged-in"; statusBadge.innerHTML = `🟢 Status : <b>LOGIN</b> (${user.email})`; }
+        if (statusBadge) { statusBadge.className = "auth-status-badge status-logged-in"; statusBadge.innerHTML = `🟢 Status : <b>LOGIN</b> (${escapeHtmlAdmin(user.email)})`; }
         if (logoutBtn) logoutBtn.style.display = "inline-block";
         attachAdminRealtimeDataOnce(user);
       } else {
