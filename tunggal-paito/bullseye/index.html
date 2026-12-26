@@ -60,6 +60,14 @@
       border-color: #a3e635;
       transform: translateY(-1px);
     }
+
+    .pasaran-nav-wrap--custom {
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+
+    .pasaran-nav-wrap--custom .pasaran-nav-title {
+      color: #fde047;
+    }
   </style>
 </head>
 <body>
@@ -280,6 +288,12 @@
       </nav>
     </section>
 
+    <!-- SLOT NAV BARU DARI ADMIN CS (MUNCUL HANYA JIKA ADA) -->
+    <section class="pasaran-nav-wrap pasaran-nav-wrap--custom" id="customNavWrap" style="display:none;" aria-label="Navigasi Baru Admin">
+      <h3 class="pasaran-nav-title" id="customNavTitle"></h3>
+      <nav class="pasaran-nav" id="customNavLinks"></nav>
+    </section>
+
     <!-- FOOTER -->
     <footer>
       &copy; <span id="yearAuto"></span> <span>TUNGGAL PAITO</span>
@@ -319,6 +333,108 @@
       versionKey: "tp_bullseye_version",
       reverse: false,
       digits: 4
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const SLUG = "bullseye";
+    const SITE_ORIGIN = "https://tunggalpaito.online";
+    const app = getApps().length ? getApps()[0] : initializeApp({
+      databaseURL: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    });
+    const db = getDatabase(app);
+
+    const wrap = document.getElementById("customNavWrap");
+    const titleEl = document.getElementById("customNavTitle");
+    const linksEl = document.getElementById("customNavLinks");
+
+    function normalizeNavUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      try {
+        const full = /^https?:\/\//i.test(s) ? s : `${SITE_ORIGIN}/${s.replace(/^\/+/, "")}`;
+        const parsed = new URL(full);
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
+        return parsed.href;
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function extractItems(cfg) {
+      if (!cfg || cfg.enabled === false) return [];
+      const rawItems = cfg.items;
+      const list = Array.isArray(rawItems)
+        ? rawItems
+        : (rawItems && typeof rawItems === "object" ? Object.values(rawItems) : []);
+      return list
+        .map((it) => {
+          if (!it || typeof it !== "object") return null;
+          const label = String(it.label || "").trim();
+          const url = normalizeNavUrl(it.url);
+          if (!label || !url) return null;
+          return { label, url, newTab: Boolean(it.newTab) };
+        })
+        .filter(Boolean);
+    }
+
+    let marketCfg = null;
+    let globalCfg = null;
+
+    function render() {
+      if (!wrap || !titleEl || !linksEl) return;
+
+      const globalItems = extractItems(globalCfg);
+      const marketItems = extractItems(marketCfg);
+
+      const seen = new Set();
+      const mergedItems = [];
+      [...globalItems, ...marketItems].forEach((it) => {
+        const key = `${it.url.toLowerCase()}::${it.label.toLowerCase()}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        mergedItems.push(it);
+      });
+
+      if (!mergedItems.length) {
+        wrap.style.display = "none";
+        linksEl.replaceChildren();
+        return;
+      }
+
+      const activeTitle =
+        (marketCfg && marketCfg.enabled !== false && String(marketCfg.title || "").trim()) ||
+        (globalCfg && globalCfg.enabled !== false && String(globalCfg.title || "").trim()) ||
+        "NAVIGASI TAMBAHAN";
+
+      titleEl.textContent = activeTitle;
+      linksEl.replaceChildren();
+
+      mergedItems.forEach((it) => {
+        const a = document.createElement("a");
+        a.href = it.url;
+        a.textContent = it.label;
+        if (it.newTab) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        linksEl.appendChild(a);
+      });
+
+      wrap.style.display = "";
+    }
+
+    onValue(ref(db, `nav_custom/${SLUG}`), (s) => {
+      marketCfg = s.exists() ? s.val() : null;
+      render();
+    });
+
+    onValue(ref(db, "nav_custom/global"), (s) => {
+      globalCfg = s.exists() ? s.val() : null;
+      render();
     });
   </script>
 </body>
