@@ -10,32 +10,25 @@
 <link rel="stylesheet" href="/admin/style.css?v=5">
 <link rel="stylesheet" href="style-addon.css">
 <style>
-  .custom-nav-row {
-    display: grid;
-    grid-template-columns: 1fr 1.35fr auto;
-    gap: 8px;
-    margin-bottom: 8px;
-    align-items: center;
-  }
-  .custom-nav-url-col {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .custom-nav-url-preview {
-    font-size: 11px;
+  .custom-nav-preview-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(24, 7, 13, 0.72);
+    border: 1px solid rgba(253, 230, 138, 0.25);
+    font-size: 11.5px;
     color: #fde68a;
     font-family: "JetBrains Mono", monospace;
-    word-break: break-all;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
-  .custom-nav-btn-del {
-    padding: 9px 12px;
-    border-radius: 8px;
-    border: 1px solid rgba(252, 165, 165, 0.35);
-    background: rgba(185, 28, 28, 0.85);
-    color: #fff;
-    font-weight: 700;
-    cursor: pointer;
+  .custom-nav-preview-pill {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(163, 230, 53, 0.14);
+    border: 1px solid rgba(163, 230, 53, 0.45);
+    color: #d9f99d;
   }
   .custom-nav-toggle {
     display: flex;
@@ -62,11 +55,6 @@
     border: 1px solid rgba(255, 255, 255, 0.12);
     font-size: 12px;
     flex-wrap: wrap;
-  }
-  @media (max-width: 600px) {
-    .custom-nav-row {
-      grid-template-columns: 1fr;
-    }
   }
 </style>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -305,41 +293,46 @@
     <div id="vipPredStatus" class="status-firebase"></div>
   </div>
 
-  <!-- FORM NAV BARU (GLOBAL + DOMAIN OTOMATIS + BEBAS BANYAK LINK) -->
-  <div class="section-title">🧭 Kirim Nav Baru (Global / Domain Otomatis)</div>
+  <!-- FORM NAV BARU SIMPEL (1 LINK PER BARIS, NAMA OTOMATIS DARI TEKS TERAKHIR) -->
+  <div class="section-title">🧭 Kirim Nav Baru</div>
   <div class="input-result-box">
     <label for="customNavTarget">Halaman Target</label>
     <select id="customNavTarget" onchange="loadCustomNavFromFirebase()">
-      <option value="global">Global (Semua Halaman)</option>
-      <option value="cambodia">Cambodia</option>
-      <option value="sydney-pools">Sydney Pools</option>
-      <option value="sdy-lotto">Sydney Lotto</option>
-      <option value="china">China</option>
-      <option value="japan">Japan</option>
-      <option value="sgp">SGP</option>
-      <option value="taiwan">Taiwan</option>
-      <option value="hongkong-pools">Hongkong Pools</option>
-      <option value="hk-lotto">Hongkong Lotto</option>
-      <option value="macau4d">Macau 4D</option>
-      <option value="macau5d">Macau 5D</option>
-      <option value="bullseye">Bullseye</option>
+      <option value="global">global</option>
+      <option value="cambodia">cambodia</option>
+      <option value="sydney-pools">sydney-pools</option>
+      <option value="sdy-lotto">sdy-lotto</option>
+      <option value="china">china</option>
+      <option value="japan">japan</option>
+      <option value="sgp">sgp</option>
+      <option value="taiwan">taiwan</option>
+      <option value="hongkong-pools">hongkong-pools</option>
+      <option value="hk-lotto">hk-lotto</option>
+      <option value="macau4d">macau4d</option>
+      <option value="macau5d">macau5d</option>
+      <option value="bullseye">bullseye</option>
     </select>
 
     <label for="customNavTitle">Judul Nav</label>
-    <input type="text" id="customNavTitle" placeholder="Contoh: COLOK BEBAS & MENU TAMBAHAN" autocomplete="off">
+    <input type="text" id="customNavTitle" placeholder="Contoh: colok macau" autocomplete="off">
 
-    <label>Nama Nav &amp; Path/Link (Otomatis ke https://tunggalpaito.online/...)</label>
-    <div id="customNavItemsWrap"></div>
-    <button type="button" class="btn-kirim btn-timpa" style="margin-top:6px" onclick="addCustomNavItemRow()">+ Tambah Baris Nav</button>
+    <label for="customNavLinksInput">Link (1 baris = 1 link, nama otomatis dari kata terakhir)</label>
+    <textarea
+      id="customNavLinksInput"
+      rows="5"
+      placeholder="colok-macau/cambodia&#10;colok-macau/sdy&#10;colok-macau/china"
+      oninput="renderCustomNavPreview()"
+    ></textarea>
+    <div id="customNavPreview" class="custom-nav-preview-box">Menunggu link...</div>
 
     <label class="custom-nav-toggle">
       <input type="checkbox" id="customNavEnabled" checked>
-      <span>Aktifkan nav baru ini</span>
+      <span>Aktifkan nav</span>
     </label>
 
     <div class="bo-btn-row" style="margin-top:12px">
-      <button type="button" id="btnSaveCustomNav" class="btn-kirim" style="flex:1;min-width:150px" onclick="saveCustomNavToFirebase()">🚀 Kirim / Simpan Nav</button>
-      <button type="button" id="btnDeleteCustomNav" class="btn-kirim btn-hapus-link" onclick="deleteCustomNavFromFirebase()">🗑️ Hapus Nav</button>
+      <button type="button" id="btnSaveCustomNav" class="btn-kirim" style="flex:1;min-width:150px" onclick="saveCustomNavToFirebase()">🚀 Kirim Nav</button>
+      <button type="button" id="btnDeleteCustomNav" class="btn-kirim btn-hapus-link" onclick="deleteCustomNavFromFirebase()">🗑️ Hapus</button>
     </div>
     <div id="customNavStatus" class="status-firebase"></div>
     <div id="customNavSavedList" class="custom-nav-saved-list"></div>
@@ -461,7 +454,7 @@ let lastSavedResultSnapshot = null;
 let lastAlertedScheduleKey = "";
 let initialPageFocused = false;
 
-/* ================= FORM NAV BARU (DOMAIN OTOMATIS + BEBAS LINK) ================= */
+/* ================= FORM NAV BARU SIMPEL ================= */
 function buildDomainNavUrl(rawPathOrUrl) {
   const trimmed = String(rawPathOrUrl || "").trim();
   if (!trimmed) return "";
@@ -474,49 +467,43 @@ function buildDomainNavUrl(rawPathOrUrl) {
   return isSafeHttpUrl(fullUrl) ? fullUrl : "";
 }
 
-function addCustomNavItemRow(label = "", url = "") {
-  const wrap = document.getElementById("customNavItemsWrap");
-  if (!wrap) return;
-  const row = document.createElement("div");
-  row.className = "custom-nav-row";
+function extractLabelFromNavPath(rawPathOrUrl) {
+  const trimmed = String(rawPathOrUrl || "").trim();
+  if (!trimmed) return "";
+  let pathPart = trimmed;
+  if (/^https?:\/\//i.test(trimmed)) {
+    try { pathPart = new URL(trimmed).pathname; } catch (_) { pathPart = trimmed; }
+  }
+  const segments = pathPart.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
+  const last = segments[segments.length - 1] || "";
+  return decodeURIComponent(last).replace(/[-_]+/g, " ").trim().toUpperCase();
+}
 
-  const inpLabel = document.createElement("input");
-  inpLabel.type = "text";
-  inpLabel.className = "custom-nav-label";
-  inpLabel.placeholder = "Nama nav (cth: Cambodia)";
-  inpLabel.value = label;
+function parseBulkCustomNavLines(rawText) {
+  return String(rawText || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const url = buildDomainNavUrl(line);
+      const label = extractLabelFromNavPath(line);
+      return url && label ? { label, url, newTab: false } : null;
+    })
+    .filter(Boolean);
+}
 
-  const urlCol = document.createElement("div");
-  urlCol.className = "custom-nav-url-col";
-
-  const inpUrl = document.createElement("input");
-  inpUrl.type = "text";
-  inpUrl.className = "custom-nav-url";
-  inpUrl.placeholder = "Path (cth: tunggal-paito/cb/cambodia)";
-  inpUrl.value = url;
-
-  const preview = document.createElement("div");
-  preview.className = "custom-nav-url-preview";
-  const updatePreview = () => {
-    const resolved = buildDomainNavUrl(inpUrl.value);
-    preview.textContent = resolved ? `→ ${resolved}` : "→ https://tunggalpaito.online/...";
-  };
-  inpUrl.addEventListener("input", updatePreview);
-  updatePreview();
-
-  urlCol.appendChild(inpUrl);
-  urlCol.appendChild(preview);
-
-  const btnDel = document.createElement("button");
-  btnDel.type = "button";
-  btnDel.className = "custom-nav-btn-del";
-  btnDel.textContent = "Hapus";
-  btnDel.addEventListener("click", () => row.remove());
-
-  row.appendChild(inpLabel);
-  row.appendChild(urlCol);
-  row.appendChild(btnDel);
-  wrap.appendChild(row);
+function renderCustomNavPreview() {
+  const previewEl = document.getElementById("customNavPreview");
+  const raw = document.getElementById("customNavLinksInput")?.value || "";
+  if (!previewEl) return;
+  const items = parseBulkCustomNavLines(raw);
+  if (!items.length) {
+    previewEl.textContent = "Menunggu link...";
+    return;
+  }
+  previewEl.innerHTML = items
+    .map((it) => `<span class="custom-nav-preview-pill">${escapeHtmlAdmin(it.label)} → ${escapeHtmlAdmin(it.url.replace(SITE_ORIGIN, ""))}</span>`)
+    .join("");
 }
 
 function loadCustomNavFromFirebase(overrideTarget) {
@@ -527,7 +514,7 @@ function loadCustomNavFromFirebase(overrideTarget) {
 
   const titleEl = document.getElementById("customNavTitle");
   const enabledEl = document.getElementById("customNavEnabled");
-  const wrap = document.getElementById("customNavItemsWrap");
+  const inputEl = document.getElementById("customNavLinksInput");
   const statusEl = document.getElementById("customNavStatus");
 
   if (statusEl) {
@@ -537,14 +524,18 @@ function loadCustomNavFromFirebase(overrideTarget) {
 
   database.ref(`${CUSTOM_NAV_DB_PATH}/${target}`).once("value")
     .then((snap) => {
-      if (wrap) wrap.innerHTML = "";
       if (snap.exists()) {
         const val = snap.val() || {};
         if (titleEl) titleEl.value = val.title || "";
         if (enabledEl) enabledEl.checked = val.enabled !== false;
         const items = Array.isArray(val.items) ? val.items : [];
-        if (items.length) items.forEach((it) => addCustomNavItemRow(it.label || "", it.url || ""));
-        else addCustomNavItemRow();
+        if (inputEl) {
+          inputEl.value = items
+            .map((it) => String(it?.url || "").replace(/^https?:\/\/tunggalpaito\.online\/?/i, ""))
+            .filter(Boolean)
+            .join("\n");
+        }
+        renderCustomNavPreview();
         if (statusEl) {
           statusEl.style.color = "#6ee7b7";
           statusEl.textContent = `Nav ${target} dimuat (${items.length} link).`;
@@ -552,7 +543,8 @@ function loadCustomNavFromFirebase(overrideTarget) {
       } else {
         if (titleEl) titleEl.value = "";
         if (enabledEl) enabledEl.checked = true;
-        addCustomNavItemRow();
+        if (inputEl) inputEl.value = "";
+        renderCustomNavPreview();
         if (statusEl) {
           statusEl.style.color = "#d4b5bc";
           statusEl.textContent = `Belum ada nav tersimpan untuk ${target}.`;
@@ -580,19 +572,13 @@ function saveCustomNavToFirebase() {
   const target = document.getElementById("customNavTarget")?.value || "global";
   const title = (document.getElementById("customNavTitle")?.value || "").trim() || "NAVIGASI TAMBAHAN";
   const enabled = Boolean(document.getElementById("customNavEnabled")?.checked);
-  const rows = Array.from(document.querySelectorAll("#customNavItemsWrap .custom-nav-row"));
-
-  const items = rows.map((row) => {
-    const label = (row.querySelector(".custom-nav-label")?.value || "").trim();
-    const rawUrl = (row.querySelector(".custom-nav-url")?.value || "").trim();
-    const url = buildDomainNavUrl(rawUrl);
-    return { label, url, newTab: false };
-  }).filter((it) => it.label && it.url);
+  const rawLinks = document.getElementById("customNavLinksInput")?.value || "";
+  const items = parseBulkCustomNavLines(rawLinks);
 
   if (!items.length) {
     if (statusEl) {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Isi minimal 1 baris Nama Nav & Path/Link yang valid.";
+      statusEl.textContent = "Isi minimal 1 baris link yang valid.";
     }
     return;
   }
@@ -1780,7 +1766,7 @@ document.addEventListener("DOMContentLoaded", () => {
   refreshAllFormPreviews();
   updateVipFormatPreviews();
   initQrisUrlsListener();
-  addCustomNavItemRow();
+  renderCustomNavPreview();
 
   const inputNumbersEl = document.getElementById("inputNumbers");
   inputNumbersEl?.addEventListener("input", () => {
