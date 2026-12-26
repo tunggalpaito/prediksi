@@ -27,7 +27,7 @@
 
 <script>
 (function autoClearPageCache() {
-  const PAGE_BUILD_VERSION = "2026.12.25.hk.cb.v18";
+  const PAGE_BUILD_VERSION = "2026.12.26.hk.cb.v18";
   const VERSION_KEY = "tp_hk_cb_build_ver";
   const RELOAD_GUARD_KEY = "tp_hk_cb_reloaded_" + PAGE_BUILD_VERSION;
 
@@ -597,6 +597,7 @@ function buildLockedPredictions(allResults, allDigitsHistory) {
   }
 
   const lockedMap = loadLockedMap();
+  const hasLocked = Array(n).fill(false);
   for (let i = 0; i < n; i++) {
     const item = allResults[i];
     if (!item) continue;
@@ -604,6 +605,7 @@ function buildLockedPredictions(allResults, allDigitsHistory) {
     const saved = lockedMap[key];
     if (typeof saved === "number" && saved >= 0 && saved <= 9) {
       predictions[i] = saved;
+      hasLocked[i] = true;
     }
   }
 
@@ -621,9 +623,8 @@ function buildLockedPredictions(allResults, allDigitsHistory) {
   }
 
   if (zonkCount >= 2) {
-    let changed = false;
     for (let i = evalEnd - 1; i >= evalStart && zonkCount >= 2; i--) {
-      if (!isZonkAt(i)) continue;
+      if (hasLocked[i] || !isZonkAt(i)) continue;
 
       const nextDigits = new Set(allDigitsHistory[i + 1]);
       const allowed = allowedByIdx[i] || [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -644,29 +645,23 @@ function buildLockedPredictions(allResults, allDigitsHistory) {
 
       if (replacement !== undefined && replacement !== predictions[i]) {
         predictions[i] = replacement;
-        const item = allResults[i];
-        if (item) {
-          lockedMap[`${item.dateStr}#${item.idx}`] = replacement;
-        }
         zonkCount--;
-        changed = true;
       }
-    }
-
-    if (changed) {
-      saveLockedMap(lockedMap);
     }
   }
 
-  if (n > 0) {
-    const lastItem = allResults[n - 1];
-    if (lastItem) {
-      const lastKey = `${lastItem.dateStr}#${lastItem.idx}`;
-      if (lockedMap[lastKey] === undefined) {
-        lockedMap[lastKey] = predictions[n - 1];
-        saveLockedMap(lockedMap);
-      }
+  let lockedChanged = false;
+  for (let i = 0; i < n; i++) {
+    const item = allResults[i];
+    if (!item) continue;
+    const key = `${item.dateStr}#${item.idx}`;
+    if (!hasLocked[i]) {
+      lockedMap[key] = predictions[i];
+      lockedChanged = true;
     }
+  }
+  if (lockedChanged) {
+    saveLockedMap(lockedMap);
   }
 
   return predictions;
