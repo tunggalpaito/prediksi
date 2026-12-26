@@ -9,6 +9,54 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/admin/style.css?v=5">
 <link rel="stylesheet" href="style-addon.css">
+<style>
+  .custom-nav-row {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr auto;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+  .custom-nav-btn-del {
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(252, 165, 165, 0.35);
+    background: rgba(185, 28, 28, 0.85);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .custom-nav-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fde68a;
+  }
+  .custom-nav-saved-list {
+    margin-top: 12px;
+    display: grid;
+    gap: 6px;
+  }
+  .custom-nav-saved-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(24, 7, 13, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 12px;
+  }
+  @media (max-width: 600px) {
+    .custom-nav-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -105,22 +153,20 @@
     <div id="vipHelpList" class="vip-member-list"></div>
   </div>
 
-<div id="updateResultSection" class="section-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-  <span>📡 Update Result</span>
-<div id="histats_counter"></div>
-<!-- Histats.com  START  (aync)-->
-<script type="text/javascript">var _Hasync= _Hasync|| [];
-_Hasync.push(['Histats.startgif', '1,5070416,4,10043,"div#histatsC {position: absolute;top:0px;left:0px;}body>div#histatsC {position: fixed;}"']);
-_Hasync.push(['Histats.fasi', '1']);
-_Hasync.push(['Histats.track_hits', '']);
-(function() {
-var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
-hs.src = ('//s10.histats.com/js15_gif_as.js');
-(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
-})();</script>
-<noscript><a href="/" alt="free hit counter javascript" target="_blank" ><div id="histatsC"><img border="0" src="//s4is.histats.com/stats/i/5070416.gif?5070416&103"></div></a>
-</noscript>
-</div>
+  <div id="updateResultSection" class="section-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    <span>📡 Update Result</span>
+    <div id="histats_counter"></div>
+    <script type="text/javascript">var _Hasync= _Hasync|| [];
+    _Hasync.push(['Histats.startgif', '1,5070416,4,10043,"div#histatsC {position: absolute;top:0px;left:0px;}body>div#histatsC {position: fixed;}"']);
+    _Hasync.push(['Histats.fasi', '1']);
+    _Hasync.push(['Histats.track_hits', '']);
+    (function() {
+      var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
+      hs.src = ('//s10.histats.com/js15_gif_as.js');
+      (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+    })();</script>
+    <noscript><a href="/" alt="free hit counter javascript" target="_blank"><div id="histatsC"><img border="0" src="//s4is.histats.com/stats/i/5070416.gif?5070416&103"></div></a></noscript>
+  </div>
 
   <div class="input-result-box">
     <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap">
@@ -247,6 +293,46 @@ hs.src = ('//s10.histats.com/js15_gif_as.js');
     <div id="vipPredStatus" class="status-firebase"></div>
   </div>
 
+  <!-- FORM KHUSUS KIRIM NAV BARU (FIREBASE RTDB: nav_custom/<target>) -->
+  <div class="section-title">🧭 Kirim Nav Baru (Dinamis)</div>
+  <div class="input-result-box">
+    <label for="customNavTarget">Target Halaman</label>
+    <select id="customNavTarget" onchange="loadCustomNavFromFirebase()">
+      <option value="global">Semua Pasaran (Global)</option>
+      <option value="cambodia">Cambodia</option>
+      <option value="sydney-pools">Sydney Pools</option>
+      <option value="sdy-lotto">Sydney Lotto</option>
+      <option value="china">China</option>
+      <option value="japan">Japan</option>
+      <option value="sgp">SGP</option>
+      <option value="taiwan">Taiwan</option>
+      <option value="hongkong-pools">Hongkong Pools</option>
+      <option value="hk-lotto">Hongkong Lotto</option>
+      <option value="macau4d">Macau 4D</option>
+      <option value="macau5d">Macau 5D</option>
+      <option value="bullseye">Bullseye</option>
+    </select>
+
+    <label for="customNavTitle">Judul Nav</label>
+    <input type="text" id="customNavTitle" placeholder="Contoh: COLOK MACAU & TAMBAHAN" autocomplete="off">
+
+    <label>Isi &amp; Link Nav (Judul Tombol + URL)</label>
+    <div id="customNavItemsWrap"></div>
+    <button type="button" class="btn-kirim btn-timpa" style="margin-top:6px" onclick="addCustomNavItemRow()">+ Tambah Baris Nav</button>
+
+    <label class="custom-nav-toggle">
+      <input type="checkbox" id="customNavEnabled" checked>
+      <span>Tampilkan nav ini di halaman tujuan</span>
+    </label>
+
+    <div class="bo-btn-row" style="margin-top:12px">
+      <button type="button" id="btnSaveCustomNav" class="btn-kirim" style="flex:1;min-width:150px" onclick="saveCustomNavToFirebase()">🚀 Kirim / Simpan Nav</button>
+      <button type="button" id="btnDeleteCustomNav" class="btn-kirim btn-hapus-link" onclick="deleteCustomNavFromFirebase()">🗑️ Hapus Nav</button>
+    </div>
+    <div id="customNavStatus" class="status-firebase"></div>
+    <div id="customNavSavedList" class="custom-nav-saved-list"></div>
+  </div>
+
   <!-- LINK FOTO QRIS PER PAKET -->
   <div class="section-title">🖼️ Link Foto QRIS Member (Sinkron Link)</div>
   <div class="input-result-box">
@@ -356,11 +442,200 @@ const HOLIDAY_MISSED_STORAGE_KEY = "tp_missed_holiday_v1";
 const AUTO_SAVE_PASTE_KEY = "tp_auto_save_on_paste_v1";
 const SOUND_ALERT_KEY = "tp_sound_alert_result_v1";
 const VIP_HELP_COL = firestore.collection("vip_help_messages");
+const CUSTOM_NAV_DB_PATH = "nav_custom";
 
 let vipHelpUnsub = null;
-let lastSavedResultSnapshot = null; // Undo simpan terakhir
-let lastAlertedScheduleKey = "";    // Penanda alarm jam result agar tidak bunyi berulang
-let initialPageFocused = false;     // Auto fokus sekali saat halaman dibuka/login
+let customNavListUnsub = null;
+let lastSavedResultSnapshot = null;
+let lastAlertedScheduleKey = "";
+let initialPageFocused = false;
+
+/* ================= FORM KHUSUS KIRIM NAV BARU ================= */
+function addCustomNavItemRow(label = "", url = "") {
+  const wrap = document.getElementById("customNavItemsWrap");
+  if (!wrap) return;
+  const row = document.createElement("div");
+  row.className = "custom-nav-row";
+
+  const inpLabel = document.createElement("input");
+  inpLabel.type = "text";
+  inpLabel.className = "custom-nav-label";
+  inpLabel.placeholder = "Judul isi (cth: Colok Macau 4D)";
+  inpLabel.value = label;
+
+  const inpUrl = document.createElement("input");
+  inpUrl.type = "text";
+  inpUrl.className = "custom-nav-url";
+  inpUrl.placeholder = "https://tunggalpaito.online/...";
+  inpUrl.value = url;
+
+  const btnDel = document.createElement("button");
+  btnDel.type = "button";
+  btnDel.className = "custom-nav-btn-del";
+  btnDel.textContent = "Hapus";
+  btnDel.addEventListener("click", () => row.remove());
+
+  row.appendChild(inpLabel);
+  row.appendChild(inpUrl);
+  row.appendChild(btnDel);
+  wrap.appendChild(row);
+}
+
+function loadCustomNavFromFirebase(overrideTarget) {
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) return;
+  const targetEl = document.getElementById("customNavTarget");
+  if (overrideTarget && targetEl) targetEl.value = overrideTarget;
+  const target = targetEl?.value || "global";
+
+  const titleEl = document.getElementById("customNavTitle");
+  const enabledEl = document.getElementById("customNavEnabled");
+  const wrap = document.getElementById("customNavItemsWrap");
+  const statusEl = document.getElementById("customNavStatus");
+
+  if (statusEl) {
+    statusEl.style.color = "#fde68a";
+    statusEl.textContent = `Memuat nav_custom/${target}...`;
+  }
+
+  database.ref(`${CUSTOM_NAV_DB_PATH}/${target}`).once("value")
+    .then((snap) => {
+      if (wrap) wrap.innerHTML = "";
+      if (snap.exists()) {
+        const val = snap.val() || {};
+        if (titleEl) titleEl.value = val.title || "";
+        if (enabledEl) enabledEl.checked = val.enabled !== false;
+        const items = Array.isArray(val.items) ? val.items : [];
+        if (items.length) items.forEach((it) => addCustomNavItemRow(it.label || "", it.url || ""));
+        else addCustomNavItemRow();
+        if (statusEl) {
+          statusEl.style.color = "#6ee7b7";
+          statusEl.textContent = `Nav ${target} dimuat (${items.length} link).`;
+        }
+      } else {
+        if (titleEl) titleEl.value = "";
+        if (enabledEl) enabledEl.checked = true;
+        addCustomNavItemRow();
+        if (statusEl) {
+          statusEl.style.color = "#d4b5bc";
+          statusEl.textContent = `Belum ada nav tersimpan untuk ${target}.`;
+        }
+      }
+    })
+    .catch((err) => {
+      if (statusEl) {
+        statusEl.style.color = "#fda4af";
+        statusEl.textContent = "Gagal memuat nav: " + err.message;
+      }
+    });
+}
+
+function saveCustomNavToFirebase() {
+  const statusEl = document.getElementById("customNavStatus");
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
+    }
+    return;
+  }
+
+  const target = document.getElementById("customNavTarget")?.value || "global";
+  const title = (document.getElementById("customNavTitle")?.value || "").trim() || "NAVIGASI TAMBAHAN";
+  const enabled = Boolean(document.getElementById("customNavEnabled")?.checked);
+  const rows = Array.from(document.querySelectorAll("#customNavItemsWrap .custom-nav-row"));
+
+  const items = rows.map((row) => ({
+    label: (row.querySelector(".custom-nav-label")?.value || "").trim(),
+    url: (row.querySelector(".custom-nav-url")?.value || "").trim(),
+    newTab: false
+  })).filter((it) => it.label && isSafeHttpUrl(it.url));
+
+  if (!items.length) {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Isi minimal 1 baris Judul Isi & URL valid (http/https).";
+    }
+    return;
+  }
+
+  if (statusEl) {
+    statusEl.style.color = "#fde68a";
+    statusEl.textContent = `Mengirim nav ke nav_custom/${target}...`;
+  }
+
+  database.ref(`${CUSTOM_NAV_DB_PATH}/${target}`).set({
+    title,
+    enabled,
+    items,
+    updatedAt: Date.now()
+  }).then(() => {
+    if (statusEl) {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = `Berhasil dikirim ke nav_custom/${target} (${items.length} link).`;
+    }
+  }).catch((err) => {
+    if (statusEl) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Gagal mengirim nav: " + err.message;
+    }
+  });
+}
+
+function deleteCustomNavFromFirebase(overrideTarget) {
+  const statusEl = document.getElementById("customNavStatus");
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) return;
+  const target = overrideTarget || document.getElementById("customNavTarget")?.value || "global";
+
+  database.ref(`${CUSTOM_NAV_DB_PATH}/${target}`).remove()
+    .then(() => {
+      if (statusEl) {
+        statusEl.style.color = "#fde68a";
+        statusEl.textContent = `Nav ${target} dihapus.`;
+      }
+      if (document.getElementById("customNavTarget")?.value === target) {
+        loadCustomNavFromFirebase(target);
+      }
+    })
+    .catch((err) => {
+      if (statusEl) {
+        statusEl.style.color = "#fda4af";
+        statusEl.textContent = "Gagal menghapus nav: " + err.message;
+      }
+    });
+}
+
+function initCustomNavListListener() {
+  if (!isAllowedAdminUser(firebase.auth().currentUser) || customNavListUnsub) return;
+  const listEl = document.getElementById("customNavSavedList");
+  const ref = database.ref(CUSTOM_NAV_DB_PATH);
+  const handler = (snap) => {
+    if (!listEl) return;
+    const val = snap.val() || {};
+    const keys = Object.keys(val);
+    if (!keys.length) {
+      listEl.innerHTML = `<div style="color:#9c7a82;font-size:12px;">Belum ada nav dinamis aktif.</div>`;
+      return;
+    }
+    listEl.innerHTML = keys.map((k) => {
+      const item = val[k] || {};
+      const count = Array.isArray(item.items) ? item.items.length : 0;
+      const stateTxt = item.enabled === false ? "Nonaktif" : "Aktif";
+      return `
+        <div class="custom-nav-saved-item">
+          <div>
+            <b>${escapeHtmlAdmin(k)}</b> — ${escapeHtmlAdmin(item.title || "-")} (${count} link, ${stateTxt})
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="vip-act-btn vip-btn-activate" onclick="loadCustomNavFromFirebase('${escapeHtmlAdmin(k)}')">Edit</button>
+            <button type="button" class="vip-act-btn vip-btn-delete" onclick="deleteCustomNavFromFirebase('${escapeHtmlAdmin(k)}')">Hapus</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  };
+  ref.on("value", handler);
+  customNavListUnsub = () => ref.off("value", handler);
+}
 
 function normalizeEmail(raw) {
   return String(raw || "").trim().toLowerCase();
@@ -374,7 +649,6 @@ function isAllowedAdminUser(user) {
   return Boolean(user && isAllowedAdminEmail(user.email));
 }
 
-/* [BARU #3] Suara beep singkat + notifikasi browser saat jam result tiba */
 function playResultBeep() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -414,7 +688,6 @@ function checkResultTimeAlert() {
   });
 }
 
-/* [BARU #2] Salin result terakhir sekali klik */
 function copyLastResultText(btnEl, textToCopy) {
   const clean = String(textToCopy || "").trim();
   if (!clean) return;
@@ -436,27 +709,21 @@ function copyLastResultText(btnEl, textToCopy) {
   }
 }
 
-/* [BARU #5] Kunci tanggal kemarin otomatis untuk pasaran malam (00:00–02:00 WIB) */
 function getSmartInputDateForMarket(marketKey) {
   const wib = getWIBTimeInfo();
   const cfg = getMarketConfig(marketKey);
   const isNightMarket = cfg && cfg.startMinute >= 20 * 60;
   const isAfterMidnight = wib.totalMinutes >= 0 && wib.totalMinutes <= 2 * 60;
-  if (isNightMarket && isAfterMidnight) {
-    return wib.prevDateStr;
-  }
+  if (isNightMarket && isAfterMidnight) return wib.prevDateStr;
   return wib.dateStr;
 }
 
-/* [BARU #1] Cari pasaran jadwal berikutnya hari ini (skip yang libur) */
 function getNextScheduledMarketKey(currentKey) {
   const { dayOfWeek } = getWIBTimeInfo();
   const idx = JADWAL_PASARAN.findIndex((m) => m.key === currentKey);
   if (idx < 0) return currentKey;
   for (let i = idx + 1; i < JADWAL_PASARAN.length; i++) {
-    if (!isMarketClosedOnDay(JADWAL_PASARAN[i], dayOfWeek)) {
-      return JADWAL_PASARAN[i].key;
-    }
+    if (!isMarketClosedOnDay(JADWAL_PASARAN[i], dayOfWeek)) return JADWAL_PASARAN[i].key;
   }
   return currentKey;
 }
@@ -469,10 +736,7 @@ function initVipHelpMessagesListener() {
   vipHelpUnsub = VIP_HELP_COL.orderBy("createdAt", "desc").limit(30).onSnapshot(
     (snap) => {
       const items = [];
-      snap.forEach((doc) => {
-        const d = doc.data() || {};
-        items.push({ id: doc.id, ...d });
-      });
+      snap.forEach((doc) => items.push({ id: doc.id, ...(doc.data() || {}) }));
 
       if (statusEl) {
         statusEl.style.color = items.length ? "#6ee7b7" : "#d4b5bc";
@@ -480,13 +744,11 @@ function initVipHelpMessagesListener() {
           ? `Menampilkan ${items.length} pesan bantuan & keluhan member.`
           : "Belum ada pesan bantuan atau keluhan dari member.";
       }
-
       if (!listEl) return;
       if (!items.length) {
         listEl.innerHTML = `<div style="text-align:center;color:#9c7a82;font-size:12px;padding:10px;">Kotak masuk bantuan kosong.</div>`;
         return;
       }
-
       listEl.innerHTML = items.map((item) => {
         const dtStr = item.createdAt
           ? new Date(Number(item.createdAt)).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB"
@@ -523,7 +785,6 @@ function deleteVipHelpMessage(msgId) {
 const BO_BANNER_DB_PATH = "live/bo-rekomendasi";
 const WA_NUMBER_DB_PATH = "live/wa";
 const DEFAULT_WA_NUMBER = "6288970383950";
-
 const VIP_PREDICTIONS_COL = firestore.collection("vip_predictions");
 const VIP_MEMBERS_COL = firestore.collection("vip_members");
 
@@ -541,14 +802,12 @@ let vipPredLoadSeq = 0;
 let isLoggingInAdmin = false;
 
 function detachAdminVipListeners() {
-  if (typeof vipMembersUnsub === "function") {
-    try { vipMembersUnsub(); } catch (_) {}
-  }
+  if (typeof vipMembersUnsub === "function") { try { vipMembersUnsub(); } catch (_) {} }
   vipMembersUnsub = null;
-  if (typeof vipHelpUnsub === "function") {
-    try { vipHelpUnsub(); } catch (_) {}
-  }
+  if (typeof vipHelpUnsub === "function") { try { vipHelpUnsub(); } catch (_) {} }
   vipHelpUnsub = null;
+  if (typeof customNavListUnsub === "function") { try { customNavListUnsub(); } catch (_) {} }
+  customNavListUnsub = null;
   initializedAdminSessionKey = "";
 }
 
@@ -559,6 +818,7 @@ function attachAdminRealtimeDataOnce(user) {
     initQrisUrlsListener();
     initVipMembersListener();
     initVipHelpMessagesListener();
+    initCustomNavListListener();
     return;
   }
   detachAdminVipListeners();
@@ -572,9 +832,10 @@ function attachAdminRealtimeDataOnce(user) {
   initQrisUrlsListener();
   initVipMembersListener();
   initVipHelpMessagesListener();
+  initCustomNavListListener();
+  loadCustomNavFromFirebase();
   loadVipPredictionPreview();
 
-  // Auto fokus ke bagian Update Result saat halaman pertama kali dibuka/login
   if (!initialPageFocused) {
     initialPageFocused = true;
     setTimeout(() => focusToInputNumbers(true), 250);
@@ -596,19 +857,10 @@ function isSafeProofDataUrl(raw) {
 }
 
 function getWibCalPartsAdmin(ts = Date.now()) {
-  const fmt = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  });
+  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" });
   const p = {};
   fmt.formatToParts(new Date(ts)).forEach((part) => { p[part.type] = part.value; });
-  const year = Number(p.year);
-  const month = Number(p.month);
-  const day = Number(p.day);
-  const dayIndex = Math.floor(Date.UTC(year, month - 1, day) / MS_PER_DAY);
-  return { dayIndex };
+  return { dayIndex: Math.floor(Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day)) / MS_PER_DAY) };
 }
 
 function formatDayIdxToIdAdmin(dayIndex) {
@@ -628,122 +880,69 @@ function computeVipWindowAdmin(member, nowTs = Date.now()) {
     new Date(endDayIndex * MS_PER_DAY).getUTCMonth(),
     new Date(endDayIndex * MS_PER_DAY).getUTCDate()
   ) - WIB_OFFSET_MS;
-
   const explicitExpiredAt = Number(member?.expiredAt);
   const effectiveEndTs = Number.isFinite(explicitExpiredAt) && explicitExpiredAt > 0
     ? Math.max(endMidnightWibTs, explicitExpiredAt)
     : endMidnightWibTs;
-
   const remainingDays = endDayIndex - todayCal.dayIndex;
-  const isExpired = remainingDays <= 0 || nowTs >= effectiveEndTs;
-
   return {
-    plan,
-    days,
+    plan, days,
     startStr: formatDayIdxToIdAdmin(startCal.dayIndex),
     endStr: formatDayIdxToIdAdmin(endDayIndex),
-    endMidnightWibTs,
-    remainingDays,
-    isExpired
+    endMidnightWibTs, remainingDays,
+    isExpired: remainingDays <= 0 || nowTs >= effectiveEndTs
   };
 }
 
 function getEffectiveMemberState(member) {
   if (member?.status === "inactive") return "inactive";
   const win = computeVipWindowAdmin(member);
-  if (member?.status === "active") {
-    return win.isExpired ? "expired" : "active";
-  }
+  if (member?.status === "active") return win.isExpired ? "expired" : "active";
   return "pending";
 }
 
 function updateVipStatsCards(members) {
-  const total = members.length;
-  const pending = members.filter((m) => {
-    const s = getEffectiveMemberState(m);
-    return s === "pending" || s === "inactive";
-  }).length;
-  const active = members.filter((m) => getEffectiveMemberState(m) === "active").length;
-  const expired = members.filter((m) => getEffectiveMemberState(m) === "expired").length;
-
   const elTotal = document.getElementById("vipStatTotal");
   const elPending = document.getElementById("vipStatPending");
   const elActive = document.getElementById("vipStatActive");
   const elExpired = document.getElementById("vipStatExpired");
-
-  if (elTotal) elTotal.textContent = String(total);
-  if (elPending) elPending.textContent = String(pending);
-  if (elActive) elActive.textContent = String(active);
-  if (elExpired) elExpired.textContent = String(expired);
+  if (elTotal) elTotal.textContent = String(members.length);
+  if (elPending) elPending.textContent = String(members.filter((m) => ["pending", "inactive"].includes(getEffectiveMemberState(m))).length);
+  if (elActive) elActive.textContent = String(members.filter((m) => getEffectiveMemberState(m) === "active").length);
+  if (elExpired) elExpired.textContent = String(members.filter((m) => getEffectiveMemberState(m) === "expired").length);
 }
 
 function renderVipMembersList() {
   const listEl = document.getElementById("vipMembersList");
   const statusEl = document.getElementById("vipMembersStatus");
   if (!listEl) return;
-
   updateVipStatsCards(vipMembersCache);
-
   const query = String(document.getElementById("vipSearchInput")?.value || "").trim().toLowerCase();
   const filterState = document.getElementById("vipFilterStatus")?.value || "all";
-
   const filtered = vipMembersCache.filter((m) => {
     const effState = getEffectiveMemberState(m);
     if (filterState !== "all" && effState !== filterState) return false;
     if (!query) return true;
-    const hay = `${m.email || ""} ${m.username || ""} ${m.phone || ""} ${m.plan || ""} ${m.uid || ""}`.toLowerCase();
-    return hay.includes(query);
+    return `${m.email || ""} ${m.username || ""} ${m.phone || ""} ${m.plan || ""} ${m.uid || ""}`.toLowerCase().includes(query);
   });
-
   if (statusEl) {
     statusEl.style.color = filtered.length ? "#6ee7b7" : "#d4b5bc";
-    statusEl.textContent = filtered.length
-      ? `Menampilkan ${filtered.length} dari ${vipMembersCache.length} member VIP (Firestore realtime).`
-      : "Tidak ada data member VIP yang cocok.";
+    statusEl.textContent = filtered.length ? `Menampilkan ${filtered.length} dari ${vipMembersCache.length} member VIP.` : "Tidak ada data member VIP.";
   }
-
   if (!filtered.length) {
     listEl.innerHTML = `<div style="text-align:center;color:#9c7a82;font-size:12px;padding:12px;">Belum ada member untuk filter ini.</div>`;
     return;
   }
-
   listEl.innerHTML = filtered.map((m) => {
     const effState = getEffectiveMemberState(m);
     const win = computeVipWindowAdmin(m);
-    const isBusy = busyMemberUids.has(m.uid);
-    const disAttr = isBusy ? "disabled" : "";
-    const badgeClass =
-      effState === "active"
-        ? "vip-badge-active"
-        : (effState === "expired" || effState === "inactive")
-          ? "vip-badge-expired"
-          : "vip-badge-pending";
-    const badgeLabel =
-      effState === "active"
-        ? `AKTIF (${Math.max(0, win.remainingDays)} hr)`
-        : effState === "inactive"
-          ? "DIBLOKIR"
-          : effState === "expired"
-            ? "KEDALUWARSA"
-            : "PENDING";
-
+    const disAttr = busyMemberUids.has(m.uid) ? "disabled" : "";
+    const badgeClass = effState === "active" ? "vip-badge-active" : (effState === "expired" || effState === "inactive") ? "vip-badge-expired" : "vip-badge-pending";
+    const badgeLabel = effState === "active" ? `AKTIF (${Math.max(0, win.remainingDays)} hr)` : effState === "inactive" ? "DIBLOKIR" : effState === "expired" ? "KEDALUWARSA" : "PENDING";
     const identity = m.email || m.username || m.uid;
     const planLabel = PLAN_LABEL_MAP[win.plan] || win.plan || "30 Hari";
     const priceNum = Number(m.price || PLAN_PRICE_MAP[win.plan] || 0);
-    const priceText = priceNum > 0 ? `Rp${priceNum.toLocaleString("id-ID")}` : "-";
     const safeProof = isSafeProofDataUrl(m.paymentProof) ? m.paymentProof : "";
-    const proofBlockHtml = safeProof
-      ? `
-        <div class="vip-proof-preview">
-          <img src="${escapeHtmlAdmin(safeProof)}" alt="Bukti Pembayaran">
-          <div>
-            <div style="font-size:11px;font-weight:700;color:#6ee7b7;">Bukti Bayar Terlampir (${escapeHtmlAdmin(m.paymentProofName || "SS")})</div>
-            <a href="${escapeHtmlAdmin(safeProof)}" target="_blank" rel="noopener noreferrer" class="vip-proof-link">🔍 Buka Ukuran Penuh</a>
-          </div>
-        </div>
-      `
-      : `<div style="font-size:11px;color:#fda4af;">Bukti bayar: Belum diunggah</div>`;
-
     return `
       <div class="vip-member-item">
         <div class="vip-member-top">
@@ -751,14 +950,13 @@ function renderVipMembersList() {
           <span class="vip-badge ${badgeClass}">${escapeHtmlAdmin(badgeLabel)}</span>
         </div>
         <div class="vip-member-meta">
-          HP: <b>${escapeHtmlAdmin(m.phone || "-")}</b> • Paket: <b>${escapeHtmlAdmin(planLabel)}</b> (${escapeHtmlAdmin(priceText)})<br>
-          Mulai: <b>${escapeHtmlAdmin(win.startStr)}</b> • Berakhir: <b>${escapeHtmlAdmin(win.endStr)}</b><br>
-          UID: <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;">${escapeHtmlAdmin(m.uid)}</span>
+          HP: <b>${escapeHtmlAdmin(m.phone || "-")}</b> • Paket: <b>${escapeHtmlAdmin(planLabel)}</b> (Rp${priceNum.toLocaleString("id-ID")})<br>
+          Mulai: <b>${escapeHtmlAdmin(win.startStr)}</b> • Berakhir: <b>${escapeHtmlAdmin(win.endStr)}</b>
         </div>
-        ${proofBlockHtml}
+        ${safeProof ? `<div class="vip-proof-preview"><img src="${escapeHtmlAdmin(safeProof)}" alt="Bukti"><a href="${escapeHtmlAdmin(safeProof)}" target="_blank" rel="noopener noreferrer" class="vip-proof-link">🔍 Buka</a></div>` : ""}
         <div class="vip-member-actions">
           <button type="button" class="vip-act-btn vip-btn-activate" ${disAttr} onclick="setVipMemberStatus('${escapeHtmlAdmin(m.uid)}', 'active')">✅ Aktifkan</button>
-          <button type="button" class="vip-act-btn vip-btn-renew" ${disAttr} onclick="renewVipMemberPlan('${escapeHtmlAdmin(m.uid)}')">🔄 Perpanjang (Timpa Hari 1)</button>
+          <button type="button" class="vip-act-btn vip-btn-renew" ${disAttr} onclick="renewVipMemberPlan('${escapeHtmlAdmin(m.uid)}')">🔄 Perpanjang</button>
           <button type="button" class="vip-act-btn vip-btn-pending" ${disAttr} onclick="setVipMemberStatus('${escapeHtmlAdmin(m.uid)}', 'pending')">⏸️ Pending</button>
           <button type="button" class="vip-act-btn vip-btn-delete" ${disAttr} onclick="blockVipMember('${escapeHtmlAdmin(m.uid)}')">🚫 Blokir</button>
         </div>
@@ -769,138 +967,47 @@ function renderVipMembersList() {
 
 function initVipMembersListener() {
   if (!isAllowedAdminUser(firebase.auth().currentUser) || typeof vipMembersUnsub === "function") return;
-
-  const statusEl = document.getElementById("vipMembersStatus");
-  if (statusEl) {
-    statusEl.style.color = "#fde68a";
-    statusEl.textContent = "Menghubungkan ke daftar member VIP (Firestore)...";
-  }
-
-  vipMembersUnsub = VIP_MEMBERS_COL.onSnapshot(
-    (querySnap) => {
-      const list = [];
-      querySnap.forEach((doc) => {
-        const data = doc.data() || {};
-        const uid = data.uid || doc.id;
-        list.push({ uid, ...data });
-      });
-
-      list.sort((a, b) => {
-        const sa = getEffectiveMemberState(a);
-        const sb = getEffectiveMemberState(b);
-        if (sa === "pending" && sb !== "pending") return -1;
-        if (sb === "pending" && sa !== "pending") return 1;
-        return Number(b.createdAt || 0) - Number(a.createdAt || 0);
-      });
-
-      vipMembersCache = list;
-      renderVipMembersList();
-    },
-    (err) => {
-      if (statusEl) {
-        statusEl.style.color = "#fda4af";
-        statusEl.textContent = "Gagal memuat member VIP: " + err.message;
-      }
-    }
-  );
+  vipMembersUnsub = VIP_MEMBERS_COL.onSnapshot((querySnap) => {
+    const list = [];
+    querySnap.forEach((doc) => list.push({ uid: doc.data()?.uid || doc.id, ...(doc.data() || {}) }));
+    list.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    vipMembersCache = list;
+    renderVipMembersList();
+  });
 }
 
 function setVipMemberStatus(uid, nextStatus) {
-  const statusEl = document.getElementById("vipMembersStatus");
-  if (!isAllowedAdminUser(firebase.auth().currentUser) || !uid || busyMemberUids.has(uid)) return;
-  if (!VALID_VIP_STATUSES.has(nextStatus)) return;
-
+  if (!isAllowedAdminUser(firebase.auth().currentUser) || !uid || busyMemberUids.has(uid) || !VALID_VIP_STATUSES.has(nextStatus)) return;
   const member = vipMembersCache.find((m) => m.uid === uid);
   const updates = { status: nextStatus };
-
   if (nextStatus === "active" && member) {
     const now = Date.now();
     const createdValid = Number(member.createdAt) > 1700000000000 ? Number(member.createdAt) : now;
     const win = computeVipWindowAdmin({ ...member, createdAt: createdValid }, now);
-    if (win.isExpired || !Number(member.createdAt)) {
-      const renewedWin = computeVipWindowAdmin({ ...member, createdAt: now }, now);
-      updates.createdAt = now;
-      updates.expiredAt = renewedWin.endMidnightWibTs;
-    } else {
-      updates.createdAt = createdValid;
-      updates.expiredAt = win.endMidnightWibTs;
-    }
+    updates.createdAt = win.isExpired || !Number(member.createdAt) ? now : createdValid;
+    updates.expiredAt = win.endMidnightWibTs;
   }
-
   busyMemberUids.add(uid);
-  renderVipMembersList();
-  if (statusEl) {
-    statusEl.style.color = "#fde68a";
-    statusEl.textContent = `Memperbarui status ${member?.email || uid} menjadi "${nextStatus}"...`;
-  }
-
-  VIP_MEMBERS_COL.doc(uid).set(updates, { merge: true })
-    .then(() => {
-      const targetLabel = member?.email || uid;
-      if (statusEl) {
-        statusEl.style.color = "#6ee7b7";
-        statusEl.textContent = nextStatus === "active"
-          ? `Akses VIP ${targetLabel} AKTIF dan terbuka kembali.`
-          : nextStatus === "inactive"
-            ? `Akses VIP ${targetLabel} DIBLOKIR (data tetap tersimpan).`
-            : `Status member ${targetLabel} diubah menjadi "${nextStatus}".`;
-      }
-    })
-    .catch((err) => {
-      if (statusEl) {
-        statusEl.style.color = "#fda4af";
-        statusEl.textContent = "Gagal mengubah status: " + err.message;
-      }
-    })
-    .finally(() => {
-      busyMemberUids.delete(uid);
-      renderVipMembersList();
-    });
+  VIP_MEMBERS_COL.doc(uid).set(updates, { merge: true }).finally(() => {
+    busyMemberUids.delete(uid);
+    renderVipMembersList();
+  });
 }
 
 function renewVipMemberPlan(uid) {
-  const statusEl = document.getElementById("vipMembersStatus");
   if (!isAllowedAdminUser(firebase.auth().currentUser) || !uid || busyMemberUids.has(uid)) return;
-
   const member = vipMembersCache.find((m) => m.uid === uid) || { plan: "30d" };
   const now = Date.now();
   const win = computeVipWindowAdmin({ ...member, createdAt: now }, now);
-
   busyMemberUids.add(uid);
-  renderVipMembersList();
-  if (statusEl) {
-    statusEl.style.color = "#fde68a";
-    statusEl.textContent = `Menimpa masa aktif ${member.email || uid} mulai hari pertama (${win.startStr})...`;
-  }
-
-  VIP_MEMBERS_COL.doc(uid).set({
-    status: "active",
-    createdAt: now,
-    expiredAt: win.endMidnightWibTs
-  }, { merge: true })
-    .then(() => {
-      const targetLabel = member.email || uid;
-      if (statusEl) {
-        statusEl.style.color = "#6ee7b7";
-        statusEl.textContent = `Perpanjangan ${targetLabel} ditimpa mulai hari ini (${win.startStr}) s/d ${win.endStr} (${win.days} hari); sisa hari sebelumnya direset dari hari pertama.`;
-      }
-    })
-    .catch((err) => {
-      if (statusEl) {
-        statusEl.style.color = "#fda4af";
-        statusEl.textContent = "Gagal memperpanjang paket: " + err.message;
-      }
-    })
-    .finally(() => {
-      busyMemberUids.delete(uid);
-      renderVipMembersList();
-    });
+  VIP_MEMBERS_COL.doc(uid).set({ status: "active", createdAt: now, expiredAt: win.endMidnightWibTs }, { merge: true }).finally(() => {
+    busyMemberUids.delete(uid);
+    renderVipMembersList();
+  });
 }
 
 function blockVipMember(uid) {
-  const member = vipMembersCache.find((m) => m.uid === uid);
-  const label = member?.email || uid;
-  if (!window.confirm(`Blokir akses VIP untuk "${label}"? Data profil tetap aman dan bisa diaktifkan kembali kapan saja.`)) return;
+  if (!window.confirm("Blokir akses VIP member ini?")) return;
   setVipMemberStatus(uid, "inactive");
 }
 
@@ -917,44 +1024,27 @@ function readEmailLocks() {
     const now = Date.now();
     const cleaned = {};
     Object.keys(raw || {}).forEach((email) => {
-      const item = raw[email];
-      if (item && item.tabId && (now - Number(item.updatedAt || 0)) <= LOCK_TTL_MS) {
-        cleaned[email] = item;
-      }
+      if (raw[email]?.tabId && (now - Number(raw[email].updatedAt || 0)) <= LOCK_TTL_MS) cleaned[email] = raw[email];
     });
     localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(cleaned));
     return cleaned;
-  } catch (e) {
-    return {};
-  }
+  } catch (_) { return {}; }
 }
 
 function isEmailUsedInAnotherTab(email) {
   const cleanEmail = normalizeEmail(email);
-  if (!cleanEmail) return false;
-  const locks = readEmailLocks();
-  const existing = locks[cleanEmail];
+  const existing = readEmailLocks()[cleanEmail];
   return Boolean(existing && existing.tabId !== TAB_ID);
 }
 
 function claimEmailLock(email) {
   const cleanEmail = normalizeEmail(email);
-  if (!cleanEmail || !isAllowedAdminEmail(cleanEmail)) return false;
-  if (isEmailUsedInAnotherTab(cleanEmail)) return false;
-
+  if (!cleanEmail || !isAllowedAdminEmail(cleanEmail) || isEmailUsedInAnotherTab(cleanEmail)) return false;
   const locks = readEmailLocks();
   locks[cleanEmail] = { tabId: TAB_ID, updatedAt: Date.now() };
-  localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(cleanedLocksSafe(locks)));
+  try { localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(locks)); } catch (_) {}
   currentLockedEmail = cleanEmail;
   return true;
-}
-
-function cleanedLocksSafe(locksObj) {
-  try {
-    return JSON.parse(JSON.stringify(locksObj || {}));
-  } catch (_) {
-    return {};
-  }
 }
 
 function releaseEmailLock(email) {
@@ -962,24 +1052,16 @@ function releaseEmailLock(email) {
   if (!target) return;
   try {
     const locks = readEmailLocks();
-    if (locks[target] && locks[target].tabId === TAB_ID) {
+    if (locks[target]?.tabId === TAB_ID) {
       delete locks[target];
       localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(locks));
     }
-  } catch (e) {}
+  } catch (_) {}
   if (target === currentLockedEmail) currentLockedEmail = "";
 }
 
-setInterval(() => {
-  if (currentLockedEmail && isAllowedAdminUser(firebase.auth().currentUser)) {
-    claimEmailLock(currentLockedEmail);
-  }
-}, 5000);
-
-window.addEventListener("beforeunload", () => {
-  releaseEmailLock(currentLockedEmail);
-  detachAdminVipListeners();
-});
+setInterval(() => { if (currentLockedEmail && isAllowedAdminUser(firebase.auth().currentUser)) claimEmailLock(currentLockedEmail); }, 5000);
+window.addEventListener("beforeunload", () => { releaseEmailLock(currentLockedEmail); detachAdminVipListeners(); });
 
 const JADWAL_PASARAN = [
   { key: "data-macau4d-pt6", dbKey: "data-macau4d", label: "MACAU 4D PT6", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 1, url: "https://tunggalpaito.online/bbfs2d-macau4d/" },
@@ -1015,67 +1097,33 @@ let acknowledgedMissedMarketIds = new Set();
 let dismissedMissedModalForSession = false;
 let isCheckingResult = false;
 let focusInputTimer = null;
+let isLoggingInAdmin = false;
 
-function isMarketClosedOnDay(item, dayOfWeek) {
-  return Boolean(item && Array.isArray(item.closedDays) && item.closedDays.includes(dayOfWeek));
-}
+function isMarketClosedOnDay(item, dayOfWeek) { return Boolean(item?.closedDays?.includes(dayOfWeek)); }
+function getExpectedDigitsForMarket(dbKey) { return dbKey === "data-macau5d" ? 5 : 4; }
+function getMaxRoundsForMarket(dbKey) { return dbKey === "data-macau4d" ? 6 : (dbKey === "data-macau5d" ? 2 : 1); }
 
-function getExpectedDigitsForMarket(dbKey) {
-  return dbKey === "data-macau5d" ? 5 : 4;
-}
-
-function getMaxRoundsForMarket(dbKey) {
-  if (dbKey === "data-macau4d") return 6;
-  if (dbKey === "data-macau5d") return 2;
-  return 1;
-}
-
-/* Sembunyikan / skip SGP di dropdown pada hari Selasa (2) dan Jumat (5) WIB */
 function syncHolidayMarketOptions() {
   const selectEl = document.getElementById("marketSelect");
   if (!selectEl) return;
-
   const { dayOfWeek } = getWIBTimeInfo();
   const isSgpClosedToday = dayOfWeek === 2 || dayOfWeek === 5;
   const sgpOption = Array.from(selectEl.options).find((opt) => opt.value === "data-sgp");
-
-  if (sgpOption) {
-    sgpOption.hidden = isSgpClosedToday;
-    sgpOption.disabled = isSgpClosedToday;
-  }
-
-  if (isSgpClosedToday && selectEl.value === "data-sgp") {
-    const activeMarket = getScheduledMarketByTime();
-    selectEl.value = activeMarket.key;
-  }
+  if (sgpOption) { sgpOption.hidden = isSgpClosedToday; sgpOption.disabled = isSgpClosedToday; }
+  if (isSgpClosedToday && selectEl.value === "data-sgp") selectEl.value = getScheduledMarketByTime().key;
 }
 
-/* Bersihkan karakter non-angka/koma & validasi panjang digit */
 function cleanResultNumbersInput(raw) {
-  return String(raw || "")
-    .replace(/[\r\n\t\s]+/g, ",")
-    .replace(/[^0-9,]/g, "")
-    .replace(/,+/g, ",")
-    .replace(/^,|,$/g, "");
+  return String(raw || "").replace(/[\r\n\t\s]+/g, ",").replace(/[^0-9,]/g, "").replace(/,+/g, ",").replace(/^,|,$/g, "");
 }
 
 function validateResultNumbers(rawNumbers, dbKey) {
   const expectedDigits = getExpectedDigitsForMarket(dbKey);
   const cleaned = cleanResultNumbersInput(rawNumbers);
-  if (!cleaned) {
-    return { valid: false, cleaned: "", items: [], expectedDigits, error: "Angka tidak boleh kosong!" };
-  }
+  if (!cleaned) return { valid: false, cleaned: "", items: [], expectedDigits, error: "Angka tidak boleh kosong!" };
   const items = cleaned.split(",").filter(Boolean);
   const invalidItems = items.filter((it) => it.length !== expectedDigits);
-  if (invalidItems.length > 0) {
-    return {
-      valid: false,
-      cleaned,
-      items,
-      expectedDigits,
-      error: `Wajib ${expectedDigits} digit per angka! Salah: ${invalidItems.join(", ")}`
-    };
-  }
+  if (invalidItems.length > 0) return { valid: false, cleaned, items, expectedDigits, error: `Wajib ${expectedDigits} digit per angka!` };
   return { valid: true, cleaned, items, expectedDigits, error: "" };
 }
 
@@ -1084,7 +1132,6 @@ function updateResultInputPreview() {
   const badge = document.getElementById("resultInputPreview");
   const marketKey = document.getElementById("marketSelect")?.value;
   if (!inputEl || !badge || !marketKey) return { valid: false };
-
   const cfg = getMarketConfig(marketKey);
   const raw = inputEl.value;
   if (!raw.trim()) {
@@ -1092,105 +1139,54 @@ function updateResultInputPreview() {
     badge.textContent = `Format ${cfg.label}: wajib ${getExpectedDigitsForMarket(cfg.dbKey)} digit`;
     return { valid: false };
   }
-
   const check = validateResultNumbers(raw, cfg.dbKey);
-  if (check.valid) {
-    badge.className = "result-preview-badge is-valid";
-    badge.textContent = `✅ ${check.expectedDigits}D Valid: ${check.items.join(", ")}`;
-  } else {
-    badge.className = "result-preview-badge is-invalid";
-    badge.textContent = `⚠️ ${check.error}`;
-  }
+  badge.className = `result-preview-badge ${check.valid ? "is-valid" : "is-invalid"}`;
+  badge.textContent = check.valid ? `✅ ${check.expectedDigits}D Valid: ${check.items.join(", ")}` : `⚠️ ${check.error}`;
   return check;
 }
 
 function updateMacauRoundBadge(marketKey, roundCount) {
   const badge = document.getElementById("macauRoundBadge");
   if (!badge) return;
-  const cfg = getMarketConfig(marketKey);
-  const maxRounds = getMaxRoundsForMarket(cfg.dbKey);
-  if (maxRounds > 1) {
-    badge.style.display = "inline-block";
-    badge.textContent = `Putaran ${roundCount}/${maxRounds}`;
-  } else {
-    badge.style.display = "none";
-  }
+  const maxRounds = getMaxRoundsForMarket(getMarketConfig(marketKey).dbKey);
+  if (maxRounds > 1) { badge.style.display = "inline-block"; badge.textContent = `Putaran ${roundCount}/${maxRounds}`; }
+  else badge.style.display = "none";
 }
 
-/* Auto-Sync dropdown Update Prediksi VIP mengikuti pasaran result */
 function syncVipPredictionMarket(marketKey) {
   const cfg = getMarketConfig(marketKey);
   const vipSelect = document.getElementById("vipPredMarketSelect");
-  if (!vipSelect || !cfg) return;
-  const targetVal = cfg.dbKey;
-  const hasOption = Array.from(vipSelect.options).some((opt) => opt.value === targetVal);
-  if (hasOption && vipSelect.value !== targetVal) {
-    vipSelect.value = targetVal;
-    loadVipPredictionPreview();
-  }
+  if (vipSelect && cfg && vipSelect.value !== cfg.dbKey) { vipSelect.value = cfg.dbKey; loadVipPredictionPreview(); }
 }
 
-/* Tampilkan / sembunyikan tombol Undo permanen */
 function updatePersistentUndoUI() {
   const bar = document.getElementById("persistentUndoBar");
   const btn = document.getElementById("btnPersistentUndo");
   if (!bar || !btn) return;
-
-  if (lastSavedResultSnapshot) {
-    bar.style.display = "block";
-    btn.textContent = `↩️ Undo ${lastSavedResultSnapshot.label} (${lastSavedResultSnapshot.formattedDate})`;
-  } else {
-    bar.style.display = "none";
-  }
+  if (lastSavedResultSnapshot) { bar.style.display = "block"; btn.textContent = `↩️ Undo ${lastSavedResultSnapshot.label} (${lastSavedResultSnapshot.formattedDate})`; }
+  else bar.style.display = "none";
 }
 
-/* Undo penyimpanan result terakhir + auto-clear & fokus kembali */
 function undoLastSavedResult() {
   const msgEl = document.getElementById("message");
-  const inputEl = document.getElementById("inputNumbers");
   if (!lastSavedResultSnapshot || !isAllowedAdminUser(firebase.auth().currentUser)) return;
-
   const snap = lastSavedResultSnapshot;
   lastSavedResultSnapshot = null;
   updatePersistentUndoUI();
-
   const ref = database.ref(`live/${snap.dbKey}/${snap.formattedDate}`);
-  const task = snap.previousValue === null || snap.previousValue === ""
-    ? ref.remove()
-    : ref.set(snap.previousValue);
-
-  task
-    .then(() => {
-      const slugPasaran = String(snap.dbKey || "").replace(/^data-/, "");
-      if (snap.previousValue === null || snap.previousValue === "") {
-        database.ref(`arsip/${slugPasaran}/${snap.formattedDate}`).remove().catch(() => {});
-      }
-      if (inputEl) inputEl.value = "";
-      updateResultInputPreview();
-      if (msgEl) {
-        msgEl.style.color = "#fde68a";
-        msgEl.textContent = `↩️ Simpanan ${snap.label} (${snap.formattedDate}) berhasil dibatalkan.`;
-      }
-      shownMissedPopupSignature = "";
-      checkMissedScheduledMarkets();
-      renderDailyStatusChecklist();
-      focusToInputNumbers(true);
-      setTimeout(() => showLatestDataPaito(document.getElementById("marketSelect")?.value), 1200);
-    })
-    .catch((err) => {
-      if (msgEl) {
-        msgEl.style.color = "#fda4af";
-        msgEl.textContent = "Gagal Undo: " + err.message;
-      }
-    });
+  (snap.previousValue === null || snap.previousValue === "" ? ref.remove() : ref.set(snap.previousValue)).then(() => {
+    if (msgEl) { msgEl.style.color = "#fde68a"; msgEl.textContent = `↩️ Simpanan ${snap.label} dibatalkan.`; }
+    shownMissedPopupSignature = "";
+    checkMissedScheduledMarkets();
+    renderDailyStatusChecklist();
+    focusToInputNumbers(true);
+  });
 }
 
-/* Checklist Status Harian (Mini Bar) */
 function selectMarketFromChecklist(marketKey) {
   const selectEl = document.getElementById("marketSelect");
   const inputDateEl = document.getElementById("inputDate");
   if (!selectEl) return;
-
   selectEl.value = marketKey;
   if (inputDateEl) inputDateEl.value = getSmartInputDateForMarket(marketKey);
   isManualMarketSelection = true;
@@ -1202,65 +1198,22 @@ function selectMarketFromChecklist(marketKey) {
 function renderDailyStatusChecklist() {
   const box = document.getElementById("dailyStatusChecklist");
   if (!box || !isAllowedAdminUser(firebase.auth().currentUser)) return;
-
   const { totalMinutes, dayOfWeek, dbDateKey } = getWIBTimeInfo();
   const seenDb = new Set();
-  const uniqueMarkets = [];
-
-  JADWAL_PASARAN.forEach((item) => {
-    if (item.key === "data-sgp" && (dayOfWeek === 2 || dayOfWeek === 5)) return;
-    if (seenDb.has(item.dbKey)) return;
+  const uniqueMarkets = JADWAL_PASARAN.filter((item) => {
+    if (item.key === "data-sgp" && (dayOfWeek === 2 || dayOfWeek === 5)) return false;
+    if (seenDb.has(item.dbKey)) return false;
     seenDb.add(item.dbKey);
-    uniqueMarkets.push(item);
+    return true;
   });
-
-  Promise.all(
-    uniqueMarkets.map((item) =>
-      database.ref(`live/${item.dbKey}/${dbDateKey}`).once("value")
-        .then((snap) => {
-          const savedCount = snap.exists() ? getSavedRoundCount(snap.val()) : 0;
-          const isClosed = isMarketClosedOnDay(item, dayOfWeek);
-          const expectedNow = JADWAL_PASARAN.filter(
-            (m) => m.dbKey === item.dbKey && !isMarketClosedOnDay(m, dayOfWeek) && totalMinutes >= m.startMinute
-          ).length;
-          const maxRounds = getMaxRoundsForMarket(item.dbKey);
-
-          let statusClass = "daily-pill-upcoming";
-          let statusIcon = "⏳";
-          if (isClosed) {
-            statusClass = "daily-pill-holiday";
-            statusIcon = "🚫";
-          } else if (expectedNow === 0 && savedCount === 0) {
-            statusClass = "daily-pill-upcoming";
-            statusIcon = "🕒";
-          } else if (savedCount >= Math.max(1, expectedNow)) {
-            statusClass = "daily-pill-done";
-            statusIcon = "✅";
-          } else {
-            statusClass = "daily-pill-missed";
-            statusIcon = "🔴";
-          }
-
-          const shortName = item.dbKey === "data-macau4d"
-            ? `MACAU 4D (${savedCount}/${maxRounds})`
-            : item.dbKey === "data-macau5d"
-              ? `MACAU 5D (${savedCount}/${maxRounds})`
-              : item.label;
-
-          return {
-            key: item.key,
-            label: `${statusIcon} ${shortName}`,
-            statusClass,
-            isClosed
-          };
-        })
-        .catch(() => null)
-    )
-  ).then((pills) => {
-    const validPills = pills.filter(Boolean);
-    box.innerHTML = validPills
-      .map((p) => `<button type="button" class="daily-pill ${p.statusClass}" ${p.isClosed ? "disabled" : ""} onclick="selectMarketFromChecklist('${p.key}')">${escapeHtmlAdmin(p.label)}</button>`)
-      .join("");
+  Promise.all(uniqueMarkets.map((item) => database.ref(`live/${item.dbKey}/${dbDateKey}`).once("value").then((snap) => {
+    const savedCount = snap.exists() ? getSavedRoundCount(snap.val()) : 0;
+    const isClosed = isMarketClosedOnDay(item, dayOfWeek);
+    const expectedNow = JADWAL_PASARAN.filter((m) => m.dbKey === item.dbKey && !isMarketClosedOnDay(m, dayOfWeek) && totalMinutes >= m.startMinute).length;
+    const statusClass = isClosed ? "daily-pill-holiday" : (expectedNow === 0 && savedCount === 0 ? "daily-pill-upcoming" : (savedCount >= Math.max(1, expectedNow) ? "daily-pill-done" : "daily-pill-missed"));
+    return { key: item.key, label: item.label, statusClass, isClosed };
+  }).catch(() => null))).then((pills) => {
+    box.innerHTML = pills.filter(Boolean).map((p) => `<button type="button" class="daily-pill ${p.statusClass}" ${p.isClosed ? "disabled" : ""} onclick="selectMarketFromChecklist('${p.key}')">${escapeHtmlAdmin(p.label)}</button>`).join("");
   });
 }
 
@@ -1269,107 +1222,49 @@ function readHolidayMissedMap() {
     const raw = JSON.parse(localStorage.getItem(HOLIDAY_MISSED_STORAGE_KEY) || "{}");
     const todayWib = getWIBTimeInfo().dateStr;
     const cleaned = {};
-    Object.keys(raw || {}).forEach((key) => {
-      const entry = raw[key];
-      if (entry && typeof entry.dateStr === "string" && entry.dateStr >= todayWib) {
-        cleaned[key] = entry;
-      }
-    });
-    localStorage.setItem(HOLIDAY_MISSED_STORAGE_KEY, JSON.stringify(cleaned));
+    Object.keys(raw || {}).forEach((k) => { if (raw[k]?.dateStr >= todayWib) cleaned[k] = raw[k]; });
     return cleaned;
-  } catch (_) {
-    return {};
-  }
+  } catch (_) { return {}; }
 }
 
 function isTargetMarkedHoliday(target) {
   if (!target) return false;
-  const map = readHolidayMissedMap();
-  const storageKey = `${target.key}::${target.inputDateStr}`;
-  return Boolean(map[storageKey] && map[storageKey].dateStr === target.inputDateStr);
+  const entry = readHolidayMissedMap()[`${target.key}::${target.inputDateStr}`];
+  return Boolean(entry && entry.dateStr === target.inputDateStr);
 }
 
 function markMissedMarketHolidayToday() {
   closeMissedMarketModal();
   if (!firstMissedMarketTarget) return;
-
-  const target = firstMissedMarketTarget;
   const map = readHolidayMissedMap();
-  const storageKey = `${target.key}::${target.inputDateStr}`;
-  map[storageKey] = {
-    key: target.key,
-    dateStr: target.inputDateStr,
-    markedAt: Date.now()
-  };
-
-  try {
-    localStorage.setItem(HOLIDAY_MISSED_STORAGE_KEY, JSON.stringify(map));
-  } catch (_) {}
-
-  acknowledgedMissedMarketIds.add(target.id);
+  map[`${firstMissedMarketTarget.key}::${firstMissedMarketTarget.inputDateStr}`] = { key: firstMissedMarketTarget.key, dateStr: firstMissedMarketTarget.inputDateStr, markedAt: Date.now() };
+  try { localStorage.setItem(HOLIDAY_MISSED_STORAGE_KEY, JSON.stringify(map)); } catch (_) {}
+  acknowledgedMissedMarketIds.add(firstMissedMarketTarget.id);
   shownMissedPopupSignature = "";
   checkMissedScheduledMarkets();
 }
 
-function dismissMissedModalForSession() {
-  dismissedMissedModalForSession = true;
-  closeMissedMarketModal();
-}
-
+function dismissMissedModalForSession() { dismissedMissedModalForSession = true; closeMissedMarketModal(); }
 function updateSelectionModeBadge() {
   const badge = document.getElementById("selectionModeBadge");
   const resetBtn = document.getElementById("btnResetAutoMarket");
   if (!badge) return;
-
-  if (isManualMarketSelection) {
-    badge.className = "mode-badge mode-manual";
-    badge.textContent = "Kunci";
-    if (resetBtn) resetBtn.style.display = "inline-block";
-  } else {
-    badge.className = "mode-badge mode-auto";
-    badge.textContent = "🕒 Auto";
-    if (resetBtn) resetBtn.style.display = "none";
-  }
+  badge.className = `mode-badge ${isManualMarketSelection ? "mode-manual" : "mode-auto"}`;
+  badge.textContent = isManualMarketSelection ? "Kunci" : "🕒 Auto";
+  if (resetBtn) resetBtn.style.display = isManualMarketSelection ? "inline-block" : "none";
 }
 
-function formatDbDateKeyFromUTCDate(utcDate) {
-  const y = utcDate.getUTCFullYear();
-  const m = String(utcDate.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(utcDate.getUTCDate()).padStart(2, "0");
-  return `${d}-${m}-${y}`;
-}
-
-function formatInputDateFromUTCDate(utcDate) {
-  const y = utcDate.getUTCFullYear();
-  const m = String(utcDate.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(utcDate.getUTCDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
+function formatDbDateKeyFromUTCDate(d) { return `${String(d.getUTCDate()).padStart(2, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${d.getUTCFullYear()}`; }
+function formatInputDateFromUTCDate(d) { return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`; }
 
 function getWIBTimeInfo() {
-  const now = new Date();
-  const wibFormatter = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false
-  });
-  const parts = wibFormatter.formatToParts(now);
-  const map = {};
-  parts.forEach((p) => { map[p.type] = p.value; });
-
-  const year = Number(map.year);
-  const month = Number(map.month);
-  const day = Number(map.day);
-  const hour = Number(map.hour === "24" ? "0" : map.hour);
-  const minute = Number(map.minute);
-
+  const parts = {};
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+    .formatToParts(new Date()).forEach((p) => { parts[p.type] = p.value; });
+  const year = Number(parts.year), month = Number(parts.month), day = Number(parts.day);
+  const hour = Number(parts.hour === "24" ? "0" : parts.hour), minute = Number(parts.minute);
   const todayUtc = new Date(Date.UTC(year, month - 1, day));
   const yesterdayUtc = new Date(Date.UTC(year, month - 1, day - 1));
-
   return {
     dateStr: formatInputDateFromUTCDate(todayUtc),
     prevDateStr: formatInputDateFromUTCDate(yesterdayUtc),
@@ -1381,321 +1276,150 @@ function getWIBTimeInfo() {
   };
 }
 
-function getTodayString() {
-  return getWIBTimeInfo().dateStr;
-}
-
-function getMarketConfig(marketKey) {
-  return JADWAL_PASARAN.find((item) => item.key === marketKey) || JADWAL_PASARAN[0];
-}
-
+function getMarketConfig(marketKey) { return JADWAL_PASARAN.find((i) => i.key === marketKey) || JADWAL_PASARAN[0]; }
 function getScheduledMarketByTime() {
   const { totalMinutes, dayOfWeek } = getWIBTimeInfo();
-  let activeMarket = JADWAL_PASARAN[JADWAL_PASARAN.length - 1];
-
-  for (let i = 0; i < JADWAL_PASARAN.length; i++) {
-    const item = JADWAL_PASARAN[i];
-    const isClosedToday = isMarketClosedOnDay(item, dayOfWeek);
-    if (!isClosedToday && totalMinutes >= item.startMinute) {
-      activeMarket = item;
-    }
-  }
-  return activeMarket;
+  let active = JADWAL_PASARAN[JADWAL_PASARAN.length - 1];
+  JADWAL_PASARAN.forEach((item) => { if (!isMarketClosedOnDay(item, dayOfWeek) && totalMinutes >= item.startMinute) active = item; });
+  return active;
 }
 
-function parsePaitoItems(rawData) {
-  return String(rawData || "")
-    .split(/[\s,]+/)
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
-function getSavedRoundCount(rawEntry) {
-  if (rawEntry === null || rawEntry === undefined) return 0;
-  const str = Array.isArray(rawEntry)
-    ? rawEntry.join(",")
-    : (typeof rawEntry === "object" ? Object.values(rawEntry).join(",") : String(rawEntry));
+function parsePaitoItems(raw) { return String(raw || "").split(/[\s,]+/).map((s) => s.trim()).filter(Boolean); }
+function getSavedRoundCount(raw) {
+  if (raw === null || raw === undefined) return 0;
+  const str = Array.isArray(raw) ? raw.join(",") : (typeof raw === "object" ? Object.values(raw).join(",") : String(raw));
   return parsePaitoItems(str).length;
 }
 
 function getDueCheckTargets() {
   const { totalMinutes, dayOfWeek, prevDayOfWeek, dbDateKey, prevDbDateKey, dateStr, prevDateStr } = getWIBTimeInfo();
   const targets = [];
-
   JADWAL_PASARAN.forEach((item) => {
-    const isClosedYesterday = isMarketClosedOnDay(item, prevDayOfWeek);
-    const isNightMarket = item.startMinute >= 20 * 60;
-    if (!isClosedYesterday && isNightMarket) {
-      targets.push({
-        id: `prev:${item.key}:${prevDbDateKey}`,
-        key: item.key,
-        dbKey: item.dbKey,
-        dbDateKey: prevDbDateKey,
-        inputDateStr: prevDateStr,
-        label: `${item.label} (Kemarin ${prevDbDateKey})`,
-        expectedMinRounds: 1
-      });
+    if (!isMarketClosedOnDay(item, prevDayOfWeek) && item.startMinute >= 20 * 60) {
+      targets.push({ id: `prev:${item.key}:${prevDbDateKey}`, key: item.key, dbKey: item.dbKey, dbDateKey: prevDbDateKey, inputDateStr: prevDateStr, label: `${item.label} (Kemarin ${prevDbDateKey})`, expectedMinRounds: 1 });
     }
   });
-
-  const dueTodayItems = JADWAL_PASARAN.filter((item) => {
-    const isClosedToday = isMarketClosedOnDay(item, dayOfWeek);
-    return !isClosedToday && totalMinutes >= item.startMinute;
-  });
-
-  const dueCountByDbKey = {};
-  dueTodayItems.forEach((item) => {
-    dueCountByDbKey[item.dbKey] = (dueCountByDbKey[item.dbKey] || 0) + 1;
-  });
-
-  const seenTodayDbKey = new Set();
-  dueTodayItems.forEach((item) => {
-    const isMultiRound = item.dbKey === "data-macau4d" || item.dbKey === "data-macau5d";
-    if (isMultiRound) {
-      if (seenTodayDbKey.has(item.dbKey)) return;
-      seenTodayDbKey.add(item.dbKey);
-      const expectedRounds = dueCountByDbKey[item.dbKey] || 1;
-      const baseLabel = item.dbKey === "data-macau4d" ? "MACAU 4D" : "MACAU 5D";
-      targets.push({
-        id: `today:${item.dbKey}:${dbDateKey}:r${expectedRounds}`,
-        key: item.key,
-        dbKey: item.dbKey,
-        dbDateKey,
-        inputDateStr: dateStr,
-        label: expectedRounds > 1 ? `${baseLabel} (Putaran ke-${expectedRounds})` : item.label,
-        expectedMinRounds: expectedRounds
-      });
+  const dueToday = JADWAL_PASARAN.filter((item) => !isMarketClosedOnDay(item, dayOfWeek) && totalMinutes >= item.startMinute);
+  const countByDb = {};
+  dueToday.forEach((i) => { countByDb[i.dbKey] = (countByDb[i.dbKey] || 0) + 1; });
+  const seen = new Set();
+  dueToday.forEach((item) => {
+    if (item.dbKey === "data-macau4d" || item.dbKey === "data-macau5d") {
+      if (seen.has(item.dbKey)) return;
+      seen.add(item.dbKey);
+      targets.push({ id: `today:${item.dbKey}:${dbDateKey}:r${countByDb[item.dbKey]}`, key: item.key, dbKey: item.dbKey, dbDateKey, inputDateStr: dateStr, label: `${item.dbKey === "data-macau4d" ? "MACAU 4D" : "MACAU 5D"} (Putaran ke-${countByDb[item.dbKey]})`, expectedMinRounds: countByDb[item.dbKey] });
     } else {
-      targets.push({
-        id: `today:${item.key}:${dbDateKey}`,
-        key: item.key,
-        dbKey: item.dbKey,
-        dbDateKey,
-        inputDateStr: dateStr,
-        label: item.label,
-        expectedMinRounds: 1
-      });
+      targets.push({ id: `today:${item.key}:${dbDateKey}`, key: item.key, dbKey: item.dbKey, dbDateKey, inputDateStr: dateStr, label: item.label, expectedMinRounds: 1 });
     }
   });
-
   return targets;
 }
 
 function openMissedMarketPopup(missedTargets) {
   if (dismissedMissedModalForSession) return;
-
-  // Jangan tampilkan popup saat sedang fokus mengetik angka
   const inputNumbersEl = document.getElementById("inputNumbers");
   if (inputNumbersEl && document.activeElement === inputNumbersEl) return;
-
   const modal = document.getElementById("missedMarketModal");
   const textEl = document.getElementById("missedMarketText");
-  if (!modal || !textEl || !Array.isArray(missedTargets) || !missedTargets.length) return;
-
-  const actionableTargets = missedTargets.filter(
-    (m) => !acknowledgedMissedMarketIds.has(m.id) && !isTargetMarkedHoliday(m)
-  );
-  if (!actionableTargets.length) {
-    closeMissedMarketModal();
-    return;
-  }
-
-  const signature = actionableTargets.map((m) => m.id).join("|");
-  if (signature === shownMissedPopupSignature && modal.classList.contains("is-open")) return;
-
-  shownMissedPopupSignature = signature;
-  firstMissedMarketTarget = actionableTargets[0];
-
-  const labelsText = actionableTargets.map((m) => m.label).join(", ");
-  textEl.textContent = `Hai Admin Maaf Mengganggu\nPasaran yang jadwalnya sudah terlewat dan belum ter-update adalah:\n(${labelsText}) 🙏`;
+  const actionable = (missedTargets || []).filter((m) => !acknowledgedMissedMarketIds.has(m.id) && !isTargetMarkedHoliday(m));
+  if (!modal || !textEl || !actionable.length) { closeMissedMarketModal(); return; }
+  const sig = actionable.map((m) => m.id).join("|");
+  if (sig === shownMissedPopupSignature && modal.classList.contains("is-open")) return;
+  shownMissedPopupSignature = sig;
+  firstMissedMarketTarget = actionable[0];
+  textEl.textContent = `Hai Admin Maaf Mengganggu\nPasaran yang jadwalnya sudah terlewat dan belum ter-update adalah:\n(${actionable.map((m) => m.label).join(", ")}) 🙏`;
   modal.classList.add("is-open");
 }
 
-function closeMissedMarketModal() {
-  const modal = document.getElementById("missedMarketModal");
-  if (modal) modal.classList.remove("is-open");
-}
+function closeMissedMarketModal() { document.getElementById("missedMarketModal")?.classList.remove("is-open"); }
 
 function focusToInputNumbers(force = false) {
   if (!force && !isCheckingResult) return;
   isCheckingResult = false;
-  if (focusInputTimer) {
-    clearTimeout(focusInputTimer);
-    focusInputTimer = null;
-  }
-
+  if (focusInputTimer) { clearTimeout(focusInputTimer); focusInputTimer = null; }
   closeMissedMarketModal();
-
-  const inputNumbersEl = document.getElementById("inputNumbers");
-  if (!inputNumbersEl) return;
-
-  const triggerFocus = () => {
-    try {
-      inputNumbersEl.scrollIntoView({ behavior: "smooth", block: "center" });
-    } catch (_) {}
-    try {
-      inputNumbersEl.focus({ preventScroll: false });
-    } catch (_) {
-      inputNumbersEl.focus();
-    }
+  const el = document.getElementById("inputNumbers");
+  if (!el) return;
+  const run = () => {
+    try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
+    try { el.focus({ preventScroll: false }); } catch (_) { el.focus(); }
   };
-
-  triggerFocus();
-  focusInputTimer = setTimeout(triggerFocus, 180);
+  run();
+  focusInputTimer = setTimeout(run, 180);
 }
 
 function focusMissedMarketAndClose() {
   closeMissedMarketModal();
   if (!firstMissedMarketTarget) return;
-
-  const targetMarket = firstMissedMarketTarget;
-  acknowledgedMissedMarketIds.add(targetMarket.id);
-
+  const target = firstMissedMarketTarget;
+  acknowledgedMissedMarketIds.add(target.id);
   const selectEl = document.getElementById("marketSelect");
   const inputDateEl = document.getElementById("inputDate");
-
-  if (selectEl) {
-    selectEl.value = targetMarket.key;
-    isManualMarketSelection = true;
-    updateSelectionModeBadge();
-  }
-  if (inputDateEl && targetMarket.inputDateStr) {
-    inputDateEl.value = targetMarket.inputDateStr;
-  }
-
+  if (selectEl) { selectEl.value = target.key; isManualMarketSelection = true; updateSelectionModeBadge(); }
+  if (inputDateEl && target.inputDateStr) inputDateEl.value = target.inputDateStr;
   refreshAllFormPreviews();
-
-  const cfg = getMarketConfig(targetMarket.key);
-  if (cfg && cfg.checkUrl) {
-    isCheckingResult = true;
-    window.open(cfg.checkUrl, "_blank", "noopener,noreferrer");
-    focusToInputNumbers(true);
-  } else {
-    focusToInputNumbers(true);
-  }
+  const cfg = getMarketConfig(target.key);
+  if (cfg?.checkUrl) { isCheckingResult = true; window.open(cfg.checkUrl, "_blank", "noopener,noreferrer"); }
+  focusToInputNumbers(true);
 }
 
 function checkMissedScheduledMarkets(autoOpenNextOnSuccess = false) {
   if (!isAllowedAdminUser(firebase.auth().currentUser) || missedPopupCheckInFlight) return;
-
   const targets = getDueCheckTargets();
-  if (!targets.length) {
-    latestMissedTargets = [];
-    renderCekResultButtons(document.getElementById("marketSelect")?.value);
-    closeMissedMarketModal();
-    return;
-  }
-
+  if (!targets.length) { latestMissedTargets = []; renderCekResultButtons(document.getElementById("marketSelect")?.value); closeMissedMarketModal(); return; }
   missedPopupCheckInFlight = true;
-
-  Promise.all(
-    targets.map((target) =>
-      database
-        .ref(`live/${target.dbKey}/${target.dbDateKey}`)
-        .once("value")
-        .then((snap) => ({
-          target,
-          isUpdated: (snap.exists() ? getSavedRoundCount(snap.val()) : 0) >= target.expectedMinRounds
-        }))
-        .catch(() => ({ target, isUpdated: true }))
-    )
-  )
-    .then((results) => {
-      const missedTargets = results
-        .filter((r) => !r.isUpdated && !isTargetMarkedHoliday(r.target))
-        .map((r) => r.target);
-
-      latestMissedTargets = missedTargets;
-      renderCekResultButtons(document.getElementById("marketSelect")?.value);
-
-      if (missedTargets.length > 0) {
-        if (autoOpenNextOnSuccess) {
-          firstMissedMarketTarget = missedTargets[0];
-          focusMissedMarketAndClose();
-        } else {
-          openMissedMarketPopup(missedTargets);
-        }
-      } else {
-        closeMissedMarketModal();
-        // [BARU #1] Jika tidak ada yang terlewat setelah simpan sukses, auto-next ke pasaran berikutnya
-        if (autoOpenNextOnSuccess) {
-          const selectEl = document.getElementById("marketSelect");
-          const inputDateEl = document.getElementById("inputDate");
-          if (selectEl) {
-            const nextKey = getNextScheduledMarketKey(selectEl.value);
-            if (nextKey !== selectEl.value) {
-              selectEl.value = nextKey;
-              if (inputDateEl) inputDateEl.value = getSmartInputDateForMarket(nextKey);
-              refreshAllFormPreviews();
-            }
-          }
+  Promise.all(targets.map((target) => database.ref(`live/${target.dbKey}/${target.dbDateKey}`).once("value").then((snap) => ({
+    target, isUpdated: (snap.exists() ? getSavedRoundCount(snap.val()) : 0) >= target.expectedMinRounds
+  })).catch(() => ({ target, isUpdated: true })))).then((results) => {
+    const missed = results.filter((r) => !r.isUpdated && !isTargetMarkedHoliday(r.target)).map((r) => r.target);
+    latestMissedTargets = missed;
+    renderCekResultButtons(document.getElementById("marketSelect")?.value);
+    if (missed.length > 0) {
+      if (autoOpenNextOnSuccess) { firstMissedMarketTarget = missed[0]; focusMissedMarketAndClose(); }
+      else openMissedMarketPopup(missed);
+    } else {
+      closeMissedMarketModal();
+      if (autoOpenNextOnSuccess) {
+        const selectEl = document.getElementById("marketSelect");
+        const inputDateEl = document.getElementById("inputDate");
+        if (selectEl) {
+          const nextKey = getNextScheduledMarketKey(selectEl.value);
+          if (nextKey !== selectEl.value) { selectEl.value = nextKey; if (inputDateEl) inputDateEl.value = getSmartInputDateForMarket(nextKey); refreshAllFormPreviews(); }
         }
       }
-    })
-    .finally(() => {
-      missedPopupCheckInFlight = false;
-    });
+    }
+  }).finally(() => { missedPopupCheckInFlight = false; });
 }
 
 function renderPrediksiButtons(selectedKey) {
   const box = document.getElementById("prediksiButtonsBox");
   if (!box) return;
-
   const { dayOfWeek } = getWIBTimeInfo();
-  const startIndex = JADWAL_PASARAN.findIndex((item) => item.key === selectedKey);
-  const safeStart = startIndex >= 0 ? startIndex : 0;
-
-  const picked = [];
-  const usedUrls = new Set();
-
-  for (let i = safeStart; i < JADWAL_PASARAN.length; i++) {
+  const startIndex = Math.max(0, JADWAL_PASARAN.findIndex((i) => i.key === selectedKey));
+  const picked = [], used = new Set();
+  for (let i = startIndex; i < JADWAL_PASARAN.length; i++) {
     const item = JADWAL_PASARAN[i];
-    const isClosedToday = isMarketClosedOnDay(item, dayOfWeek);
-    if (isClosedToday) continue;
-
-    if (!usedUrls.has(item.url)) {
-      usedUrls.add(item.url);
-      picked.push(item);
-    }
+    if (isMarketClosedOnDay(item, dayOfWeek)) continue;
+    if (!used.has(item.url)) { used.add(item.url); picked.push(item); }
     if (picked.length === 2 || item.key === "data-hklotto") break;
   }
-
-  box.innerHTML = picked
-    .map((item) => `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="btn-prediksi-kecil">${item.label}</a>`)
-    .join("");
+  box.innerHTML = picked.map((i) => `<a href="${i.url}" target="_blank" rel="noopener noreferrer" class="btn-prediksi-kecil">${i.label}</a>`).join("");
 }
 
 function renderCekResultButtons(selectedKey) {
   const box = document.getElementById("cekResultButtonsBox");
   if (!box) return;
-
   const { dayOfWeek } = getWIBTimeInfo();
-  const itemsToShow = [];
-  const usedUrls = new Set();
-
-  function addMarketCheckItem(marketItem) {
-    if (!marketItem || !marketItem.checkUrl || usedUrls.has(marketItem.checkUrl)) return;
-    if (marketItem.key === "data-sgp" && (dayOfWeek === 2 || dayOfWeek === 5)) return;
-    usedUrls.add(marketItem.checkUrl);
-    itemsToShow.push({
-      label: marketItem.checkLabel || marketItem.label,
-      url: marketItem.checkUrl
-    });
-  }
-
-  if (Array.isArray(latestMissedTargets) && latestMissedTargets.length > 0) {
-    latestMissedTargets.forEach((missed) => {
-      const cfg = getMarketConfig(missed.key);
-      addMarketCheckItem(cfg);
-    });
-  }
-
-  const currentCfg = getMarketConfig(selectedKey);
-  addMarketCheckItem(currentCfg);
-
-  box.innerHTML = itemsToShow
-    .map((item) => `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="btn-cek-result">${item.label}</a>`)
-    .join("");
+  const items = [], used = new Set();
+  const add = (m) => {
+    if (!m?.checkUrl || used.has(m.checkUrl)) return;
+    if (m.key === "data-sgp" && (dayOfWeek === 2 || dayOfWeek === 5)) return;
+    used.add(m.checkUrl);
+    items.push({ label: m.checkLabel || m.label, url: m.checkUrl });
+  };
+  (latestMissedTargets || []).forEach((m) => add(getMarketConfig(m.key)));
+  add(getMarketConfig(selectedKey));
+  box.innerHTML = items.map((i) => `<a href="${i.url}" target="_blank" rel="noopener noreferrer" class="btn-cek-result">${i.label}</a>`).join("");
 }
 
 function autoSetDates() {
@@ -1706,897 +1430,293 @@ function autoSetDates() {
 
 function applyInitialMarketByTime() {
   syncHolidayMarketOptions();
-  const activeMarket = getScheduledMarketByTime();
+  const active = getScheduledMarketByTime();
   const selectEl = document.getElementById("marketSelect");
-  if (selectEl) selectEl.value = activeMarket.key;
+  if (selectEl) selectEl.value = active.key;
   autoSetDates();
   updateSelectionModeBadge();
-  renderPrediksiButtons(activeMarket.key);
-  renderCekResultButtons(activeMarket.key);
+  renderPrediksiButtons(active.key);
+  renderCekResultButtons(active.key);
 }
 
-function resetToAutoMarket() {
-  isManualMarketSelection = false;
-  applyInitialMarketByTime();
-  refreshAllFormPreviews();
-}
+function resetToAutoMarket() { isManualMarketSelection = false; applyInitialMarketByTime(); refreshAllFormPreviews(); }
 
 function getLatestEntryFromObject(obj) {
-  if (!obj) return { date: "", data: "" };
-  if (typeof obj !== "object") return { date: "", data: String(obj) };
-  const keys = Object.keys(obj);
-  if (keys.length === 0) return { date: "", data: "" };
-
-  keys.sort((a, b) => {
-    const partsA = a.split("-");
-    const partsB = b.split("-");
-    if (partsA.length === 3 && partsB.length === 3) {
-      const timeA = new Date(`${partsA[2]}-${partsA[1]}-${partsA[0]}`).getTime();
-      const timeB = new Date(`${partsB[2]}-${partsB[1]}-${partsB[0]}`).getTime();
-      if (!isNaN(timeA) && !isNaN(timeB)) return timeA - timeB;
-    }
-    return a.localeCompare(b);
-  });
-
-  const latestKey = keys[keys.length - 1];
-  const rawLatestVal = obj[latestKey];
-  const normalizedData = Array.isArray(rawLatestVal)
-    ? rawLatestVal.join(",")
-    : (rawLatestVal && typeof rawLatestVal === "object"
-        ? Object.values(rawLatestVal).join(",")
-        : String(rawLatestVal));
-
-  return { date: latestKey, data: normalizedData };
+  if (!obj || typeof obj !== "object") return { date: "", data: String(obj || "") };
+  const keys = Object.keys(obj).sort((a, b) => a.localeCompare(b));
+  const latestKey = keys[keys.length - 1] || "";
+  const raw = obj[latestKey];
+  const data = Array.isArray(raw) ? raw.join(",") : (raw && typeof raw === "object" ? Object.values(raw).join(",") : String(raw || ""));
+  return { date: latestKey, data };
 }
 
 function showLatestDataPaito(marketKey) {
   const msgEl = document.getElementById("message");
   if (!msgEl) return;
-
   const cfg = getMarketConfig(marketKey);
-  const dbPath = cfg.dbKey;
   const todayDbKey = getWIBTimeInfo().dbDateKey;
-
-  msgEl.style.color = "#fda4af";
-  msgEl.innerText = "⏳ Memuat data paito terakhir...";
-
-  database.ref(`live/${dbPath}`).once("value").then((snapshot) => {
-    if (snapshot.exists()) {
-      const allObj = snapshot.val() || {};
-      const todayRoundCount = allObj[todayDbKey] ? getSavedRoundCount(allObj[todayDbKey]) : 0;
-      updateMacauRoundBadge(marketKey, todayRoundCount);
-
-      const latest = getLatestEntryFromObject(allObj);
-      const items = parsePaitoItems(latest.data);
-      const lastValue = items.length > 0 ? items[items.length - 1] : latest.data;
-      const roundCount = items.length;
-      const hasRoundSystem = dbPath === "data-macau4d" || dbPath === "data-macau5d";
-      const roundInfo = hasRoundSystem
-        ? ` • <span style="color:${roundCount > 1 ? "#6ee7b7" : "#fde68a"};">putaran ke-${roundCount}</span>`
-        : "";
-      const dateInfo = latest.date ? ` • tgl <b>${latest.date}</b>` : "";
-      const copyPayload = `${cfg.label} ${latest.date ? `(${latest.date}) ` : ""}: ${lastValue}`;
-
-      msgEl.style.color = "#d4b5bc";
-      msgEl.innerHTML = `📌<b>Data Terakhir ${escapeHtmlAdmin(cfg.label)}:</b> <span style="color:#fde68a;font-size:14px;font-weight:800;">${escapeHtmlAdmin(lastValue)}</span>${dateInfo}${roundInfo} <button type="button" class="copy-last-btn" onclick="copyLastResultText(this, '${escapeHtmlAdmin(copyPayload)}')">📋 Copy</button>`;
-    } else {
-      updateMacauRoundBadge(marketKey, 0);
-      msgEl.style.color = "#9c7a82";
-      msgEl.innerText = `Belum ada data paito ${cfg.label}`;
-    }
-  }).catch(() => {
-    updateMacauRoundBadge(marketKey, 0);
-    msgEl.innerText = "";
-  });
+  database.ref(`live/${cfg.dbKey}`).once("value").then((snap) => {
+    if (!snap.exists()) { updateMacauRoundBadge(marketKey, 0); msgEl.textContent = `Belum ada data paito ${cfg.label}`; return; }
+    const allObj = snap.val() || {};
+    updateMacauRoundBadge(marketKey, allObj[todayDbKey] ? getSavedRoundCount(allObj[todayDbKey]) : 0);
+    const latest = getLatestEntryFromObject(allObj);
+    const items = parsePaitoItems(latest.data);
+    const lastValue = items.length ? items[items.length - 1] : latest.data;
+    msgEl.style.color = "#d4b5bc";
+    msgEl.innerHTML = `📌<b>Data Terakhir ${escapeHtmlAdmin(cfg.label)}:</b> <span style="color:#fde68a;font-weight:800;">${escapeHtmlAdmin(lastValue)}</span> • tgl <b>${escapeHtmlAdmin(latest.date)}</b> <button type="button" class="copy-last-btn" onclick="copyLastResultText(this, '${escapeHtmlAdmin(`${cfg.label}: ${lastValue}`)}')">📋 Copy</button>`;
+  }).catch(() => {});
 }
 
 function isSafeHttpUrl(raw) {
-  const s = String(raw || "").trim();
-  if (!s) return false;
-  try {
-    const parsed = new URL(s);
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
-  } catch (_) {
-    return false;
-  }
+  try { const u = new URL(String(raw || "").trim()); return u.protocol === "https:" || u.protocol === "http:"; } catch (_) { return false; }
 }
 
-/* ================= FORMAT OTOMATIS PREDIKSI VIP ================= */
 function extractUniqueDigits(raw) {
-  const digits = String(raw || "").match(/\d/g) || [];
-  const seen = new Set();
-  const out = [];
-  digits.forEach((d) => {
-    if (!seen.has(d)) {
-      seen.add(d);
-      out.push(d);
-    }
-  });
+  const seen = new Set(), out = [];
+  (String(raw || "").match(/\d/g) || []).forEach((d) => { if (!seen.has(d)) { seen.add(d); out.push(d); } });
   return out;
 }
-
-function formatAutoBbfs(raw) {
-  const s = String(raw || "").trim();
-  if (!s) return "";
-  const uniq = extractUniqueDigits(s);
-  return uniq.length ? uniq.join("") : s;
-}
-
+function formatAutoBbfs(raw) { return extractUniqueDigits(raw).join(""); }
 function formatAutoVersus2d(raw) {
   const s = String(raw || "").trim();
   if (!s) return "";
-  if (s.includes("*") && /\d{2}/.test(s)) {
-    return s.replace(/\s+/g, "");
-  }
-  const uniq = extractUniqueDigits(s);
-  if (uniq.length < 2) return uniq.join("");
+  if (s.includes("*") && /\d{2}/.test(s)) return s.replace(/\s+/g, "");
+  const u = extractUniqueDigits(s);
   const pairs = [];
-  for (let i = 0; i < uniq.length; i++) {
-    for (let j = i + 1; j < uniq.length; j++) {
-      pairs.push(`${uniq[i]}${uniq[j]}`);
-      pairs.push(`${uniq[j]}${uniq[i]}`);
-    }
-  }
+  for (let i = 0; i < u.length; i++) for (let j = i + 1; j < u.length; j++) { pairs.push(`${u[i]}${u[j]}`, `${u[j]}${u[i]}`); }
   return pairs.join("*");
 }
-
-function formatAutoColokBebas(raw) {
-  const s = String(raw || "").trim();
-  if (!s) return "";
-  const uniq = extractUniqueDigits(s);
-  if (!uniq.length) return s;
-  return uniq.join(" / ");
-}
-
+function formatAutoColokBebas(raw) { return extractUniqueDigits(raw).join(" / "); }
 function formatAutoAngkaTunggal(raw) {
-  const s = String(raw || "").trim();
-  if (!s) return "";
-  const digits = s.match(/\d/g) || [];
-  if (!digits.length) return s;
-  if (digits.length === 1) {
-    return digits[0].repeat(4);
-  }
-  return digits.join("");
+  const d = String(raw || "").match(/\d/g) || [];
+  return d.length === 1 ? d[0].repeat(4) : d.join("");
 }
 
 function updateVipFormatPreviews() {
-  const bbfsFormatted = formatAutoBbfs(document.getElementById("vipPredBbfs")?.value || "");
-  const line2dFormatted = formatAutoVersus2d(document.getElementById("vipPred2d")?.value || "");
-  const cbFormatted = formatAutoColokBebas(document.getElementById("vipPredCb")?.value || "");
-  const tunggalFormatted = formatAutoAngkaTunggal(document.getElementById("vipPredTunggal")?.value || "");
-
-  const pBbfs = document.getElementById("previewVipBbfs");
-  const p2d = document.getElementById("previewVip2d");
-  const pCb = document.getElementById("previewVipCb");
-  const pTunggal = document.getElementById("previewVipTunggal");
-
-  if (pBbfs) pBbfs.textContent = bbfsFormatted || "-";
-  if (p2d) p2d.textContent = line2dFormatted || "-";
-  if (pCb) pCb.textContent = cbFormatted || "-";
-  if (pTunggal) pTunggal.textContent = tunggalFormatted || "-";
-
-  return {
-    bbfs: bbfsFormatted,
-    line2d: line2dFormatted,
-    colokBebas: cbFormatted,
-    angkaTunggal: tunggalFormatted
-  };
+  const bbfs = formatAutoBbfs(document.getElementById("vipPredBbfs")?.value || "");
+  const line2d = formatAutoVersus2d(document.getElementById("vipPred2d")?.value || "");
+  const colokBebas = formatAutoColokBebas(document.getElementById("vipPredCb")?.value || "");
+  const angkaTunggal = formatAutoAngkaTunggal(document.getElementById("vipPredTunggal")?.value || "");
+  if (document.getElementById("previewVipBbfs")) document.getElementById("previewVipBbfs").textContent = bbfs || "-";
+  if (document.getElementById("previewVip2d")) document.getElementById("previewVip2d").textContent = line2d || "-";
+  if (document.getElementById("previewVipCb")) document.getElementById("previewVipCb").textContent = colokBebas || "-";
+  if (document.getElementById("previewVipTunggal")) document.getElementById("previewVipTunggal").textContent = angkaTunggal || "-";
+  return { bbfs, line2d, colokBebas, angkaTunggal };
 }
 
 function formatWibDateTimeNow() {
-  const now = new Date();
-  const fmt = new Intl.DateTimeFormat("id-ID", {
-    timeZone: "Asia/Jakarta",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false
-  });
-  const parts = {};
-  fmt.formatToParts(now).forEach((p) => { parts[p.type] = p.value; });
-  const tanggal = `${parts.day || "00"}-${parts.month || "00"}-${parts.year || "0000"}`;
-  const jam = `${parts.hour || "00"}:${parts.minute || "00"}`;
-  return `${tanggal} ${jam} WIB`;
+  const p = {};
+  new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })
+    .formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; });
+  return `${p.day}-${p.month}-${p.year} ${p.hour}:${p.minute} WIB`;
 }
 
 function loadVipPredictionPreview() {
   const statusEl = document.getElementById("vipPredStatus");
   const marketKey = document.getElementById("vipPredMarketSelect")?.value;
   if (!marketKey || !isAllowedAdminUser(firebase.auth().currentUser)) return;
-
   const seq = ++vipPredLoadSeq;
-
-  if (statusEl) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Memuat prediksi tersimpan...";
-  }
-
   VIP_PREDICTIONS_COL.doc(marketKey).get().then((doc) => {
     if (seq !== vipPredLoadSeq) return;
     const val = doc.exists ? (doc.data() || {}) : {};
-    const bbfsEl = document.getElementById("vipPredBbfs");
-    const line2dEl = document.getElementById("vipPred2d");
-    const cbEl = document.getElementById("vipPredCb");
-    const tunggalEl = document.getElementById("vipPredTunggal");
-
-    if (bbfsEl && document.activeElement !== bbfsEl) bbfsEl.value = val.bbfs || "";
-    if (line2dEl && document.activeElement !== line2dEl) line2dEl.value = val.line2d || "";
-    if (cbEl && document.activeElement !== cbEl) cbEl.value = val.colokBebas || "";
-    if (tunggalEl && document.activeElement !== tunggalEl) tunggalEl.value = val.angkaTunggal || "";
-
+    if (document.getElementById("vipPredBbfs")) document.getElementById("vipPredBbfs").value = val.bbfs || "";
+    if (document.getElementById("vipPred2d")) document.getElementById("vipPred2d").value = val.line2d || "";
+    if (document.getElementById("vipPredCb")) document.getElementById("vipPredCb").value = val.colokBebas || "";
+    if (document.getElementById("vipPredTunggal")) document.getElementById("vipPredTunggal").value = val.angkaTunggal || "";
     updateVipFormatPreviews();
-
-    if (statusEl) {
-      statusEl.style.color = "#d4b5bc";
-      statusEl.textContent = val.updatedAtStr
-        ? `Terakhir diupdate: ${val.updatedAtStr}`
-        : "Belum ada prediksi tersimpan untuk pasaran ini.";
-    }
-  }).catch((err) => {
-    if (seq !== vipPredLoadSeq) return;
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal memuat prediksi: " + err.message;
-    }
+    if (statusEl) statusEl.textContent = val.updatedAtStr ? `Terakhir diupdate: ${val.updatedAtStr}` : "Belum ada prediksi tersimpan.";
   });
 }
 
 function saveVipPrediction() {
   const statusEl = document.getElementById("vipPredStatus");
-  const btn = document.getElementById("btnSaveVipPred");
-
-  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
-    }
-    document.getElementById("adminLoginOverlay").style.display = "flex";
-    return;
-  }
-
-  const marketSelect = document.getElementById("vipPredMarketSelect");
-  const marketKey = marketSelect?.value || "";
-  const marketLabel = marketSelect?.options[marketSelect.selectedIndex]?.textContent || marketKey;
-
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) return;
+  const marketKey = document.getElementById("vipPredMarketSelect")?.value || "";
   const formatted = updateVipFormatPreviews();
-  const { bbfs, line2d, colokBebas, angkaTunggal } = formatted;
-
-  if (!bbfs && !line2d && !colokBebas && !angkaTunggal) {
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Isi minimal salah satu kolom prediksi sebelum menyimpan.";
-    }
-    return;
-  }
-
   const updatedAtStr = formatWibDateTimeNow();
-
-  if (btn) btn.disabled = true;
-  if (statusEl) {
-    statusEl.style.color = "#fde68a";
-    statusEl.textContent = `Menimpa prediksi ${marketLabel}...`;
-  }
-
-  VIP_PREDICTIONS_COL.doc(marketKey).set({
-    bbfs,
-    line2d,
-    colokBebas,
-    angkaTunggal,
-    updatedAt: Date.now(),
-    updatedAtStr
-  }).then(() => {
-    if (statusEl) {
-      statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = `Prediksi ${marketLabel} berhasil ditimpa (${updatedAtStr}).`;
-    }
-  }).catch((err) => {
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal menimpa prediksi: " + err.message;
-    }
-  }).finally(() => {
-    if (btn) btn.disabled = false;
+  VIP_PREDICTIONS_COL.doc(marketKey).set({ ...formatted, updatedAt: Date.now(), updatedAtStr }).then(() => {
+    if (statusEl) { statusEl.style.color = "#6ee7b7"; statusEl.textContent = `Prediksi VIP tersimpan (${updatedAtStr}).`; }
   });
 }
 
-/* ================= LINK FOTO QRIS ================= */
 function getStoredAdminQrisUrls() {
   const base = { ...DEFAULT_ADMIN_QRIS_URLS };
   try {
     const parsed = JSON.parse(localStorage.getItem(LOCAL_QRIS_STORAGE_KEY) || "{}");
-    ["30d", "60d", "120d", "1y"].forEach((k) => {
-      const candidate = parsed && typeof parsed[k] === "string" ? parsed[k].trim() : "";
-      if (isSafeHttpUrl(candidate)) base[k] = candidate;
-    });
+    ["30d", "60d", "120d", "1y"].forEach((k) => { if (isSafeHttpUrl(parsed?.[k])) base[k] = parsed[k].trim(); });
   } catch (_) {}
   return base;
 }
 
 function updateQrisPreviews(urlsObj) {
-  const map = [
-    { key: "30d", prevId: "prevQris30d" },
-    { key: "60d", prevId: "prevQris60d" },
-    { key: "120d", prevId: "prevQris120d" },
-    { key: "1y", prevId: "prevQris1y" }
-  ];
-  map.forEach(({ key, prevId }) => {
-    const img = document.getElementById(prevId);
-    const val = urlsObj && urlsObj[key] ? String(urlsObj[key]).trim() : "";
-    if (img) {
-      if (isSafeHttpUrl(val)) {
-        if (img.getAttribute("src") !== val) img.src = val;
-        img.style.opacity = "1";
-      } else {
-        img.removeAttribute("src");
-        img.style.opacity = "0.25";
-      }
-    }
+  [["30d", "prevQris30d"], ["60d", "prevQris60d"], ["120d", "prevQris120d"], ["1y", "prevQris1y"]].forEach(([k, id]) => {
+    const img = document.getElementById(id);
+    if (img && isSafeHttpUrl(urlsObj?.[k])) img.src = urlsObj[k].trim();
   });
 }
 
 function handleQrisInputLiveChange() {
   updateQrisPreviews({
-    "30d": (document.getElementById("qrisUrl30d")?.value || "").trim(),
-    "60d": (document.getElementById("qrisUrl60d")?.value || "").trim(),
-    "120d": (document.getElementById("qrisUrl120d")?.value || "").trim(),
-    "1y": (document.getElementById("qrisUrl1y")?.value || "").trim()
+    "30d": document.getElementById("qrisUrl30d")?.value || "",
+    "60d": document.getElementById("qrisUrl60d")?.value || "",
+    "120d": document.getElementById("qrisUrl120d")?.value || "",
+    "1y": document.getElementById("qrisUrl1y")?.value || ""
   });
 }
 
 function resetDefaultQrisUrls() {
-  const fields = [
-    { key: "30d", inputId: "qrisUrl30d" },
-    { key: "60d", inputId: "qrisUrl60d" },
-    { key: "120d", inputId: "qrisUrl120d" },
-    { key: "1y", inputId: "qrisUrl1y" }
-  ];
-  fields.forEach(({ key, inputId }) => {
-    const inp = document.getElementById(inputId);
-    if (inp) inp.value = DEFAULT_ADMIN_QRIS_URLS[key];
+  [["30d", "qrisUrl30d"], ["60d", "qrisUrl60d"], ["120d", "qrisUrl120d"], ["1y", "qrisUrl1y"]].forEach(([k, id]) => {
+    const el = document.getElementById(id); if (el) el.value = DEFAULT_ADMIN_QRIS_URLS[k];
   });
-  try { localStorage.removeItem(LOCAL_QRIS_STORAGE_KEY); } catch (_) {}
   updateQrisPreviews(DEFAULT_ADMIN_QRIS_URLS);
-  const statusEl = document.getElementById("qrisUrlsStatus");
-  if (statusEl) {
-    statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = "Link QRIS direset ke default 1.jpeg – 4.jpeg.";
-  }
 }
 
 function initQrisUrlsListener() {
-  const currentMap = getStoredAdminQrisUrls();
-  const fields = [
-    { key: "30d", inputId: "qrisUrl30d" },
-    { key: "60d", inputId: "qrisUrl60d" },
-    { key: "120d", inputId: "qrisUrl120d" },
-    { key: "1y", inputId: "qrisUrl1y" }
-  ];
-  fields.forEach(({ key, inputId }) => {
-    const inp = document.getElementById(inputId);
-    if (inp && document.activeElement !== inp) {
-      inp.value = currentMap[key] || DEFAULT_ADMIN_QRIS_URLS[key];
-    }
+  const m = getStoredAdminQrisUrls();
+  [["30d", "qrisUrl30d"], ["60d", "qrisUrl60d"], ["120d", "qrisUrl120d"], ["1y", "qrisUrl1y"]].forEach(([k, id]) => {
+    const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = m[k];
   });
-  updateQrisPreviews(currentMap);
-  const statusEl = document.getElementById("qrisUrlsStatus");
-  if (statusEl) {
-    statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = "QRIS aktif memakai link langsung 1.jpeg – 4.jpeg.";
-  }
+  updateQrisPreviews(m);
 }
 
 function saveQrisUrlsToFirebase() {
-  const statusEl = document.getElementById("qrisUrlsStatus");
-  const rawMap = {
-    "30d": (document.getElementById("qrisUrl30d")?.value || "").trim(),
-    "60d": (document.getElementById("qrisUrl60d")?.value || "").trim(),
-    "120d": (document.getElementById("qrisUrl120d")?.value || "").trim(),
-    "1y": (document.getElementById("qrisUrl1y")?.value || "").trim()
+  const m = {
+    "30d": (document.getElementById("qrisUrl30d")?.value || "").trim() || DEFAULT_ADMIN_QRIS_URLS["30d"],
+    "60d": (document.getElementById("qrisUrl60d")?.value || "").trim() || DEFAULT_ADMIN_QRIS_URLS["60d"],
+    "120d": (document.getElementById("qrisUrl120d")?.value || "").trim() || DEFAULT_ADMIN_QRIS_URLS["120d"],
+    "1y": (document.getElementById("qrisUrl1y")?.value || "").trim() || DEFAULT_ADMIN_QRIS_URLS["1y"]
   };
-
-  const invalidKeys = Object.keys(rawMap).filter((k) => rawMap[k] && !isSafeHttpUrl(rawMap[k]));
-  if (invalidKeys.length > 0) {
-    if (statusEl) {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = `Link tidak valid (harus diawali http:// atau https://) pada paket: ${invalidKeys.join(", ")}.`;
-    }
-    return;
-  }
-
-  const finalMap = {
-    "30d": rawMap["30d"] || DEFAULT_ADMIN_QRIS_URLS["30d"],
-    "60d": rawMap["60d"] || DEFAULT_ADMIN_QRIS_URLS["60d"],
-    "120d": rawMap["120d"] || DEFAULT_ADMIN_QRIS_URLS["120d"],
-    "1y": rawMap["1y"] || DEFAULT_ADMIN_QRIS_URLS["1y"]
-  };
-
-  try { localStorage.setItem(LOCAL_QRIS_STORAGE_KEY, JSON.stringify(finalMap)); } catch (_) {}
-  updateQrisPreviews(finalMap);
-  if (statusEl) {
-    statusEl.style.color = "#6ee7b7";
-    statusEl.textContent = "Preview & link QRIS diperbarui.";
-  }
+  try { localStorage.setItem(LOCAL_QRIS_STORAGE_KEY, JSON.stringify(m)); } catch (_) {}
+  updateQrisPreviews(m);
+  const s = document.getElementById("qrisUrlsStatus");
+  if (s) { s.style.color = "#6ee7b7"; s.textContent = "Link QRIS diterapkan."; }
 }
 
-/* ================= WHATSAPP & BANNER ================= */
-function normalizeWaNumber(rawInput) {
-  if (rawInput === null || rawInput === undefined) return "";
-  let digits = String(rawInput).replace(/\D/g, "");
-  if (!digits) return "";
-  if (digits.startsWith("00")) digits = digits.slice(2);
-  if (digits.startsWith("0")) digits = "62" + digits.slice(1);
-  else if (digits.startsWith("8")) digits = "62" + digits;
-  if (!digits.startsWith("62") || digits.length < 9 || digits.length > 16) return "";
-  return digits;
-}
-
-function setWaActionButtonsDisabled(disabled) {
-  ["btnSaveWaNumber", "btnResetWaNumber"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.disabled = Boolean(disabled);
-  });
+function normalizeWaNumber(raw) {
+  let d = String(raw || "").replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("0")) d = "62" + d.slice(1);
+  else if (d.startsWith("8")) d = "62" + d;
+  return (d.startsWith("62") && d.length >= 9 && d.length <= 16) ? d : "";
 }
 
 function saveWaNumber() {
-  const inputEl = document.getElementById("inputWaNumber");
-  const statusEl = document.getElementById("waNumberStatus");
-
-  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
-    document.getElementById("adminLoginOverlay").style.display = "flex";
-    return;
-  }
-
-  const normalized = normalizeWaNumber(inputEl.value);
-  if (!normalized) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Masukkan nomor WhatsApp valid (contoh: 088970383950 atau 6288970383950).";
-    return;
-  }
-
-  setWaActionButtonsDisabled(true);
-  statusEl.style.color = "#fda4af";
-  statusEl.textContent = "Menyimpan nomor WhatsApp ke Firebase...";
-
-  database.ref(WA_NUMBER_DB_PATH).set(normalized)
-    .then(() => {
-      inputEl.value = normalized;
-      statusEl.style.color = "#6ee7b7";
-      statusEl.innerHTML = `Berhasil disimpan: <span style="color:#fde68a;">+${normalized}</span> (<span style="color:#fde68a;">wa.me/${normalized}</span>)`;
-    })
-    .catch((err) => {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal menyimpan nomor WA: " + err.message;
-    })
-    .finally(() => setWaActionButtonsDisabled(false));
+  const inp = document.getElementById("inputWaNumber");
+  const st = document.getElementById("waNumberStatus");
+  const n = normalizeWaNumber(inp?.value);
+  if (!n) { if (st) st.textContent = "Nomor WA tidak valid."; return; }
+  database.ref(WA_NUMBER_DB_PATH).set(n).then(() => { if (st) { st.style.color = "#6ee7b7"; st.textContent = `Tersimpan: +${n}`; } });
 }
 
 function resetDefaultWaNumber() {
-  const inputEl = document.getElementById("inputWaNumber");
-  const statusEl = document.getElementById("waNumberStatus");
-
-  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
-    document.getElementById("adminLoginOverlay").style.display = "flex";
-    return;
-  }
-
-  setWaActionButtonsDisabled(true);
-  statusEl.style.color = "#fda4af";
-  statusEl.textContent = "Mengembalikan nomor WhatsApp ke default...";
-
-  database.ref(WA_NUMBER_DB_PATH).set(DEFAULT_WA_NUMBER)
-    .then(() => {
-      if (inputEl) inputEl.value = DEFAULT_WA_NUMBER;
-      statusEl.style.color = "#6ee7b7";
-      statusEl.innerHTML = `Direset ke default: <span style="color:#fde68a;">+${DEFAULT_WA_NUMBER}</span>`;
-    })
-    .catch((err) => {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal reset nomor WA: " + err.message;
-    })
-    .finally(() => setWaActionButtonsDisabled(false));
+  database.ref(WA_NUMBER_DB_PATH).set(DEFAULT_WA_NUMBER).then(() => {
+    const inp = document.getElementById("inputWaNumber"); if (inp) inp.value = DEFAULT_WA_NUMBER;
+  });
 }
 
-function normalizeBoLinks(rawText) {
-  return (rawText || "")
-    .split(/[\s,]+/)
-    .map((item) => item.trim())
-    .filter(Boolean)
-    .map((url) => (/^https?:\/\//i.test(url) ? url : `https://${url}`));
+function normalizeBoLinks(raw) {
+  return String(raw || "").split(/[\s,]+/).map((s) => s.trim()).filter(Boolean).map((u) => (/^https?:\/\//i.test(u) ? u : `https://${u}`));
 }
 
 function extractExistingBoLinks(val) {
-  const found = [];
-  const seen = new Set();
-
-  function addItem(raw) {
-    if (typeof raw === "string") {
-      normalizeBoLinks(raw).forEach((u) => {
-        if (!seen.has(u)) {
-          seen.add(u);
-          found.push(u);
-        }
-      });
-    } else if (raw && typeof raw === "object") {
-      const candidate = raw.url || raw.link || raw.href || "";
-      if (typeof candidate === "string") addItem(candidate);
-    }
-  }
-
-  if (Array.isArray(val)) val.forEach(addItem);
-  else if (val && typeof val === "object") {
-    if (Array.isArray(val.links)) val.links.forEach(addItem);
-    Object.keys(val).forEach((k) => { if (k !== "links") addItem(val[k]); });
-  } else if (typeof val === "string") addItem(val);
-
-  return found;
-}
-
-function setBoActionButtonsDisabled(disabled) {
-  ["btnSaveBoLink", "btnDeleteBoLink", "btnOverwriteBoLink"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.disabled = Boolean(disabled);
-  });
-}
-
-function writeBoLinksPayload(links) {
-  const unique = Array.from(new Set((links || []).map((u) => String(u || "").trim()).filter(Boolean)));
-  const ref = database.ref(BO_BANNER_DB_PATH);
-  if (!unique.length) return ref.remove().then(() => []);
-  const payload = unique.length === 1 ? unique[0] : unique;
-  return ref.set(payload).then(() => unique);
+  const out = [];
+  const add = (r) => { if (typeof r === "string") out.push(...normalizeBoLinks(r)); else if (r?.url) out.push(...normalizeBoLinks(r.url)); };
+  if (Array.isArray(val)) val.forEach(add); else if (val && typeof val === "object") Object.values(val).forEach(add); else add(val);
+  return Array.from(new Set(out));
 }
 
 function saveBoBannerLink(mode) {
-  const saveMode = mode === "overwrite" ? "overwrite" : "append";
-  const inputEl = document.getElementById("inputBoBannerLink");
-  const statusEl = document.getElementById("boLinkStatus");
-
-  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
-    document.getElementById("adminLoginOverlay").style.display = "flex";
-    return;
-  }
-
-  const inputLinks = normalizeBoLinks(inputEl.value);
-  if (!inputLinks.length) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Masukkan minimal 1 link (pisah spasi jika lebih dari 1).";
-    return;
-  }
-
-  setBoActionButtonsDisabled(true);
-  statusEl.style.color = "#fda4af";
-  statusEl.textContent = saveMode === "overwrite" ? "Menimpa link di Firebase..." : "Menyambungkan link ke Firebase...";
-
+  const inp = document.getElementById("inputBoBannerLink");
+  const st = document.getElementById("boLinkStatus");
+  const links = normalizeBoLinks(inp?.value);
+  if (!links.length) return;
   const ref = database.ref(BO_BANNER_DB_PATH);
-  const task = saveMode === "overwrite"
-    ? Promise.resolve(Array.from(new Set(inputLinks)))
-    : ref.once("value").then((snap) => Array.from(new Set(extractExistingBoLinks(snap.val()).concat(inputLinks))));
-
-  task
-    .then((merged) => writeBoLinksPayload(merged))
-    .then((savedLinks) => {
-      inputEl.value = "";
-      statusEl.style.color = "#6ee7b7";
-      statusEl.innerHTML = `${saveMode === "overwrite" ? "Berhasil ditimpa" : "Berhasil disambung"} (${savedLinks.length}): <span style="color:#fde68a;">${savedLinks.join(" • ")}</span>`;
-    })
-    .catch((err) => {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal mengirim link: " + err.message;
-    })
-    .finally(() => setBoActionButtonsDisabled(false));
+  const task = mode === "overwrite" ? Promise.resolve(links) : ref.once("value").then((s) => Array.from(new Set([...extractExistingBoLinks(s.val()), ...links])));
+  task.then((merged) => ref.set(merged.length === 1 ? merged[0] : merged)).then(() => {
+    if (inp) inp.value = "";
+    if (st) { st.style.color = "#6ee7b7"; st.textContent = "Link banner tersimpan."; }
+  });
 }
 
 function deleteBoBannerLinkByInput() {
-  const inputEl = document.getElementById("inputBoBannerLink");
-  const statusEl = document.getElementById("boLinkStatus");
-
-  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
-    document.getElementById("adminLoginOverlay").style.display = "flex";
-    return;
-  }
-
-  const targets = normalizeBoLinks(inputEl.value);
-  if (!targets.length) {
-    statusEl.style.color = "#fda4af";
-    statusEl.textContent = "Masukkan link usang yang ingin dihapus (pisah spasi jika lebih dari 1).";
-    return;
-  }
-
-  const targetSet = new Set();
-  targets.forEach((u) => {
-    targetSet.add(u.toLowerCase());
-    targetSet.add(u.replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase());
-  });
-
-  function isTargetMatch(existingUrl) {
-    const cleanFull = existingUrl.trim().toLowerCase();
-    const cleanHostPath = existingUrl.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase();
-    return targetSet.has(cleanFull) || targetSet.has(cleanHostPath);
-  }
-
-  setBoActionButtonsDisabled(true);
-  statusEl.style.color = "#fda4af";
-  statusEl.textContent = "Menghapus link usang...";
-
+  const inp = document.getElementById("inputBoBannerLink");
+  const st = document.getElementById("boLinkStatus");
+  const targets = new Set(normalizeBoLinks(inp?.value).map((u) => u.toLowerCase()));
+  if (!targets.size) return;
   const ref = database.ref(BO_BANNER_DB_PATH);
-  ref.once("value")
-    .then((snap) => {
-      const existing = extractExistingBoLinks(snap.val());
-      const removed = existing.filter(isTargetMatch);
-      const remaining = existing.filter((u) => !isTargetMatch(u));
-      if (!removed.length) return { notFound: true, remaining: existing, removed: [] };
-      return writeBoLinksPayload(remaining).then((savedLinks) => ({ notFound: false, remaining: savedLinks, removed }));
-    })
-    .then((res) => {
-      if (res.notFound) {
-        statusEl.style.color = "#fde68a";
-        statusEl.textContent = "Link tersebut tidak ditemukan di daftar aktif.";
-        return;
-      }
-      inputEl.value = "";
-      statusEl.style.color = "#6ee7b7";
-      const sisaText = res.remaining.length ? res.remaining.join(" • ") : "Kosong (pakai link default)";
-      statusEl.innerHTML = `Dihapus: <span style="color:#fde68a;">${res.removed.join(", ")}</span> | Aktif: <span style="color:#fde68a;">${sisaText}</span>`;
-    })
-    .catch((err) => {
-      statusEl.style.color = "#fda4af";
-      statusEl.textContent = "Gagal menghapus link: " + err.message;
-    })
-    .finally(() => setBoActionButtonsDisabled(false));
+  ref.once("value").then((s) => {
+    const rem = extractExistingBoLinks(s.val()).filter((u) => !targets.has(u.toLowerCase()));
+    return rem.length ? ref.set(rem.length === 1 ? rem[0] : rem) : ref.remove();
+  }).then(() => { if (inp) inp.value = ""; if (st) st.textContent = "Link dihapus."; });
 }
 
 function refreshAllFormPreviews() {
-  const selectedMarket = document.getElementById("marketSelect")?.value;
-  if (selectedMarket) {
-    renderPrediksiButtons(selectedMarket);
-    renderCekResultButtons(selectedMarket);
-    showLatestDataPaito(selectedMarket);
-    updateResultInputPreview();
-  }
+  const k = document.getElementById("marketSelect")?.value;
+  if (k) { renderPrediksiButtons(k); renderCekResultButtons(k); showLatestDataPaito(k); updateResultInputPreview(); }
 }
 
 function setLoginError(msg) {
-  const errorEl = document.getElementById("loginErrorMsg");
-  if (!errorEl) return;
+  const el = document.getElementById("loginErrorMsg");
   authNoticeMessage = String(msg || "");
-  errorEl.style.color = "#fda4af";
-  errorEl.innerText = authNoticeMessage;
+  if (el) { el.style.color = "#fda4af"; el.innerText = authNoticeMessage; }
 }
 
 function loginAdmin() {
   if (isLoggingInAdmin) return;
   const email = normalizeEmail(document.getElementById("adminEmail")?.value);
   const password = (document.getElementById("adminPassword")?.value || "").trim();
-  const submitBtn = document.getElementById("btnLoginSubmit");
-
-  if (!email || !password) {
-    setLoginError("⚠️ Email dan Kata Sandi wajib di isi!");
-    return;
-  }
-
-  if (!isAllowedAdminEmail(email)) {
-    setLoginError("❌ Hanya tunggalpaito@gmail.com dan admintunggalpaito@gmail.com yang diizinkan!");
-    return;
-  }
-
-  if (isEmailUsedInAnotherTab(email)) {
-    setLoginError("❌ Email ini sedang dipakai di tab lain!");
-    return;
-  }
-
+  if (!email || !password) { setLoginError("⚠️ Email dan Kata Sandi wajib diisi!"); return; }
+  if (!isAllowedAdminEmail(email)) { setLoginError("❌ Akun admin tidak diizinkan!"); return; }
+  if (isEmailUsedInAnotherTab(email)) { setLoginError("❌ Email sedang dipakai di tab lain!"); return; }
   isLoggingInAdmin = true;
-  if (submitBtn) submitBtn.disabled = true;
-  authNoticeMessage = "";
-  setLoginError("⏳ Memverifikasi...");
-
   firebase.auth().signInWithEmailAndPassword(email, password)
-    .then((cred) => {
-      const signedEmail = normalizeEmail(cred?.user?.email || email);
-      if (!isAllowedAdminEmail(signedEmail)) {
-        authNoticeMessage = "❌ Hanya tunggalpaito@gmail.com dan admintunggalpaito@gmail.com yang diizinkan!";
-        return firebase.auth().signOut();
-      }
-      if (!claimEmailLock(signedEmail)) {
-        authNoticeMessage = "❌ Email ini sedang dipakai di tab lain!";
-        return firebase.auth().signOut();
-      }
-      authNoticeMessage = "";
-      attachAdminRealtimeDataOnce(cred.user);
-    })
-    .catch((err) => {
-      if (
-        err.code === "auth/wrong-password" ||
-        err.code === "auth/invalid-credential" ||
-        err.code === "auth/invalid-email"
-      ) {
-        setLoginError("❌ Kata sandi atau email salah!");
-      } else if (err.code === "auth/user-not-found") {
-        setLoginError("❌ Akun admin tidak ditemukan!");
-      } else {
-        setLoginError("❌ Gagal: " + err.message);
-      }
-    })
-    .finally(() => {
-      isLoggingInAdmin = false;
-      if (submitBtn) submitBtn.disabled = false;
-    });
+    .then((cred) => { if (!claimEmailLock(cred.user.email)) return firebase.auth().signOut(); attachAdminRealtimeDataOnce(cred.user); })
+    .catch((err) => setLoginError("❌ " + err.message))
+    .finally(() => { isLoggingInAdmin = false; });
 }
 
 function logoutAdmin() {
-  const emailToRelease = currentLockedEmail || firebase.auth().currentUser?.email || "";
-  releaseEmailLock(emailToRelease);
+  releaseEmailLock(currentLockedEmail);
   detachAdminVipListeners();
   closeMissedMarketModal();
   suppressAuthNoticeOnce = true;
-  authNoticeMessage = "";
-  firebase.auth().signOut().catch((err) => {
-    suppressAuthNoticeOnce = false;
-    alert("Gagal logout: " + err.message);
-  });
-}
-
-/* ================= ARSIP OTOMATIS SUPER SEO ================= */
-const NAMA_HARI_ARSIP = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-const NAMA_BULAN_ARSIP = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-
-function buatJudulArsipSeo(labelPasaran, formattedDate) {
-  const parts = String(formattedDate || "").split("-");
-  if (parts.length !== 3) return `Prediksi ${labelPasaran} ${formattedDate}`;
-  const d = parseInt(parts[0], 10);
-  const m = parseInt(parts[1], 10);
-  const y = parseInt(parts[2], 10);
-  const dt = new Date(y, m - 1, d);
-  const hari = NAMA_HARI_ARSIP[dt.getDay()] || "";
-  const bulan = NAMA_BULAN_ARSIP[m - 1] || "";
-  return `Prediksi ${labelPasaran} ${hari}, ${d} ${bulan} ${y}`;
-}
-
-function simpanArsipOtomatis(dbKey, labelPasaran, formattedDate, finalResultStr) {
-  const slugPasaran = String(dbKey || "").replace(/^data-/, "");
-  const judul = buatJudulArsipSeo(labelPasaran, formattedDate);
-  const slugLower = judul.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-
-  return VIP_PREDICTIONS_COL.doc(dbKey).get()
-    .then((doc) => {
-      const pred = doc.exists ? (doc.data() || {}) : {};
-      const payload = {
-        pasaran: slugPasaran,
-        dbKey,
-        namaPasaran: labelPasaran,
-        tanggal: formattedDate,
-        judul,
-        keywords: `${slugLower}, hasil ${slugPasaran} ${formattedDate}, result ${slugPasaran} hari ini, live result ${slugPasaran}, rekam jejak tunggal paito`,
-        result: finalResultStr,
-        bbfs: pred.bbfs || "",
-        line2d: pred.line2d || "",
-        colokBebas: pred.colokBebas || "",
-        angkaTunggal: pred.angkaTunggal || "",
-        updatedAt: Date.now()
-      };
-      return database.ref(`arsip/${slugPasaran}/${formattedDate}`).set(payload);
-    })
-    .catch((err) => {
-      console.warn("Arsip otomatis gagal:", err);
-    });
+  firebase.auth().signOut();
 }
 
 function saveDataPaito() {
   const msgEl = document.getElementById("message");
-  const btnUpdate = document.getElementById("btnUpdatePaito");
   const inputEl = document.getElementById("inputNumbers");
-
-  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
-    msgEl.style.color = "#fda4af";
-    msgEl.textContent = "Sesi login berakhir atau bukan akun admin resmi.";
-    document.getElementById("adminLoginOverlay").style.display = "flex";
-    return;
-  }
-
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) return;
   const marketKey = document.getElementById("marketSelect").value;
   const cfg = getMarketConfig(marketKey);
-  const dbPath = cfg.dbKey;
   const rawDate = document.getElementById("inputDate").value || getSmartInputDateForMarket(marketKey);
-
-  const check = validateResultNumbers(inputEl.value, dbPath);
-  if (!check.valid) {
-    msgEl.style.color = "#fda4af";
-    msgEl.textContent = `⚠️ ${check.error}`;
-    updateResultInputPreview();
-    return;
-  }
-  const cleanNumbers = check.cleaned;
-  inputEl.value = cleanNumbers;
-
-  const dateParts = rawDate.split("-");
-  const formattedDate = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
-  const ref = database.ref("live/" + dbPath);
-
-  btnUpdate.disabled = true;
-  msgEl.style.color = "#fda4af";
-  msgEl.textContent = `Menyimpan data ${cfg.label}...`;
-
-  let currentRound = 1;
+  const check = validateResultNumbers(inputEl.value, cfg.dbKey);
+  if (!check.valid) { if (msgEl) { msgEl.style.color = "#fda4af"; msgEl.textContent = `⚠️ ${check.error}`; } return; }
+  const dp = rawDate.split("-");
+  const formattedDate = `${dp[2]}-${dp[1]}-${dp[0]}`;
+  const ref = database.ref("live/" + cfg.dbKey);
   let prevRawForUndo = null;
-
-  ref.once("value").then((snapshot) => {
-    const existingObj = snapshot.val();
-    let finalNumbers = cleanNumbers;
-
-    if (existingObj && typeof existingObj === "object" && existingObj[formattedDate] !== undefined) {
-      const prevData = existingObj[formattedDate];
-      prevRawForUndo = prevData;
-      const prevStr = Array.isArray(prevData)
-        ? prevData.join(",")
-        : (typeof prevData === "string" ? prevData.trim() : "");
-
-      if (prevStr !== "") {
-        const prevItems = parsePaitoItems(prevStr);
-        const lastPrevItem = prevItems.length ? prevItems[prevItems.length - 1] : "";
-        if (lastPrevItem && lastPrevItem === check.items[0]) {
-          throw new Error(`DUP_RESULT:${lastPrevItem}`);
-        }
-        finalNumbers = prevStr + "," + cleanNumbers;
-      }
+  ref.once("value").then((snap) => {
+    const existingObj = snap.val() || {};
+    let finalNumbers = check.cleaned;
+    if (existingObj[formattedDate] !== undefined) {
+      prevRawForUndo = existingObj[formattedDate];
+      const prevStr = Array.isArray(prevRawForUndo) ? prevRawForUndo.join(",") : String(prevRawForUndo || "").trim();
+      if (prevStr) finalNumbers = `${prevStr},${check.cleaned}`;
     }
-
-    const items = parsePaitoItems(finalNumbers);
-    currentRound = items.length > 0 ? items.length : 1;
-    return ref.update({ [formattedDate]: finalNumbers }).then(() => {
-      return simpanArsipOtomatis(dbPath, cfg.label, formattedDate, finalNumbers);
-    });
-  }).then(() => {
-    lastSavedResultSnapshot = {
-      dbKey: dbPath,
-      label: cfg.label,
-      formattedDate,
-      previousValue: prevRawForUndo
-    };
+    return ref.update({ [formattedDate]: finalNumbers }).then(() => parsePaitoItems(finalNumbers).length);
+  }).then((roundCount) => {
+    lastSavedResultSnapshot = { dbKey: cfg.dbKey, label: cfg.label, formattedDate, previousValue: prevRawForUndo };
     updatePersistentUndoUI();
-
-    const hasRoundSystem = dbPath === "data-macau4d" || dbPath === "data-macau5d";
-    const roundSuffix = hasRoundSystem ? ` (putaran ke-${currentRound})` : "";
-    const copyPayload = `${cfg.label} (${formattedDate}): ${cleanNumbers}`;
-
-    msgEl.style.color = "#6ee7b7";
-    msgEl.innerHTML = `Berhasil menyimpan data ${escapeHtmlAdmin(cfg.label)} tgl ${escapeHtmlAdmin(formattedDate)}${roundSuffix}! <button type="button" class="copy-last-btn" onclick="copyLastResultText(this, '${escapeHtmlAdmin(copyPayload)}')">📋 Copy</button> <button type="button" class="undo-save-btn" onclick="undoLastSavedResult()">↩️ Undo</button>`;
-
+    if (msgEl) { msgEl.style.color = "#6ee7b7"; msgEl.innerHTML = `Tersimpan ${escapeHtmlAdmin(cfg.label)} (${formattedDate}) <button type="button" class="undo-save-btn" onclick="undoLastSavedResult()">↩️ Undo</button>`; }
     inputEl.value = "";
     updateResultInputPreview();
-    updateMacauRoundBadge(marketKey, currentRound);
+    updateMacauRoundBadge(marketKey, roundCount);
     syncVipPredictionMarket(marketKey);
-
-    // [BARU #4] Auto fokus kembali ke inputNumbers setelah sukses simpan
     focusToInputNumbers(true);
-
     shownMissedPopupSignature = "";
     checkMissedScheduledMarkets(true);
     renderDailyStatusChecklist();
-    setTimeout(() => {
-      if (!msgEl.querySelector(".undo-save-btn")) {
-        showLatestDataPaito(document.getElementById("marketSelect").value);
-      }
-    }, 6000);
-  }).catch((err) => {
-    if (String(err.message || "").startsWith("DUP_RESULT:")) {
-      const dupNum = String(err.message).split(":")[1] || "";
-      msgEl.style.color = "#fde68a";
-      msgEl.textContent = `⚠️ Anti-Duplikat: angka ${dupNum} sudah tersimpan di putaran terakhir ${cfg.label} tgl ${formattedDate}.`;
-    } else {
-      msgEl.style.color = "#fda4af";
-      msgEl.textContent = "Gagal menyimpan: " + err.message;
-    }
-  }).finally(() => {
-    btnUpdate.disabled = false;
   });
 }
 
@@ -2605,211 +1725,45 @@ document.addEventListener("DOMContentLoaded", () => {
   refreshAllFormPreviews();
   updateVipFormatPreviews();
   initQrisUrlsListener();
-
-  // Restore toggle Auto-Update saat Paste
-  const autoPasteChk = document.getElementById("chkAutoSaveOnPaste");
-  if (autoPasteChk) {
-    try { autoPasteChk.checked = localStorage.getItem(AUTO_SAVE_PASTE_KEY) === "1"; } catch (_) {}
-    autoPasteChk.addEventListener("change", () => {
-      try { localStorage.setItem(AUTO_SAVE_PASTE_KEY, autoPasteChk.checked ? "1" : "0"); } catch (_) {}
-    });
-  }
-
-  // [BARU #3] Restore toggle Alarm Jam Result + minta izin notifikasi browser
-  const soundChk = document.getElementById("chkSoundAlert");
-  if (soundChk) {
-    try { soundChk.checked = localStorage.getItem(SOUND_ALERT_KEY) === "1"; } catch (_) {}
-    soundChk.addEventListener("change", () => {
-      try { localStorage.setItem(SOUND_ALERT_KEY, soundChk.checked ? "1" : "0"); } catch (_) {}
-      if (soundChk.checked && "Notification" in window && Notification.permission === "default") {
-        Notification.requestPermission().catch(() => {});
-      }
-      if (soundChk.checked) playResultBeep();
-    });
-  }
+  addCustomNavItemRow();
 
   const inputNumbersEl = document.getElementById("inputNumbers");
-  if (inputNumbersEl) {
-    inputNumbersEl.addEventListener("input", () => {
-      const cleaned = cleanResultNumbersInput(inputNumbersEl.value);
-      if (inputNumbersEl.value !== cleaned) inputNumbersEl.value = cleaned;
-      updateResultInputPreview();
-    });
-
-    inputNumbersEl.addEventListener("paste", () => {
-      setTimeout(() => {
-        const cleaned = cleanResultNumbersInput(inputNumbersEl.value);
-        inputNumbersEl.value = cleaned;
-        const check = updateResultInputPreview();
-        if (check.valid && autoPasteChk && autoPasteChk.checked) {
-          saveDataPaito();
-        }
-      }, 20);
-    });
-  }
-
-  let lastTrackedKey = document.getElementById("marketSelect")?.value || "";
-
-  setInterval(() => {
-    syncHolidayMarketOptions();
-    checkMissedScheduledMarkets();
-    renderDailyStatusChecklist();
-    checkResultTimeAlert();
-    if (isManualMarketSelection) return;
-    const activeMarket = getScheduledMarketByTime();
-    if (activeMarket.key !== lastTrackedKey) {
-      lastTrackedKey = activeMarket.key;
-      const selectEl = document.getElementById("marketSelect");
-      if (selectEl) {
-        selectEl.value = activeMarket.key;
-        autoSetDates();
-        refreshAllFormPreviews();
-      }
-    }
-  }, 15000);
-
+  inputNumbersEl?.addEventListener("input", () => {
+    const c = cleanResultNumbersInput(inputNumbersEl.value);
+    if (inputNumbersEl.value !== c) inputNumbersEl.value = c;
+    updateResultInputPreview();
+  });
+  inputNumbersEl?.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveDataPaito(); } });
   document.getElementById("marketSelect")?.addEventListener("change", (e) => {
     isManualMarketSelection = true;
-    lastTrackedKey = e.target.value;
     autoSetDates();
     updateSelectionModeBadge();
     refreshAllFormPreviews();
   });
+  ["adminEmail", "adminPassword"].forEach((id) => document.getElementById(id)?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loginAdmin(); } }));
 
-  document.getElementById("cekResultButtonsBox")?.addEventListener("click", (e) => {
-    if (e.target.closest("a.btn-cek-result")) {
-      isCheckingResult = true;
-    }
-  });
+  setInterval(() => { syncHolidayMarketOptions(); checkMissedScheduledMarkets(); renderDailyStatusChecklist(); checkResultTimeAlert(); }, 15000);
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") focusToInputNumbers();
-  });
-  window.addEventListener("focus", () => focusToInputNumbers());
-  window.addEventListener("pageshow", () => focusToInputNumbers());
-
-  inputNumbersEl?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      saveDataPaito();
-    }
-  });
-
-  ["vipPredBbfs", "vipPred2d", "vipPredCb", "vipPredTunggal"].forEach((id) => {
-    document.getElementById(id)?.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        saveVipPrediction();
-      }
-    });
-  });
-
-  ["adminEmail", "adminPassword"].forEach((id) => {
-    document.getElementById(id)?.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        loginAdmin();
-      }
-    });
-  });
-
-  function handleAdminAuthState(user) {
-    const overlay = document.getElementById("adminLoginOverlay");
-    const statusBadge = document.getElementById("authStatusIndicator");
-    const logoutBtn = document.getElementById("btnLogout");
-    const errorEl = document.getElementById("loginErrorMsg");
-
-    if (user) {
-      if (!isAllowedAdminUser(user)) {
+  firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {}).finally(() => {
+    firebase.auth().onAuthStateChanged((user) => {
+      const overlay = document.getElementById("adminLoginOverlay");
+      const statusBadge = document.getElementById("authStatusIndicator");
+      const logoutBtn = document.getElementById("btnLogout");
+      if (user && isAllowedAdminUser(user) && claimEmailLock(user.email)) {
+        if (overlay) overlay.style.display = "none";
+        if (statusBadge) { statusBadge.className = "auth-status-badge status-logged-in"; statusBadge.innerHTML = `🟢 Status : <b>LOGIN</b> (${user.email})`; }
+        if (logoutBtn) logoutBtn.style.display = "inline-block";
+        attachAdminRealtimeDataOnce(user);
+      } else {
         releaseEmailLock(currentLockedEmail);
         detachAdminVipListeners();
-        authNoticeMessage = "❌ Hanya tunggalpaito@gmail.com dan admintunggalpaito@gmail.com yang diizinkan!";
-        firebase.auth().signOut();
         if (overlay) overlay.style.display = "flex";
+        if (statusBadge) { statusBadge.className = "auth-status-badge status-logged-out"; statusBadge.innerHTML = "🔴 Status : <b>LOGOUT</b>"; }
         if (logoutBtn) logoutBtn.style.display = "none";
-        if (statusBadge) {
-          statusBadge.className = "auth-status-badge status-logged-out";
-          statusBadge.innerHTML = "🔴 Status : <b>DITOLAK</b>";
-        }
-        if (errorEl) {
-          errorEl.style.color = "#fda4af";
-          errorEl.innerText = authNoticeMessage;
-        }
-        return;
       }
-
-      if (!claimEmailLock(user.email)) {
-        detachAdminVipListeners();
-        authNoticeMessage = "❌ Email ini sedang dipakai di tab lain!";
-        firebase.auth().signOut();
-        if (overlay) overlay.style.display = "flex";
-        if (logoutBtn) logoutBtn.style.display = "none";
-        if (statusBadge) {
-          statusBadge.className = "auth-status-badge status-logged-out";
-          statusBadge.innerHTML = "🔴 Status : <b>TERKUNCI TAB LAIN</b>";
-        }
-        if (errorEl) {
-          errorEl.style.color = "#fda4af";
-          errorEl.innerText = authNoticeMessage;
-        }
-        return;
-      }
-
-      authNoticeMessage = "";
-      if (overlay) overlay.style.display = "none";
-      if (statusBadge) {
-        statusBadge.className = "auth-status-badge status-logged-in";
-        statusBadge.innerHTML = `🟢 Status : <b>LOGIN</b> (${user.email})`;
-      }
-      if (logoutBtn) logoutBtn.style.display = "inline-block";
-      if (errorEl) errorEl.innerText = "";
-      attachAdminRealtimeDataOnce(user);
-    } else {
-      releaseEmailLock(currentLockedEmail);
-      detachAdminVipListeners();
-      if (overlay) overlay.style.display = "flex";
-      if (statusBadge) {
-        statusBadge.className = "auth-status-badge status-logged-out";
-        statusBadge.innerHTML = "🔴 Status : <b>LOGOUT</b>";
-      }
-      if (logoutBtn) logoutBtn.style.display = "none";
-      closeMissedMarketModal();
-      if (errorEl) {
-        errorEl.style.color = "#fda4af";
-        errorEl.innerText = suppressAuthNoticeOnce ? "" : authNoticeMessage;
-      }
-      suppressAuthNoticeOnce = false;
-    }
-  }
-
-  firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-    .catch(() => {})
-    .finally(() => {
-      firebase.auth().onAuthStateChanged(handleAdminAuthState);
     });
+  });
 });
 </script>
-
-<!-- Histats.com START (aync) -->
-<script type="text/javascript">
-var _Hasync = _Hasync || [];
-_Hasync.push(['Histats.start', '1,5070416,4,10043,0,0,00010000']);
-_Hasync.push(['Histats.fasi', '1']);
-_Hasync.push(['Histats.track_hits', '']);
-(function() {
-  var hs = document.createElement('script');
-  hs.type = 'text/javascript';
-  hs.async = true;
-  hs.src = 'https://s10.histats.com/js15_as.js';
-  (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
-})();
-</script>
-<noscript>
-  <a href="https://www.histats.com" target="_blank">
-    <img src="https://sstatic1.histats.com/0.gif?5070416&101" alt="" border="0">
-  </a>
-</noscript>
-<!-- Histats.com END -->
-
 </body>
 </html>
