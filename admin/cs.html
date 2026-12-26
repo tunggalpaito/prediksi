@@ -56,6 +56,57 @@
     font-size: 12px;
     flex-wrap: wrap;
   }
+  .persistent-undo-panel {
+    display: block !important;
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(24, 7, 13, 0.78);
+    border: 1px solid rgba(253, 230, 138, 0.28);
+  }
+  .persistent-undo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .undo-save-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+  .undo-history-list {
+    margin-top: 8px;
+    display: grid;
+    gap: 6px;
+  }
+  .undo-history-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    font-size: 11.5px;
+    flex-wrap: wrap;
+  }
+  .undo-history-meta {
+    color: #f3dce2;
+    font-family: "JetBrains Mono", monospace;
+    word-break: break-word;
+  }
+  .undo-row-btn {
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(253, 230, 138, 0.5);
+    background: rgba(245, 158, 11, 0.2);
+    color: #fde68a;
+    font-weight: 700;
+    font-size: 11px;
+    cursor: pointer;
+  }
 </style>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
@@ -220,10 +271,17 @@
 
     <button type="button" id="btnUpdatePaito" class="btn-kirim" onclick="saveDataPaito()">Update</button>
     <div id="message" class="status-firebase"></div>
-    <div id="persistentUndoBar">
-      <button type="button" id="btnPersistentUndo" class="undo-save-btn" onclick="undoLastSavedResult()">
-        ↩️ Undo Simpan Terakhir
-      </button>
+
+    <div id="persistentUndoBar" class="persistent-undo-panel">
+      <div class="persistent-undo-header">
+        <button type="button" id="btnPersistentUndo" class="undo-save-btn" onclick="undoLastSavedResult()">
+          ↩️ Undo Simpan Terakhir
+        </button>
+        <button type="button" id="btnToggleUndoList" class="undo-row-btn" onclick="toggleUndoHistoryList()">
+          📜 Riwayat Undo (0)
+        </button>
+      </div>
+      <div id="undoHistoryList" class="undo-history-list" style="display:none;"></div>
     </div>
 
     <div class="prediksi-panel">
@@ -444,15 +502,167 @@ const DEFAULT_ADMIN_QRIS_URLS = {
 };
 const LOCAL_QRIS_STORAGE_KEY = "tp_admin_qris_links_v1";
 const HOLIDAY_MISSED_STORAGE_KEY = "tp_missed_holiday_v1";
+const UNDO_HISTORY_STORAGE_KEY = "tp_admin_undo_history_v1";
+const MAX_UNDO_HISTORY = 20;
 const VIP_HELP_COL = firestore.collection("vip_help_messages");
 const CUSTOM_NAV_DB_PATH = "nav_custom";
 const SITE_ORIGIN = "https://tunggalpaito.online";
 
 let vipHelpUnsub = null;
 let customNavListUnsub = null;
-let lastSavedResultSnapshot = null;
 let lastAlertedScheduleKey = "";
 let initialPageFocused = false;
+let showUndoHistoryList = false;
+let isUndoingResult = false;
+
+/* ================= RIWAYAT UNDO PERMANEN ================= */
+function getUndoStorageKey() {
+  const email = normalizeEmail(firebase.auth().currentUser?.email || "guest");
+  return `${UNDO_HISTORY_STORAGE_KEY}:${email}`;
+}
+
+function readUndoHistory() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(getUndoStorageKey()) || "[]");
+    return Array.isArray(raw) ? raw : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function writeUndoHistory(list) {
+  try {
+    localStorage.setItem(getUndoStorageKey(), JSON.stringify(list.slice(0, MAX_UNDO_HISTORY)));
+  } catch (_) {}
+}
+
+function pushUndoSnapshot(snapshot) {
+  const list = readUndoHistory();
+  list.unshift({
+    id: `undo_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    dbKey: snapshot.dbKey,
+    label: snapshot.label,
+    formattedDate: snapshot.formattedDate,
+    previousValue: snapshot.previousValue === undefined ? null : snapshot.previousValue,
+    savedNumbers: snapshot.savedNumbers || "",
+    savedAt: Date.now()
+  });
+  writeUndoHistory(list);
+  updatePersistentUndoUI();
+}
+
+function toggleUndoHistoryList() {
+  showUndoHistoryList = !showUndoHistoryList;
+  updatePersistentUndoUI();
+}
+
+function updatePersistentUndoUI() {
+  const bar = document.getElementById("persistentUndoBar");
+  const btn = document.getElementById("btnPersistentUndo");
+  const toggleBtn = document.getElementById("btnToggleUndoList");
+  const listEl = document.getElementById("undoHistoryList");
+  if (!bar || !btn) return;
+
+  bar.style.display = "block";
+  const history = readUndoHistory();
+  const top = history[0] || null;
+
+  if (toggleBtn) {
+    toggleBtn.textContent = `📜 Riwayat Undo (${history.length})`;
+  }
+
+  if (top) {
+    btn.disabled = isUndoingResult;
+    btn.textContent = `↩️ Undo ${top.label} (${top.formattedDate})`;
+  } else {
+    btn.disabled = true;
+    btn.textContent = "↩️ Undo Update Result (Kosong)";
+  }
+
+  if (!listEl) return;
+  if (!showUndoHistoryList) {
+    listEl.style.display = "none";
+    return;
+  }
+
+  listEl.style.display = "grid";
+  if (!history.length) {
+    listEl.innerHTML = `<div style="color:#9c7a82;font-size:11.5px;padding:4px 2px;">Belum ada riwayat update yang bisa di-undo.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = history.map((item, idx) => {
+    const timeStr = new Date(Number(item.savedAt || Date.now())).toLocaleTimeString("id-ID", {
+      timeZone: "Asia/Jakarta",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+    const prevText = item.previousValue === null || item.previousValue === ""
+      ? "(kosong)"
+      : (Array.isArray(item.previousValue) ? item.previousValue.join(",") : String(item.previousValue));
+    return `
+      <div class="undo-history-row">
+        <div class="undo-history-meta">
+          <b>${escapeHtmlAdmin(item.label)}</b> • ${escapeHtmlAdmin(item.formattedDate)} • ${escapeHtmlAdmin(timeStr)} WIB<br>
+          Kirim: <span style="color:#fde68a;">${escapeHtmlAdmin(item.savedNumbers || "-")}</span> → Sebelumnya: ${escapeHtmlAdmin(prevText)}
+        </div>
+        <button type="button" class="undo-row-btn" ${isUndoingResult ? "disabled" : ""} onclick="undoSavedResultAt(${idx})">
+          ↩️ Batalkan
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function undoSavedResultAt(index = 0) {
+  const msgEl = document.getElementById("message");
+  if (isUndoingResult) return;
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
+    if (msgEl) { msgEl.style.color = "#fda4af"; msgEl.textContent = "Login admin dulu untuk melakukan undo."; }
+    return;
+  }
+
+  const history = readUndoHistory();
+  const target = history[index];
+  if (!target) return;
+
+  isUndoingResult = true;
+  updatePersistentUndoUI();
+
+  const ref = database.ref(`live/${target.dbKey}/${target.formattedDate}`);
+  const restoreTask = (target.previousValue === null || target.previousValue === "")
+    ? ref.remove()
+    : ref.set(target.previousValue);
+
+  restoreTask
+    .then(() => {
+      const nextHistory = history.filter((_, i) => i !== index);
+      writeUndoHistory(nextHistory);
+      if (msgEl) {
+        msgEl.style.color = "#fde68a";
+        msgEl.textContent = `↩️ Simpanan ${target.label} (${target.formattedDate}) dibatalkan.`;
+      }
+      shownMissedPopupSignature = "";
+      checkMissedScheduledMarkets();
+      renderDailyStatusChecklist();
+      showLatestDataPaito(document.getElementById("marketSelect")?.value);
+      focusToInputNumbers(true);
+    })
+    .catch((err) => {
+      if (msgEl) {
+        msgEl.style.color = "#fda4af";
+        msgEl.textContent = "Gagal undo: " + err.message;
+      }
+    })
+    .finally(() => {
+      isUndoingResult = false;
+      updatePersistentUndoUI();
+    });
+}
+
+function undoLastSavedResult() {
+  undoSavedResultAt(0);
+}
 
 /* ================= FORM NAV BARU SIMPEL ================= */
 function buildDomainNavUrl(rawPathOrUrl) {
@@ -857,11 +1067,13 @@ function detachAdminVipListeners() {
 function attachAdminRealtimeDataOnce(user) {
   if (!isAllowedAdminUser(user)) return;
   const sessionKey = `${user.uid}:${normalizeEmail(user.email)}`;
+  updatePersistentUndoUI();
   if (initializedAdminSessionKey === sessionKey) {
     initQrisUrlsListener();
     initVipMembersListener();
     initVipHelpMessagesListener();
     initCustomNavListListener();
+    showLatestDataPaito(document.getElementById("marketSelect")?.value);
     return;
   }
   detachAdminVipListeners();
@@ -878,6 +1090,7 @@ function attachAdminRealtimeDataOnce(user) {
   initCustomNavListListener();
   loadCustomNavFromFirebase();
   loadVipPredictionPreview();
+  showLatestDataPaito(document.getElementById("marketSelect")?.value);
 
   if (!initialPageFocused) {
     initialPageFocused = true;
@@ -1199,30 +1412,6 @@ function syncVipPredictionMarket(marketKey) {
   if (vipSelect && cfg && vipSelect.value !== cfg.dbKey) { vipSelect.value = cfg.dbKey; loadVipPredictionPreview(); }
 }
 
-function updatePersistentUndoUI() {
-  const bar = document.getElementById("persistentUndoBar");
-  const btn = document.getElementById("btnPersistentUndo");
-  if (!bar || !btn) return;
-  if (lastSavedResultSnapshot) { bar.style.display = "block"; btn.textContent = `↩️ Undo ${lastSavedResultSnapshot.label} (${lastSavedResultSnapshot.formattedDate})`; }
-  else bar.style.display = "none";
-}
-
-function undoLastSavedResult() {
-  const msgEl = document.getElementById("message");
-  if (!lastSavedResultSnapshot || !isAllowedAdminUser(firebase.auth().currentUser)) return;
-  const snap = lastSavedResultSnapshot;
-  lastSavedResultSnapshot = null;
-  updatePersistentUndoUI();
-  const ref = database.ref(`live/${snap.dbKey}/${snap.formattedDate}`);
-  (snap.previousValue === null || snap.previousValue === "" ? ref.remove() : ref.set(snap.previousValue)).then(() => {
-    if (msgEl) { msgEl.style.color = "#fde68a"; msgEl.textContent = `↩️ Simpanan ${snap.label} dibatalkan.`; }
-    shownMissedPopupSignature = "";
-    checkMissedScheduledMarkets();
-    renderDailyStatusChecklist();
-    focusToInputNumbers(true);
-  });
-}
-
 function selectMarketFromChecklist(marketKey) {
   const selectEl = document.getElementById("marketSelect");
   const inputDateEl = document.getElementById("inputDate");
@@ -1481,9 +1670,23 @@ function applyInitialMarketByTime() {
 
 function resetToAutoMarket() { isManualMarketSelection = false; applyInitialMarketByTime(); refreshAllFormPreviews(); }
 
+function parseDdMmYyyyToTimestamp(dateKey) {
+  const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(String(dateKey || "").trim());
+  if (!m) return -Infinity;
+  const day = Number(m[1]);
+  const month = Number(m[2]) - 1;
+  const year = Number(m[3]);
+  return Date.UTC(year, month, day);
+}
+
 function getLatestEntryFromObject(obj) {
   if (!obj || typeof obj !== "object") return { date: "", data: String(obj || "") };
-  const keys = Object.keys(obj).sort((a, b) => a.localeCompare(b));
+  const keys = Object.keys(obj).sort((a, b) => {
+    const ta = parseDdMmYyyyToTimestamp(a);
+    const tb = parseDdMmYyyyToTimestamp(b);
+    if (ta !== tb) return ta - tb;
+    return a.localeCompare(b);
+  });
   const latestKey = keys[keys.length - 1] || "";
   const raw = obj[latestKey];
   const data = Array.isArray(raw) ? raw.join(",") : (raw && typeof raw === "object" ? Object.values(raw).join(",") : String(raw || ""));
@@ -1492,7 +1695,7 @@ function getLatestEntryFromObject(obj) {
 
 function showLatestDataPaito(marketKey) {
   const msgEl = document.getElementById("message");
-  if (!msgEl) return;
+  if (!msgEl || !marketKey) return;
   const cfg = getMarketConfig(marketKey);
   const todayDbKey = getWIBTimeInfo().dbDateKey;
   database.ref(`live/${cfg.dbKey}`).once("value").then((snap) => {
@@ -1747,9 +1950,17 @@ function saveDataPaito() {
     }
     return ref.update({ [formattedDate]: finalNumbers }).then(() => parsePaitoItems(finalNumbers).length);
   }).then((roundCount) => {
-    lastSavedResultSnapshot = { dbKey: cfg.dbKey, label: cfg.label, formattedDate, previousValue: prevRawForUndo };
-    updatePersistentUndoUI();
-    if (msgEl) { msgEl.style.color = "#6ee7b7"; msgEl.innerHTML = `Tersimpan ${escapeHtmlAdmin(cfg.label)} (${formattedDate}) <button type="button" class="undo-save-btn" onclick="undoLastSavedResult()">↩️ Undo</button>`; }
+    pushUndoSnapshot({
+      dbKey: cfg.dbKey,
+      label: cfg.label,
+      formattedDate,
+      previousValue: prevRawForUndo,
+      savedNumbers: check.cleaned
+    });
+    if (msgEl) {
+      msgEl.style.color = "#6ee7b7";
+      msgEl.innerHTML = `Tersimpan ${escapeHtmlAdmin(cfg.label)} (${formattedDate}) <button type="button" class="undo-save-btn" onclick="undoLastSavedResult()">↩️ Undo</button>`;
+    }
     inputEl.value = "";
     updateResultInputPreview();
     updateMacauRoundBadge(marketKey, roundCount);
@@ -1767,6 +1978,7 @@ document.addEventListener("DOMContentLoaded", () => {
   updateVipFormatPreviews();
   initQrisUrlsListener();
   renderCustomNavPreview();
+  updatePersistentUndoUI();
 
   const inputNumbersEl = document.getElementById("inputNumbers");
   inputNumbersEl?.addEventListener("input", () => {
@@ -1798,6 +2010,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         releaseEmailLock(currentLockedEmail);
         detachAdminVipListeners();
+        updatePersistentUndoUI();
         if (overlay) overlay.style.display = "flex";
         if (statusBadge) { statusBadge.className = "auth-status-badge status-logged-out"; statusBadge.innerHTML = "🔴 Status : <b>LOGOUT</b>"; }
         if (logoutBtn) logoutBtn.style.display = "none";
