@@ -107,6 +107,73 @@
     font-size: 11px;
     cursor: pointer;
   }
+
+  /* ================= KEYPAD ANGKA 0-9 UPDATE RESULT ================= */
+  .numpad-panel {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(24, 7, 13, 0.82);
+    border: 1px solid rgba(253, 230, 138, 0.28);
+  }
+  .numpad-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: #fde68a;
+    font-weight: 700;
+  }
+  .numpad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .numpad-btn {
+    padding: 13px 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(253, 230, 138, 0.28);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff5f7;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    transition: transform 0.06s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+  .numpad-btn:active,
+  .numpad-btn.is-pressed {
+    transform: scale(0.96);
+    background: rgba(245, 158, 11, 0.34);
+    border-color: #fde68a;
+    color: #fde68a;
+  }
+  .numpad-btn-action {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 13px;
+    background: rgba(244, 63, 94, 0.18);
+    border-color: rgba(251, 113, 133, 0.45);
+    color: #fecdd3;
+  }
+  .numpad-btn-comma {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(125, 211, 252, 0.45);
+    color: #bae6fd;
+  }
+  .numpad-btn-submit {
+    grid-column: span 3;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(5, 150, 105, 0.45));
+    border-color: rgba(110, 231, 183, 0.65);
+    color: #ecfdf5;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+  }
 </style>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
@@ -254,7 +321,7 @@
     <label for="inputDate">Pilih Tanggal Pengeluaran</label>
     <input type="date" id="inputDate">
 
-    <label for="inputNumbers">Masukkan Angka Mingguan<br>Pisahkan dengan koma</label>
+    <label for="inputNumbers">Masukkan Angka Mingguan<br>Pisahkan dengan koma (bisa pakai tombol angka 0-9 di bawah)</label>
     <textarea id="inputNumbers" inputmode="numeric" placeholder="Contoh 5D: 12345 atau 12345,67890 | Contoh 4D: 1234,5678"></textarea>
 
     <div class="result-helper-row">
@@ -263,10 +330,38 @@
         <input type="checkbox" id="chkAutoSaveOnPaste">
         <span>Auto-Update saat Paste</span>
       </label>
+      <label class="auto-paste-toggle" title="Otomatis simpan saat mencapai 4 atau 5 digit">
+        <input type="checkbox" id="chkAutoSaveOnDigitComplete">
+        <span>Auto-Update Genap Digit</span>
+      </label>
       <label class="auto-paste-toggle" title="Bunyi beep & notifikasi browser saat jam pasaran dimulai">
         <input type="checkbox" id="chkSoundAlert">
         <span>Alarm Jam Result</span>
       </label>
+    </div>
+
+    <!-- KEYPAD ANGKA 0-9 LANGSUNG -->
+    <div id="resultKeypadPanel" class="numpad-panel" aria-label="Keypad Angka Update Result">
+      <div class="numpad-top-bar">
+        <span id="numpadTargetInfo">Keypad 0-9 Aktif • Target: 4 Digit</span>
+        <span style="color:#d4b5bc;font-size:11px;">Keyboard 0-9 / Numpad juga jalan</span>
+      </div>
+      <div class="numpad-grid">
+        <button type="button" class="numpad-btn" data-digit="1" onclick="pressResultKeypad('1')">1</button>
+        <button type="button" class="numpad-btn" data-digit="2" onclick="pressResultKeypad('2')">2</button>
+        <button type="button" class="numpad-btn" data-digit="3" onclick="pressResultKeypad('3')">3</button>
+        <button type="button" class="numpad-btn" data-digit="4" onclick="pressResultKeypad('4')">4</button>
+        <button type="button" class="numpad-btn" data-digit="5" onclick="pressResultKeypad('5')">5</button>
+        <button type="button" class="numpad-btn" data-digit="6" onclick="pressResultKeypad('6')">6</button>
+        <button type="button" class="numpad-btn" data-digit="7" onclick="pressResultKeypad('7')">7</button>
+        <button type="button" class="numpad-btn" data-digit="8" onclick="pressResultKeypad('8')">8</button>
+        <button type="button" class="numpad-btn" data-digit="9" onclick="pressResultKeypad('9')">9</button>
+        <button type="button" class="numpad-btn numpad-btn-comma" data-digit="," onclick="pressResultKeypad(',')">,</button>
+        <button type="button" class="numpad-btn" data-digit="0" onclick="pressResultKeypad('0')">0</button>
+        <button type="button" class="numpad-btn numpad-btn-action" data-action="backspace" onclick="backspaceResultKeypad()">⌫</button>
+        <button type="button" class="numpad-btn numpad-btn-action" data-action="clear" onclick="clearResultKeypad()" style="grid-column: span 3;">🧹 Bersihkan Input (C)</button>
+        <button type="button" class="numpad-btn numpad-btn-submit" id="btnKeypadUpdate" onclick="saveDataPaito()">⚡ Kirim / Update Result</button>
+      </div>
     </div>
 
     <button type="button" id="btnUpdatePaito" class="btn-kirim" onclick="saveDataPaito()">Update</button>
@@ -516,6 +611,122 @@ let lastAlertedScheduleKey = "";
 let initialPageFocused = false;
 let showUndoHistoryList = false;
 let isUndoingResult = false;
+let isSavingPaito = false;
+
+/* ================= KEYPAD ANGKA 0-9 ================= */
+function flashKeypadButton(selector) {
+  const btn = document.querySelector(selector);
+  if (!btn) return;
+  btn.classList.add("is-pressed");
+  setTimeout(() => btn.classList.remove("is-pressed"), 120);
+}
+
+function getExpectedDigitsForSelectedMarket() {
+  const marketKey = document.getElementById("marketSelect")?.value;
+  if (!marketKey) return 4;
+  return getExpectedDigitsForMarket(getMarketConfig(marketKey).dbKey);
+}
+
+function enforceMaxDigitsPerSegment(raw, maxDigits) {
+  const limit = Math.max(1, Number(maxDigits) || 4);
+  const cleaned = cleanResultNumbersInput(raw);
+  if (!cleaned) return "";
+  const endsWithComma = String(raw || "").trim().endsWith(",");
+  const segments = cleaned.split(",").map((seg) => seg.slice(0, limit));
+  return endsWithComma ? `${segments.join(",")},` : segments.join(",");
+}
+
+function updateNumpadInfo() {
+  const infoEl = document.getElementById("numpadTargetInfo");
+  const marketKey = document.getElementById("marketSelect")?.value;
+  if (!infoEl || !marketKey) return;
+  const cfg = getMarketConfig(marketKey);
+  const expectedDigits = getExpectedDigitsForMarket(cfg.dbKey);
+  infoEl.textContent = `Keypad 0-9 Aktif • ${cfg.label} (Maks ${expectedDigits} Digit)`;
+}
+
+function maybeAutoSaveIfDigitComplete() {
+  const chk = document.getElementById("chkAutoSaveOnDigitComplete");
+  if (!chk || !chk.checked || isSavingPaito) return;
+  const marketKey = document.getElementById("marketSelect")?.value;
+  const inputEl = document.getElementById("inputNumbers");
+  if (!marketKey || !inputEl) return;
+  const cfg = getMarketConfig(marketKey);
+  const check = validateResultNumbers(inputEl.value, cfg.dbKey);
+  if (check.valid && check.items.length === 1) {
+    saveDataPaito();
+  }
+}
+
+function pressResultKeypad(char) {
+  const inputEl = document.getElementById("inputNumbers");
+  if (!inputEl) return;
+  const cleanChar = String(char || "");
+  if (!/^[0-9,]$/.test(cleanChar)) return;
+
+  const limit = getExpectedDigitsForSelectedMarket();
+  const start = inputEl.selectionStart ?? inputEl.value.length;
+  const end = inputEl.selectionEnd ?? inputEl.value.length;
+  const currentVal = inputEl.value;
+
+  if (/^[0-9]$/.test(cleanChar)) {
+    const before = currentVal.slice(0, start);
+    const after = currentVal.slice(end);
+    const segStart = before.lastIndexOf(",") + 1;
+    const nextComma = after.indexOf(",");
+    const segEnd = nextComma === -1 ? after.length : nextComma;
+    const activeSegment = before.slice(segStart) + after.slice(0, segEnd);
+    const selectedDigitsCount = (currentVal.slice(start, end).match(/\d/g) || []).length;
+    const activeDigitsCount = (activeSegment.match(/\d/g) || []).length - selectedDigitsCount;
+    if (activeDigitsCount >= limit) {
+      updateResultInputPreview();
+      return;
+    }
+  }
+
+  const candidate = currentVal.slice(0, start) + cleanChar + currentVal.slice(end);
+  const nextRaw = enforceMaxDigitsPerSegment(candidate, limit);
+
+  inputEl.value = nextRaw;
+  const caretPos = Math.min(nextRaw.length, start + cleanChar.length);
+  inputEl.setSelectionRange(caretPos, caretPos);
+  updateResultInputPreview();
+  maybeAutoSaveIfDigitComplete();
+}
+
+function backspaceResultKeypad() {
+  const inputEl = document.getElementById("inputNumbers");
+  if (!inputEl) return;
+  const limit = getExpectedDigitsForSelectedMarket();
+  const start = inputEl.selectionStart ?? inputEl.value.length;
+  const end = inputEl.selectionEnd ?? inputEl.value.length;
+  let candidate = "";
+  let caretPos = 0;
+
+  if (start !== end) {
+    candidate = inputEl.value.slice(0, start) + inputEl.value.slice(end);
+    caretPos = start;
+  } else if (start > 0) {
+    candidate = inputEl.value.slice(0, start - 1) + inputEl.value.slice(end);
+    caretPos = start - 1;
+  } else {
+    candidate = inputEl.value.slice(0, -1);
+    caretPos = candidate.length;
+  }
+
+  const nextRaw = enforceMaxDigitsPerSegment(candidate, limit);
+  inputEl.value = nextRaw;
+  inputEl.setSelectionRange(Math.min(nextRaw.length, caretPos), Math.min(nextRaw.length, caretPos));
+  updateResultInputPreview();
+}
+
+function clearResultKeypad() {
+  const inputEl = document.getElementById("inputNumbers");
+  if (!inputEl) return;
+  inputEl.value = "";
+  inputEl.setSelectionRange(0, 0);
+  updateResultInputPreview();
+}
 
 /* ================= RIWAYAT UNDO PERMANEN ================= */
 function getUndoStorageKey() {
@@ -1429,12 +1640,12 @@ function syncHolidayMarketOptions() {
 }
 
 function cleanResultNumbersInput(raw) {
-  return String(raw || "").replace(/[\r\n\t\s]+/g, ",").replace(/[^0-9,]/g, "").replace(/,+/g, ",").replace(/^,|,$/g, "");
+  return String(raw || "").replace(/[\r\n\t\s]+/g, ",").replace(/[^0-9,]/g, "").replace(/,+/g, ",").replace(/^,/, "");
 }
 
 function validateResultNumbers(rawNumbers, dbKey) {
   const expectedDigits = getExpectedDigitsForMarket(dbKey);
-  const cleaned = cleanResultNumbersInput(rawNumbers);
+  const cleaned = cleanResultNumbersInput(rawNumbers).replace(/,+$/g, "");
   if (!cleaned) return { valid: false, cleaned: "", items: [], expectedDigits, error: "Angka tidak boleh kosong!" };
   const items = cleaned.split(",").filter(Boolean);
   const invalidItems = items.filter((it) => it.length !== expectedDigits);
@@ -1446,6 +1657,7 @@ function updateResultInputPreview() {
   const inputEl = document.getElementById("inputNumbers");
   const badge = document.getElementById("resultInputPreview");
   const marketKey = document.getElementById("marketSelect")?.value;
+  updateNumpadInfo();
   if (!inputEl || !badge || !marketKey) return { valid: false };
   const cfg = getMarketConfig(marketKey);
   const raw = inputEl.value;
@@ -2021,7 +2233,11 @@ function logoutAdmin() {
 function saveDataPaito() {
   const msgEl = document.getElementById("message");
   const inputEl = document.getElementById("inputNumbers");
-  if (!isAllowedAdminUser(firebase.auth().currentUser)) return;
+  if (isSavingPaito) return;
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
+    if (msgEl) { msgEl.style.color = "#fda4af"; msgEl.textContent = "Login admin dulu untuk update result."; }
+    return;
+  }
   const marketKey = document.getElementById("marketSelect").value;
   const cfg = getMarketConfig(marketKey);
   const rawDate = document.getElementById("inputDate").value || getSmartInputDateForMarket(marketKey);
@@ -2031,6 +2247,8 @@ function saveDataPaito() {
   const formattedDate = `${dp[2]}-${dp[1]}-${dp[0]}`;
   const ref = database.ref("live/" + cfg.dbKey);
   let prevRawForUndo = null;
+  isSavingPaito = true;
+
   ref.once("value").then((snap) => {
     const existingObj = snap.val() || {};
     let finalNumbers = check.cleaned;
@@ -2060,6 +2278,8 @@ function saveDataPaito() {
     shownMissedPopupSignature = "";
     checkMissedScheduledMarkets(true);
     renderDailyStatusChecklist();
+  }).finally(() => {
+    isSavingPaito = false;
   });
 }
 
@@ -2073,11 +2293,60 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const inputNumbersEl = document.getElementById("inputNumbers");
   inputNumbersEl?.addEventListener("input", () => {
-    const c = cleanResultNumbersInput(inputNumbersEl.value);
+    const c = enforceMaxDigitsPerSegment(inputNumbersEl.value, getExpectedDigitsForSelectedMarket());
     if (inputNumbersEl.value !== c) inputNumbersEl.value = c;
     updateResultInputPreview();
   });
+  inputNumbersEl?.addEventListener("paste", (e) => {
+    const pasted = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+    if (!pasted) return;
+    e.preventDefault();
+    const cleaned = enforceMaxDigitsPerSegment(pasted, getExpectedDigitsForSelectedMarket());
+    inputNumbersEl.value = cleaned;
+    updateResultInputPreview();
+    const chkAutoPaste = document.getElementById("chkAutoSaveOnPaste");
+    if (chkAutoPaste && chkAutoPaste.checked) {
+      const cfg = getMarketConfig(document.getElementById("marketSelect")?.value);
+      if (validateResultNumbers(cleaned, cfg.dbKey).valid) {
+        saveDataPaito();
+      }
+    }
+  });
   inputNumbersEl?.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveDataPaito(); } });
+
+  document.addEventListener("keydown", (e) => {
+    const overlay = document.getElementById("adminLoginOverlay");
+    if (overlay && overlay.style.display !== "none") return;
+
+    const active = document.activeElement;
+    const isOtherField = active && active !== inputNumbersEl && (
+      active.tagName === "INPUT" ||
+      active.tagName === "TEXTAREA" ||
+      active.tagName === "SELECT" ||
+      active.isContentEditable
+    );
+    if (isOtherField) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      flashKeypadButton(`.numpad-btn[data-digit="${e.key}"]`);
+      pressResultKeypad(e.key);
+    } else if (e.key === ",") {
+      e.preventDefault();
+      flashKeypadButton(`.numpad-btn[data-digit=","]`);
+      pressResultKeypad(",");
+    } else if (e.key === "Backspace") {
+      e.preventDefault();
+      flashKeypadButton(`.numpad-btn[data-action="backspace"]`);
+      backspaceResultKeypad();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      flashKeypadButton(`.numpad-btn[data-action="clear"]`);
+      clearResultKeypad();
+    }
+  });
+
   document.getElementById("marketSelect")?.addEventListener("change", () => {
     isManualMarketSelection = true;
     autoSetDates();
