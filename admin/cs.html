@@ -863,11 +863,12 @@ function saveCustomNavToFirebase() {
     database.ref(`${CUSTOM_NAV_GROUPS_DB_PATH}/${target}/${groupId}`).set(payload)
   ])
     .then(() => {
-      activeEditingNavGroupId = groupId;
+      fillCustomNavForm(target, "", null);
       if (statusEl) {
         statusEl.style.color = "#6ee7b7";
-        statusEl.textContent = `Aktif di nav_custom/${target} & tersimpan di arsip ${groupId} (${items.length} link).`;
+        statusEl.textContent = `✅ "${title}" tersimpan (${items.length} link). Form siap untuk judul nav baru.`;
       }
+      document.getElementById("customNavTitle")?.focus();
     })
     .catch((err) => {
       if (statusEl) {
@@ -1224,7 +1225,7 @@ function attachAdminRealtimeDataOnce(user) {
   initVipMembersListener();
   initVipHelpMessagesListener();
   initCustomNavListListener();
-  loadCustomNavFromFirebase();
+  renderCustomNavPreview();
   loadVipPredictionPreview();
   showLatestDataPaito(document.getElementById("marketSelect")?.value);
 
