@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>TUNGGAL PAITO - Angka Kuat Macau 5D</title>
+  <link rel="canonical" href="https://tunggalpaito.online/angka-kuat/macau5d" />
+  <link rel="stylesheet" href="/tunggal-paito/style.css?v=10" />
+
+  <style>
+    .pasaran-nav-wrap {
+      margin: 18px 0 14px;
+      padding: 14px 12px;
+      background: linear-gradient(180deg, rgba(74, 10, 24, 0.92), rgba(43, 5, 13, 0.96));
+      border: 1px solid rgba(163, 230, 53, 0.35);
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .pasaran-nav-title {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-align: center;
+      color: #a3e635;
+      text-transform: uppercase;
+    }
+
+    .pasaran-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .pasaran-nav a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      text-decoration: none;
+      background: rgba(122, 18, 40, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .pasaran-nav a:hover,
+    .pasaran-nav a.active {
+      background: #a3e635;
+      color: #2b050d;
+      border-color: #a3e635;
+      transform: translateY(-1px);
+    }
+
+    .pasaran-nav-wrap--custom {
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+
+    .pasaran-nav-wrap--custom .pasaran-nav-title {
+      color: #fde047;
+    }
+
+    .custom-nav-groups-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* CSS KHUSUS ANGKA KUAT 7 TREK */
+    .ak-card {
+      text-align: center;
+      padding: 20px 16px;
+    }
+
+    .ak-header-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #a3e635;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin: 0 0 6px;
+    }
+
+    .ak-header-date {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fde047;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 0 0 18px;
+    }
+
+    .ak-trek-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .ak-trek-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      box-sizing: border-box;
+      background: rgba(43, 5, 13, 0.85);
+      border: 1px solid rgba(163, 230, 53, 0.35);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .ak-trek-row.ak-today {
+      background: linear-gradient(135deg, rgba(163, 230, 53, 0.22), rgba(74, 10, 24, 0.95));
+      border: 2px solid #a3e635;
+      color: #fde047;
+      font-size: 20px;
+    }
+
+    .ak-trek-text {
+      flex: 1 1 auto;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .ak-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    .ak-badge.hit {
+      background: rgba(34, 197, 94, 0.22);
+      color: #4ade80;
+      border: 1px solid #4ade80;
+    }
+
+    .ak-badge.zonk {
+      background: rgba(239, 68, 68, 0.22);
+      color: #f87171;
+      border: 1px solid #f87171;
+    }
+
+    .ak-badge.pending {
+      background: rgba(250, 204, 21, 0.16);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.65);
+      font-size: 18px;
+    }
+
+    .ak-download-wrap {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .ak-btn-download {
+      appearance: none;
+      border: 1px solid #a3e635;
+      background: linear-gradient(135deg, #a3e635, #65a30d);
+      color: #2b050d;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 11px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(163, 230, 53, 0.25);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .ak-btn-download:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    .ak-btn-download:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .ak-loading {
+      font-size: 14px;
+      color: #e5e7eb;
+      padding: 18px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="logo-wrap">
+        <img src="https://tunggalpaito.online/logo.png" alt="Logo TUNGGAL PAITO" width="76" height="76" loading="eager" />
+      </div>
+      <div class="header-brand">
+        <h1>TUNGGAL PAITO</h1>
+        <div class="accent-divider">
+          <div class="badge-live">
+            <span class="badge-dot"></span>
+            <span id="statusText">Menghubungkan...</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAVIGASI ANTAR PASARAN -->
+    <nav class="market-nav" aria-label="Navigasi Pasaran">
+      <a href="https://tunggalpaito.online/angka-kuat/cambodia"><span>CAMBODIA</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/sdy"><span>SYDNEY POOLS</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/sdylotto"><span>SYDNEY LOTTO</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/china"><span>CHINA</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/japan"><span>JAPAN</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/sgp"><span>SGP</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/taiwan"><span>TAIWAN</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/hk"><span>HK POOLS</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/hklotto"><span>HK LOTTO</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/macau4d"><span>MACAU 4D</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/macau5d" class="active"><span>MACAU 5D</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/bullseye"><span>BULLSEYE</span></a>
+    </nav>
+
+    <!-- IKLAN BERJEJER 3 KE BAWAH -->
+    <section class="ad-stack" aria-label="Sponsor">
+      <div class="ad-slot">
+        <script>atOptions={'key':'119c8bb3217ed264a8fa223c3197bf69','format':'iframe','height':50,'width':320,'params':{}};</script>
+        <script src="https://crypotential.com/119c8bb3217ed264a8fa223c3197bf69/invoke.js"></script>
+      </div>
+      <div class="ad-slot">
+        <script>atOptions={'key':'119c8bb3217ed264a8fa223c3197bf69','format':'iframe','height':50,'width':320,'params':{}};</script>
+        <script src="https://crypotential.com/119c8bb3217ed264a8fa223c3197bf69/invoke.js"></script>
+      </div>
+      <div class="ad-slot">
+        <script>atOptions={'key':'119c8bb3217ed264a8fa223c3197bf69','format':'iframe','height':50,'width':320,'params':{}};</script>
+        <script src="https://crypotential.com/119c8bb3217ed264a8fa223c3197bf69/invoke.js"></script>
+      </div>
+    </section>
+
+    <!-- KARTU UTAMA 7 TREK ANGKA KUAT MACAU 5D -->
+    <section class="card ak-card">
+      <h2 class="ak-header-title" id="akTitleHeader">ANGKA KUAT MACAU 5D</h2>
+      <div class="ak-header-date" id="akDateHeader">MEMUAT TANGGAL...</div>
+
+      <div class="ak-trek-list" id="akTrekList">
+        <div class="ak-loading">Memuat 7 trek terbaru dari server...</div>
+      </div>
+
+      <div class="ak-download-wrap">
+        <button type="button" class="ak-btn-download" id="btnDownloadPrediksi" disabled>
+          Download Gambar Prediksi
+        </button>
+      </div>
+    </section>
+
+    <!-- NAVIGASI COLOK BEBAS -->
+    <section class="pasaran-nav-wrap" aria-label="Navigasi Colok Bebas">
+      <h3 class="pasaran-nav-title">PREDIKSI COLOK BEBAS</h3>
+      <nav class="pasaran-nav" aria-label="Navigasi Pasaran Colok Bebas">
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/cambodia">Cambodia</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/sdy">Sydney Pools</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/sdylotto">Sydney Lotto</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/china">China</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/japan">Japan</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/sgp">SGP</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/taiwan">Taiwan</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/hk">Hongkong Pools</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/hklotto">Hongkong Lotto</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/macau4d">Macau 4D</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/macau5d" class="active">Macau 5D</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/bullseye">Bullseye</a>
+      </nav>
+    </section>
+
+    <!-- SEMUA GRUP NAV BARU DARI ADMIN CS -->
+    <div id="customNavGroupsContainer" class="custom-nav-groups-stack" style="display:none;"></div>
+
+    <!-- FOOTER -->
+    <footer>
+      &copy; <span id="yearAuto"></span> <span>TUNGGAL PAITO</span>
+    </footer>
+  </div>
+
+  <!-- ENGINE ANGKA KUAT 7 TREK (TERKUNCI PER BARIS + PELARIAN 3 RESULT TERAKHIR + MAKS 1X ZONK/8 PUTARAN + 5D 2X/HARI) -->
+  <script>
+    (function () {
+      const MARKET_NAME = "MACAU 5D";
+      const MARKET_SLUG = "macau5d";
+      const FIREBASE_URL = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-macau5d.json";
+      const AD_LINK_URL = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
+      const LOCK_STORAGE_KEY = `tp_ak_locked_${MARKET_SLUG}_v1`;
+
+      const DIGITS = 5;
+      const DRAWS_PER_DAY = 2;
+      const SOURCE_POOL_LIMIT = 8;
+      const DISPLAY_TREK_LIMIT = 7;
+      const MAX_ZONK_IN_8 = 1;
+      const TIMEZONE = "Asia/Jakarta";
+
+      const titleHeaderEl = document.getElementById("akTitleHeader");
+      const statusTextEl = document.getElementById("statusText");
+      const dateHeaderEl = document.getElementById("akDateHeader");
+      const trekListEl = document.getElementById("akTrekList");
+      const yearAutoEl = document.getElementById("yearAuto");
+      const btnDownload = document.getElementById("btnDownloadPrediksi");
+
+      let latestRenderPayload = null;
+
+      const INDEX_MAP = { 0: 5, 1: 6, 2: 7, 3: 8, 4: 9, 5: 0, 6: 1, 7: 2, 8: 3, 9: 4 };
+      const MB_MAP    = { 0: 8, 1: 7, 2: 6, 3: 9, 4: 5, 5: 4, 6: 2, 7: 1, 8: 0, 9: 3 };
+      const ML_MAP    = { 0: 1, 1: 0, 2: 5, 3: 8, 4: 7, 5: 2, 6: 9, 7: 4, 8: 3, 9: 6 };
+      const TYSEN_MAP = { 0: 7, 1: 4, 2: 9, 3: 6, 4: 1, 5: 8, 6: 3, 7: 0, 8: 5, 9: 2 };
+
+      const PELARIAN_LIST = [
+        { name: "naik1",   fn: (n) => (n + 1) % 10 },
+        { name: "naik2",   fn: (n) => (n + 2) % 10 },
+        { name: "turun1",  fn: (n) => (n + 9) % 10 },
+        { name: "turun2",  fn: (n) => (n + 8) % 10 },
+        { name: "index",   fn: (n) => INDEX_MAP[n] },
+        { name: "mb",      fn: (n) => MB_MAP[n] },
+        { name: "ml",      fn: (n) => ML_MAP[n] },
+        { name: "tysen",   fn: (n) => TYSEN_MAP[n] }
+      ];
+
+      const RARE_PATTERNS_3D = new Set([
+        "121", "012", "050", "090", "161", "272", "383", "494", "555",
+        "000", "111", "222", "333", "444", "666", "777", "888", "999",
+        "606", "717", "828", "939", "212", "210", "505", "909", "616", "727", "838", "949"
+      ]);
+      const RARE_PAIRS_2D = new Set([
+        "00", "11", "22", "33", "44", "55", "66", "77", "88", "99",
+        "05", "50", "16", "61", "27", "72", "38", "83", "49", "94",
+        "09", "90", "12", "21"
+      ]);
+
+      function isRareCombo2D(d1, d2, keStr) {
+        const pair = `${d1}${d2}`;
+        const rev = `${d2}${d1}`;
+        if (RARE_PAIRS_2D.has(pair) || RARE_PAIRS_2D.has(rev)) return true;
+        const tail = String(keStr || "").slice(-1);
+        return RARE_PATTERNS_3D.has(`${tail}${pair}`) || RARE_PATTERNS_3D.has(`${d1}${tail}${d2}`);
+      }
+
+      const HARI_ID = ["MINGGU", "SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
+      const BULAN_ID = [
+        "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
+        "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"
+      ];
+      const BULAN_MAP = {
+        JAN: 0, JANUARI: 0, FEB: 1, FEBRUARI: 1, MAR: 2, MARET: 2,
+        APR: 3, APRIL: 3, MEI: 4, MAY: 4, JUN: 5, JUNI: 5,
+        JUL: 6, JULI: 6, AGU: 7, AGS: 7, AGUSTUS: 7, SEP: 8, SEPTEMBER: 8,
+        OKT: 9, OCT: 9, OKTOBER: 9, NOV: 10, NOVEMBER: 10, DES: 11, DEC: 11, DESEMBER: 11
+      };
+
+      function loadLockedMap() {
+        try {
+          const raw = localStorage.getItem(LOCK_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveLockedMap(map) {
+        try {
+          localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(map));
+        } catch (_) {}
+      }
+
+      function getRowLockKey(rec) {
+        return `${rec.dateKey !== null ? rec.dateKey : rec.tanggal}|p${rec.putaran}|${rec.result}`;
+      }
+
+      function makeDateKey(year, monthIndex, day) {
+        return Date.UTC(year, monthIndex, day);
+      }
+      function addDaysKey(utcMs, deltaDays) {
+        return utcMs + deltaDays * 86400000;
+      }
+      function getTodayKeyJakarta() {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit"
+        }).formatToParts(new Date());
+        const y = Number(parts.find((p) => p.type === "year")?.value || 1970);
+        const m = Number(parts.find((p) => p.type === "month")?.value || 1) - 1;
+        const d = Number(parts.find((p) => p.type === "day")?.value || 1);
+        return makeDateKey(y, m, d);
+      }
+      if (yearAutoEl) yearAutoEl.textContent = String(new Date(getTodayKeyJakarta()).getUTCFullYear());
+
+      function parseTanggalToKey(rawDateStr) {
+        if (rawDateStr === null || rawDateStr === undefined) return null;
+        if (typeof rawDateStr === "number" && Number.isFinite(rawDateStr)) {
+          const d = new Date(rawDateStr > 1e12 ? rawDateStr : rawDateStr * 1000);
+          if (!Number.isNaN(d.getTime())) return makeDateKey(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+        }
+        const s = String(rawDateStr).trim().toUpperCase();
+        if (!s) return null;
+        let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+        if (m) {
+          const d = Number(m[1]), mo = Number(m[2]) - 1, y = Number(m[3]);
+          if (mo >= 0 && mo <= 11 && d >= 1 && d <= 31) return makeDateKey(y, mo, d);
+        }
+        m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})$/);
+        if (m) {
+          const d = Number(m[1]), mo = Number(m[2]) - 1, y = 2000 + Number(m[3]);
+          if (mo >= 0 && mo <= 11 && d >= 1 && d <= 31) return makeDateKey(y, mo, d);
+        }
+        m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+        if (m) {
+          const y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+          if (mo >= 0 && mo <= 11 && d >= 1 && d <= 31) return makeDateKey(y, mo, d);
+        }
+        m = s.match(/(\d{1,2})\s+([A-Z]+)\s+(\d{4})/);
+        if (m && Object.prototype.hasOwnProperty.call(BULAN_MAP, m[2])) {
+          const d = Number(m[1]), mo = BULAN_MAP[m[2]], y = Number(m[3]);
+          if (d >= 1 && d <= 31) return makeDateKey(y, mo, d);
+        }
+        const parsed = new Date(s);
+        if (!Number.isNaN(parsed.getTime())) return makeDateKey(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate());
+        return null;
+      }
+
+      function formatTanggalIndoFromKey(utcMs) {
+        const d = new Date(utcMs);
+        return `${HARI_ID[d.getUTCDay()]} ${d.getUTCDate()} ${BULAN_ID[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+      }
+
+      function extractFiveDigitTokens(rawValue) {
+        if (rawValue === null || rawValue === undefined) return [];
+        if (Array.isArray(rawValue)) {
+          return rawValue.flatMap((v) => extractFiveDigitTokens(v));
+        }
+        const parts = String(rawValue).trim().split(/[\s,;|\/]+/).filter(Boolean);
+        const tokens = [];
+        for (let i = 0; i < parts.length; i++) {
+          const digitsOnly = parts[i].replace(/\D/g, "");
+          if (digitsOnly.length >= DIGITS) tokens.push(digitsOnly.slice(-DIGITS));
+          else if (digitsOnly.length > 0 && parts.length === 1) tokens.push(digitsOnly.padStart(DIGITS, "0"));
+        }
+        return tokens;
+      }
+
+      function normalizeFirebaseData(data) {
+        if (!data) return [];
+        let entries = [];
+        if (Array.isArray(data)) {
+          entries = data.map((item, idx) => ({ key: String(idx), item, order: idx }));
+        } else if (typeof data === "object") {
+          entries = Object.entries(data).map(([key, item], idx) => {
+            const rawDate = (item && typeof item === "object") ? (item.tanggal ?? item.date ?? item.tgl ?? key) : key;
+            const keyDate = parseTanggalToKey(rawDate);
+            return { key, item, order: keyDate !== null ? keyDate : idx };
+          });
+        }
+        entries.sort((a, b) => {
+          const rawA = (a.item && typeof a.item === "object") ? (a.item.tanggal ?? a.item.date ?? a.item.tgl ?? a.key) : a.key;
+          const rawB = (b.item && typeof b.item === "object") ? (b.item.tanggal ?? b.item.date ?? b.item.tgl ?? b.key) : b.key;
+          const ka = parseTanggalToKey(rawA);
+          const kb = parseTanggalToKey(rawB);
+          if (ka !== null && kb !== null && ka !== kb) return ka - kb;
+          return a.order - b.order;
+        });
+
+        const parsed = [];
+        for (let i = 0; i < entries.length; i++) {
+          const { key, item, order } = entries[i];
+          if (item === null || item === undefined) continue;
+          let tanggal = key;
+          let rawValues = [];
+          if (typeof item === "string" || typeof item === "number" || Array.isArray(item)) {
+            rawValues = extractFiveDigitTokens(item);
+          } else if (typeof item === "object") {
+            tanggal = item.tanggal ?? item.date ?? item.tgl ?? key;
+            rawValues = extractFiveDigitTokens(
+              item.result ?? item.results ?? item.angka ?? item.nomor ?? item.value ?? ""
+            );
+          }
+          const dateKey = parseTanggalToKey(tanggal);
+          const dayDraws = rawValues.slice(0, DRAWS_PER_DAY);
+          for (let j = 0; j < dayDraws.length; j++) {
+            parsed.push({
+              tanggal,
+              dateKey,
+              putaran: j + 1,
+              result: dayDraws[j],
+              order: order + j * 0.001
+            });
+          }
+        }
+        return parsed;
+      }
+
+      function isPredHitResult(pred, nextResult5d) {
+        const target2d = String(nextResult5d || "").slice(-2);
+        return String(pred || "").split("").some((d) => target2d.includes(d));
+      }
+
+      function detectBestPelarianOpsFromLast3(records, endIdx) {
+        const start = Math.max(0, endIdx - 3);
+        const window3 = records.slice(start, endIdx + 1);
+        const scores = PELARIAN_LIST.map(() => 0);
+
+        for (let i = 1; i < window3.length; i++) {
+          const prevKe = window3[i - 1].result.slice(-2).split("").map(Number);
+          const currKe = window3[i].result.slice(-2).split("").map(Number);
+          for (let p = 0; p < PELARIAN_LIST.length; p++) {
+            const mapped = prevKe.map((d) => PELARIAN_LIST[p].fn(d));
+            if (currKe.some((d) => mapped.includes(d))) scores[p]++;
+          }
+        }
+        return PELARIAN_LIST
+          .map((op, idx) => ({ op, score: scores[idx] }))
+          .sort((a, b) => b.score - a.score)
+          .map((x) => x.op);
+      }
+
+      function getPelarianCandidates2D(currResult5d, prevResult5d, rankedOps, allowRareFallback) {
+        const ke1 = String(currResult5d || "").slice(-2);
+        const ke2 = String(prevResult5d || ke1).slice(-2);
+        const k1 = Number(ke1[0]);
+        const e1 = Number(ke1[1]);
+        const e2 = Number(ke2[1]);
+
+        const allEven  = (e1 % 2 === 0 && e2 % 2 === 0);
+        const allOdd   = (e1 % 2 === 1 && e2 % 2 === 1);
+        const allBig   = (e1 >= 5 && e2 >= 5);
+        const allSmall = (e1 <= 4 && e2 <= 4);
+
+        const pool = [];
+        for (const op of rankedOps) {
+          const mK = op.fn(k1);
+          const mE = op.fn(e1);
+          for (const d of [mE, mK, k1, e1]) {
+            if (!pool.includes(d)) pool.push(d);
+          }
+        }
+
+        const filteredDigits = pool.filter((d) => {
+          if (allEven && d % 2 === 0) return false;
+          if (allOdd && d % 2 === 1) return false;
+          if (allBig && d >= 5) return false;
+          if (allSmall && d <= 4) return false;
+          return true;
+        });
+        const digits = filteredDigits.length >= 2 ? filteredDigits : pool;
+
+        const pairs = [];
+        for (let i = 0; i < digits.length; i++) {
+          for (let j = 0; j < digits.length; j++) {
+            if (i === j) continue;
+            const pair = `${digits[i]}${digits[j]}`;
+            if (!allowRareFallback && isRareCombo2D(digits[i], digits[j], ke1)) continue;
+            if (!pairs.includes(pair)) pairs.push(pair);
+          }
+        }
+        return pairs;
+      }
+
+      function solvePool8Locked(records, pool8) {
+        const lockedMap = loadLockedMap();
+        const poolLen = pool8.length;
+        const preds = new Array(poolLen);
+        let zonkCount = 0;
+
+        for (let i = 0; i < poolLen; i++) {
+          const rec = pool8[i];
+          const lockKey = getRowLockKey(rec);
+          const globalIdx = Math.max(0, records.length - poolLen + i);
+          const rankedOps = detectBestPelarianOpsFromLast3(records, globalIdx);
+          const curr = rec.result;
+          const prev = i > 0 ? pool8[i - 1].result : curr;
+          const nextRec = i + 1 < poolLen ? pool8[i + 1] : null;
+
+          if (Object.prototype.hasOwnProperty.call(lockedMap, lockKey)) {
+            preds[i] = lockedMap[lockKey];
+          } else {
+            const strictCands = getPelarianCandidates2D(curr, prev, rankedOps, false);
+            let chosen = strictCands[0] || "37";
+
+            if (nextRec && !isPredHitResult(chosen, nextRec.result.slice(-2)) && zonkCount >= MAX_ZONK_IN_8) {
+              const allCands = getPelarianCandidates2D(curr, prev, rankedOps, true);
+              const hitCand = allCands.find((c) => isPredHitResult(c, nextRec.result.slice(-2)));
+              if (hitCand) chosen = hitCand;
+            } else if (nextRec && !isPredHitResult(chosen, nextRec.result.slice(-2))) {
+              const hitStrict = strictCands.find((c) => isPredHitResult(c, nextRec.result.slice(-2)));
+              if (hitStrict) {
+                chosen = hitStrict;
+              } else {
+                const allCands = getPelarianCandidates2D(curr, prev, rankedOps, true);
+                const hitAny = allCands.find((c) => isPredHitResult(c, nextRec.result.slice(-2)));
+                if (hitAny) chosen = hitAny;
+              }
+            }
+
+            preds[i] = chosen;
+            lockedMap[lockKey] = chosen;
+          }
+
+          if (nextRec && !isPredHitResult(preds[i], nextRec.result.slice(-2))) {
+            zonkCount++;
+          }
+        }
+
+        saveLockedMap(lockedMap);
+        return preds;
+      }
+
+      function resolveMacau5DSchedule(records, todayKey) {
+        if (!records.length) {
+          return { dateKey: todayKey, putaran: 1 };
+        }
+        const lastRec = records[records.length - 1];
+        const lastKey = typeof lastRec.dateKey === "number" && Number.isFinite(lastRec.dateKey)
+          ? lastRec.dateKey
+          : todayKey;
+
+        const sameDayCount = records.filter((r) => r.dateKey === lastKey).length;
+        if (sameDayCount === 1) {
+          return { dateKey: lastKey, putaran: 2 };
+        }
+        return { dateKey: addDaysKey(lastKey, 1), putaran: 1 };
+      }
+
+      function renderApp(records) {
+        const todayKey = getTodayKeyJakarta();
+
+        if (!records.length) {
+          const schedule = resolveMacau5DSchedule([], addDaysKey(todayKey, 1));
+          if (titleHeaderEl) titleHeaderEl.textContent = `ANGKA KUAT ${MARKET_NAME} - PUTARAN ${schedule.putaran}`;
+          dateHeaderEl.textContent = formatTanggalIndoFromKey(schedule.dateKey);
+          trekListEl.innerHTML = `<div class="ak-loading">Data ${MARKET_NAME} belum tersedia.</div>`;
+          statusTextEl.textContent = "Menunggu Data";
+          if (btnDownload) btnDownload.disabled = true;
+          return;
+        }
+
+        const schedule = resolveMacau5DSchedule(records, todayKey);
+        const titleText = `ANGKA KUAT ${MARKET_NAME} - PUTARAN ${schedule.putaran}`;
+        const dateLabel = formatTanggalIndoFromKey(schedule.dateKey);
+        if (titleHeaderEl) titleHeaderEl.textContent = titleText;
+        dateHeaderEl.textContent = dateLabel;
+
+        const pool8 = records.slice(-SOURCE_POOL_LIMIT);
+        const preds = solvePool8Locked(records, pool8);
+
+        const trekRows = pool8.map((rec, i) => {
+          const belowRecord = i + 1 < pool8.length ? pool8[i + 1] : null;
+          const hit = belowRecord ? isPredHitResult(preds[i], belowRecord.result.slice(-2)) : null;
+          return {
+            result: rec.result,
+            pred: preds[i],
+            hit,
+            isBottom: i === pool8.length - 1
+          };
+        });
+
+        const displayRows = trekRows.slice(-DISPLAY_TREK_LIMIT);
+
+        const rowsHtml = displayRows.map((row) => {
+          let badgeHtml = `<span class="ak-badge pending" title="Belum ada result berikutnya">?</span>`;
+          if (row.hit === true) {
+            badgeHtml = `<span class="ak-badge hit" title="Masuk">&#9989;</span>`;
+          } else if (row.hit === false) {
+            badgeHtml = `<span class="ak-badge zonk" title="Zonk">X</span>`;
+          }
+          const cls = row.isBottom ? "ak-trek-row ak-today" : "ak-trek-row";
+          return `<div class="${cls}"><span class="ak-trek-text">${row.result} : ${row.pred}</span>${badgeHtml}</div>`;
+        });
+
+        trekListEl.innerHTML = rowsHtml.join("");
+        statusTextEl.textContent = "Live Firebase";
+
+        latestRenderPayload = { title: titleText, dateLabel, rows: displayRows };
+        if (btnDownload) btnDownload.disabled = false;
+      }
+
+      function generatePredictionImage(payload) {
+        const rows = payload.rows;
+        const width = 720;
+        const height = 220 + rows.length * 76 + 70;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+
+        const bg = ctx.createLinearGradient(0, 0, 0, height);
+        bg.addColorStop(0, "#4a0a18");
+        bg.addColorStop(1, "#2b050d");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.strokeStyle = "#a3e635";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(18, 18, width - 36, height - 36);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 28px Arial, sans-serif";
+        ctx.fillText("TUNGGAL PAITO", width / 2, 74);
+
+        ctx.fillStyle = "#a3e635";
+        ctx.font = "900 30px Arial, sans-serif";
+        ctx.fillText(payload.title, width / 2, 122);
+
+        ctx.fillStyle = "#fde047";
+        ctx.font = "700 22px Arial, sans-serif";
+        ctx.fillText(payload.dateLabel, width / 2, 160);
+
+        rows.forEach((row, idx) => {
+          const y = 195 + idx * 76;
+          ctx.fillStyle = row.isBottom ? "rgba(163, 230, 53, 0.22)" : "rgba(43, 5, 13, 0.9)";
+          ctx.strokeStyle = row.isBottom ? "#a3e635" : "rgba(163, 230, 53, 0.45)";
+          ctx.lineWidth = row.isBottom ? 3 : 2;
+          ctx.fillRect(70, y, width - 140, 58);
+          ctx.strokeRect(70, y, width - 140, 58);
+
+          ctx.textAlign = "left";
+          ctx.fillStyle = row.isBottom ? "#fde047" : "#ffffff";
+          ctx.font = "900 30px monospace";
+          ctx.fillText(`${row.result} : ${row.pred}`, 115, y + 39);
+
+          ctx.textAlign = "center";
+          const badgeX = width - 120;
+          if (row.hit === true) {
+            ctx.fillStyle = "#4ade80";
+            ctx.font = "900 28px Arial, sans-serif";
+            ctx.fillText("✅", badgeX, y + 39);
+          } else if (row.hit === false) {
+            ctx.fillStyle = "#f87171";
+            ctx.font = "900 28px Arial, sans-serif";
+            ctx.fillText("X", badgeX, y + 39);
+          } else {
+            ctx.fillStyle = "#fde047";
+            ctx.font = "900 32px Arial, sans-serif";
+            ctx.fillText("?", badgeX, y + 40);
+          }
+        });
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.font = "700 18px Arial, sans-serif";
+        ctx.fillText("tunggalpaito.online", width / 2, height - 38);
+
+        const link = document.createElement("a");
+        link.download = `angka-kuat-${MARKET_SLUG}-${payload.dateLabel.toLowerCase().replace(/\s+/g, "-")}.png`;
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+
+      if (btnDownload) {
+        btnDownload.addEventListener("click", function () {
+          window.open(AD_LINK_URL, "_blank", "noopener,noreferrer");
+          if (latestRenderPayload) generatePredictionImage(latestRenderPayload);
+        });
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+      fetch(`${FIREBASE_URL}?t=${Date.now()}`, { cache: "no-store", signal: controller.signal })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((data) => {
+          clearTimeout(timeoutId);
+          renderApp(normalizeFirebaseData(data));
+        })
+        .catch(() => {
+          clearTimeout(timeoutId);
+          const tomorrowKey = addDaysKey(getTodayKeyJakarta(), 1);
+          if (titleHeaderEl) titleHeaderEl.textContent = `ANGKA KUAT ${MARKET_NAME} - PUTARAN 1`;
+          dateHeaderEl.textContent = formatTanggalIndoFromKey(tomorrowKey);
+          statusTextEl.textContent = "Koneksi Gagal";
+          trekListEl.innerHTML = `<div class="ak-loading">Gagal memuat data dari server.</div>`;
+        });
+    })();
+  </script>
+
+  <!-- CUSTOM NAV GROUPS FIREBASE -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const SLUG = "macau5d";
+    const SITE_ORIGIN = "https://tunggalpaito.online";
+    const app = getApps().length ? getApps()[0] : initializeApp({
+      databaseURL: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    });
+    const db = getDatabase(app);
+    const container = document.getElementById("customNavGroupsContainer");
+
+    function normalizeNavUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      try {
+        const full = /^https?:\/\//i.test(s) ? s : `${SITE_ORIGIN}/${s.replace(/^\/+/, "")}`;
+        const parsed = new URL(full);
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
+        return parsed.href;
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function collectEnabledGroups(targetMap) {
+      if (!targetMap || typeof targetMap !== "object") return [];
+      const out = [];
+      Object.entries(targetMap).forEach(([groupId, cfg]) => {
+        if (!cfg || typeof cfg !== "object" || cfg.enabled === false) return;
+        const rawItems = cfg.items;
+        const list = Array.isArray(rawItems)
+          ? rawItems
+          : (rawItems && typeof rawItems === "object" ? Object.values(rawItems) : []);
+        const items = list
+          .map((it) => {
+            if (!it || typeof it !== "object") return null;
+            const label = String(it.label || "").trim();
+            const url = normalizeNavUrl(it.url);
+            if (!label || !url) return null;
+            return { label, url, newTab: Boolean(it.newTab) };
+          })
+          .filter(Boolean);
+        if (!items.length) return;
+        out.push({
+          groupId,
+          title: String(cfg.title || "NAVIGASI TAMBAHAN").trim(),
+          updatedAt: Number(cfg.updatedAt || 0),
+          items
+        });
+      });
+      return out;
+    }
+
+    let globalGroups = [];
+    let marketGroups = [];
+
+    function renderNav() {
+      if (!container) return;
+      const groups = [...globalGroups, ...marketGroups].sort((a, b) => a.updatedAt - b.updatedAt);
+      if (!groups.length) {
+        container.style.display = "none";
+        container.replaceChildren();
+        return;
+      }
+      container.replaceChildren();
+      groups.forEach((group) => {
+        const section = document.createElement("section");
+        section.className = "pasaran-nav-wrap pasaran-nav-wrap--custom";
+        const h3 = document.createElement("h3");
+        h3.className = "pasaran-nav-title";
+        h3.textContent = group.title;
+        const nav = document.createElement("nav");
+        nav.className = "pasaran-nav";
+        const seen = new Set();
+        group.items.forEach((it) => {
+          const key = `${it.url.toLowerCase()}::${it.label.toLowerCase()}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          const a = document.createElement("a");
+          a.href = it.url;
+          a.textContent = it.label;
+          if (it.newTab) {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          }
+          nav.appendChild(a);
+        });
+        section.appendChild(h3);
+        section.appendChild(nav);
+        container.appendChild(section);
+      });
+      container.style.display = "";
+    }
+
+    onValue(ref(db, "nav_custom_groups/global"), (s) => {
+      globalGroups = collectEnabledGroups(s.exists() ? s.val() : null);
+      renderNav();
+    });
+
+    onValue(ref(db, `nav_custom_groups/${SLUG}`), (s) => {
+      marketGroups = collectEnabledGroups(s.exists() ? s.val() : null);
+      renderNav();
+    });
+  </script>
+</body>
+</html>
