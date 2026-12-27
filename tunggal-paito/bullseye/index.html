@@ -68,6 +68,12 @@
     .pasaran-nav-wrap--custom .pasaran-nav-title {
       color: #fde047;
     }
+
+    .custom-nav-groups-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
   </style>
 </head>
 <body>
@@ -288,11 +294,8 @@
       </nav>
     </section>
 
-    <!-- SLOT NAV BARU DARI ADMIN CS (MUNCUL HANYA JIKA ADA) -->
-    <section class="pasaran-nav-wrap pasaran-nav-wrap--custom" id="customNavWrap" style="display:none;" aria-label="Navigasi Baru Admin">
-      <h3 class="pasaran-nav-title" id="customNavTitle"></h3>
-      <nav class="pasaran-nav" id="customNavLinks"></nav>
-    </section>
+    <!-- SEMUA GRUP NAV BARU DARI ADMIN CS (MUNCUL HANYA JIKA ADA YANG ENABLED) -->
+    <div id="customNavGroupsContainer" class="custom-nav-groups-stack" style="display:none;"></div>
 
     <!-- FOOTER -->
     <footer>
@@ -323,7 +326,7 @@
     </div>
   </div>
 
-  <script src="/tunggal-paito/tp-app.js?v=3.3.5"></script>
+  <script src="/tunggal-paito/tp-app.js?v=3.3.6"></script>
   <script>
     initTunggalPaito({
       name: "Bullseye",
@@ -347,9 +350,7 @@
     });
     const db = getDatabase(app);
 
-    const wrap = document.getElementById("customNavWrap");
-    const titleEl = document.getElementById("customNavTitle");
-    const linksEl = document.getElementById("customNavLinks");
+    const container = document.getElementById("customNavGroupsContainer");
 
     function normalizeNavUrl(raw) {
       const s = String(raw || "").trim();
@@ -364,122 +365,95 @@
       }
     }
 
-    function extractItems(cfg) {
-      if (!cfg || cfg.enabled === false) return [];
-      const rawItems = cfg.items;
-      const list = Array.isArray(rawItems)
-        ? rawItems
-        : (rawItems && typeof rawItems === "object" ? Object.values(rawItems) : []);
-      return list
-        .map((it) => {
-          if (!it || typeof it !== "object") return null;
-          const label = String(it.label || "").trim();
-          const url = normalizeNavUrl(it.url);
-          if (!label || !url) return null;
-          return { label, url, newTab: Boolean(it.newTab) };
-        })
-        .filter(Boolean);
+    function collectEnabledGroups(targetMap) {
+      if (!targetMap || typeof targetMap !== "object") return [];
+      const out = [];
+      Object.entries(targetMap).forEach(([groupId, cfg]) => {
+        if (!cfg || typeof cfg !== "object" || cfg.enabled === false) return;
+        const rawItems = cfg.items;
+        const list = Array.isArray(rawItems)
+          ? rawItems
+          : (rawItems && typeof rawItems === "object" ? Object.values(rawItems) : []);
+        const items = list
+          .map((it) => {
+            if (!it || typeof it !== "object") return null;
+            const label = String(it.label || "").trim();
+            const url = normalizeNavUrl(it.url);
+            if (!label || !url) return null;
+            return { label, url, newTab: Boolean(it.newTab) };
+          })
+          .filter(Boolean);
+        if (!items.length) return;
+        out.push({
+          groupId,
+          title: String(cfg.title || "NAVIGASI TAMBAHAN").trim(),
+          updatedAt: Number(cfg.updatedAt || 0),
+          items
+        });
+      });
+      return out;
     }
 
-    let marketCfg = null;
-    let globalCfg = null;
+    let globalGroups = [];
+    let marketGroups = [];
 
     function render() {
-      if (!wrap || !titleEl || !linksEl) return;
+      if (!container) return;
+      const groups = [...globalGroups, ...marketGroups]
+        .sort((a, b) => a.updatedAt - b.updatedAt);
 
-      const globalItems = extractItems(globalCfg);
-      const marketItems = extractItems(marketCfg);
-
-      const seen = new Set();
-      const mergedItems = [];
-      [...globalItems, ...marketItems].forEach((it) => {
-        const key = `${it.url.toLowerCase()}::${it.label.toLowerCase()}`;
-        if (seen.has(key)) return;
-        seen.add(key);
-        mergedItems.push(it);
-      });
-
-      if (!mergedItems.length) {
-        wrap.style.display = "none";
-        linksEl.replaceChildren();
+      if (!groups.length) {
+        container.style.display = "none";
+        container.replaceChildren();
         return;
       }
 
-      const activeTitle =
-        (marketCfg && marketCfg.enabled !== false && String(marketCfg.title || "").trim()) ||
-        (globalCfg && globalCfg.enabled !== false && String(globalCfg.title || "").trim()) ||
-        "NAVIGASI TAMBAHAN";
+      container.replaceChildren();
+      groups.forEach((group) => {
+        const section = document.createElement("section");
+        section.className = "pasaran-nav-wrap pasaran-nav-wrap--custom";
+        section.setAttribute("aria-label", group.title);
 
-      titleEl.textContent = activeTitle;
-      linksEl.replaceChildren();
+        const h3 = document.createElement("h3");
+        h3.className = "pasaran-nav-title";
+        h3.textContent = group.title;
 
-      mergedItems.forEach((it) => {
-        const a = document.createElement("a");
-        a.href = it.url;
-        a.textContent = it.label;
-        if (it.newTab) {
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-        }
-        linksEl.appendChild(a);
+        const nav = document.createElement("nav");
+        nav.className = "pasaran-nav";
+
+        const seen = new Set();
+        group.items.forEach((it) => {
+          const key = `${it.url.toLowerCase()}::${it.label.toLowerCase()}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+
+          const a = document.createElement("a");
+          a.href = it.url;
+          a.textContent = it.label;
+          if (it.newTab) {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          }
+          nav.appendChild(a);
+        });
+
+        section.appendChild(h3);
+        section.appendChild(nav);
+        container.appendChild(section);
       });
 
-      wrap.style.display = "";
+      container.style.display = "";
     }
 
-    onValue(ref(db, `nav_custom/${SLUG}`), (s) => {
-      marketCfg = s.exists() ? s.val() : null;
+    onValue(ref(db, "nav_custom_groups/global"), (s) => {
+      globalGroups = collectEnabledGroups(s.exists() ? s.val() : null);
       render();
     });
 
-    onValue(ref(db, "nav_custom/global"), (s) => {
-      globalCfg = s.exists() ? s.val() : null;
+    onValue(ref(db, `nav_custom_groups/${SLUG}`), (s) => {
+      marketGroups = collectEnabledGroups(s.exists() ? s.val() : null);
       render();
     });
   </script>
-
-<div id="customNavContainer"></div>
-<script>
-(function () {
-  const DB = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app";
-  const TARGET = "SLUG_HALAMAN"; // ubah per halaman, misal: "bullseye"
-  const box = document.getElementById("customNavContainer");
-  if (!box) return;
-
-  const safeUrl = (u) => {
-    try {
-      const p = new URL(String(u || "").trim(), location.origin);
-      return p.protocol === "https:" || p.protocol === "http:";
-    } catch (_) { return false; }
-  };
-
-  Promise.allSettled(
-    ["global", TARGET].filter(Boolean).map(t =>
-      fetch(`${DB}/nav_custom_groups/${encodeURIComponent(t)}.json?t=${Date.now()}`, { cache: "no-store" })
-        .then(r => r.ok ? r.json() : null)
-    )
-  ).then(res => {
-    const groups = [];
-    res.forEach(r => {
-      if (r.status === "fulfilled" && r.value && typeof r.value === "object") {
-        Object.values(r.value).forEach(g => {
-          if (g && g.enabled === true && Array.isArray(g.items) && g.items.length) groups.push(g);
-        });
-      }
-    });
-    groups.sort((a, b) => Number(a.updatedAt || 0) - Number(b.updatedAt || 0));
-
-    box.innerHTML = groups.map(g => {
-      const links = g.items
-        .filter(it => it && it.label && safeUrl(it.url))
-        .map(it => `<a class="btn-sub" href="${String(it.url).trim()}"${it.newTab ? ' target="_blank" rel="noopener noreferrer"' : ""}>${String(it.label)}</a>`)
-        .join("");
-      if (!links) return "";
-      return `<div class="custom-nav-group"><div class="custom-nav-title">${String(g.title || "NAVIGASI")}</div><div class="custom-nav-links">${links}</div></div>`;
-    }).join("");
-  });
-})();
-</script>
-
 </body>
 </html>
