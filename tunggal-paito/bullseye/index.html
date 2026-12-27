@@ -437,5 +437,49 @@
       render();
     });
   </script>
+
+<div id="customNavContainer"></div>
+<script>
+(function () {
+  const DB = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const TARGET = "SLUG_HALAMAN"; // ubah per halaman, misal: "bullseye"
+  const box = document.getElementById("customNavContainer");
+  if (!box) return;
+
+  const safeUrl = (u) => {
+    try {
+      const p = new URL(String(u || "").trim(), location.origin);
+      return p.protocol === "https:" || p.protocol === "http:";
+    } catch (_) { return false; }
+  };
+
+  Promise.allSettled(
+    ["global", TARGET].filter(Boolean).map(t =>
+      fetch(`${DB}/nav_custom_groups/${encodeURIComponent(t)}.json?t=${Date.now()}`, { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+    )
+  ).then(res => {
+    const groups = [];
+    res.forEach(r => {
+      if (r.status === "fulfilled" && r.value && typeof r.value === "object") {
+        Object.values(r.value).forEach(g => {
+          if (g && g.enabled === true && Array.isArray(g.items) && g.items.length) groups.push(g);
+        });
+      }
+    });
+    groups.sort((a, b) => Number(a.updatedAt || 0) - Number(b.updatedAt || 0));
+
+    box.innerHTML = groups.map(g => {
+      const links = g.items
+        .filter(it => it && it.label && safeUrl(it.url))
+        .map(it => `<a class="btn-sub" href="${String(it.url).trim()}"${it.newTab ? ' target="_blank" rel="noopener noreferrer"' : ""}>${String(it.label)}</a>`)
+        .join("");
+      if (!links) return "";
+      return `<div class="custom-nav-group"><div class="custom-nav-title">${String(g.title || "NAVIGASI")}</div><div class="custom-nav-links">${links}</div></div>`;
+    }).join("");
+  });
+})();
+</script>
+
 </body>
 </html>
