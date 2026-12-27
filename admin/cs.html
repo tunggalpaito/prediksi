@@ -511,6 +511,7 @@ const SITE_ORIGIN = "https://tunggalpaito.online";
 
 let vipHelpUnsub = null;
 let customNavListUnsub = null;
+let activeEditingNavGroupId = "";
 let lastAlertedScheduleKey = "";
 let initialPageFocused = false;
 let showUndoHistoryList = false;
@@ -666,7 +667,7 @@ function undoLastSavedResult() {
   undoSavedResultAt(0);
 }
 
-/* ================= FORM NAV BARU SIMPEL ================= */
+/* ================= FORM NAV BARU SIMPEL (MULTI-JUDUL PER TARGET) ================= */
 function buildDomainNavUrl(rawPathOrUrl) {
   const trimmed = String(rawPathOrUrl || "").trim();
   if (!trimmed) return "";
@@ -704,6 +705,45 @@ function parseBulkCustomNavLines(rawText) {
     .filter(Boolean);
 }
 
+function slugifyNavTitle(title) {
+  const slug = String(title || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 48);
+  return slug || "nav_tambahan";
+}
+
+function isLegacyNavObject(val) {
+  return Boolean(val && typeof val === "object" && (Array.isArray(val.items) || Object.prototype.hasOwnProperty.call(val, "items")));
+}
+
+function normalizeNavGroupsForTarget(targetVal) {
+  if (!targetVal || typeof targetVal !== "object") return [];
+  if (isLegacyNavObject(targetVal)) {
+    return [{
+      groupId: "default",
+      isLegacy: true,
+      title: targetVal.title || "NAVIGASI TAMBAHAN",
+      enabled: targetVal.enabled !== false,
+      items: Array.isArray(targetVal.items) ? targetVal.items : [],
+      updatedAt: Number(targetVal.updatedAt || 0)
+    }];
+  }
+  return Object.entries(targetVal)
+    .filter(([, g]) => g && typeof g === "object")
+    .map(([groupId, g]) => ({
+      groupId,
+      isLegacy: false,
+      title: g.title || groupId,
+      enabled: g.enabled !== false,
+      items: Array.isArray(g.items) ? g.items : [],
+      updatedAt: Number(g.updatedAt || 0)
+    }))
+    .sort((a, b) => a.updatedAt - b.updatedAt || a.groupId.localeCompare(b.groupId));
+}
+
 function renderCustomNavPreview() {
   const previewEl = document.getElementById("customNavPreview");
   const raw = document.getElementById("customNavLinksInput")?.value || "";
@@ -718,17 +758,54 @@ function renderCustomNavPreview() {
     .join("");
 }
 
-function loadCustomNavFromFirebase(overrideTarget) {
-  if (!isAllowedAdminUser(firebase.auth().currentUser)) return;
+function fillCustomNavForm(target, groupId, groupData) {
   const targetEl = document.getElementById("customNavTarget");
-  if (overrideTarget && targetEl) targetEl.value = overrideTarget;
-  const target = targetEl?.value || "global";
-
   const titleEl = document.getElementById("customNavTitle");
   const enabledEl = document.getElementById("customNavEnabled");
   const inputEl = document.getElementById("customNavLinksInput");
   const statusEl = document.getElementById("customNavStatus");
 
+  if (targetEl && target) targetEl.value = target;
+  activeEditingNavGroupId = groupId || "";
+
+  if (groupData) {
+    const items = Array.isArray(groupData.items) ? groupData.items : [];
+    if (titleEl) titleEl.value = groupData.title || "";
+    if (enabledEl) enabledEl.checked = groupData.enabled !== false;
+    if (inputEl) {
+      inputEl.value = items
+        .map((it) => String(it?.url || "").replace(/^https?:\/\/tunggalpaito\.online\/?/i, ""))
+        .filter(Boolean)
+        .join("\n");
+    }
+    renderCustomNavPreview();
+    if (statusEl) {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = `Mode edit: ${target} / ${groupData.title || groupId} (${items.length} link).`;
+    }
+  } else {
+    if (titleEl) titleEl.value = "";
+    if (enabledEl) enabledEl.checked = true;
+    if (inputEl) inputEl.value = "";
+    renderCustomNavPreview();
+    if (statusEl) {
+      statusEl.style.color = "#d4b5bc";
+      statusEl.textContent = `Siap buat nav baru untuk ${target} (judul berbeda tidak akan menimpa).`;
+    }
+  }
+}
+
+function loadCustomNavFromFirebase(overrideTarget, overrideGroupId) {
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) return;
+  const targetEl = document.getElementById("customNavTarget");
+  if (overrideTarget && targetEl) targetEl.value = overrideTarget;
+  const target = targetEl?.value || "global";
+
+  if (!overrideGroupId) {
+    activeEditingNavGroupId = "";
+  }
+
+  const statusEl = document.getElementById("customNavStatus");
   if (statusEl) {
     statusEl.style.color = "#fde68a";
     statusEl.textContent = `Memuat nav_custom/${target}...`;
@@ -736,31 +813,21 @@ function loadCustomNavFromFirebase(overrideTarget) {
 
   database.ref(`${CUSTOM_NAV_DB_PATH}/${target}`).once("value")
     .then((snap) => {
-      if (snap.exists()) {
-        const val = snap.val() || {};
-        if (titleEl) titleEl.value = val.title || "";
-        if (enabledEl) enabledEl.checked = val.enabled !== false;
-        const items = Array.isArray(val.items) ? val.items : [];
-        if (inputEl) {
-          inputEl.value = items
-            .map((it) => String(it?.url || "").replace(/^https?:\/\/tunggalpaito\.online\/?/i, ""))
-            .filter(Boolean)
-            .join("\n");
-        }
-        renderCustomNavPreview();
-        if (statusEl) {
-          statusEl.style.color = "#6ee7b7";
-          statusEl.textContent = `Nav ${target} dimuat (${items.length} link).`;
-        }
-      } else {
-        if (titleEl) titleEl.value = "";
-        if (enabledEl) enabledEl.checked = true;
-        if (inputEl) inputEl.value = "";
-        renderCustomNavPreview();
-        if (statusEl) {
-          statusEl.style.color = "#d4b5bc";
-          statusEl.textContent = `Belum ada nav tersimpan untuk ${target}.`;
-        }
+      if (!snap.exists()) {
+        fillCustomNavForm(target, "", null);
+        return;
+      }
+      const val = snap.val();
+      if (overrideGroupId && !isLegacyNavObject(val) && val?.[overrideGroupId]) {
+        fillCustomNavForm(target, overrideGroupId, val[overrideGroupId]);
+        return;
+      }
+      // Saat ganti target tanpa memilih grup spesifik, kosongkan form agar siap bikin judul baru tanpa menimpa
+      fillCustomNavForm(target, "", null);
+      const groups = normalizeNavGroupsForTarget(val);
+      if (statusEl && groups.length) {
+        statusEl.style.color = "#6ee7b7";
+        statusEl.textContent = `${groups.length} grup nav aktif di ${target}. Klik "Edit" untuk mengubah atau isi judul baru untuk menambah.`;
       }
     })
     .catch((err) => {
@@ -795,20 +862,67 @@ function saveCustomNavToFirebase() {
     return;
   }
 
+  const baseSlug = slugifyNavTitle(title);
+  const targetRef = database.ref(`${CUSTOM_NAV_DB_PATH}/${target}`);
+
   if (statusEl) {
     statusEl.style.color = "#fde68a";
     statusEl.textContent = `Mengirim nav ke nav_custom/${target}...`;
   }
 
-  database.ref(`${CUSTOM_NAV_DB_PATH}/${target}`).set({
-    title,
-    enabled,
-    items,
-    updatedAt: Date.now()
-  }).then(() => {
+  targetRef.once("value").then((snap) => {
+    const existing = snap.val();
+    let groupId = activeEditingNavGroupId || baseSlug;
+
+    // Migrasi otomatis jika node target masih format lama (objek tunggal dengan items)
+    if (isLegacyNavObject(existing)) {
+      const legacyId = slugifyNavTitle(existing.title || "nav_lama");
+      const migrated = {
+        [legacyId]: {
+          title: existing.title || "NAVIGASI TAMBAHAN",
+          enabled: existing.enabled !== false,
+          items: Array.isArray(existing.items) ? existing.items : [],
+          updatedAt: Number(existing.updatedAt || Date.now())
+        }
+      };
+      if (activeEditingNavGroupId === "default") {
+        groupId = legacyId;
+      }
+      if (groupId === legacyId && slugifyNavTitle(existing.title) !== baseSlug) {
+        groupId = baseSlug;
+      }
+      migrated[groupId] = {
+        title,
+        enabled,
+        items,
+        updatedAt: Date.now()
+      };
+      return targetRef.set(migrated).then(() => groupId);
+    }
+
+    // Jika sedang edit grup tertentu tapi judul diubah ke judul lain yang belum dipakai, pakai slug judul baru
+    if (activeEditingNavGroupId && existing?.[activeEditingNavGroupId]) {
+      const oldTitleSlug = slugifyNavTitle(existing[activeEditingNavGroupId].title || activeEditingNavGroupId);
+      if (baseSlug !== oldTitleSlug && !existing[baseSlug]) {
+        groupId = baseSlug;
+      } else {
+        groupId = activeEditingNavGroupId;
+      }
+    } else if (existing && existing[baseSlug] && String(existing[baseSlug].title || "").trim().toLowerCase() !== title.toLowerCase()) {
+      groupId = `${baseSlug}_${Date.now().toString(36).slice(-3)}`;
+    }
+
+    return database.ref(`${CUSTOM_NAV_DB_PATH}/${target}/${groupId}`).set({
+      title,
+      enabled,
+      items,
+      updatedAt: Date.now()
+    }).then(() => groupId);
+  }).then((savedGroupId) => {
+    activeEditingNavGroupId = savedGroupId;
     if (statusEl) {
       statusEl.style.color = "#6ee7b7";
-      statusEl.textContent = `Berhasil dikirim ke nav_custom/${target} (${items.length} link).`;
+      statusEl.textContent = `Berhasil dikirim ke nav_custom/${target}/${savedGroupId} (${items.length} link).`;
     }
   }).catch((err) => {
     if (statusEl) {
@@ -818,19 +932,27 @@ function saveCustomNavToFirebase() {
   });
 }
 
-function deleteCustomNavFromFirebase(overrideTarget) {
+function deleteCustomNavFromFirebase(overrideTarget, overrideGroupId, isLegacy = false) {
   const statusEl = document.getElementById("customNavStatus");
   if (!isAllowedAdminUser(firebase.auth().currentUser)) return;
   const target = overrideTarget || document.getElementById("customNavTarget")?.value || "global";
+  const groupId = overrideGroupId || activeEditingNavGroupId;
 
-  database.ref(`${CUSTOM_NAV_DB_PATH}/${target}`).remove()
+  const ref = (isLegacy || !groupId)
+    ? database.ref(`${CUSTOM_NAV_DB_PATH}/${target}`)
+    : database.ref(`${CUSTOM_NAV_DB_PATH}/${target}/${groupId}`);
+
+  ref.remove()
     .then(() => {
+      if (activeEditingNavGroupId === groupId) {
+        activeEditingNavGroupId = "";
+        if (document.getElementById("customNavTarget")?.value === target) {
+          fillCustomNavForm(target, "", null);
+        }
+      }
       if (statusEl) {
         statusEl.style.color = "#fde68a";
-        statusEl.textContent = `Nav ${target} dihapus.`;
-      }
-      if (document.getElementById("customNavTarget")?.value === target) {
-        loadCustomNavFromFirebase(target);
+        statusEl.textContent = groupId ? `Nav ${target}/${groupId} dihapus.` : `Nav ${target} dihapus.`;
       }
     })
     .catch((err) => {
@@ -848,22 +970,30 @@ function initCustomNavListListener() {
   const handler = (snap) => {
     if (!listEl) return;
     const val = snap.val() || {};
-    const keys = Object.keys(val);
-    if (!keys.length) {
+    const rows = [];
+
+    Object.keys(val).forEach((targetKey) => {
+      const groups = normalizeNavGroupsForTarget(val[targetKey]);
+      groups.forEach((g) => {
+        rows.push({ targetKey, ...g });
+      });
+    });
+
+    if (!rows.length) {
       listEl.innerHTML = `<div style="color:#9c7a82;font-size:12px;">Belum ada nav dinamis aktif.</div>`;
       return;
     }
+
     listEl.innerHTML = "";
-    keys.forEach((k) => {
-      const item = val[k] || {};
-      const count = Array.isArray(item.items) ? item.items.length : 0;
-      const stateTxt = item.enabled === false ? "Nonaktif" : "Aktif";
+    rows.forEach((rowData) => {
+      const count = rowData.items.length;
+      const stateTxt = rowData.enabled === false ? "Nonaktif" : "Aktif";
 
       const row = document.createElement("div");
       row.className = "custom-nav-saved-item";
 
       const info = document.createElement("div");
-      info.innerHTML = `<b>${escapeHtmlAdmin(k)}</b> — ${escapeHtmlAdmin(item.title || "-")} (${count} link, ${stateTxt})`;
+      info.innerHTML = `<b>${escapeHtmlAdmin(rowData.targetKey)}</b> / <b>${escapeHtmlAdmin(rowData.groupId)}</b> — ${escapeHtmlAdmin(rowData.title)} (${count} link, ${stateTxt})`;
 
       const actions = document.createElement("div");
       actions.style.display = "flex";
@@ -873,13 +1003,16 @@ function initCustomNavListListener() {
       btnEdit.type = "button";
       btnEdit.className = "vip-act-btn vip-btn-activate";
       btnEdit.textContent = "Edit";
-      btnEdit.addEventListener("click", () => loadCustomNavFromFirebase(k));
+      btnEdit.addEventListener("click", () => {
+        document.getElementById("customNavTarget").value = rowData.targetKey;
+        fillCustomNavForm(rowData.targetKey, rowData.groupId, rowData);
+      });
 
       const btnDel = document.createElement("button");
       btnDel.type = "button";
       btnDel.className = "vip-act-btn vip-btn-delete";
       btnDel.textContent = "Hapus";
-      btnDel.addEventListener("click", () => deleteCustomNavFromFirebase(k));
+      btnDel.addEventListener("click", () => deleteCustomNavFromFirebase(rowData.targetKey, rowData.groupId, rowData.isLegacy));
 
       actions.appendChild(btnEdit);
       actions.appendChild(btnDel);
