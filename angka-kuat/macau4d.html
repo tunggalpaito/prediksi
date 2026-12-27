@@ -632,6 +632,8 @@
         return preds;
       }
 
+      // Koreksi: jika baru 1x result (mis. 1234) pada tanggal terakhir, tetap tampil PUTARAN 1.
+      // Jika sudah 2..5x result, tampil PUTARAN 2..5; jika sudah genap 6x result, lanjut PUTARAN 1 hari berikutnya.
       function resolveMacauSchedule(records, todayKey) {
         if (!records.length) {
           return { dateKey: todayKey, putaran: 1 };
@@ -643,7 +645,7 @@
 
         const sameDayCount = records.filter((r) => r.dateKey === lastKey).length;
         if (sameDayCount < DRAWS_PER_DAY) {
-          return { dateKey: lastKey, putaran: sameDayCount + 1 };
+          return { dateKey: lastKey, putaran: sameDayCount };
         }
         return { dateKey: addDaysKey(lastKey, 1), putaran: 1 };
       }
