@@ -225,7 +225,7 @@
         '23-12-2026': '4567,8901,2345,6789,0123,4567',
         '24-12-2026': '5678,9012,3456,7890,1234,5678',
         '25-12-2026': '6789,0123,4567,8901,2345,6789',
-        '26-12-2026': '7890,1234,5678,9012,3456,7890'
+        '26-12-2026': '1234'
       };
 
       const TABEL_KONVERSI = {
@@ -273,7 +273,7 @@
         return null;
       }
 
-      // Mendukung format CSV "1234,5678,9012,3456,7890,1234", array, atau objek putaran
+      // Mendukung format CSV "1234,5678,9012,3456,7890,1234", format tunggal "1234", array, atau objek putaran
       function normalisasiHasil4DList(rawVal) {
         if (rawVal == null) return [];
         let items = [];
@@ -348,7 +348,8 @@
         });
       }
 
-      // Setelah update 6x (cukup) maju +1 hari dari tanggal result terakhir; jika belum 6x maka tetap di tanggal result terakhir & lanjut putaran berikutnya
+      // Jika result terakhir hanya 1 putaran (mis. "1234"), putaran tetap 1 di tanggal terakhir.
+      // Jika sudah >= 6 putaran, maju +1 hari ke Putaran 1.
       function hitungTargetJadwalMacau4D(days, fallbackDate) {
         if (!days.length) {
           return { date: fallbackDate, putaran: 1, lengkap6x: false };
@@ -367,15 +368,16 @@
           };
         }
 
+        const putaranAktif = count <= 1 ? 1 : (count + 1);
         return {
           date: localBase,
-          putaran: count + 1,
+          putaran: putaranAktif,
           lengkap6x: false
         };
       }
 
       function sinkronkanJudulHari(teksTanggal, putaran) {
-        const labelPutaran = putaran === 1 ? ' PUTARAN 1' : ' PUTARAN ' + putaran;
+        const labelPutaran = ' PUTARAN ' + putaran;
         document.title = 'PREDIKSI MACAU 4D (' + teksTanggal.toUpperCase() + labelPutaran + ') - TUNGGAL PAITO';
         const h1 = document.querySelector('h1');
         if (h1) h1.textContent = 'PREDIKSI MACAU 4D - ' + teksTanggal.toUpperCase() + labelPutaran;
@@ -543,7 +545,7 @@
         const teksTanggal = formatTanggalID(jadwal.date);
 
         elTahun.textContent = jadwal.date.getFullYear();
-        elTanggal.textContent = teksTanggal + ' · Putaran ' + jadwal.putaran;
+        elTanggal.textContent = teksTanggal;
         sinkronkanJudulHari(teksTanggal, jadwal.putaran);
 
         const hasil = hitungPrediksiDariRiwayat(normalized.entries);
