@@ -7,6 +7,16 @@
   <link rel="canonical" href="https://tunggalpaito.online/tarot/macau4d" />
   <link rel="stylesheet" href="style.css" />
   <style>
+    /* CSS Subjudul Hari Tanggal & Putaran */
+    .header-sub-info {
+      margin: 6px 0 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #f6e29c;
+      letter-spacing: 0.03em;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+
     /* CSS Navigasi Pasaran Global (Tarot) */
     .global-nav-wrap {
       margin: 26px 0 18px;
@@ -108,6 +118,7 @@
         <img src="https://tunggalpaito.online/logo.png" alt="Logo TUNGGAL PAITO" />
       </div>
       <h1>Ramalan Tarot — Macau 4D</h1>
+      <div class="header-sub-info" id="headerSubInfo">Memuat jadwal &amp; putaran...</div>
       <div class="moon-divider">☽ ✦ ○ ✦ ☾</div>
       <div class="badge-live">
         <span class="badge-dot"></span>
@@ -366,6 +377,18 @@
       return new Date(y, m, d).getTime();
     }
 
+    function formatIndoDate(dateStr) {
+      const ts = parseDDMMYYYY(dateStr);
+      if (!ts) return String(dateStr || "-");
+      const dateObj = new Date(ts);
+      const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      const months = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+      return `${days[dateObj.getDay()]}, ${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+    }
+
     function extractDraws(rawValue) {
       if (Array.isArray(rawValue)) {
         return rawValue.map(v => String(v).replace(/[^0-9]/g, "")).filter(Boolean);
@@ -383,6 +406,8 @@
       tunggal: "-",
       lines2d: [],
       latestResult: "-",
+      putaranLabel: "-",
+      formattedDate: "-",
       cards: [TAROT_ARCANA[7], TAROT_ARCANA[0], TAROT_ARCANA[9]]
     };
 
@@ -417,6 +442,12 @@
       const latest = top3Entries[0];
       const latestDate = latest[0];
       const latestRaw = String(latest[1] || "");
+
+      // Hitung jumlah result terbaru untuk menentukan Putaran 1 sampai 6
+      const latestDraws = extractDraws(latest[1]);
+      const putaranCount = Math.min(Math.max(latestDraws.length, 1), 6);
+      const putaranLabel = `Putaran ${putaranCount}`;
+      const formattedDate = formatIndoDate(latestDate);
 
       const timeline = [];
       const dayDecay = [1.0, 0.72, 0.45];
@@ -578,8 +609,15 @@
         tunggal,
         lines2d,
         latestResult: latestRaw,
+        putaranLabel,
+        formattedDate,
         cards
       };
+
+      const subInfoEl = document.getElementById("headerSubInfo");
+      if (subInfoEl) {
+        subInfoEl.textContent = `${formattedDate} • ${putaranLabel}`;
+      }
 
       renderTarotSpread(cards);
       document.getElementById("bbfsVal").textContent = bbfs;
@@ -608,6 +646,7 @@
     async function loadMacau4D() {
       const statusEl = document.getElementById("statusText");
       const tbody = document.getElementById("historyBody");
+      const subInfoEl = document.getElementById("headerSubInfo");
 
       try {
         const top3Entries = await fetchTop3FromFirebase();
@@ -633,6 +672,7 @@
         statusEl.textContent = `Live • ${top3Entries[0][0]}`;
       } catch (err) {
         statusEl.textContent = "Gagal memuat data live";
+        if (subInfoEl) subInfoEl.textContent = "Jadwal belum tersedia";
         tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;">Tidak dapat memuat data</td></tr>`;
       }
     }
@@ -680,7 +720,7 @@
 
       ctx.fillStyle = "#c9b9d6";
       ctx.font = "21px Georgia, serif";
-      ctx.fillText(`MACAU 4D • TUNGGAL PAITO • ${currentPrediction.tanggal}`, canvas.width / 2, 132);
+      ctx.fillText(`MACAU 4D • ${currentPrediction.formattedDate} • ${currentPrediction.putaranLabel.toUpperCase()}`, canvas.width / 2, 132);
 
       const cardW = 215;
       const cardH = 305;
