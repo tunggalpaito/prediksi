@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>TUNGGAL PAITO - Area Member VIP</title>
+  <link rel="stylesheet" href="/tunggal-paito/style.css?v=10" />
+  <style>
+    .member-card {
+      max-width: 420px;
+      margin: 18px auto;
+      padding: 22px 18px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(74, 10, 24, 0.96), rgba(43, 5, 13, 0.98));
+      border: 1.5px solid #a3e635;
+      color: #fff;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    .member-title {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #a3e635;
+      letter-spacing: 0.6px;
+    }
+    .member-sub {
+      margin: 0 0 16px;
+      font-size: 12px;
+      color: #e5e7eb;
+    }
+    .member-box {
+      text-align: left;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(163, 230, 53, 0.3);
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .member-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .member-row:last-child { border-bottom: 0; }
+    .member-label { color: #cbd5e1; font-weight: 700; }
+    .member-val { color: #fde047; font-weight: 800; word-break: break-all; text-align: right; }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    .status-active {
+      background: rgba(34, 197, 94, 0.22);
+      color: #4ade80;
+      border: 1px solid #4ade80;
+    }
+    .status-inactive {
+      background: rgba(239, 68, 68, 0.22);
+      color: #f87171;
+      border: 1px solid #f87171;
+    }
+    .qris-renew {
+      margin: 12px 0 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px dashed rgba(253, 224, 71, 0.65);
+    }
+    .qris-renew img {
+      width: 170px;
+      max-width: 100%;
+      border-radius: 10px;
+      background: #fff;
+      padding: 4px;
+      display: block;
+      margin: 8px auto;
+    }
+    .member-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .btn-primary, .btn-check, .btn-reset {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 900;
+      text-decoration: none;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 0;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #a3e635, #65a30d);
+      color: #2b050d;
+    }
+    .btn-check {
+      background: rgba(163, 230, 53, 0.16);
+      color: #a3e635;
+      border: 1px solid #a3e635;
+    }
+    .btn-reset {
+      background: transparent;
+      color: #fde047;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .member-msg {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #fde047;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo-wrap">
+        <img src="https://tunggalpaito.online/logo.png" alt="Logo TUNGGAL PAITO" width="76" height="76" loading="eager" />
+      </div>
+      <div class="header-brand">
+        <h1>TUNGGAL PAITO</h1>
+        <div class="accent-divider">
+          <div class="badge-live">
+            <span class="badge-dot"></span>
+            <span>Area Member</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="member-card">
+      <h2 class="member-title">STATUS MEMBER VIP</h2>
+      <p class="member-sub">Paket 1 Bulan (30 Hari) — Dasar Rp 100.000 + Kode Unik</p>
+
+      <div class="member-box">
+        <div class="member-row">
+          <span class="member-label">Status</span>
+          <span class="member-val" id="mStatus"><span class="status-pill status-inactive">Memuat...</span></span>
+        </div>
+        <div class="member-row">
+          <span class="member-label">Email Akun</span>
+          <span class="member-val" id="mEmail">tunggalpaito@gmail.com</span>
+        </div>
+        <div class="member-row">
+          <span class="member-label">Key Member</span>
+          <span class="member-val" id="mKey">tunggalpaito_at_gmail_com</span>
+        </div>
+        <div class="member-row">
+          <span class="member-label">Kode Unik</span>
+          <span class="member-val" id="mUnique">-</span>
+        </div>
+        <div class="member-row">
+          <span class="member-label">Total Transfer</span>
+          <span class="member-val" id="mTotal">-</span>
+        </div>
+        <div class="member-row">
+          <span class="member-label">Berlaku Sampai</span>
+          <span class="member-val" id="mExpires">-</span>
+        </div>
+      </div>
+
+      <div class="qris-renew">
+        <div style="font-size:12px;font-weight:900;color:#fde047;">QRIS DANA • 30 Hari (Rp 100.000 + Kode Unik)</div>
+        <img src="https://tunggalpaito.online/4.jpeg" alt="QRIS DANA" />
+        <div style="font-size:11px;color:#e5e7eb;">Transfer sesuai nominal total lalu klik Cek Status Pembayaran.</div>
+      </div>
+
+      <div class="member-actions">
+        <a class="btn-primary" href="https://tunggalpaito.online/angka-kuat/sdy">Buka Angka Kuat SDY</a>
+        <button class="btn-check" id="mCheckBtn" type="button">Cek Status Pembayaran</button>
+        <button class="btn-reset" id="mResetBtn" type="button">Reset Sesi Lokal</button>
+      </div>
+
+      <div class="member-msg" id="mMsg"></div>
+    </section>
+
+    <footer>
+      &copy; <span id="mYear"></span> <span>TUNGGAL PAITO</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const MEMBER_EMAIL = "tunggalpaito@gmail.com";
+      const MEMBER_KEY = "tunggalpaito_at_gmail_com";
+      const BASE_PRICE = 100000;
+      const PLAN_DAYS = 30;
+      const SESSION_KEY = "tp_ak_qris_session_v1";
+
+      const cfg = window.TP_CONFIG || {};
+      const FIRESTORE_PROJECT_ID = cfg.firestoreProjectId || "komentar-web-f9e2e";
+      const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT_ID}/databases/(default)/documents`;
+
+      const statusEl = document.getElementById("mStatus");
+      const emailEl = document.getElementById("mEmail");
+      const keyEl = document.getElementById("mKey");
+      const uniqueEl = document.getElementById("mUnique");
+      const totalEl = document.getElementById("mTotal");
+      const expiresEl = document.getElementById("mExpires");
+      const msgEl = document.getElementById("mMsg");
+      const checkBtn = document.getElementById("mCheckBtn");
+      const resetBtn = document.getElementById("mResetBtn");
+      document.getElementById("mYear").textContent = String(new Date().getFullYear());
+
+      emailEl.textContent = MEMBER_EMAIL;
+      keyEl.textContent = MEMBER_KEY;
+
+      function formatDateId(ms) {
+        if (!ms) return "-";
+        return new Intl.DateTimeFormat("id-ID", {
+          timeZone: "Asia/Jakarta",
+          dateStyle: "full",
+          timeStyle: "short"
+        }).format(new Date(ms));
+      }
+
+      function readSession() {
+        try {
+          return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function getUniqueCode() {
+        const saved = readSession();
+        if (saved && saved.uniqueCode && Date.now() < Number(saved.draftExpiresAt || 0)) {
+          return String(saved.uniqueCode);
+        }
+        const bucket = Math.floor(Date.now() / 600000);
+        const seed = `${MEMBER_EMAIL}|${bucket}`;
+        let hash = 0;
+        for (let i = 0; i < seed.length; i++) {
+          hash = (hash * 31 + seed.charCodeAt(i)) % 900;
+        }
+        return String(100 + hash).padStart(3, "0");
+      }
+
+      async function fetchMemberDoc() {
+        const res = await fetch(`${FIRESTORE_BASE}/members/${MEMBER_KEY}`, { cache: "no-store" });
+        if (!res.ok) return null;
+        const json = await res.json();
+        const f = json.fields || {};
+        return {
+          email: f.email?.stringValue || MEMBER_EMAIL,
+          active: Boolean(f.active?.booleanValue),
+          expiresAt: Number(f.expiresAt?.integerValue || f.expiresAt?.doubleValue || 0),
+          uniqueCode: f.uniqueCode?.stringValue || ""
+        };
+      }
+
+      async function refreshStatus() {
+        msgEl.textContent = "Memeriksa status member...";
+        const uniqueCode = getUniqueCode();
+        const totalAmount = BASE_PRICE + Number(uniqueCode);
+
+        uniqueEl.textContent = `+${uniqueCode}`;
+        totalEl.textContent = `Rp ${totalAmount.toLocaleString("id-ID")}`;
+
+        try {
+          const member = await fetchMemberDoc();
+          const exp = Number(member?.expiresAt || 0);
+          const isActive = Boolean(
+            member &&
+            member.email === MEMBER_EMAIL &&
+            member.active === true &&
+            (!exp || Date.now() <= exp)
+          );
+
+          expiresEl.textContent = exp ? formatDateId(exp) : "Belum diatur";
+          if (isActive) {
+            statusEl.innerHTML = `<span class="status-pill status-active">Aktif</span>`;
+            msgEl.textContent = `Akun aktif (paket ${PLAN_DAYS} hari). Semua halaman Angka Kuat dapat diakses.`;
+          } else {
+            statusEl.innerHTML = `<span class="status-pill status-inactive">Menunggu / Habis</span>`;
+            msgEl.textContent = "Scan QRIS sesuai total transfer kode unik lalu klik Cek Status Pembayaran.";
+          }
+        } catch (_) {
+          statusEl.innerHTML = `<span class="status-pill status-inactive">Error</span>`;
+          msgEl.textContent = "Gagal membaca data Firestore.";
+        }
+      }
+
+      checkBtn.addEventListener("click", refreshStatus);
+      resetBtn.addEventListener("click", () => {
+        try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+        refreshStatus();
+      });
+
+      refreshStatus();
+    })();
+  </script>
+</body>
+</html>
