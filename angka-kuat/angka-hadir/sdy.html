@@ -338,6 +338,7 @@
       const TIMEZONE = "Asia/Jakarta";
       const CLOSE_HOUR_WIB = 13;
       const CLOSE_MINUTE_WIB = 30;
+      const DAY_MS = 86400000;
 
       const statusTextEl = document.getElementById("statusText");
       const dateHeaderEl = document.getElementById("akDateHeader");
@@ -447,7 +448,7 @@
           lockedClosedAfterClose = true;
         }
 
-        const hasNewDateResult = typeof latestResultDateKey === "number" && latestResultDateKey >= now.todayKey;
+        const hasNewDateResult = typeof latestResultDateKey === "number" && latestResultDateKey > now.todayKey;
         const isClosedForever = lockedClosedAfterClose && !hasNewDateResult;
 
         countdownCloseEl.textContent = "TUTUP 13:30 WIB";
@@ -771,11 +772,18 @@
       }
 
       function resolveTargetDateKey(records, todayKey) {
+        let latestKey = null;
         for (let i = records.length - 1; i >= 0; i--) {
           const k = records[i]?.dateKey;
           if (typeof k === "number" && Number.isFinite(k)) {
-            return k;
+            latestKey = k;
+            break;
           }
+        }
+        if (latestKey === null) return todayKey;
+        // Jika result terbaru sudah masuk untuk hari ini (atau lebih baru), otomatis maju ke hari berikutnya.
+        if (latestKey >= todayKey) {
+          return latestKey + DAY_MS;
         }
         return todayKey;
       }
