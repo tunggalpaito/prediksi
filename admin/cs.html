@@ -18,14 +18,14 @@
     width: 100% !important;
     max-width: none !important;
     margin: 0 !important;
-    padding: 10px 12px !important;
+    padding: 8px 10px !important;
     box-sizing: border-box;
   }
   .input-result-box {
     border: none !important;
     background: rgba(24, 7, 13, 0.35) !important;
     box-shadow: none !important;
-    padding: 8px 6px !important;
+    padding: 6px 4px !important;
   }
   .section-title {
     border: none !important;
@@ -105,27 +105,21 @@
     color: #fecdd3;
   }
 
-  /* ================= CLUSTER AKSI RAPAT (INPUT + UPDATE + CLEAR + UNDO) ================= */
+  /* ================= CLUSTER AKSI 1 FOKUS (INPUT + KEYPAD + UPDATE + CLEAR + UNDO) ================= */
   .quick-action-cluster {
-    margin-top: 6px;
-    padding: 8px;
+    margin-top: 4px;
+    padding: 7px;
     border-radius: 10px;
-    background: rgba(24, 7, 13, 0.85);
-    border: 1px solid rgba(253, 230, 138, 0.25);
+    background: rgba(24, 7, 13, 0.88);
+    border: 1px solid rgba(253, 230, 138, 0.28);
     display: grid;
-    gap: 6px;
-    scroll-margin-top: 8px;
+    gap: 5px;
+    scroll-margin-top: 6px;
   }
   .quick-action-row {
     display: grid;
-    grid-template-columns: 1.5fr 0.9fr;
-    gap: 6px;
-  }
-  .quick-undo-row {
-    display: grid;
-    grid-template-columns: 1.6fr auto;
-    gap: 6px;
-    align-items: center;
+    grid-template-columns: 1.55fr 0.9fr;
+    gap: 5px;
   }
   .persistent-undo-panel {
     display: block !important;
@@ -139,14 +133,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: nowrap;
   }
   .undo-save-btn {
     flex: 1 1 auto;
-    min-height: 36px;
-    padding: 6px 10px;
-    font-size: 12px;
+    min-height: 34px;
+    padding: 5px 9px;
+    font-size: 11.5px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -156,9 +150,9 @@
     cursor: not-allowed;
   }
   .undo-history-list {
-    margin-top: 6px;
+    margin-top: 5px;
     display: grid;
-    gap: 5px;
+    gap: 4px;
   }
   .undo-history-row {
     display: flex;
@@ -178,8 +172,8 @@
     word-break: break-word;
   }
   .undo-row-btn {
-    min-height: 36px;
-    padding: 5px 9px;
+    min-height: 34px;
+    padding: 4px 8px;
     border-radius: 7px;
     border: 1px solid rgba(253, 230, 138, 0.5);
     background: rgba(245, 158, 11, 0.2);
@@ -196,12 +190,15 @@
     overflow-anchor: none;
   }
   .update-result-locked #inputNumbers {
-    min-height: 54px;
+    min-height: 44px;
+    height: 44px;
     margin-bottom: 0;
+    padding: 7px 10px;
+    font-size: 15px;
   }
   .update-result-locked .status-firebase {
-    min-height: 28px;
-    margin-top: 6px;
+    min-height: 26px;
+    margin-top: 5px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -213,26 +210,26 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    margin-top: 6px;
-    min-height: 32px;
+    gap: 5px;
+    margin-top: 5px;
+    min-height: 28px;
   }
   .last-result-inline-box {
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
-    padding: 4px 8px;
+    gap: 5px;
+    padding: 3px 8px;
     border-radius: 8px;
     background: rgba(24, 7, 13, 0.72);
-    font-size: 11.5px;
+    font-size: 11px;
     color: #f3dce2;
   }
   .cek-result-inline-wrap {
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 5px;
   }
   .cek-result-inline-wrap .prediksi-panel {
     margin: 0;
@@ -241,18 +238,19 @@
     background: transparent;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
   .cek-result-inline-wrap .prediksi-label {
     display: none;
   }
 
-  /* ================= KEYPAD ANGKA 0-9 UPDATE RESULT (RAPAT) ================= */
+  /* ================= KEYPAD ANGKA 0-9 DI ATAS UPDATE RESULT ================= */
   .numpad-panel {
-    margin-top: 6px;
-    padding: 8px;
-    border-radius: 10px;
-    background: rgba(24, 7, 13, 0.82);
+    margin-top: 0;
+    padding: 6px;
+    border-radius: 8px;
+    background: rgba(24, 7, 13, 0.72);
+    border: 1px solid rgba(253, 230, 138, 0.14);
     contain: layout style;
     overflow-anchor: none;
   }
@@ -262,25 +260,30 @@
     justify-content: space-between;
     gap: 6px;
     flex-wrap: wrap;
-    margin-bottom: 5px;
-    font-size: 11.5px;
+    margin-bottom: 4px;
+    font-size: 11px;
     color: #fde68a;
     font-weight: 700;
   }
   .numpad-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+  @media (min-width: 760px) {
+    .numpad-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
   }
   .numpad-btn {
-    height: 40px;
-    padding: 0 6px;
-    border-radius: 8px;
+    height: 36px;
+    padding: 0 4px;
+    border-radius: 7px;
     border: 1px solid rgba(253, 230, 138, 0.24);
     background: rgba(255, 255, 255, 0.06);
     color: #fff5f7;
     font-family: "JetBrains Mono", monospace;
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
     touch-action: manipulation;
@@ -308,9 +311,9 @@
     color: #bae6fd;
   }
   .numpad-btn-submit {
-    min-height: 40px;
-    height: 40px;
-    border-radius: 9px;
+    min-height: 38px;
+    height: 38px;
+    border-radius: 8px;
     border: 1px solid rgba(110, 231, 183, 0.65);
     background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(5, 150, 105, 0.48));
     color: #ecfdf5;
@@ -321,9 +324,9 @@
     cursor: pointer;
   }
   .numpad-btn-clear-inline {
-    min-height: 40px;
-    height: 40px;
-    border-radius: 9px;
+    min-height: 38px;
+    height: 38px;
+    border-radius: 8px;
     border: 1px solid rgba(251, 113, 133, 0.5);
     background: rgba(244, 63, 94, 0.22);
     color: #fecdd3;
@@ -432,9 +435,29 @@
 
     <label for="inputNumbers" style="margin-bottom:2px;">Angka Mingguan (koma / keypad 0-9)</label>
 
-    <!-- CLUSTER FOKUS: INPUT + UPDATE + CLEAR (C) + UNDO DEKAT & TERLIHAT -->
+    <!-- CLUSTER 1 FOKUS: INPUT + KEYPAD 0-9 + UPDATE RESULT + INPUTC + UNDO -->
     <div id="quickActionCluster" class="quick-action-cluster">
       <textarea id="inputNumbers" inputmode="numeric" autofocus placeholder="Contoh 5D: 12345 atau 12345,67890 | Contoh 4D: 1234,5678"></textarea>
+
+      <div id="resultKeypadPanel" class="numpad-panel" aria-label="Keypad Angka Update Result">
+        <div class="numpad-top-bar">
+          <span id="numpadTargetInfo">Keypad 0-9 Aktif</span>
+        </div>
+        <div class="numpad-grid">
+          <button type="button" class="numpad-btn" data-digit="1" onclick="pressResultKeypad('1')">1</button>
+          <button type="button" class="numpad-btn" data-digit="2" onclick="pressResultKeypad('2')">2</button>
+          <button type="button" class="numpad-btn" data-digit="3" onclick="pressResultKeypad('3')">3</button>
+          <button type="button" class="numpad-btn" data-digit="4" onclick="pressResultKeypad('4')">4</button>
+          <button type="button" class="numpad-btn" data-digit="5" onclick="pressResultKeypad('5')">5</button>
+          <button type="button" class="numpad-btn" data-digit="6" onclick="pressResultKeypad('6')">6</button>
+          <button type="button" class="numpad-btn" data-digit="7" onclick="pressResultKeypad('7')">7</button>
+          <button type="button" class="numpad-btn" data-digit="8" onclick="pressResultKeypad('8')">8</button>
+          <button type="button" class="numpad-btn" data-digit="9" onclick="pressResultKeypad('9')">9</button>
+          <button type="button" class="numpad-btn" data-digit="0" onclick="pressResultKeypad('0')">0</button>
+          <button type="button" class="numpad-btn numpad-btn-comma" data-digit="," onclick="pressResultKeypad(',')">,</button>
+          <button type="button" class="numpad-btn numpad-btn-action" data-action="backspace" onclick="backspaceResultKeypad()">⌫</button>
+        </div>
+      </div>
 
       <div class="quick-action-row">
         <button type="button" class="numpad-btn-submit" id="btnKeypadUpdate" onclick="saveDataPaito()">👏 Update Result</button>
@@ -475,27 +498,6 @@
           <span class="prediksi-label">🔎 Cek Result</span>
           <div id="cekResultButtonsBox" class="prediksi-btn-wrap"></div>
         </div>
-      </div>
-    </div>
-
-    <!-- KEYPAD ANGKA 0-9 LANGSUNG -->
-    <div id="resultKeypadPanel" class="numpad-panel" aria-label="Keypad Angka Update Result">
-      <div class="numpad-top-bar">
-        <span id="numpadTargetInfo">Keypad 0-9 Aktif</span>
-      </div>
-      <div class="numpad-grid">
-        <button type="button" class="numpad-btn" data-digit="1" onclick="pressResultKeypad('1')">1</button>
-        <button type="button" class="numpad-btn" data-digit="2" onclick="pressResultKeypad('2')">2</button>
-        <button type="button" class="numpad-btn" data-digit="3" onclick="pressResultKeypad('3')">3</button>
-        <button type="button" class="numpad-btn" data-digit="4" onclick="pressResultKeypad('4')">4</button>
-        <button type="button" class="numpad-btn" data-digit="5" onclick="pressResultKeypad('5')">5</button>
-        <button type="button" class="numpad-btn" data-digit="6" onclick="pressResultKeypad('6')">6</button>
-        <button type="button" class="numpad-btn" data-digit="7" onclick="pressResultKeypad('7')">7</button>
-        <button type="button" class="numpad-btn" data-digit="8" onclick="pressResultKeypad('8')">8</button>
-        <button type="button" class="numpad-btn" data-digit="9" onclick="pressResultKeypad('9')">9</button>
-        <button type="button" class="numpad-btn numpad-btn-comma" data-digit="," onclick="pressResultKeypad(',')">,</button>
-        <button type="button" class="numpad-btn" data-digit="0" onclick="pressResultKeypad('0')">0</button>
-        <button type="button" class="numpad-btn numpad-btn-action" data-action="backspace" onclick="backspaceResultKeypad()">⌫</button>
       </div>
     </div>
 
@@ -681,7 +683,7 @@ let isSavingPaito = false;
 let initializedAdminSessionKey = "";
 let isLoggingInAdmin = false;
 
-/* ================= FOKUS AWAL KE CLUSTER UPDATE + INPUTC + UNDO ================= */
+/* ================= FOKUS AWAL KE CLUSTER INPUT + KEYPAD + UPDATE + INPUTC + UNDO ================= */
 function focusUpdateResultInput(scrollIntoView = true) {
   const overlay = document.getElementById("adminLoginOverlay");
   if (overlay && overlay.style.display !== "none") return;
