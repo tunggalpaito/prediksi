@@ -18,14 +18,14 @@
     width: 100% !important;
     max-width: none !important;
     margin: 0 !important;
-    padding: 12px 14px !important;
+    padding: 10px 12px !important;
     box-sizing: border-box;
   }
   .input-result-box {
     border: none !important;
     background: rgba(24, 7, 13, 0.35) !important;
     box-shadow: none !important;
-    padding: 10px 6px !important;
+    padding: 8px 6px !important;
   }
   .section-title {
     border: none !important;
@@ -105,40 +105,71 @@
     color: #fecdd3;
   }
 
+  /* ================= CLUSTER AKSI RAPAT (INPUT + UPDATE + CLEAR + UNDO) ================= */
+  .quick-action-cluster {
+    margin-top: 6px;
+    padding: 8px;
+    border-radius: 10px;
+    background: rgba(24, 7, 13, 0.85);
+    border: 1px solid rgba(253, 230, 138, 0.25);
+    display: grid;
+    gap: 6px;
+    scroll-margin-top: 8px;
+  }
+  .quick-action-row {
+    display: grid;
+    grid-template-columns: 1.5fr 0.9fr;
+    gap: 6px;
+  }
+  .quick-undo-row {
+    display: grid;
+    grid-template-columns: 1.6fr auto;
+    gap: 6px;
+    align-items: center;
+  }
   .persistent-undo-panel {
     display: block !important;
-    margin-top: 10px;
-    padding: 10px;
-    border-radius: 10px;
-    background: rgba(24, 7, 13, 0.78);
-    border: 1px solid rgba(253, 230, 138, 0.28);
+    margin-top: 0;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    border: none;
   }
   .persistent-undo-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .undo-save-btn {
+    flex: 1 1 auto;
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .undo-save-btn:disabled {
     opacity: 0.48;
     cursor: not-allowed;
   }
   .undo-history-list {
-    margin-top: 8px;
+    margin-top: 6px;
     display: grid;
-    gap: 6px;
+    gap: 5px;
   }
   .undo-history-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 7px 9px;
-    border-radius: 8px;
+    padding: 6px 8px;
+    border-radius: 7px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.09);
-    font-size: 11.5px;
+    font-size: 11px;
     flex-wrap: wrap;
   }
   .undo-history-meta {
@@ -147,7 +178,8 @@
     word-break: break-word;
   }
   .undo-row-btn {
-    padding: 5px 10px;
+    min-height: 36px;
+    padding: 5px 9px;
     border-radius: 7px;
     border: 1px solid rgba(253, 230, 138, 0.5);
     background: rgba(245, 158, 11, 0.2);
@@ -163,30 +195,37 @@
     contain: layout style;
     overflow-anchor: none;
   }
+  .update-result-locked #inputNumbers {
+    min-height: 54px;
+    margin-bottom: 0;
+  }
   .update-result-locked .status-firebase {
-    min-height: 36px;
+    min-height: 28px;
+    margin-top: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
+    font-size: 12px;
   }
   .result-helper-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    min-height: 40px;
+    gap: 6px;
+    margin-top: 6px;
+    min-height: 32px;
   }
   .last-result-inline-box {
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 6px;
-    padding: 4px 10px;
+    padding: 4px 8px;
     border-radius: 8px;
     background: rgba(24, 7, 13, 0.72);
-    font-size: 12px;
+    font-size: 11.5px;
     color: #f3dce2;
   }
   .cek-result-inline-wrap {
@@ -208,11 +247,11 @@
     display: none;
   }
 
-  /* ================= KEYPAD ANGKA 0-9 UPDATE RESULT ================= */
+  /* ================= KEYPAD ANGKA 0-9 UPDATE RESULT (RAPAT) ================= */
   .numpad-panel {
-    margin-top: 10px;
-    padding: 10px;
-    border-radius: 12px;
+    margin-top: 6px;
+    padding: 8px;
+    border-radius: 10px;
     background: rgba(24, 7, 13, 0.82);
     contain: layout style;
     overflow-anchor: none;
@@ -221,27 +260,27 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
-    margin-bottom: 8px;
-    font-size: 12px;
+    margin-bottom: 5px;
+    font-size: 11.5px;
     color: #fde68a;
     font-weight: 700;
   }
   .numpad-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 7px;
+    gap: 5px;
   }
   .numpad-btn {
-    height: 48px;
-    padding: 0 8px;
-    border-radius: 10px;
+    height: 40px;
+    padding: 0 6px;
+    border-radius: 8px;
     border: 1px solid rgba(253, 230, 138, 0.24);
     background: rgba(255, 255, 255, 0.06);
     color: #fff5f7;
     font-family: "JetBrains Mono", monospace;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 700;
     cursor: pointer;
     touch-action: manipulation;
@@ -258,7 +297,7 @@
   }
   .numpad-btn-action {
     font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 13px;
+    font-size: 12px;
     background: rgba(244, 63, 94, 0.18);
     border-color: rgba(251, 113, 133, 0.45);
     color: #fecdd3;
@@ -269,13 +308,30 @@
     color: #bae6fd;
   }
   .numpad-btn-submit {
-    grid-column: span 3;
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(5, 150, 105, 0.45));
-    border-color: rgba(110, 231, 183, 0.65);
+    min-height: 40px;
+    height: 40px;
+    border-radius: 9px;
+    border: 1px solid rgba(110, 231, 183, 0.65);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(5, 150, 105, 0.48));
     color: #ecfdf5;
     font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 14px;
-    letter-spacing: 0.3px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+  }
+  .numpad-btn-clear-inline {
+    min-height: 40px;
+    height: 40px;
+    border-radius: 9px;
+    border: 1px solid rgba(251, 113, 133, 0.5);
+    background: rgba(244, 63, 94, 0.22);
+    color: #fecdd3;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
   }
 </style>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -341,7 +397,7 @@
   </div>
 
   <div class="input-result-box update-result-locked">
-    <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap">
       <label for="marketSelect" style="margin:0">Pilih Pasaran</label>
       <span id="selectionModeBadge" class="mode-badge mode-manual">Mode Manual</span>
       <span id="macauRoundBadge" class="round-badge">Putaran 0/6</span>
@@ -374,8 +430,29 @@
 
     <input type="date" id="inputDate" aria-label="Tanggal Pengeluaran">
 
-    <label for="inputNumbers">Masukkan Angka Mingguan<br>Pisahkan dengan koma (bisa pakai tombol angka 0-9 di bawah)</label>
-    <textarea id="inputNumbers" inputmode="numeric" autofocus placeholder="Contoh 5D: 12345 atau 12345,67890 | Contoh 4D: 1234,5678"></textarea>
+    <label for="inputNumbers" style="margin-bottom:2px;">Angka Mingguan (koma / keypad 0-9)</label>
+
+    <!-- CLUSTER FOKUS: INPUT + UPDATE + CLEAR (C) + UNDO DEKAT & TERLIHAT -->
+    <div id="quickActionCluster" class="quick-action-cluster">
+      <textarea id="inputNumbers" inputmode="numeric" autofocus placeholder="Contoh 5D: 12345 atau 12345,67890 | Contoh 4D: 1234,5678"></textarea>
+
+      <div class="quick-action-row">
+        <button type="button" class="numpad-btn-submit" id="btnKeypadUpdate" onclick="saveDataPaito()">👏 Update Result</button>
+        <button type="button" class="numpad-btn-clear-inline" id="inputC" data-action="clear" onclick="clearResultKeypad()">🧹 InputC (Clear)</button>
+      </div>
+
+      <div id="persistentUndoBar" class="persistent-undo-panel">
+        <div class="persistent-undo-header">
+          <button type="button" id="btnPersistentUndo" class="undo-save-btn" onclick="undoLastSavedResult()">
+            ↩️ Undo Simpan Terakhir
+          </button>
+          <button type="button" id="btnToggleUndoList" class="undo-row-btn" onclick="toggleUndoHistoryList()">
+            📜 Undo (0)
+          </button>
+        </div>
+        <div id="undoHistoryList" class="undo-history-list" style="display:none;"></div>
+      </div>
+    </div>
 
     <!-- GABUNGAN FORMAT DIGIT + ALARM JAM RESULT + DATA TERAKHIR (COPY) + CEK RESULT -->
     <div class="result-helper-row">
@@ -419,24 +496,10 @@
         <button type="button" class="numpad-btn numpad-btn-comma" data-digit="," onclick="pressResultKeypad(',')">,</button>
         <button type="button" class="numpad-btn" data-digit="0" onclick="pressResultKeypad('0')">0</button>
         <button type="button" class="numpad-btn numpad-btn-action" data-action="backspace" onclick="backspaceResultKeypad()">⌫</button>
-        <button type="button" class="numpad-btn numpad-btn-submit" id="btnKeypadUpdate" onclick="saveDataPaito()">👏 Update Result</button>
-        <button type="button" class="numpad-btn numpad-btn-action" data-action="clear" onclick="clearResultKeypad()" style="grid-column: span 3;">🧹 Bersihkan Input (C)</button>
       </div>
     </div>
 
     <div id="message" class="status-firebase"></div>
-
-    <div id="persistentUndoBar" class="persistent-undo-panel">
-      <div class="persistent-undo-header">
-        <button type="button" id="btnPersistentUndo" class="undo-save-btn" onclick="undoLastSavedResult()">
-          ↩️ Undo Simpan Terakhir
-        </button>
-        <button type="button" id="btnToggleUndoList" class="undo-row-btn" onclick="toggleUndoHistoryList()">
-          📜 Riwayat Undo (0)
-        </button>
-      </div>
-      <div id="undoHistoryList" class="undo-history-list" style="display:none;"></div>
-    </div>
 
     <div class="prediksi-panel">
       <span class="prediksi-label">⚡ Prediksi</span>
@@ -618,14 +681,15 @@ let isSavingPaito = false;
 let initializedAdminSessionKey = "";
 let isLoggingInAdmin = false;
 
-/* ================= FOKUS AWAL KE INPUT UPDATE RESULT ================= */
+/* ================= FOKUS AWAL KE CLUSTER UPDATE + INPUTC + UNDO ================= */
 function focusUpdateResultInput(scrollIntoView = true) {
   const overlay = document.getElementById("adminLoginOverlay");
   if (overlay && overlay.style.display !== "none") return;
+  const cluster = document.getElementById("quickActionCluster");
   const el = document.getElementById("inputNumbers");
   if (!el) return;
-  if (scrollIntoView) {
-    try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
+  if (scrollIntoView && cluster) {
+    try { cluster.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
   }
   try { el.focus({ preventScroll: scrollIntoView }); } catch (_) { el.focus(); }
 }
@@ -777,6 +841,7 @@ function clearResultKeypad() {
   inputEl.value = "";
   inputEl.setSelectionRange(0, 0);
   updateResultInputPreview();
+  focusUpdateResultInput(false);
 }
 
 /* ================= RIWAYAT UNDO PERMANEN ================= */
@@ -832,7 +897,7 @@ function updatePersistentUndoUI() {
   const top = history[0] || null;
 
   if (toggleBtn) {
-    toggleBtn.textContent = `📜 Riwayat Undo (${history.length})`;
+    toggleBtn.textContent = `📜 Undo (${history.length})`;
   }
 
   if (top) {
@@ -840,7 +905,7 @@ function updatePersistentUndoUI() {
     btn.textContent = `↩️ Undo ${top.label} (${top.formattedDate})`;
   } else {
     btn.disabled = true;
-    btn.textContent = "↩️ Undo Update Result (Kosong)";
+    btn.textContent = "↩️ Undo (Kosong)";
   }
 
   if (!listEl) return;
@@ -1672,9 +1737,11 @@ function focusToInputNumbers(force = false) {
   isCheckingResult = false;
   if (focusInputTimer) { clearTimeout(focusInputTimer); focusInputTimer = null; }
   closeMissedMarketModal();
+  const cluster = document.getElementById("quickActionCluster");
   const el = document.getElementById("inputNumbers");
   if (!el) return;
   const run = () => {
+    try { cluster?.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
     try { el.focus({ preventScroll: true }); } catch (_) { el.focus(); }
   };
   run();
@@ -2082,7 +2149,7 @@ document.addEventListener("DOMContentLoaded", () => {
       backspaceResultKeypad();
     } else if (e.key === "Escape") {
       e.preventDefault();
-      flashKeypadButton(`.numpad-btn[data-action="clear"]`);
+      flashKeypadButton(`#inputC`);
       clearResultKeypad();
     }
   });
