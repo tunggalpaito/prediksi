@@ -94,7 +94,76 @@
       color: #fde047;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      margin: 0 0 18px;
+      margin: 0 0 10px;
+    }
+
+    .ak-countdown-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      margin: 0 auto 14px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(43, 5, 13, 0.9);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+    }
+
+    .ak-countdown-status {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #4ade80;
+    }
+
+    .ak-countdown-status.is-closed {
+      color: #ef4444;
+    }
+
+    .ak-countdown-timer {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fde047;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .ak-countdown-close {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #fde047;
+    }
+
+    .ak-putaran-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 auto 16px;
+      max-width: 360px;
+    }
+
+    .ak-putaran-btn {
+      appearance: none;
+      border: 1px solid rgba(253, 224, 71, 0.4);
+      background: rgba(43, 5, 13, 0.85);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ak-putaran-btn.active,
+    .ak-putaran-btn:hover {
+      background: #a3e635;
+      color: #2b050d;
+      border-color: #a3e635;
     }
 
     .ak-trek-list {
@@ -102,7 +171,7 @@
       flex-direction: column;
       gap: 10px;
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       margin: 0 auto;
     }
 
@@ -149,14 +218,6 @@
     .ak-side {
       color: #ffffff;
       font-weight: 900;
-    }
-
-    .ak-vs {
-      color: #000000;
-      font-weight: 900;
-      font-size: 17px;
-      font-family: Arial, sans-serif;
-      letter-spacing: 0.4px;
     }
 
     .ak-download-wrap {
@@ -228,6 +289,9 @@
       <a href="https://tunggalpaito.online/angka-kuat/angka-hadir/macau4d"><span>MACAU 4D</span></a>
       <a href="https://tunggalpaito.online/angka-kuat/angka-hadir/macau5d" class="active"><span>MACAU 5D</span></a>
       <a href="https://tunggalpaito.online/angka-kuat/angka-hadir/bullseye"><span>BULLSEYE</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/angka-hadir/indiana-midday"><span>INDIANA MIDDAY</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/angka-hadir/florida-midday"><span>FLORIDA MIDDAY</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/angka-hadir/pcso"><span>PCSO</span></a>
     </nav>
 
     <section class="ad-stack" aria-label="Sponsor">
@@ -246,8 +310,19 @@
     </section>
 
     <section class="card ak-card">
-      <h2 class="ak-header-title">ANGKA HADIR MACAU 5D</h2>
+      <h2 class="ak-header-title" id="akTitleHeader">ANGKA HADIR MACAU 5D - P1</h2>
       <div class="ak-header-date" id="akDateHeader"></div>
+
+      <div class="ak-countdown-box" id="akCountdownBox" aria-live="polite">
+        <span class="ak-countdown-status" id="akCountdownStatus">BUKA</span>
+        <span class="ak-countdown-timer" id="akCountdownTimer">--:--:--</span>
+        <span class="ak-countdown-close" id="akCountdownClose">TUTUP 15:15 WIB (P1)</span>
+      </div>
+
+      <div class="ak-putaran-bar" id="akPutaranBar" role="tablist" aria-label="Pilih Putaran Macau 5D">
+        <button type="button" class="ak-putaran-btn active" data-putaran="1">P1 (15:15)</button>
+        <button type="button" class="ak-putaran-btn" data-putaran="2">P2 (21:15)</button>
+      </div>
 
       <div class="ak-trek-list" id="akTrekList">
         <div class="ak-loading">Menghubungkan...</div>
@@ -275,6 +350,9 @@
         <a href="https://tunggalpaito.online/tunggal-paito/cb/macau4d">Macau 4D</a>
         <a href="https://tunggalpaito.online/tunggal-paito/cb/macau5d" class="active">Macau 5D</a>
         <a href="https://tunggalpaito.online/tunggal-paito/cb/bullseye">Bullseye</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/indiana-midday">Indiana Midday</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/florida-midday">Florida Midday</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/pcso">PCSO</a>
       </nav>
     </section>
 
@@ -298,14 +376,29 @@
       const DISPLAY_TREK_LIMIT = 1;
       const MAX_ZONK_IN_8 = 1;
       const TIMEZONE = "Asia/Jakarta";
+      const DAY_MS = 86400000;
 
+      const PUTARAN_SCHEDULES = [
+        { putaran: 1, hour: 15, minute: 15, label: "15:15" },
+        { putaran: 2, hour: 21, minute: 15, label: "21:15" }
+      ];
+
+      const titleHeaderEl = document.getElementById("akTitleHeader");
       const statusTextEl = document.getElementById("statusText");
       const dateHeaderEl = document.getElementById("akDateHeader");
+      const countdownStatusEl = document.getElementById("akCountdownStatus");
+      const countdownTimerEl = document.getElementById("akCountdownTimer");
+      const countdownCloseEl = document.getElementById("akCountdownClose");
+      const putaranBarEl = document.getElementById("akPutaranBar");
       const trekListEl = document.getElementById("akTrekList");
       const yearAutoEl = document.getElementById("yearAuto");
       const btnDownload = document.getElementById("btnDownloadPrediksi");
 
+      let allRecords = [];
+      let selectedPutaran = null;
       let latestRenderPayload = null;
+      let latestResultDateKey = null;
+      let countdownIntervalId = null;
 
       const INDEX_MAP = { 0: 5, 1: 6, 2: 7, 3: 8, 4: 9, 5: 0, 6: 1, 7: 2, 8: 3, 9: 4 };
       const MB_MAP    = { 0: 8, 1: 7, 2: 6, 3: 9, 4: 5, 5: 4, 6: 2, 7: 1, 8: 0, 9: 3 };
@@ -355,19 +448,112 @@
       function makeDateKey(year, monthIndex, day) {
         return Date.UTC(year, monthIndex, day);
       }
-      function addDaysKey(utcMs, deltaDays) {
-        return utcMs + deltaDays * 86400000;
-      }
-      function getTodayKeyJakarta() {
+
+      function getNowJakartaParts() {
         const parts = new Intl.DateTimeFormat("en-CA", {
-          timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit"
+          timeZone: TIMEZONE,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
         }).formatToParts(new Date());
-        const y = Number(parts.find((p) => p.type === "year")?.value || 1970);
-        const m = Number(parts.find((p) => p.type === "month")?.value || 1) - 1;
-        const d = Number(parts.find((p) => p.type === "day")?.value || 1);
-        return makeDateKey(y, m, d);
+
+        const pick = (type) => Number(parts.find((p) => p.type === type)?.value || 0);
+        const y = pick("year") || 1970;
+        const m = (pick("month") || 1) - 1;
+        const d = pick("day") || 1;
+        return {
+          todayKey: makeDateKey(y, m, d),
+          hour: pick("hour"),
+          minute: pick("minute"),
+          second: pick("second")
+        };
       }
+
+      function getTodayKeyJakarta() {
+        return getNowJakartaParts().todayKey;
+      }
+
       if (yearAutoEl) yearAutoEl.textContent = String(new Date(getTodayKeyJakarta()).getUTCFullYear());
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function getScheduleByPutaran(p) {
+        return PUTARAN_SCHEDULES.find((s) => s.putaran === p) || PUTARAN_SCHEDULES[0];
+      }
+
+      function getActivePutaranFromClock(now) {
+        const nowSec = now.hour * 3600 + now.minute * 60 + now.second;
+        for (const s of PUTARAN_SCHEDULES) {
+          const closeSec = s.hour * 3600 + s.minute * 60;
+          if (nowSec < closeSec) return s.putaran;
+        }
+        return 1;
+      }
+
+      function getEffectivePutaran(now) {
+        if (typeof selectedPutaran === "number") return selectedPutaran;
+        return getActivePutaranFromClock(now);
+      }
+
+      function syncPutaranButtons(activeP) {
+        if (!putaranBarEl) return;
+        putaranBarEl.querySelectorAll(".ak-putaran-btn").forEach((btn) => {
+          const p = Number(btn.dataset.putaran);
+          btn.classList.toggle("active", p === activeP);
+        });
+      }
+
+      function updateCountdownDisplay() {
+        if (!countdownTimerEl || !countdownStatusEl || !countdownCloseEl) return;
+
+        const now = getNowJakartaParts();
+        const activeP = getEffectivePutaran(now);
+        const sched = getScheduleByPutaran(activeP);
+        syncPutaranButtons(activeP);
+
+        const nowSec = now.hour * 3600 + now.minute * 60 + now.second;
+        const closeSec = sched.hour * 3600 + sched.minute * 60;
+
+        countdownCloseEl.textContent = `TUTUP ${sched.label} WIB (P${sched.putaran})`;
+
+        let targetSec;
+        if (selectedPutaran !== null) {
+          targetSec = nowSec < closeSec ? closeSec : closeSec + 86400;
+        } else {
+          targetSec = closeSec;
+        }
+
+        const hasNewDateResult = typeof latestResultDateKey === "number" && latestResultDateKey > now.todayKey;
+        const isClosedForSelected = selectedPutaran !== null && nowSec >= closeSec && !hasNewDateResult;
+
+        if (isClosedForSelected) {
+          countdownStatusEl.textContent = "TUTUP";
+          countdownStatusEl.classList.add("is-closed");
+          countdownTimerEl.textContent = "00:00:00";
+          return;
+        }
+
+        countdownStatusEl.textContent = "BUKA";
+        countdownStatusEl.classList.remove("is-closed");
+
+        const diff = Math.max(0, targetSec - nowSec);
+        const hh = Math.floor(diff / 3600);
+        const mm = Math.floor((diff % 3600) / 60);
+        const ss = diff % 60;
+        countdownTimerEl.textContent = `${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`;
+      }
+
+      function startCountdownLoop() {
+        updateCountdownDisplay();
+        if (countdownIntervalId) clearInterval(countdownIntervalId);
+        countdownIntervalId = setInterval(updateCountdownDisplay, 1000);
+      }
 
       function parseTanggalToKey(rawDateStr) {
         if (rawDateStr === null || rawDateStr === undefined) return null;
@@ -468,17 +654,6 @@
           }
         }
         return parsed;
-      }
-
-      // 1 angka (12345) -> PUTARAN 2; 2 angka (12345,67890) -> PUTARAN 1
-      function resolvePutaranLabel(records) {
-        if (!records.length) return "PUTARAN 2";
-        const lastRec = records[records.length - 1];
-        const sameDay = lastRec.dateKey !== null
-          ? records.filter((r) => r.dateKey === lastRec.dateKey)
-          : [lastRec];
-        const count = sameDay.length || lastRec.batchCount || 1;
-        return count >= 2 ? "PUTARAN 1" : "PUTARAN 2";
       }
 
       function getFocusDigit(res4d, focusMode) {
@@ -600,8 +775,7 @@
         return chosen.slice(0, 3).join("");
       }
 
-      // Program khusus KEPALA
-      function solveKepalaPool8Deterministic(records, pool8) {
+      function solveKepalaPool8Deterministic(records, pool8, putaranNum) {
         const focusMode = "kepala";
         const poolLen = pool8.length;
         const preds = new Array(poolLen);
@@ -614,7 +788,7 @@
           const bannedSet = buildBannedSet(poolWindow, focusMode);
           const rankedOps = detectBestPelarianOpsFromLast3(records, globalIdx, focusMode);
           const nextRec = i + 1 < poolLen ? pool8[i + 1] : null;
-          const seedKey = `${MARKET_SLUG}|${focusMode}|${rec.dateKey ?? rec.tanggal}|${rec.result}|${i}`;
+          const seedKey = `${MARKET_SLUG}|p${putaranNum}|${focusMode}|${rec.dateKey ?? rec.tanggal}|${rec.result}|${i}`;
 
           let pred3d = build3D(rec.result, rankedOps, bannedSet, seedKey, focusMode, null);
 
@@ -633,8 +807,7 @@
         return preds;
       }
 
-      // Program khusus EKOR (logika & koreksi sama, fokus digit ekor)
-      function solveEkorPool8Deterministic(records, pool8) {
+      function solveEkorPool8Deterministic(records, pool8, putaranNum) {
         const focusMode = "ekor";
         const poolLen = pool8.length;
         const preds = new Array(poolLen);
@@ -647,7 +820,7 @@
           const bannedSet = buildBannedSet(poolWindow, focusMode);
           const rankedOps = detectBestPelarianOpsFromLast3(records, globalIdx, focusMode);
           const nextRec = i + 1 < poolLen ? pool8[i + 1] : null;
-          const seedKey = `${MARKET_SLUG}|${focusMode}|${rec.dateKey ?? rec.tanggal}|${rec.result}|${i}`;
+          const seedKey = `${MARKET_SLUG}|p${putaranNum}|${focusMode}|${rec.dateKey ?? rec.tanggal}|${rec.result}|${i}`;
 
           let pred3d = build3D(rec.result, rankedOps, bannedSet, seedKey, focusMode, null);
 
@@ -676,36 +849,56 @@
         return "X";
       }
 
+      function filterRecordsByPutaran(records, putaranNum) {
+        const filtered = records.filter((r) => r.putaran === putaranNum);
+        return filtered.length ? filtered : records;
+      }
+
       function resolveTargetDateKey(records, todayKey) {
+        let latestKey = null;
         for (let i = records.length - 1; i >= 0; i--) {
           const k = records[i]?.dateKey;
           if (typeof k === "number" && Number.isFinite(k)) {
-            return k;
+            latestKey = k;
+            break;
           }
+        }
+        if (latestKey === null) return todayKey;
+        if (latestKey >= todayKey) {
+          return latestKey + DAY_MS;
         }
         return todayKey;
       }
 
       function renderApp(records) {
-        const todayKey = getTodayKeyJakarta();
+        const now = getNowJakartaParts();
+        const todayKey = now.todayKey;
+        const activeP = getEffectivePutaran(now);
+        const sched = getScheduleByPutaran(activeP);
+
+        if (titleHeaderEl) {
+          titleHeaderEl.textContent = `ANGKA HADIR ${MARKET_NAME} - P${activeP}`;
+        }
 
         if (!records.length) {
-          dateHeaderEl.textContent = `${formatTanggalIndoFromKey(todayKey)} - PUTARAN 2`;
+          latestResultDateKey = null;
+          dateHeaderEl.textContent = formatTanggalIndoFromKey(todayKey);
           trekListEl.innerHTML = `<div class="ak-loading">Data belum tersedia.</div>`;
           statusTextEl.textContent = "Menunggu Data";
           if (btnDownload) btnDownload.disabled = true;
+          startCountdownLoop();
           return;
         }
 
-        const targetDateKey = resolveTargetDateKey(records, todayKey);
-        const putaranLabel = resolvePutaranLabel(records);
-        const dateLabel = `${formatTanggalIndoFromKey(targetDateKey)} - ${putaranLabel}`;
+        const scopedRecords = filterRecordsByPutaran(records, activeP);
+        const targetDateKey = resolveTargetDateKey(scopedRecords, todayKey);
+        latestResultDateKey = targetDateKey;
+        const dateLabel = formatTanggalIndoFromKey(targetDateKey);
         dateHeaderEl.textContent = dateLabel;
 
-        // Perhitungan historis tetap berjalan di belakang layar
-        const pool8 = records.slice(-SOURCE_POOL_LIMIT);
-        const kepalaPreds = solveKepalaPool8Deterministic(records, pool8);
-        const ekorPreds = solveEkorPool8Deterministic(records, pool8);
+        const pool8 = scopedRecords.slice(-SOURCE_POOL_LIMIT);
+        const kepalaPreds = solveKepalaPool8Deterministic(scopedRecords, pool8, activeP);
+        const ekorPreds = solveEkorPool8Deterministic(scopedRecords, pool8, activeP);
 
         const trekRows = pool8.map((rec, i) => {
           const belowRecord = i + 1 < pool8.length ? pool8[i + 1] : null;
@@ -719,7 +912,6 @@
           };
         });
 
-        // Tampilkan hanya 1 baris aktif ber-`?` (baris paling bawah), tanpa badge `?`
         const pendingRow = trekRows.find((r) => r.nilai === "?") || trekRows[trekRows.length - 1];
         const displayRows = pendingRow ? [pendingRow].slice(-DISPLAY_TREK_LIMIT) : [];
 
@@ -728,16 +920,21 @@
             `<span class="ak-trek-text">` +
               `<span class="ak-result">${row.result}</span>` +
               `<span class="ak-sep"> : </span>` +
-              `<span class="ak-side">` +
               `<span class="ak-side">${row.ekor}</span>` +
             `</span>` +
           `</div>`
         ));
 
         trekListEl.innerHTML = rowsHtml.join("");
-        statusTextEl.textContent = "Online";
+        statusTextEl.textContent = `Online · P${activeP} (${sched.label})`;
+        startCountdownLoop();
 
-        latestRenderPayload = { title: `ANGKA HADIR ${MARKET_NAME}`, dateLabel, rows: displayRows };
+        latestRenderPayload = {
+          title: `ANGKA HADIR ${MARKET_NAME} - P${activeP}`,
+          dateLabel,
+          putaran: activeP,
+          rows: displayRows
+        };
         if (btnDownload) btnDownload.disabled = false;
       }
 
@@ -766,7 +963,7 @@
         ctx.fillText("TUNGGAL PAITO", width / 2, 74);
 
         ctx.fillStyle = "#a3e635";
-        ctx.font = "900 32px Arial, sans-serif";
+        ctx.font = "900 30px Arial, sans-serif";
         ctx.fillText(payload.title, width / 2, 122);
 
         ctx.fillStyle = "#fde047";
@@ -784,26 +981,18 @@
 
           const resStr = String(row.result);
           const sepStr = " : ";
-          const kepStr = String(row.kepala);
-          const vsStr = "vs";
           const ekorStr = String(row.ekor);
 
           ctx.font = "900 34px monospace";
           const resW = ctx.measureText(resStr).width;
           const sepW = ctx.measureText(sepStr).width;
-          const kepW = ctx.measureText(kepStr).width;
           const ekorW = ctx.measureText(ekorStr).width;
 
-          ctx.font = "900 24px Arial, sans-serif";
-          const vsW = ctx.measureText(vsStr).width;
-
-          const gap = 12;
-          const totalW = resW + sepW + kepW + gap + vsW + gap + ekorW;
+          const totalW = resW + sepW + ekorW;
           let curX = (width - totalW) / 2;
           const textY = y + 45;
 
           ctx.textAlign = "left";
-          ctx.font = "900 34px monospace";
           ctx.fillStyle = "#f87171";
           ctx.fillText(resStr, curX, textY);
           curX += resW;
@@ -813,16 +1002,6 @@
           curX += sepW;
 
           ctx.fillStyle = "#ffffff";
-          ctx.fillText(kepStr, curX, textY);
-          curX += kepW + gap;
-
-          ctx.fillStyle = "#000000";
-          ctx.font = "900 24px Arial, sans-serif";
-          ctx.fillText(vsStr, curX, y + 42);
-          curX += vsW + gap;
-
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "900 34px monospace";
           ctx.fillText(ekorStr, curX, textY);
         });
 
@@ -832,11 +1011,22 @@
         ctx.fillText("tunggalpaito.online", width / 2, height - 38);
 
         const link = document.createElement("a");
-        link.download = `kepala-ekor-${MARKET_SLUG}-${payload.dateLabel.toLowerCase().replace(/\s+/g, "-")}.png`;
+        link.download = `angka-hadir-${MARKET_SLUG}-p${payload.putaran}-${payload.dateLabel.toLowerCase().replace(/\s+/g, "-")}.png`;
         link.href = canvas.toDataURL("image/png");
         document.body.appendChild(link);
         link.click();
         link.remove();
+      }
+
+      if (putaranBarEl) {
+        putaranBarEl.addEventListener("click", function (ev) {
+          const btn = ev.target.closest(".ak-putaran-btn");
+          if (!btn) return;
+          const p = Number(btn.dataset.putaran);
+          if (!p) return;
+          selectedPutaran = p;
+          renderApp(allRecords);
+        });
       }
 
       if (btnDownload) {
@@ -845,6 +1035,8 @@
           if (latestRenderPayload) generatePredictionImage(latestRenderPayload);
         });
       }
+
+      startCountdownLoop();
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 10000);
@@ -856,14 +1048,17 @@
         })
         .then((data) => {
           clearTimeout(timeoutId);
-          renderApp(normalizeFirebaseData(data));
+          allRecords = normalizeFirebaseData(data);
+          renderApp(allRecords);
         })
         .catch(() => {
           clearTimeout(timeoutId);
           const todayKey = getTodayKeyJakarta();
-          dateHeaderEl.textContent = `${formatTanggalIndoFromKey(todayKey)} - PUTARAN 2`;
+          latestResultDateKey = null;
+          dateHeaderEl.textContent = formatTanggalIndoFromKey(todayKey);
           statusTextEl.textContent = "Koneksi Gagal";
           trekListEl.innerHTML = `<div class="ak-loading">Gagal memuat data.</div>`;
+          startCountdownLoop();
         });
     })();
   </script>
