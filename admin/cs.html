@@ -10,35 +10,25 @@
 <link rel="stylesheet" href="/admin/style.css?v=5">
 <link rel="stylesheet" href="style-addon.css">
 <style>
-  /* ================= FULL LAYAR & RINGKAS BINGKAI ================= */
+  /* ================= FULL LAYAR & MINIMAL BINGKAI ================= */
   html, body {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
-  }
-  .admin-container,
-  .container,
-  main,
-  .panel,
-  .card {
-    max-width: 100% !important;
-    width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    border-radius: 0 !important;
+    overflow-anchor: none;
   }
   .admin-container {
-    padding: 10px 12px 24px;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 12px 14px !important;
     box-sizing: border-box;
   }
   .input-result-box {
-    border-left: none !important;
-    border-right: none !important;
-    border-radius: 8px !important;
-    padding: 12px !important;
+    border: none !important;
+    background: rgba(24, 7, 13, 0.35) !important;
+    box-shadow: none !important;
+    padding: 10px 6px !important;
   }
   .section-title {
-    border-radius: 6px !important;
+    border: none !important;
   }
 
   .custom-nav-preview-box {
@@ -139,68 +129,75 @@
     cursor: pointer;
   }
 
-  /* ================= PANEL GABUNGAN: DATA TERAKHIR + CEK RESULT + ALARM ================= */
-  .combined-info-panel {
-    margin-top: 10px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: rgba(24, 7, 13, 0.82);
-    border: 1px solid rgba(253, 230, 138, 0.25);
-    display: grid;
-    gap: 8px;
+  /* ================= BINGKAI UPDATE RESULT TERKUNCI (ANTI GESER) ================= */
+  .update-result-locked {
+    contain: layout style;
+    overflow-anchor: none;
   }
-  .combined-info-top {
+  .update-result-locked .status-firebase {
+    min-height: 36px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    justify-content: center;
     flex-wrap: wrap;
+    gap: 8px;
   }
-  .last-result-summary {
-    font-size: 12.5px;
-    color: #f3dce2;
+  .result-helper-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    gap: 8px;
+    min-height: 40px;
+  }
+  .last-result-inline-box {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 6px;
-    flex-wrap: wrap;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(24, 7, 13, 0.72);
+    font-size: 12px;
+    color: #f3dce2;
   }
-  .last-result-time {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
-    color: #93c5fd;
-    background: rgba(59, 130, 246, 0.14);
-    border: 1px solid rgba(147, 197, 253, 0.35);
-    padding: 2px 7px;
-    border-radius: 6px;
-  }
-  .combined-check-row {
-    display: flex;
+  .cek-result-inline-wrap {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
     flex-wrap: wrap;
+    gap: 6px;
   }
-  .combined-check-row .prediksi-panel {
+  .cek-result-inline-wrap .prediksi-panel {
     margin: 0;
     padding: 0;
     border: none;
     background: transparent;
-    flex: 1 1 auto;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cek-result-inline-wrap .prediksi-label {
+    display: none;
   }
 
-  /* ================= KEYPAD ANGKA 0-9 TERKUNCI (TANPA GERAK) ================= */
+  /* ================= KEYPAD ANGKA 0-9 UPDATE RESULT ================= */
   .numpad-panel {
     margin-top: 10px;
     padding: 10px;
     border-radius: 12px;
     background: rgba(24, 7, 13, 0.82);
-    border: 1px solid rgba(253, 230, 138, 0.28);
-    overflow-anchor: none;
     contain: layout style;
+    overflow-anchor: none;
+  }
+  .numpad-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: #fde68a;
+    font-weight: 700;
   }
   .numpad-grid {
     display: grid;
@@ -211,7 +208,7 @@
     height: 48px;
     padding: 0 8px;
     border-radius: 10px;
-    border: 1px solid rgba(253, 230, 138, 0.28);
+    border: 1px solid rgba(253, 230, 138, 0.24);
     background: rgba(255, 255, 255, 0.06);
     color: #fff5f7;
     font-family: "JetBrains Mono", monospace;
@@ -221,7 +218,7 @@
     touch-action: manipulation;
     user-select: none;
     transform: none !important;
-    transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+    transition: background 0.1s ease, border-color 0.1s ease;
   }
   .numpad-btn:active,
   .numpad-btn.is-pressed {
@@ -363,7 +360,7 @@
     <noscript><a href="/" alt="free hit counter javascript" target="_blank"><div id="histatsC"><img border="0" src="//s4is.histats.com/stats/i/5070416.gif?5070416&103"></div></a></noscript>
   </div>
 
-  <div class="input-result-box">
+  <div class="input-result-box update-result-locked">
     <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap">
       <label for="marketSelect" style="margin:0">Pilih Pasaran</label>
       <span id="selectionModeBadge" class="mode-badge mode-manual">Mode Manual</span>
@@ -400,6 +397,7 @@
     <label for="inputNumbers">Masukkan Angka Mingguan<br>Pisahkan dengan koma (bisa pakai tombol angka 0-9 di bawah)</label>
     <textarea id="inputNumbers" inputmode="numeric" placeholder="Contoh 5D: 12345 atau 12345,67890 | Contoh 4D: 1234,5678"></textarea>
 
+    <!-- GABUNGAN FORMAT DIGIT + ALARM JAM RESULT + DATA TERAKHIR (COPY) + CEK RESULT -->
     <div class="result-helper-row">
       <span id="resultInputPreview" class="result-preview-badge">Menunggu input angka...</span>
       <label class="auto-paste-toggle" title="Otomatis simpan begitu angka valid di-paste">
@@ -410,10 +408,24 @@
         <input type="checkbox" id="chkAutoSaveOnDigitComplete">
         <span>Auto-Update Genap Digit</span>
       </label>
+      <label class="auto-paste-toggle" title="Bunyi beep & notifikasi browser saat jam pasaran dimulai">
+        <input type="checkbox" id="chkSoundAlert">
+        <span>Alarm Jam Result</span>
+      </label>
+      <div id="lastResultCopyBar" class="last-result-inline-box">Memuat data terakhir...</div>
+      <div class="cek-result-inline-wrap">
+        <div class="prediksi-panel">
+          <span class="prediksi-label">🔎 Cek Result</span>
+          <div id="cekResultButtonsBox" class="prediksi-btn-wrap"></div>
+        </div>
+      </div>
     </div>
 
-    <!-- KEYPAD ANGKA 0-9 LANGSUNG (TERKUNCI) -->
+    <!-- KEYPAD ANGKA 0-9 LANGSUNG -->
     <div id="resultKeypadPanel" class="numpad-panel" aria-label="Keypad Angka Update Result">
+      <div class="numpad-top-bar">
+        <span id="numpadTargetInfo">Keypad 0-9 Aktif</span>
+      </div>
       <div class="numpad-grid">
         <button type="button" class="numpad-btn" data-digit="1" onclick="pressResultKeypad('1')">1</button>
         <button type="button" class="numpad-btn" data-digit="2" onclick="pressResultKeypad('2')">2</button>
@@ -432,23 +444,7 @@
       </div>
     </div>
 
-    <!-- PANEL GABUNGAN: DATA TERAKHIR + JAM UPDATE + CEK RESULT + ALARM JAM RESULT -->
-    <div id="combinedResultInfoPanel" class="combined-info-panel">
-      <div class="combined-info-top">
-        <div id="message" class="last-result-summary">Memuat data terakhir...</div>
-        <span id="lastUpdateClockBadge" class="last-result-time">Update: -</span>
-      </div>
-      <div class="combined-check-row">
-        <div class="prediksi-panel">
-          <span class="prediksi-label">🔎 Cek Result</span>
-          <div id="cekResultButtonsBox" class="prediksi-btn-wrap"></div>
-        </div>
-        <label class="auto-paste-toggle" title="Bunyi beep & notifikasi browser saat jam pasaran dimulai">
-          <input type="checkbox" id="chkSoundAlert">
-          <span>Alarm Jam Result</span>
-        </label>
-      </div>
-    </div>
+    <div id="message" class="status-firebase"></div>
 
     <div id="persistentUndoBar" class="persistent-undo-panel">
       <div class="persistent-undo-header">
@@ -465,6 +461,10 @@
     <div class="prediksi-panel">
       <span class="prediksi-label">⚡ Prediksi</span>
       <div id="prediksiButtonsBox" class="prediksi-btn-wrap"></div>
+    </div>
+
+    <div class="prediksi-panel">
+      <div id="dailyStatusChecklist" class="daily-status-grid"></div>
     </div>
 
     <div class="below-cek-menu-wrap">
@@ -671,7 +671,7 @@ const DEFAULT_ADMIN_QRIS_URLS = {
 const LOCAL_QRIS_STORAGE_KEY = "tp_admin_qris_links_v1";
 const HOLIDAY_MISSED_STORAGE_KEY = "tp_missed_holiday_v1";
 const UNDO_HISTORY_STORAGE_KEY = "tp_admin_undo_history_v1";
-const LAST_UPDATE_CLOCK_STORAGE_KEY = "tp_admin_last_update_clock_v1";
+const LAST_UPDATE_TIME_STORAGE_KEY = "tp_admin_last_update_time_v1";
 const MAX_UNDO_HISTORY = 20;
 const MISSED_LOOKBACK_DAYS = 3;
 const VIP_HELP_COL = firestore.collection("vip_help_messages");
@@ -687,37 +687,38 @@ let showUndoHistoryList = false;
 let isUndoingResult = false;
 let isSavingPaito = false;
 
-function formatWibClockNow() {
-  return new Date().toLocaleTimeString("id-ID", {
+/* ================= JAM TEPAT TERAKHIR UPDATE ================= */
+function formatExactWibTimeNow(ts = Date.now()) {
+  return new Date(Number(ts || Date.now())).toLocaleTimeString("id-ID", {
     timeZone: "Asia/Jakarta",
     hour: "2-digit",
     minute: "2-digit",
-    second: "2-digit"
+    second: "2-digit",
+    hour12: false
   }) + " WIB";
 }
 
-function readLastUpdateClockMap() {
+function readLastUpdateTimeMap() {
   try {
-    return JSON.parse(localStorage.getItem(LAST_UPDATE_CLOCK_STORAGE_KEY) || "{}") || {};
+    const raw = JSON.parse(localStorage.getItem(LAST_UPDATE_TIME_STORAGE_KEY) || "{}");
+    return raw && typeof raw === "object" ? raw : {};
   } catch (_) {
     return {};
   }
 }
 
-function saveLastUpdateClock(dbKey, clockStr) {
+function saveLastUpdateTime(dbKey, ts = Date.now()) {
+  if (!dbKey) return;
+  const map = readLastUpdateTimeMap();
+  map[dbKey] = Number(ts || Date.now());
   try {
-    const map = readLastUpdateClockMap();
-    map[dbKey] = clockStr;
-    localStorage.setItem(LAST_UPDATE_CLOCK_STORAGE_KEY, JSON.stringify(map));
+    localStorage.setItem(LAST_UPDATE_TIME_STORAGE_KEY, JSON.stringify(map));
   } catch (_) {}
 }
 
-function renderLastUpdateClock(dbKey) {
-  const badge = document.getElementById("lastUpdateClockBadge");
-  if (!badge) return;
-  const map = readLastUpdateClockMap();
-  const clockStr = map[dbKey] || "-";
-  badge.textContent = `Update: ${clockStr}`;
+function getLastUpdateTimeText(dbKey) {
+  const ts = Number(readLastUpdateTimeMap()[dbKey] || 0);
+  return ts > 0 ? formatExactWibTimeNow(ts) : "-";
 }
 
 /* ================= KEYPAD ANGKA 0-9 ================= */
@@ -912,18 +913,14 @@ function updatePersistentUndoUI() {
   }
 
   listEl.innerHTML = history.map((item, idx) => {
-    const timeStr = new Date(Number(item.savedAt || Date.now())).toLocaleTimeString("id-ID", {
-      timeZone: "Asia/Jakarta",
-      hour: "2-digit",
-      minute: "2-digit"
-    });
+    const timeStr = formatExactWibTimeNow(Number(item.savedAt || Date.now()));
     const prevText = item.previousValue === null || item.previousValue === ""
       ? "(kosong)"
       : (Array.isArray(item.previousValue) ? item.previousValue.join(",") : String(item.previousValue));
     return `
       <div class="undo-history-row">
         <div class="undo-history-meta">
-          <b>${escapeHtmlAdmin(item.label)}</b> • ${escapeHtmlAdmin(item.formattedDate)} • ${escapeHtmlAdmin(timeStr)} WIB<br>
+          <b>${escapeHtmlAdmin(item.label)}</b> • ${escapeHtmlAdmin(item.formattedDate)} • ${escapeHtmlAdmin(timeStr)}<br>
           Kirim: <span style="color:#fde68a;">${escapeHtmlAdmin(item.savedNumbers || "-")}</span> → Sebelumnya: ${escapeHtmlAdmin(prevText)}
         </div>
         <button type="button" class="undo-row-btn" ${isUndoingResult ? "disabled" : ""} onclick="undoSavedResultAt(${idx})">
@@ -965,6 +962,7 @@ function undoSavedResultAt(index = 0) {
       shownMissedPopupSignature = "";
       acknowledgedMissedMarketIds.clear();
       checkMissedScheduledMarkets();
+      renderDailyStatusChecklist();
       showLatestDataPaito(document.getElementById("marketSelect")?.value);
       focusToInputNumbers(true);
     })
@@ -1462,6 +1460,7 @@ function attachAdminRealtimeDataOnce(user) {
   acknowledgedMissedMarketIds.clear();
   syncHolidayMarketOptions();
   checkMissedScheduledMarkets();
+  renderDailyStatusChecklist();
   initQrisUrlsListener();
   initVipMembersListener();
   initVipHelpMessagesListener();
@@ -1791,6 +1790,40 @@ function syncVipPredictionMarket(marketKey) {
   if (vipSelect && cfg && vipSelect.value !== cfg.dbKey) { vipSelect.value = cfg.dbKey; loadVipPredictionPreview(); }
 }
 
+function selectMarketFromChecklist(marketKey) {
+  const selectEl = document.getElementById("marketSelect");
+  const inputDateEl = document.getElementById("inputDate");
+  if (!selectEl) return;
+  selectEl.value = marketKey;
+  if (inputDateEl) inputDateEl.value = getSmartInputDateForMarket(marketKey);
+  isManualMarketSelection = true;
+  updateSelectionModeBadge();
+  refreshAllFormPreviews();
+  focusToInputNumbers(true);
+}
+
+function renderDailyStatusChecklist() {
+  const box = document.getElementById("dailyStatusChecklist");
+  if (!box || !isAllowedAdminUser(firebase.auth().currentUser)) return;
+  const { totalMinutes, dayOfWeek, dbDateKey } = getWIBTimeInfo();
+  const seenDb = new Set();
+  const uniqueMarkets = JADWAL_PASARAN.filter((item) => {
+    if (item.key === "data-sgp" && (dayOfWeek === 2 || dayOfWeek === 5)) return false;
+    if (seenDb.has(item.dbKey)) return false;
+    seenDb.add(item.dbKey);
+    return true;
+  });
+  Promise.all(uniqueMarkets.map((item) => database.ref(`live/${item.dbKey}/${dbDateKey}`).once("value").then((snap) => {
+    const savedCount = snap.exists() ? getSavedRoundCount(snap.val()) : 0;
+    const isClosed = isMarketClosedOnDay(item, dayOfWeek);
+    const expectedNow = JADWAL_PASARAN.filter((m) => m.dbKey === item.dbKey && !isMarketClosedOnDay(m, dayOfWeek) && totalMinutes >= m.startMinute).length;
+    const statusClass = isClosed ? "daily-pill-holiday" : (expectedNow === 0 && savedCount === 0 ? "daily-pill-upcoming" : (savedCount >= Math.max(1, expectedNow) ? "daily-pill-done" : "daily-pill-missed"));
+    return { key: item.key, label: item.label, statusClass, isClosed };
+  }).catch(() => null))).then((pills) => {
+    box.innerHTML = pills.filter(Boolean).map((p) => `<button type="button" class="daily-pill ${p.statusClass}" ${p.isClosed ? "disabled" : ""} onclick="selectMarketFromChecklist('${p.key}')">${escapeHtmlAdmin(p.label)}</button>`).join("");
+  });
+}
+
 function readHolidayMissedMap() {
   try {
     const raw = JSON.parse(localStorage.getItem(HOLIDAY_MISSED_STORAGE_KEY) || "{}");
@@ -1944,8 +1977,7 @@ function focusToInputNumbers(force = false) {
   const el = document.getElementById("inputNumbers");
   if (!el) return;
   const run = () => {
-    try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
-    try { el.focus({ preventScroll: false }); } catch (_) { el.focus(); }
+    try { el.focus({ preventScroll: true }); } catch (_) { el.focus(); }
   };
   run();
   focusInputTimer = setTimeout(run, 180);
@@ -2040,7 +2072,6 @@ function applyInitialMarketByTime() {
   updateSelectionModeBadge();
   renderPrediksiButtons(active.key);
   renderCekResultButtons(active.key);
-  renderLastUpdateClock(active.dbKey);
 }
 
 function resetToAutoMarket() { isManualMarketSelection = false; applyInitialMarketByTime(); refreshAllFormPreviews(); }
@@ -2069,20 +2100,24 @@ function getLatestEntryFromObject(obj) {
 }
 
 function showLatestDataPaito(marketKey) {
-  const msgEl = document.getElementById("message");
-  if (!msgEl || !marketKey) return;
+  const barEl = document.getElementById("lastResultCopyBar");
+  if (!barEl || !marketKey) return;
   const cfg = getMarketConfig(marketKey);
-  renderLastUpdateClock(cfg.dbKey);
   const todayDbKey = getWIBTimeInfo().dbDateKey;
+  const lastUpdateClock = getLastUpdateTimeText(cfg.dbKey);
+
   database.ref(`live/${cfg.dbKey}`).once("value").then((snap) => {
-    if (!snap.exists()) { updateMacauRoundBadge(marketKey, 0); msgEl.textContent = `Belum ada data paito ${cfg.label}`; return; }
+    if (!snap.exists()) {
+      updateMacauRoundBadge(marketKey, 0);
+      barEl.innerHTML = `📌 <b>${escapeHtmlAdmin(cfg.label)}</b>: belum ada data • 🕒 <b>${escapeHtmlAdmin(lastUpdateClock)}</b>`;
+      return;
+    }
     const allObj = snap.val() || {};
     updateMacauRoundBadge(marketKey, allObj[todayDbKey] ? getSavedRoundCount(allObj[todayDbKey]) : 0);
     const latest = getLatestEntryFromObject(allObj);
     const items = parsePaitoItems(latest.data);
     const lastValue = items.length ? items[items.length - 1] : latest.data;
-    msgEl.style.color = "#d4b5bc";
-    msgEl.innerHTML = `📌<b>Data Terakhir ${escapeHtmlAdmin(cfg.label)}:</b> <span style="color:#fde68a;font-weight:800;">${escapeHtmlAdmin(lastValue)}</span> • tgl <b>${escapeHtmlAdmin(latest.date)}</b> <button type="button" class="copy-last-btn" onclick="copyLastResultText(this, '${escapeHtmlAdmin(`${cfg.label}: ${lastValue}`)}')">📋 Copy</button>`;
+    barEl.innerHTML = `📌 <b>${escapeHtmlAdmin(cfg.label)}:</b> <span style="color:#fde68a;font-weight:800;">${escapeHtmlAdmin(lastValue)}</span> • <b>${escapeHtmlAdmin(latest.date)}</b> • 🕒 <b>${escapeHtmlAdmin(lastUpdateClock)}</b> <button type="button" class="copy-last-btn" onclick="copyLastResultText(this, '${escapeHtmlAdmin(`${cfg.label}: ${lastValue}`)}')">📋 Copy</button>`;
   }).catch(() => {});
 }
 
@@ -2332,9 +2367,8 @@ function saveDataPaito() {
     }
     return ref.update({ [formattedDate]: finalNumbers }).then(() => parsePaitoItems(finalNumbers).length);
   }).then((roundCount) => {
-    const clockNow = formatWibClockNow();
-    saveLastUpdateClock(cfg.dbKey, clockNow);
-    renderLastUpdateClock(cfg.dbKey);
+    const savedAtTs = Date.now();
+    saveLastUpdateTime(cfg.dbKey, savedAtTs);
     pushUndoSnapshot({
       dbKey: cfg.dbKey,
       label: cfg.label,
@@ -2344,15 +2378,17 @@ function saveDataPaito() {
     });
     if (msgEl) {
       msgEl.style.color = "#6ee7b7";
-      msgEl.innerHTML = `Tersimpan ${escapeHtmlAdmin(cfg.label)} (${formattedDate}) • ${escapeHtmlAdmin(clockNow)} <button type="button" class="undo-save-btn" onclick="undoLastSavedResult()">↩️ Undo</button>`;
+      msgEl.innerHTML = `Tersimpan ${escapeHtmlAdmin(cfg.label)} (${formattedDate}) • 🕒 <b>${escapeHtmlAdmin(formatExactWibTimeNow(savedAtTs))}</b> <button type="button" class="undo-save-btn" onclick="undoLastSavedResult()">↩️ Undo</button>`;
     }
     inputEl.value = "";
     updateResultInputPreview();
+    showLatestDataPaito(marketKey);
     updateMacauRoundBadge(marketKey, roundCount);
     syncVipPredictionMarket(marketKey);
     focusToInputNumbers(true);
     shownMissedPopupSignature = "";
     checkMissedScheduledMarkets(true);
+    renderDailyStatusChecklist();
   }).finally(() => {
     isSavingPaito = false;
   });
@@ -2430,7 +2466,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   ["adminEmail", "adminPassword"].forEach((id) => document.getElementById(id)?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loginAdmin(); } }));
 
-  setInterval(() => { syncHolidayMarketOptions(); checkMissedScheduledMarkets(); checkResultTimeAlert(); }, 15000);
+  setInterval(() => { syncHolidayMarketOptions(); checkMissedScheduledMarkets(); renderDailyStatusChecklist(); checkResultTimeAlert(); }, 15000);
 
   firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {}).finally(() => {
     firebase.auth().onAuthStateChanged((user) => {
