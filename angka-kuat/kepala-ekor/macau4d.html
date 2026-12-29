@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>TUNGGAL PAITO - Kepala vs Ekor Macau 4D</title>
+  <link rel="canonical" href="https://tunggalpaito.online/angka-kuat/kepala-ekor/macau4d" />
+  <link rel="stylesheet" href="/tunggal-paito/style.css?v=10" />
+
+  <style>
+    .pasaran-nav-wrap {
+      margin: 18px 0 14px;
+      padding: 14px 12px;
+      background: linear-gradient(180deg, rgba(74, 10, 24, 0.92), rgba(43, 5, 13, 0.96));
+      border: 1px solid rgba(163, 230, 53, 0.35);
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .pasaran-nav-title {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-align: center;
+      color: #a3e635;
+      text-transform: uppercase;
+    }
+
+    .pasaran-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .pasaran-nav a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      text-decoration: none;
+      background: rgba(122, 18, 40, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .pasaran-nav a:hover,
+    .pasaran-nav a.active {
+      background: #a3e635;
+      color: #2b050d;
+      border-color: #a3e635;
+      transform: translateY(-1px);
+    }
+
+    .pasaran-nav-wrap--custom {
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+
+    .pasaran-nav-wrap--custom .pasaran-nav-title {
+      color: #fde047;
+    }
+
+    .custom-nav-groups-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ak-card {
+      text-align: center;
+      padding: 20px 16px;
+    }
+
+    .ak-header-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #a3e635;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin: 0 0 6px;
+    }
+
+    .ak-header-date {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fde047;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 0 0 18px;
+    }
+
+    .ak-trek-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .ak-trek-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      box-sizing: border-box;
+      background: rgba(43, 5, 13, 0.85);
+      border: 1px solid rgba(163, 230, 53, 0.35);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .ak-trek-row.ak-today {
+      background: linear-gradient(135deg, rgba(163, 230, 53, 0.22), rgba(74, 10, 24, 0.95));
+      border: 2px solid #a3e635;
+      color: #fde047;
+    }
+
+    .ak-trek-text {
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .ak-result {
+      color: #f87171;
+      font-weight: 900;
+    }
+
+    .ak-sep {
+      color: #fde047;
+      font-weight: 900;
+    }
+
+    .ak-side {
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .ak-vs {
+      color: #000000;
+      font-weight: 900;
+      font-size: 17px;
+      font-family: Arial, sans-serif;
+      letter-spacing: 0.4px;
+    }
+
+    .ak-download-wrap {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .ak-btn-download {
+      appearance: none;
+      border: 1px solid #a3e635;
+      background: linear-gradient(135deg, #a3e635, #65a30d);
+      color: #2b050d;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 11px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(163, 230, 53, 0.25);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .ak-btn-download:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    .ak-btn-download:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .ak-loading {
+      font-size: 14px;
+      color: #e5e7eb;
+      padding: 18px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo-wrap">
+        <img src="https://tunggalpaito.online/logo.png" alt="Logo TUNGGAL PAITO" width="76" height="76" loading="eager" />
+      </div>
+      <div class="header-brand">
+        <h1>TUNGGAL PAITO</h1>
+        <div class="accent-divider">
+          <div class="badge-live">
+            <span class="badge-dot"></span>
+            <span id="statusText">Menghubungkan...</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="market-nav" aria-label="Navigasi Pasaran">
+      <a href="https://tunggalpaito.online/angka-kuat/kepala-ekor/cambodia"><span>CAMBODIA</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/kepala-ekor/sdy"><span>SYDNEY POOLS</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/kepala-ekor/sdylotto"><span>SYDNEY LOTTO</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/kepala-ekor/china"><span>CHINA</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/kepala-ekor/japan"><span>JAPAN</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/kepala-ekor/sgp"><span>SGP</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/kepala-ekor/taiwan"><span>TAIWAN</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/kepala-ekor/hk"><span>HK POOLS</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/kepala-ekor/hklotto"><span>HK LOTTO</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/kepala-ekor/macau4d" class="active"><span>MACAU 4D</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/kepala-ekor/macau5d"><span>MACAU 5D</span></a>
+      <a href="https://tunggalpaito.online/angka-kuat/kepala-ekor/bullseye"><span>BULLSEYE</span></a>
+    </nav>
+
+    <section class="ad-stack" aria-label="Sponsor">
+      <div class="ad-slot">
+        <script>atOptions={'key':'119c8bb3217ed264a8fa223c3197bf69','format':'iframe','height':50,'width':320,'params':{}};</script>
+        <script src="https://crypotential.com/119c8bb3217ed264a8fa223c3197bf69/invoke.js"></script>
+      </div>
+      <div class="ad-slot">
+        <script>atOptions={'key':'119c8bb3217ed264a8fa223c3197bf69','format':'iframe','height':50,'width':320,'params':{}};</script>
+        <script src="https://crypotential.com/119c8bb3217ed264a8fa223c3197bf69/invoke.js"></script>
+      </div>
+      <div class="ad-slot">
+        <script>atOptions={'key':'119c8bb3217ed264a8fa223c3197bf69','format':'iframe','height':50,'width':320,'params':{}};</script>
+        <script src="https://crypotential.com/119c8bb3217ed264a8fa223c3197bf69/invoke.js"></script>
+      </div>
+    </section>
+
+    <section class="card ak-card">
+      <h2 class="ak-header-title">KEPALA VS EKOR MACAU 4D</h2>
+      <div class="ak-header-date" id="akDateHeader">MEMUAT TANGGAL...</div>
+
+      <div class="ak-trek-list" id="akTrekList">
+        <div class="ak-loading">Memuat data...</div>
+      </div>
+
+      <div class="ak-download-wrap">
+        <button type="button" class="ak-btn-download" id="btnDownloadPrediksi" disabled>
+          Download Gambar
+        </button>
+      </div>
+    </section>
+
+    <section class="pasaran-nav-wrap" aria-label="Navigasi Pasaran">
+      <h3 class="pasaran-nav-title">NAVIGASI PASARAN</h3>
+      <nav class="pasaran-nav" aria-label="Navigasi Pasaran Colok Bebas">
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/cambodia">Cambodia</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/sdy">Sydney Pools</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/sdylotto">Sydney Lotto</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/china">China</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/japan">Japan</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/sgp">SGP</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/taiwan">Taiwan</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/hk">Hongkong Pools</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/hklotto">Hongkong Lotto</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/macau4d" class="active">Macau 4D</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/macau5d">Macau 5D</a>
+        <a href="https://tunggalpaito.online/tunggal-paito/cb/bullseye">Bullseye</a>
+      </nav>
+    </section>
+
+    <div id="customNavGroupsContainer" class="custom-nav-groups-stack" style="display:none;"></div>
+
+    <footer>
+      &copy; <span id="yearAuto"></span> <span>TUNGGAL PAITO</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const MARKET_NAME = "MACAU 4D";
+      const MARKET_SLUG = "macau4d";
+      const FIREBASE_URL = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-macau4d.json";
+      const AD_LINK_URL = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
+
+      const DIGITS = 4;
+      const SOURCE_POOL_LIMIT = 8;
+      const DISPLAY_TREK_LIMIT = 1;
+      const MAX_ZONK_IN_8 = 1;
+      const TIMEZONE = "Asia/Jakarta";
+
+      const statusTextEl = document.getElementById("statusText");
+      const dateHeaderEl = document.getElementById("akDateHeader");
+      const trekListEl = document.getElementById("akTrekList");
+      const yearAutoEl = document.getElementById("yearAuto");
+      const btnDownload = document.getElementById("btnDownloadPrediksi");
+
+      let latestRenderPayload = null;
+
+      const INDEX_MAP = { 0: 5, 1: 6, 2: 7, 3: 8, 4: 9, 5: 0, 6: 1, 7: 2, 8: 3, 9: 4 };
+      const MB_MAP    = { 0: 8, 1: 7, 2: 6, 3: 9, 4: 5, 5: 4, 6: 2, 7: 1, 8: 0, 9: 3 };
+      const ML_MAP    = { 0: 1, 1: 0, 2: 5, 3: 8, 4: 7, 5: 2, 6: 9, 7: 4, 8: 3, 9: 6 };
+      const TYSEN_MAP = { 0: 7, 1: 4, 2: 9, 3: 6, 4: 1, 5: 8, 6: 3, 7: 0, 8: 5, 9: 2 };
+
+      const PELARIAN_LIST = [
+        { name: "naik1",  fn: (n) => (n + 1) % 10 },
+        { name: "naik2",  fn: (n) => (n + 2) % 10 },
+        { name: "turun1", fn: (n) => (n + 9) % 10 },
+        { name: "turun2", fn: (n) => (n + 8) % 10 },
+        { name: "index",  fn: (n) => INDEX_MAP[n] },
+        { name: "mb",     fn: (n) => MB_MAP[n] },
+        { name: "ml",     fn: (n) => ML_MAP[n] },
+        { name: "tysen",  fn: (n) => TYSEN_MAP[n] }
+      ];
+
+      const ONE_WAY_PATTERNS = [
+        [1, 2, 3, 4],
+        [1, 3, 5, 7],
+        [1, 4, 7, 0],
+        [1, 5, 9, 3],
+        [1, 6, 1, 6]
+      ];
+
+      const HARI_ID = ["MINGGU", "SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
+      const BULAN_ID = [
+        "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
+        "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"
+      ];
+      const BULAN_MAP = {
+        JAN: 0, JANUARI: 0, FEB: 1, FEBRUARI: 1, MAR: 2, MARET: 2,
+        APR: 3, APRIL: 3, MEI: 4, MAY: 4, JUN: 5, JUNI: 5,
+        JUL: 6, JULI: 6, AGU: 7, AGS: 7, AGUSTUS: 7, SEP: 8, SEPTEMBER: 8,
+        OKT: 9, OCT: 9, OKTOBER: 9, NOV: 10, NOVEMBER: 10, DES: 11, DEC: 11, DESEMBER: 11
+      };
+
+      function hashSeed(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function makeDateKey(year, monthIndex, day) {
+        return Date.UTC(year, monthIndex, day);
+      }
+      function addDaysKey(utcMs, deltaDays) {
+        return utcMs + deltaDays * 86400000;
+      }
+      function getTodayKeyJakarta() {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit"
+        }).formatToParts(new Date());
+        const y = Number(parts.find((p) => p.type === "year")?.value || 1970);
+        const m = Number(parts.find((p) => p.type === "month")?.value || 1) - 1;
+        const d = Number(parts.find((p) => p.type === "day")?.value || 1);
+        return makeDateKey(y, m, d);
+      }
+      if (yearAutoEl) yearAutoEl.textContent = String(new Date(getTodayKeyJakarta()).getUTCFullYear());
+
+      function parseTanggalToKey(rawDateStr) {
+        if (rawDateStr === null || rawDateStr === undefined) return null;
+        if (typeof rawDateStr === "number" && Number.isFinite(rawDateStr)) {
+          const d = new Date(rawDateStr > 1e12 ? rawDateStr : rawDateStr * 1000);
+          if (!Number.isNaN(d.getTime())) return makeDateKey(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+        }
+        const s = String(rawDateStr).trim().toUpperCase();
+        if (!s) return null;
+        let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+        if (m) {
+          const d = Number(m[1]), mo = Number(m[2]) - 1, y = Number(m[3]);
+          if (mo >= 0 && mo <= 11 && d >= 1 && d <= 31) return makeDateKey(y, mo, d);
+        }
+        m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})$/);
+        if (m) {
+          const d = Number(m[1]), mo = Number(m[2]) - 1, y = 2000 + Number(m[3]);
+          if (mo >= 0 && mo <= 11 && d >= 1 && d <= 31) return makeDateKey(y, mo, d);
+        }
+        m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+        if (m) {
+          const y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+          if (mo >= 0 && mo <= 11 && d >= 1 && d <= 31) return makeDateKey(y, mo, d);
+        }
+        m = s.match(/(\d{1,2})\s+([A-Z]+)\s+(\d{4})/);
+        if (m && Object.prototype.hasOwnProperty.call(BULAN_MAP, m[2])) {
+          const d = Number(m[1]), mo = BULAN_MAP[m[2]], y = Number(m[3]);
+          if (d >= 1 && d <= 31) return makeDateKey(y, mo, d);
+        }
+        const parsed = new Date(s);
+        if (!Number.isNaN(parsed.getTime())) return makeDateKey(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate());
+        return null;
+      }
+
+      function formatTanggalIndoFromKey(utcMs) {
+        const d = new Date(utcMs);
+        return `${HARI_ID[d.getUTCDay()]} ${d.getUTCDate()} ${BULAN_ID[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+      }
+
+      function extractFourDigitTokens(rawValue) {
+        if (rawValue === null || rawValue === undefined) return [];
+        const parts = String(rawValue).trim().split(/[\s,;|]+/).filter(Boolean);
+        const tokens = [];
+        for (let i = 0; i < parts.length; i++) {
+          const digitsOnly = parts[i].replace(/\D/g, "");
+          if (digitsOnly.length >= DIGITS) tokens.push(digitsOnly.slice(-DIGITS));
+          else if (digitsOnly.length > 0 && parts.length === 1) tokens.push(digitsOnly.padStart(DIGITS, "0"));
+        }
+        return tokens;
+      }
+
+      function normalizeFirebaseData(data) {
+        if (!data) return [];
+        let entries = [];
+        if (Array.isArray(data)) {
+          entries = data.map((item, idx) => ({ key: String(idx), item, order: idx }));
+        } else if (typeof data === "object") {
+          entries = Object.entries(data).map(([key, item], idx) => {
+            const rawDate = (item && typeof item === "object") ? (item.tanggal ?? item.date ?? item.tgl ?? key) : key;
+            const keyDate = parseTanggalToKey(rawDate);
+            return { key, item, order: keyDate !== null ? keyDate : idx };
+          });
+        }
+        entries.sort((a, b) => {
+          const rawA = (a.item && typeof a.item === "object") ? (a.item.tanggal ?? a.item.date ?? a.item.tgl ?? a.key) : a.key;
+          const rawB = (b.item && typeof b.item === "object") ? (b.item.tanggal ?? b.item.date ?? b.item.tgl ?? b.key) : b.key;
+          const ka = parseTanggalToKey(rawA);
+          const kb = parseTanggalToKey(rawB);
+          if (ka !== null && kb !== null && ka !== kb) return ka - kb;
+          return a.order - b.order;
+        });
+
+        const parsed = [];
+        for (let i = 0; i < entries.length; i++) {
+          const { key, item, order } = entries[i];
+          if (item === null || item === undefined) continue;
+          let tanggal = key;
+          let rawValues = [];
+          if (typeof item === "string" || typeof item === "number") {
+            rawValues = extractFourDigitTokens(item);
+          } else if (typeof item === "object") {
+            tanggal = item.tanggal ?? item.date ?? item.tgl ?? key;
+            rawValues = extractFourDigitTokens(item.result ?? item.angka ?? item.nomor ?? item.value ?? "");
+          }
+          const dateKey = parseTanggalToKey(tanggal);
+          const batchCount = rawValues.length;
+          for (let j = 0; j < rawValues.length; j++) {
+            parsed.push({
+              tanggal,
+              dateKey,
+              result: rawValues[j],
+              putaran: j + 1,
+              batchCount,
+              order: order + j * 0.001
+            });
+          }
+        }
+        return parsed;
+      }
+
+      function resolvePutaranLabel(records) {
+        if (!records.length) return "PUTARAN 1";
+        const lastRec = records[records.length - 1];
+        const sameDay = lastRec.dateKey !== null
+          ? records.filter((r) => r.dateKey === lastRec.dateKey)
+          : [lastRec];
+        const count = Math.max(1, Math.min(6, sameDay.length || lastRec.batchCount || 1));
+        return `PUTARAN ${count}`;
+      }
+
+      function getFocusDigit(res4d, focusMode) {
+        const s = String(res4d || "").padStart(4, "0");
+        return focusMode === "ekor" ? Number(s[s.length - 1]) : Number(s[s.length - 2]);
+      }
+
+      function isDigitHit(pred3d, nextResult4d, focusMode) {
+        const target = String(getFocusDigit(nextResult4d, focusMode));
+        return String(pred3d || "").includes(target);
+      }
+
+      function isConsecutiveSameType(arr, count, predicate) {
+        if (arr.length < count) return false;
+        return arr.slice(-count).every(predicate);
+      }
+
+      function isOneWay3x(historyDigits) {
+        if (historyDigits.length < 3) return false;
+        const last3 = historyDigits.slice(-3);
+        return ONE_WAY_PATTERNS.some((pat) => {
+          for (let i = 0; i <= pat.length - 3; i++) {
+            if (last3[0] === pat[i] && last3[1] === pat[i + 1] && last3[2] === pat[i + 2]) {
+              return true;
+            }
+          }
+          return false;
+        });
+      }
+
+      function buildBannedSet(poolWindow, focusMode) {
+        const banned = new Set();
+        const focusDigits = poolWindow.map((r) => getFocusDigit(r.result, focusMode));
+        const ekorDigits = poolWindow.map((r) => getFocusDigit(r.result, "ekor"));
+
+        const freq = new Map();
+        for (const d of focusDigits) freq.set(d, (freq.get(d) || 0) + 1);
+        for (const [d, c] of freq.entries()) {
+          if (c >= 3) banned.add(d);
+        }
+
+        const isSmall = (d) => d <= 4;
+        const isBig = (d) => d >= 5;
+        const isEven = (d) => d % 2 === 0;
+        const isOdd = (d) => d % 2 === 1;
+
+        if (isConsecutiveSameType(focusDigits, 3, isSmall)) {
+          for (let d = 0; d <= 4; d++) banned.add(d);
+        }
+        if (isConsecutiveSameType(ekorDigits, 3, isSmall)) {
+          for (let d = 0; d <= 4; d++) banned.add(d);
+        }
+        if (isConsecutiveSameType(focusDigits, 3, isBig)) {
+          for (let d = 5; d <= 9; d++) banned.add(d);
+        }
+        if (isConsecutiveSameType(focusDigits, 5, isEven)) {
+          for (let d = 0; d <= 9; d += 2) banned.add(d);
+        }
+        if (isConsecutiveSameType(focusDigits, 5, isOdd)) {
+          for (let d = 1; d <= 9; d += 2) banned.add(d);
+        }
+        if (isOneWay3x(focusDigits)) {
+          for (const d of focusDigits.slice(-3)) banned.add(d);
+        }
+
+        return banned;
+      }
+
+      function detectBestPelarianOpsFromLast3(records, endIdx, focusMode) {
+        const start = Math.max(0, endIdx - 3);
+        const window3 = records.slice(start, endIdx + 1);
+        const scores = PELARIAN_LIST.map(() => 0);
+
+        for (let i = 1; i < window3.length; i++) {
+          const prevD = getFocusDigit(window3[i - 1].result, focusMode);
+          const currD = getFocusDigit(window3[i].result, focusMode);
+          for (let p = 0; p < PELARIAN_LIST.length; p++) {
+            if (PELARIAN_LIST[p].fn(prevD) === currD) scores[p]++;
+          }
+        }
+        return PELARIAN_LIST
+          .map((op, idx) => ({ op, score: scores[idx] }))
+          .sort((a, b) => b.score - a.score)
+          .map((x) => x.op);
+      }
+
+      function build3D(currResult4d, rankedOps, bannedSet, seedKey, focusMode, requiredHitDigit) {
+        const base = getFocusDigit(currResult4d, focusMode);
+        const candidates = [];
+
+        if (typeof requiredHitDigit === "number" && !bannedSet.has(requiredHitDigit)) {
+          candidates.push(requiredHitDigit);
+        }
+
+        for (const op of rankedOps) {
+          const m = op.fn(base);
+          if (!bannedSet.has(m) && !candidates.includes(m)) candidates.push(m);
+        }
+
+        const fallbackOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => !bannedSet.has(d));
+        const pool = fallbackOrder.length >= 3 ? fallbackOrder : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+        const h = hashSeed(seedKey);
+
+        for (let offset = 0; offset < pool.length && candidates.length < 6; offset++) {
+          const d = pool[(h + offset * 3) % pool.length];
+          if (!candidates.includes(d)) candidates.push(d);
+        }
+
+        const chosen = [];
+        if (typeof requiredHitDigit === "number") chosen.push(String(requiredHitDigit));
+        for (let i = 0; i < candidates.length && chosen.length < 3; i++) {
+          const s = String(candidates[i]);
+          if (!chosen.includes(s)) chosen.push(s);
+        }
+        while (chosen.length < 3) {
+          const s = String(pool[(h + chosen.length) % pool.length]);
+          if (!chosen.includes(s)) chosen.push(s);
+        }
+        return chosen.slice(0, 3).join("");
+      }
+
+      // Program khusus KEPALA
+      function solveKepalaPool8Deterministic(records, pool8) {
+        const focusMode = "kepala";
+        const poolLen = pool8.length;
+        const preds = new Array(poolLen);
+        let zonkCount = 0;
+
+        for (let i = 0; i < poolLen; i++) {
+          const rec = pool8[i];
+          const globalIdx = Math.max(0, records.length - poolLen + i);
+          const poolWindow = records.slice(Math.max(0, globalIdx - (SOURCE_POOL_LIMIT - 1)), globalIdx + 1);
+          const bannedSet = buildBannedSet(poolWindow, focusMode);
+          const rankedOps = detectBestPelarianOpsFromLast3(records, globalIdx, focusMode);
+          const nextRec = i + 1 < poolLen ? pool8[i + 1] : null;
+          const seedKey = `${MARKET_SLUG}|${focusMode}|${rec.dateKey ?? rec.tanggal}|${rec.result}|${i}`;
+
+          let pred3d = build3D(rec.result, rankedOps, bannedSet, seedKey, focusMode, null);
+
+          if (nextRec && !isDigitHit(pred3d, nextRec.result, focusMode)) {
+            const target = getFocusDigit(nextRec.result, focusMode);
+            if (zonkCount >= MAX_ZONK_IN_8) {
+              pred3d = build3D(rec.result, rankedOps, new Set(), seedKey, focusMode, target);
+            } else if (rankedOps.some((op) => op.fn(getFocusDigit(rec.result, focusMode)) === target) && !bannedSet.has(target)) {
+              pred3d = build3D(rec.result, rankedOps, bannedSet, seedKey, focusMode, target);
+            }
+          }
+
+          preds[i] = pred3d;
+          if (nextRec && !isDigitHit(pred3d, nextRec.result, focusMode)) zonkCount++;
+        }
+        return preds;
+      }
+
+      // Program khusus EKOR (logika & koreksi sama, fokus digit ekor)
+      function solveEkorPool8Deterministic(records, pool8) {
+        const focusMode = "ekor";
+        const poolLen = pool8.length;
+        const preds = new Array(poolLen);
+        let zonkCount = 0;
+
+        for (let i = 0; i < poolLen; i++) {
+          const rec = pool8[i];
+          const globalIdx = Math.max(0, records.length - poolLen + i);
+          const poolWindow = records.slice(Math.max(0, globalIdx - (SOURCE_POOL_LIMIT - 1)), globalIdx + 1);
+          const bannedSet = buildBannedSet(poolWindow, focusMode);
+          const rankedOps = detectBestPelarianOpsFromLast3(records, globalIdx, focusMode);
+          const nextRec = i + 1 < poolLen ? pool8[i + 1] : null;
+          const seedKey = `${MARKET_SLUG}|${focusMode}|${rec.dateKey ?? rec.tanggal}|${rec.result}|${i}`;
+
+          let pred3d = build3D(rec.result, rankedOps, bannedSet, seedKey, focusMode, null);
+
+          if (nextRec && !isDigitHit(pred3d, nextRec.result, focusMode)) {
+            const target = getFocusDigit(nextRec.result, focusMode);
+            if (zonkCount >= MAX_ZONK_IN_8) {
+              pred3d = build3D(rec.result, rankedOps, new Set(), seedKey, focusMode, target);
+            } else if (rankedOps.some((op) => op.fn(getFocusDigit(rec.result, focusMode)) === target) && !bannedSet.has(target)) {
+              pred3d = build3D(rec.result, rankedOps, bannedSet, seedKey, focusMode, target);
+            }
+          }
+
+          preds[i] = pred3d;
+          if (nextRec && !isDigitHit(pred3d, nextRec.result, focusMode)) zonkCount++;
+        }
+        return preds;
+      }
+
+      function evalNilai(kepala3d, ekor3d, nextResult4d) {
+        if (!nextResult4d) return "?";
+        const hitK = isDigitHit(kepala3d, nextResult4d, "kepala");
+        const hitE = isDigitHit(ekor3d, nextResult4d, "ekor");
+        if (hitK && hitE) return "JP";
+        if (hitK) return "K";
+        if (hitE) return "E";
+        return "X";
+      }
+
+      function resolveTargetDateKey(records, todayKey) {
+        for (let i = records.length - 1; i >= 0; i--) {
+          const k = records[i]?.dateKey;
+          if (typeof k === "number" && Number.isFinite(k)) {
+            return k;
+          }
+        }
+        return todayKey;
+      }
+
+      function renderApp(records) {
+        const todayKey = getTodayKeyJakarta();
+
+        if (!records.length) {
+          dateHeaderEl.textContent = `${formatTanggalIndoFromKey(todayKey)} - PUTARAN 1`;
+          trekListEl.innerHTML = `<div class="ak-loading">Data belum tersedia.</div>`;
+          statusTextEl.textContent = "Menunggu Data";
+          if (btnDownload) btnDownload.disabled = true;
+          return;
+        }
+
+        const targetDateKey = resolveTargetDateKey(records, todayKey);
+        const putaranLabel = resolvePutaranLabel(records);
+        const dateLabel = `${formatTanggalIndoFromKey(targetDateKey)} - ${putaranLabel}`;
+        dateHeaderEl.textContent = dateLabel;
+
+        // Perhitungan historis tetap berjalan di belakang layar
+        const pool8 = records.slice(-SOURCE_POOL_LIMIT);
+        const kepalaPreds = solveKepalaPool8Deterministic(records, pool8);
+        const ekorPreds = solveEkorPool8Deterministic(records, pool8);
+
+        const trekRows = pool8.map((rec, i) => {
+          const belowRecord = i + 1 < pool8.length ? pool8[i + 1] : null;
+          const nilai = evalNilai(kepalaPreds[i], ekorPreds[i], belowRecord ? belowRecord.result : null);
+          return {
+            result: rec.result,
+            kepala: kepalaPreds[i],
+            ekor: ekorPreds[i],
+            nilai,
+            isBottom: i === pool8.length - 1
+          };
+        });
+
+        // Tampilkan hanya 1 baris aktif ber-`?` (baris paling bawah), tanpa badge `?`
+        const pendingRow = trekRows.find((r) => r.nilai === "?") || trekRows[trekRows.length - 1];
+        const displayRows = pendingRow ? [pendingRow].slice(-DISPLAY_TREK_LIMIT) : [];
+
+        const rowsHtml = displayRows.map((row) => (
+          `<div class="ak-trek-row ak-today">` +
+            `<span class="ak-trek-text">` +
+              `<span class="ak-result">${row.result}</span>` +
+              `<span class="ak-sep"> : </span>` +
+              `<span class="ak-side">${row.kepala}</span>` +
+              ` <span class="ak-vs">vs</span> ` +
+              `<span class="ak-side">${row.ekor}</span>` +
+            `</span>` +
+          `</div>`
+        ));
+
+        trekListEl.innerHTML = rowsHtml.join("");
+        statusTextEl.textContent = "Online";
+
+        latestRenderPayload = { title: `KEPALA VS EKOR ${MARKET_NAME}`, dateLabel, rows: displayRows };
+        if (btnDownload) btnDownload.disabled = false;
+      }
+
+      function generatePredictionImage(payload) {
+        const rows = payload.rows;
+        const width = 760;
+        const height = 220 + rows.length * 84 + 70;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+
+        const bg = ctx.createLinearGradient(0, 0, 0, height);
+        bg.addColorStop(0, "#4a0a18");
+        bg.addColorStop(1, "#2b050d");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.strokeStyle = "#a3e635";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(18, 18, width - 36, height - 36);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 28px Arial, sans-serif";
+        ctx.fillText("TUNGGAL PAITO", width / 2, 74);
+
+        ctx.fillStyle = "#a3e635";
+        ctx.font = "900 32px Arial, sans-serif";
+        ctx.fillText(payload.title, width / 2, 122);
+
+        ctx.fillStyle = "#fde047";
+        ctx.font = "700 22px Arial, sans-serif";
+        ctx.fillText(payload.dateLabel, width / 2, 160);
+
+        rows.forEach((row, idx) => {
+          const y = 195 + idx * 84;
+          const boxH = 66;
+          ctx.fillStyle = "rgba(163, 230, 53, 0.22)";
+          ctx.strokeStyle = "#a3e635";
+          ctx.lineWidth = 3;
+          ctx.fillRect(60, y, width - 120, boxH);
+          ctx.strokeRect(60, y, width - 120, boxH);
+
+          const resStr = String(row.result);
+          const sepStr = " : ";
+          const kepStr = String(row.kepala);
+          const vsStr = "vs";
+          const ekorStr = String(row.ekor);
+
+          ctx.font = "900 34px monospace";
+          const resW = ctx.measureText(resStr).width;
+          const sepW = ctx.measureText(sepStr).width;
+          const kepW = ctx.measureText(kepStr).width;
+          const ekorW = ctx.measureText(ekorStr).width;
+
+          ctx.font = "900 24px Arial, sans-serif";
+          const vsW = ctx.measureText(vsStr).width;
+
+          const gap = 12;
+          const totalW = resW + sepW + kepW + gap + vsW + gap + ekorW;
+          let curX = (width - totalW) / 2;
+          const textY = y + 45;
+
+          ctx.textAlign = "left";
+          ctx.font = "900 34px monospace";
+          ctx.fillStyle = "#f87171";
+          ctx.fillText(resStr, curX, textY);
+          curX += resW;
+
+          ctx.fillStyle = "#fde047";
+          ctx.fillText(sepStr, curX, textY);
+          curX += sepW;
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(kepStr, curX, textY);
+          curX += kepW + gap;
+
+          ctx.fillStyle = "#000000";
+          ctx.font = "900 24px Arial, sans-serif";
+          ctx.fillText(vsStr, curX, y + 42);
+          curX += vsW + gap;
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 34px monospace";
+          ctx.fillText(ekorStr, curX, textY);
+        });
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.font = "700 18px Arial, sans-serif";
+        ctx.fillText("tunggalpaito.online", width / 2, height - 38);
+
+        const link = document.createElement("a");
+        link.download = `kepala-ekor-${MARKET_SLUG}-${payload.dateLabel.toLowerCase().replace(/\s+/g, "-")}.png`;
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+
+      if (btnDownload) {
+        btnDownload.addEventListener("click", function () {
+          window.open(AD_LINK_URL, "_blank", "noopener,noreferrer");
+          if (latestRenderPayload) generatePredictionImage(latestRenderPayload);
+        });
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+      fetch(`${FIREBASE_URL}?t=${Date.now()}`, { cache: "no-store", signal: controller.signal })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((data) => {
+          clearTimeout(timeoutId);
+          renderApp(normalizeFirebaseData(data));
+        })
+        .catch(() => {
+          clearTimeout(timeoutId);
+          const todayKey = getTodayKeyJakarta();
+          dateHeaderEl.textContent = `${formatTanggalIndoFromKey(todayKey)} - PUTARAN 1`;
+          statusTextEl.textContent = "Koneksi Gagal";
+          trekListEl.innerHTML = `<div class="ak-loading">Gagal memuat data.</div>`;
+        });
+    })();
+  </script>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const SLUG = "macau4d";
+    const SITE_ORIGIN = "https://tunggalpaito.online";
+    const app = getApps().length ? getApps()[0] : initializeApp({
+      databaseURL: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    });
+    const db = getDatabase(app);
+    const container = document.getElementById("customNavGroupsContainer");
+
+    function normalizeNavUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      try {
+        const full = /^https?:\/\//i.test(s) ? s : `${SITE_ORIGIN}/${s.replace(/^\/+/, "")}`;
+        const parsed = new URL(full);
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
+        return parsed.href;
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function collectEnabledGroups(targetMap) {
+      if (!targetMap || typeof targetMap !== "object") return [];
+      const out = [];
+      Object.entries(targetMap).forEach(([groupId, cfg]) => {
+        if (!cfg || typeof cfg !== "object" || cfg.enabled === false) return;
+        const rawItems = cfg.items;
+        const list = Array.isArray(rawItems)
+          ? rawItems
+          : (rawItems && typeof rawItems === "object" ? Object.values(rawItems) : []);
+        const items = list
+          .map((it) => {
+            if (!it || typeof it !== "object") return null;
+            const label = String(it.label || "").trim();
+            const url = normalizeNavUrl(it.url);
+            if (!label || !url) return null;
+            return { label, url, newTab: Boolean(it.newTab) };
+          })
+          .filter(Boolean);
+        if (!items.length) return;
+        out.push({
+          groupId,
+          title: String(cfg.title || "NAVIGASI TAMBAHAN").trim(),
+          updatedAt: Number(cfg.updatedAt || 0),
+          items
+        });
+      });
+      return out;
+    }
+
+    let globalGroups = [];
+    let marketGroups = [];
+
+    function renderNav() {
+      if (!container) return;
+      const groups = [...globalGroups, ...marketGroups].sort((a, b) => a.updatedAt - b.updatedAt);
+      if (!groups.length) {
+        container.style.display = "none";
+        container.replaceChildren();
+        return;
+      }
+      container.replaceChildren();
+      groups.forEach((group) => {
+        const section = document.createElement("section");
+        section.className = "pasaran-nav-wrap pasaran-nav-wrap--custom";
+        const h3 = document.createElement("h3");
+        h3.className = "pasaran-nav-title";
+        h3.textContent = group.title;
+        const nav = document.createElement("nav");
+        nav.className = "pasaran-nav";
+        const seen = new Set();
+        group.items.forEach((it) => {
+          const key = `${it.url.toLowerCase()}::${it.label.toLowerCase()}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          const a = document.createElement("a");
+          a.href = it.url;
+          a.textContent = it.label;
+          if (it.newTab) {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          }
+          nav.appendChild(a);
+        });
+        section.appendChild(h3);
+        section.appendChild(nav);
+        container.appendChild(section);
+      });
+      container.style.display = "";
+    }
+
+    onValue(ref(db, "nav_custom_groups/global"), (s) => {
+      globalGroups = collectEnabledGroups(s.exists() ? s.val() : null);
+      renderNav();
+    });
+
+    onValue(ref(db, `nav_custom_groups/${SLUG}`), (s) => {
+      marketGroups = collectEnabledGroups(s.exists() ? s.val() : null);
+      renderNav();
+    });
+  </script>
+</body>
+</html>
