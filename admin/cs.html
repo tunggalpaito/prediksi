@@ -67,16 +67,44 @@
   }
   .custom-nav-saved-item {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
     padding: 8px 10px;
     border-radius: 8px;
     background: rgba(24, 7, 13, 0.72);
     border: 1px solid rgba(255, 255, 255, 0.12);
     font-size: 12px;
-    flex-wrap: wrap;
   }
+  .custom-nav-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    width: 100%;
+  }
+  .custom-nav-actions button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-btn-edit {
+    border: 1px solid rgba(110, 231, 183, 0.5);
+    background: rgba(16, 185, 129, 0.2);
+    color: #a7f3d0;
+  }
+  .nav-btn-delete {
+    border: 1px solid rgba(251, 113, 133, 0.5);
+    background: rgba(244, 63, 94, 0.2);
+    color: #fecdd3;
+  }
+
   .persistent-undo-panel {
     display: block !important;
     margin-top: 10px;
@@ -127,6 +155,7 @@
     font-weight: 700;
     font-size: 11px;
     cursor: pointer;
+    white-space: nowrap;
   }
 
   /* ================= BINGKAI UPDATE RESULT TERKUNCI (ANTI GESER) ================= */
@@ -252,7 +281,6 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 </head>
 <body>
 <div id="adminLoginOverlay" class="login-overlay" style="display:flex">
@@ -295,54 +323,6 @@
       <a href="https://beta.publishers.adsterra.com/payouts" target="_blank" rel="noopener noreferrer" class="btn-sub c-top2d">Pembayaran Adsterra Status</a>
       <a href="https://passport.web.money/asp/FormalPassport.asp" target="_blank" rel="noopener noreferrer" class="btn-sub c-top2d">Pembayaran Web Money</a>
     </nav>
-  </div>
-
-  <!-- MANAJEMEN MEMBER VIP (FIRESTORE) -->
-  <div class="section-title">👑 Manajemen Member VIP</div>
-  <div class="input-result-box">
-    <div class="vip-stats-grid">
-      <div class="vip-stat-card">
-        <div class="vip-stat-num" id="vipStatTotal">0</div>
-        <div class="vip-stat-label">Total</div>
-      </div>
-      <div class="vip-stat-card">
-        <div class="vip-stat-num" id="vipStatPending" style="color:#fde68a;">0</div>
-        <div class="vip-stat-label">Pending / Blokir</div>
-      </div>
-      <div class="vip-stat-card">
-        <div class="vip-stat-num" id="vipStatActive" style="color:#6ee7b7;">0</div>
-        <div class="vip-stat-label">Aktif</div>
-      </div>
-      <div class="vip-stat-card">
-        <div class="vip-stat-num" id="vipStatExpired" style="color:#fda4af;">0</div>
-        <div class="vip-stat-label">Habis</div>
-      </div>
-    </div>
-
-    <div class="vip-renew-info-bar">
-      Perpanjangan menimpa masa aktif baru mulai hari ini (WIB); blokir menonaktifkan akses tanpa menghapus data.
-    </div>
-
-    <div class="vip-toolbar">
-      <input type="search" id="vipSearchInput" placeholder="Cari email, no HP, paket, atau UID..." oninput="renderVipMembersList()">
-      <select id="vipFilterStatus" onchange="renderVipMembersList()">
-        <option value="all">Semua Status</option>
-        <option value="pending">Pending (Menunggu)</option>
-        <option value="active">Aktif</option>
-        <option value="inactive">Diblokir</option>
-        <option value="expired">Kedaluwarsa</option>
-      </select>
-    </div>
-
-    <div id="vipMembersStatus" class="status-firebase" style="margin-bottom:8px;">Memuat data member VIP...</div>
-    <div id="vipMembersList" class="vip-member-list"></div>
-  </div>
-
-  <!-- PESAN BANTUAN & KELUHAN MEMBER -->
-  <div class="section-title">💬 Pesan Bantuan &amp; Keluhan Member</div>
-  <div class="input-result-box">
-    <div id="vipHelpStatus" class="status-firebase" style="margin-bottom:8px;">Memuat pesan bantuan member...</div>
-    <div id="vipHelpList" class="vip-member-list"></div>
   </div>
 
   <div id="updateResultSection" class="section-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
@@ -395,7 +375,7 @@
     <input type="date" id="inputDate" aria-label="Tanggal Pengeluaran">
 
     <label for="inputNumbers">Masukkan Angka Mingguan<br>Pisahkan dengan koma (bisa pakai tombol angka 0-9 di bawah)</label>
-    <textarea id="inputNumbers" inputmode="numeric" placeholder="Contoh 5D: 12345 atau 12345,67890 | Contoh 4D: 1234,5678"></textarea>
+    <textarea id="inputNumbers" inputmode="numeric" autofocus placeholder="Contoh 5D: 12345 atau 12345,67890 | Contoh 4D: 1234,5678"></textarea>
 
     <!-- GABUNGAN FORMAT DIGIT + ALARM JAM RESULT + DATA TERAKHIR (COPY) + CEK RESULT -->
     <div class="result-helper-row">
@@ -470,53 +450,6 @@
     <div class="below-cek-menu-wrap">
       <a href="https://tunggalpaito.online/prediksi" class="btn-utama btn-menu-awal">MENU UTAMA</a>
     </div>
-  </div>
-
-  <!-- UPDATE PREDIKSI VIP (FIRESTORE) -->
-  <div class="section-title">Update Prediksi VIP</div>
-  <div class="input-result-box vip-pred-box">
-    <label for="vipPredMarketSelect">Pilih Pasaran Prediksi</label>
-    <select id="vipPredMarketSelect" onchange="loadVipPredictionPreview()">
-      <option value="data-cambodia">CAMBODIA</option>
-      <option value="data-bullseye">BULLSEYE</option>
-      <option value="data-sdy">SDYPOL</option>
-      <option value="data-sdylotto">SDYLOT</option>
-      <option value="data-china">CHINA</option>
-      <option value="data-japan">JAPAN</option>
-      <option value="data-sgp">SGP</option>
-      <option value="data-pcso">PCSO</option>
-      <option value="data-taiwan">TAIWAN</option>
-      <option value="data-hk">HKPOL</option>
-      <option value="data-hklotto">HK LOT</option>
-      <option value="data-macau4d">MACAU 4D</option>
-      <option value="data-macau5d">MACAU 5D</option>
-      <option value="data-indiana-midday">INDIANA MIDDAY</option>
-      <option value="data-kentucky-midday">KENTUCKY MIDDAY</option>
-      <option value="data-florida-midday">FLORIDA MIDDAY</option>
-    </select>
-
-    <label for="vipPredBbfs">BBFS</label>
-    <input type="text" id="vipPredBbfs" placeholder="12345" autocomplete="off" oninput="updateVipFormatPreviews()">
-    <div class="vip-auto-label">Hasil BBFS</div>
-    <div id="previewVipBbfs" class="vip-auto-preview">-</div>
-
-    <label for="vipPred2d">LINE 2D (OTOMATIS VERSUS)</label>
-    <input type="text" id="vipPred2d" placeholder="1234" autocomplete="off" oninput="updateVipFormatPreviews()">
-    <div class="vip-auto-label">Hasil Versus 2D</div>
-    <div id="previewVip2d" class="vip-auto-preview">-</div>
-
-    <label for="vipPredCb">COLOK BEBAS (OTOMATIS GARING /)</label>
-    <input type="text" id="vipPredCb" placeholder="12" autocomplete="off" oninput="updateVipFormatPreviews()">
-    <div class="vip-auto-label">Hasil Colok Bebas</div>
-    <div id="previewVipCb" class="vip-auto-preview">-</div>
-
-    <label for="vipPredTunggal">ANGKA TUNGGAL (OTOMATIS 4 DIGIT)</label>
-    <input type="text" id="vipPredTunggal" placeholder="1" autocomplete="off" oninput="updateVipFormatPreviews()">
-    <div class="vip-auto-label">Hasil Angka Tunggal</div>
-    <div id="previewVipTunggal" class="vip-auto-preview">-</div>
-
-    <button type="button" id="btnSaveVipPred" class="btn-kirim" onclick="saveVipPrediction()">Simpan Prediksi VIP</button>
-    <div id="vipPredStatus" class="status-firebase"></div>
   </div>
 
   <!-- FORM NAV BARU MULTI-GRUP (SEMUA JUDUL ENABLED TAMPIL SEKALIGUS) -->
@@ -655,13 +588,11 @@ const firebaseConfig = {
 
 firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
 const database = firebase.database();
-const firestore = firebase.firestore();
 
 const ALLOWED_ADMIN_EMAILS = [
   "tunggalpaito@gmail.com",
   "admintunggalpaito@gmail.com"
 ];
-const VALID_VIP_STATUSES = new Set(["pending", "active", "inactive", "expired"]);
 const DEFAULT_ADMIN_QRIS_URLS = {
   "30d": "https://tunggalpaito.online/1.jpeg",
   "60d": "https://tunggalpaito.online/2.jpeg",
@@ -674,11 +605,9 @@ const UNDO_HISTORY_STORAGE_KEY = "tp_admin_undo_history_v1";
 const LAST_UPDATE_TIME_STORAGE_KEY = "tp_admin_last_update_time_v1";
 const MAX_UNDO_HISTORY = 20;
 const MISSED_LOOKBACK_DAYS = 3;
-const VIP_HELP_COL = firestore.collection("vip_help_messages");
 const CUSTOM_NAV_GROUPS_DB_PATH = "nav_custom_groups";
 const SITE_ORIGIN = "https://tunggalpaito.online";
 
-let vipHelpUnsub = null;
 let customNavListUnsub = null;
 let activeEditingNavGroupId = "";
 let lastAlertedScheduleKey = "";
@@ -686,6 +615,20 @@ let initialPageFocused = false;
 let showUndoHistoryList = false;
 let isUndoingResult = false;
 let isSavingPaito = false;
+let initializedAdminSessionKey = "";
+let isLoggingInAdmin = false;
+
+/* ================= FOKUS AWAL KE INPUT UPDATE RESULT ================= */
+function focusUpdateResultInput(scrollIntoView = true) {
+  const overlay = document.getElementById("adminLoginOverlay");
+  if (overlay && overlay.style.display !== "none") return;
+  const el = document.getElementById("inputNumbers");
+  if (!el) return;
+  if (scrollIntoView) {
+    try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
+  }
+  try { el.focus({ preventScroll: scrollIntoView }); } catch (_) { el.focus(); }
+}
 
 /* ================= JAM TEPAT TERAKHIR UPDATE ================= */
 function formatExactWibTimeNow(ts = Date.now()) {
@@ -1229,8 +1172,7 @@ function initCustomNavListListener() {
       info.innerHTML = `<b>${escapeHtmlAdmin(rowData.targetKey)}</b> — ${escapeHtmlAdmin(rowData.title)} (${count} link) ${badge}`;
 
       const actions = document.createElement("div");
-      actions.style.display = "flex";
-      actions.style.gap = "6px";
+      actions.className = "custom-nav-actions";
 
       const btnToggle = document.createElement("button");
       btnToggle.type = "button";
@@ -1240,7 +1182,7 @@ function initCustomNavListListener() {
 
       const btnEdit = document.createElement("button");
       btnEdit.type = "button";
-      btnEdit.className = "vip-act-btn vip-btn-activate";
+      btnEdit.className = "nav-btn-edit";
       btnEdit.textContent = "Edit";
       btnEdit.addEventListener("click", () => {
         document.getElementById("customNavTarget").value = rowData.targetKey;
@@ -1249,7 +1191,7 @@ function initCustomNavListListener() {
 
       const btnDel = document.createElement("button");
       btnDel.type = "button";
-      btnDel.className = "vip-act-btn vip-btn-delete";
+      btnDel.className = "nav-btn-delete";
       btnDel.textContent = "Hapus";
       btnDel.addEventListener("click", () => deleteCustomNavFromFirebase(rowData.targetKey, rowData.groupId));
 
@@ -1357,84 +1299,11 @@ function getNextScheduledMarketKey(currentKey) {
   return currentKey;
 }
 
-function initVipHelpMessagesListener() {
-  if (!isAllowedAdminUser(firebase.auth().currentUser) || typeof vipHelpUnsub === "function") return;
-  const statusEl = document.getElementById("vipHelpStatus");
-  const listEl = document.getElementById("vipHelpList");
-
-  vipHelpUnsub = VIP_HELP_COL.orderBy("createdAt", "desc").limit(30).onSnapshot(
-    (snap) => {
-      const items = [];
-      snap.forEach((doc) => items.push({ id: doc.id, ...(doc.data() || {}) }));
-
-      if (statusEl) {
-        statusEl.style.color = items.length ? "#6ee7b7" : "#d4b5bc";
-        statusEl.textContent = items.length
-          ? `Menampilkan ${items.length} pesan bantuan & keluhan member.`
-          : "Belum ada pesan bantuan atau keluhan dari member.";
-      }
-      if (!listEl) return;
-      if (!items.length) {
-        listEl.innerHTML = `<div style="text-align:center;color:#9c7a82;font-size:12px;padding:10px;">Kotak masuk bantuan kosong.</div>`;
-        return;
-      }
-      listEl.innerHTML = items.map((item) => {
-        const dtStr = item.createdAt
-          ? new Date(Number(item.createdAt)).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB"
-          : "-";
-        return `
-          <div class="vip-member-item">
-            <div class="vip-member-top">
-              <div class="vip-member-email">${escapeHtmlAdmin(item.email || item.uid || "-")}</div>
-              <span class="vip-badge vip-badge-pending">${escapeHtmlAdmin(item.category || "Bantuan")}</span>
-            </div>
-            <div class="vip-member-meta" style="color:#fff5f7;white-space:pre-wrap;">${escapeHtmlAdmin(item.message || "")}</div>
-            <div class="vip-member-top">
-              <span style="font-size:10.5px;color:#c9a7b0;">${escapeHtmlAdmin(dtStr)}</span>
-              <button type="button" class="vip-act-btn vip-btn-delete" onclick="deleteVipHelpMessage('${escapeHtmlAdmin(item.id)}')">🗑️ Hapus Pesan</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    },
-    (err) => {
-      if (statusEl) {
-        statusEl.style.color = "#fda4af";
-        statusEl.textContent = "Gagal memuat pesan bantuan: " + err.message;
-      }
-    }
-  );
-}
-
-function deleteVipHelpMessage(msgId) {
-  if (!isAllowedAdminUser(firebase.auth().currentUser) || !msgId) return;
-  VIP_HELP_COL.doc(msgId).delete().catch(() => {});
-}
-
 const BO_BANNER_DB_PATH = "live/bo-rekomendasi";
 const WA_NUMBER_DB_PATH = "live/wa";
 const DEFAULT_WA_NUMBER = "6288970383950";
-const VIP_PREDICTIONS_COL = firestore.collection("vip_predictions");
-const VIP_MEMBERS_COL = firestore.collection("vip_members");
 
-const PLAN_DAYS_MAP = { "30d": 30, "60d": 60, "120d": 120, "1y": 365 };
-const PLAN_PRICE_MAP = { "30d": 10000, "60d": 20000, "120d": 50000, "1y": 100000 };
-const PLAN_LABEL_MAP = { "30d": "30 Hari", "60d": "60 Hari", "120d": "120 Hari", "1y": "1 Tahun" };
-const MS_PER_DAY = 86400000;
-const WIB_OFFSET_MS = 7 * 3600000;
-
-let vipMembersUnsub = null;
-let vipMembersCache = [];
-let busyMemberUids = new Set();
-let initializedAdminSessionKey = "";
-let vipPredLoadSeq = 0;
-let isLoggingInAdmin = false;
-
-function detachAdminVipListeners() {
-  if (typeof vipMembersUnsub === "function") { try { vipMembersUnsub(); } catch (_) {} }
-  vipMembersUnsub = null;
-  if (typeof vipHelpUnsub === "function") { try { vipHelpUnsub(); } catch (_) {} }
-  vipHelpUnsub = null;
+function detachAdminListeners() {
   if (typeof customNavListUnsub === "function") { try { customNavListUnsub(); } catch (_) {} }
   customNavListUnsub = null;
   initializedAdminSessionKey = "";
@@ -1446,13 +1315,11 @@ function attachAdminRealtimeDataOnce(user) {
   updatePersistentUndoUI();
   if (initializedAdminSessionKey === sessionKey) {
     initQrisUrlsListener();
-    initVipMembersListener();
-    initVipHelpMessagesListener();
     initCustomNavListListener();
     showLatestDataPaito(document.getElementById("marketSelect")?.value);
     return;
   }
-  detachAdminVipListeners();
+  detachAdminListeners();
   initializedAdminSessionKey = sessionKey;
 
   shownMissedPopupSignature = "";
@@ -1462,16 +1329,13 @@ function attachAdminRealtimeDataOnce(user) {
   checkMissedScheduledMarkets();
   renderDailyStatusChecklist();
   initQrisUrlsListener();
-  initVipMembersListener();
-  initVipHelpMessagesListener();
   initCustomNavListListener();
   renderCustomNavPreview();
-  loadVipPredictionPreview();
   showLatestDataPaito(document.getElementById("marketSelect")?.value);
 
   if (!initialPageFocused) {
     initialPageFocused = true;
-    setTimeout(() => focusToInputNumbers(true), 250);
+    setTimeout(() => focusUpdateResultInput(true), 200);
   }
 }
 
@@ -1482,166 +1346,6 @@ function escapeHtmlAdmin(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-}
-
-function isSafeProofDataUrl(raw) {
-  const s = String(raw || "").trim();
-  return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(s) && s.length <= 460000;
-}
-
-function getWibCalPartsAdmin(ts = Date.now()) {
-  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" });
-  const p = {};
-  fmt.formatToParts(new Date(ts)).forEach((part) => { p[part.type] = part.value; });
-  return { dayIndex: Math.floor(Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day)) / MS_PER_DAY) };
-}
-
-function formatDayIdxToIdAdmin(dayIndex) {
-  const dt = new Date(dayIndex * MS_PER_DAY);
-  return `${String(dt.getUTCDate()).padStart(2, "0")}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${dt.getUTCFullYear()}`;
-}
-
-function computeVipWindowAdmin(member, nowTs = Date.now()) {
-  const plan = PLAN_DAYS_MAP[member?.plan] ? member.plan : "30d";
-  const days = PLAN_DAYS_MAP[plan];
-  const createdTs = Number(member?.createdAt || nowTs);
-  const startCal = getWibCalPartsAdmin(createdTs);
-  const todayCal = getWibCalPartsAdmin(nowTs);
-  const endDayIndex = startCal.dayIndex + days;
-  const endMidnightWibTs = Date.UTC(
-    new Date(endDayIndex * MS_PER_DAY).getUTCFullYear(),
-    new Date(endDayIndex * MS_PER_DAY).getUTCMonth(),
-    new Date(endDayIndex * MS_PER_DAY).getUTCDate()
-  ) - WIB_OFFSET_MS;
-  const explicitExpiredAt = Number(member?.expiredAt);
-  const effectiveEndTs = Number.isFinite(explicitExpiredAt) && explicitExpiredAt > 0
-    ? Math.max(endMidnightWibTs, explicitExpiredAt)
-    : endMidnightWibTs;
-  const remainingDays = endDayIndex - todayCal.dayIndex;
-  return {
-    plan, days,
-    startStr: formatDayIdxToIdAdmin(startCal.dayIndex),
-    endStr: formatDayIdxToIdAdmin(endDayIndex),
-    endMidnightWibTs, remainingDays,
-    isExpired: remainingDays <= 0 || nowTs >= effectiveEndTs
-  };
-}
-
-function getEffectiveMemberState(member) {
-  if (member?.status === "inactive") return "inactive";
-  const win = computeVipWindowAdmin(member);
-  if (member?.status === "active") return win.isExpired ? "expired" : "active";
-  return "pending";
-}
-
-function updateVipStatsCards(members) {
-  const elTotal = document.getElementById("vipStatTotal");
-  const elPending = document.getElementById("vipStatPending");
-  const elActive = document.getElementById("vipStatActive");
-  const elExpired = document.getElementById("vipStatExpired");
-  if (elTotal) elTotal.textContent = String(members.length);
-  if (elPending) elPending.textContent = String(members.filter((m) => ["pending", "inactive"].includes(getEffectiveMemberState(m))).length);
-  if (elActive) elActive.textContent = String(members.filter((m) => getEffectiveMemberState(m) === "active").length);
-  if (elExpired) elExpired.textContent = String(members.filter((m) => getEffectiveMemberState(m) === "expired").length);
-}
-
-function renderVipMembersList() {
-  const listEl = document.getElementById("vipMembersList");
-  const statusEl = document.getElementById("vipMembersStatus");
-  if (!listEl) return;
-  updateVipStatsCards(vipMembersCache);
-  const query = String(document.getElementById("vipSearchInput")?.value || "").trim().toLowerCase();
-  const filterState = document.getElementById("vipFilterStatus")?.value || "all";
-  const filtered = vipMembersCache.filter((m) => {
-    const effState = getEffectiveMemberState(m);
-    if (filterState !== "all" && effState !== filterState) return false;
-    if (!query) return true;
-    return `${m.email || ""} ${m.username || ""} ${m.phone || ""} ${m.plan || ""} ${m.uid || ""}`.toLowerCase().includes(query);
-  });
-  if (statusEl) {
-    statusEl.style.color = filtered.length ? "#6ee7b7" : "#d4b5bc";
-    statusEl.textContent = filtered.length ? `Menampilkan ${filtered.length} dari ${vipMembersCache.length} member VIP.` : "Tidak ada data member VIP.";
-  }
-  if (!filtered.length) {
-    listEl.innerHTML = `<div style="text-align:center;color:#9c7a82;font-size:12px;padding:12px;">Belum ada member untuk filter ini.</div>`;
-    return;
-  }
-  listEl.innerHTML = filtered.map((m) => {
-    const effState = getEffectiveMemberState(m);
-    const win = computeVipWindowAdmin(m);
-    const disAttr = busyMemberUids.has(m.uid) ? "disabled" : "";
-    const badgeClass = effState === "active" ? "vip-badge-active" : (effState === "expired" || effState === "inactive") ? "vip-badge-expired" : "vip-badge-pending";
-    const badgeLabel = effState === "active" ? `AKTIF (${Math.max(0, win.remainingDays)} hr)` : effState === "inactive" ? "DIBLOKIR" : effState === "expired" ? "KEDALUWARSA" : "PENDING";
-    const identity = m.email || m.username || m.uid;
-    const planLabel = PLAN_LABEL_MAP[win.plan] || win.plan || "30 Hari";
-    const priceNum = Number(m.price || PLAN_PRICE_MAP[win.plan] || 0);
-    const safeProof = isSafeProofDataUrl(m.paymentProof) ? m.paymentProof : "";
-    return `
-      <div class="vip-member-item">
-        <div class="vip-member-top">
-          <div class="vip-member-email">${escapeHtmlAdmin(identity)}</div>
-          <span class="vip-badge ${badgeClass}">${escapeHtmlAdmin(badgeLabel)}</span>
-        </div>
-        <div class="vip-member-meta">
-          HP: <b>${escapeHtmlAdmin(m.phone || "-")}</b> • Paket: <b>${escapeHtmlAdmin(planLabel)}</b> (Rp${priceNum.toLocaleString("id-ID")})<br>
-          Mulai: <b>${escapeHtmlAdmin(win.startStr)}</b> • Berakhir: <b>${escapeHtmlAdmin(win.endStr)}</b>
-        </div>
-        ${safeProof ? `<div class="vip-proof-preview"><img src="${escapeHtmlAdmin(safeProof)}" alt="Bukti"><a href="${escapeHtmlAdmin(safeProof)}" target="_blank" rel="noopener noreferrer" class="vip-proof-link">🔍 Buka</a></div>` : ""}
-        <div class="vip-member-actions">
-          <button type="button" class="vip-act-btn vip-btn-activate" ${disAttr} onclick="setVipMemberStatus('${escapeHtmlAdmin(m.uid)}', 'active')">✅ Aktifkan</button>
-          <button type="button" class="vip-act-btn vip-btn-renew" ${disAttr} onclick="renewVipMemberPlan('${escapeHtmlAdmin(m.uid)}')">🔄 Perpanjang</button>
-          <button type="button" class="vip-act-btn vip-btn-pending" ${disAttr} onclick="setVipMemberStatus('${escapeHtmlAdmin(m.uid)}', 'pending')">⏸️ Pending</button>
-          <button type="button" class="vip-act-btn vip-btn-delete" ${disAttr} onclick="blockVipMember('${escapeHtmlAdmin(m.uid)}')">🚫 Blokir</button>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-function initVipMembersListener() {
-  if (!isAllowedAdminUser(firebase.auth().currentUser) || typeof vipMembersUnsub === "function") return;
-  vipMembersUnsub = VIP_MEMBERS_COL.onSnapshot((querySnap) => {
-    const list = [];
-    querySnap.forEach((doc) => list.push({ uid: doc.data()?.uid || doc.id, ...(doc.data() || {}) }));
-    list.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-    vipMembersCache = list;
-    renderVipMembersList();
-  });
-}
-
-function setVipMemberStatus(uid, nextStatus) {
-  if (!isAllowedAdminUser(firebase.auth().currentUser) || !uid || busyMemberUids.has(uid) || !VALID_VIP_STATUSES.has(nextStatus)) return;
-  const member = vipMembersCache.find((m) => m.uid === uid);
-  const updates = { status: nextStatus };
-  if (nextStatus === "active" && member) {
-    const now = Date.now();
-    const createdValid = Number(member.createdAt) > 1700000000000 ? Number(member.createdAt) : now;
-    const win = computeVipWindowAdmin({ ...member, createdAt: createdValid }, now);
-    updates.createdAt = win.isExpired || !Number(member.createdAt) ? now : createdValid;
-    updates.expiredAt = win.endMidnightWibTs;
-  }
-  busyMemberUids.add(uid);
-  VIP_MEMBERS_COL.doc(uid).set(updates, { merge: true }).finally(() => {
-    busyMemberUids.delete(uid);
-    renderVipMembersList();
-  });
-}
-
-function renewVipMemberPlan(uid) {
-  if (!isAllowedAdminUser(firebase.auth().currentUser) || !uid || busyMemberUids.has(uid)) return;
-  const member = vipMembersCache.find((m) => m.uid === uid) || { plan: "30d" };
-  const now = Date.now();
-  const win = computeVipWindowAdmin({ ...member, createdAt: now }, now);
-  busyMemberUids.add(uid);
-  VIP_MEMBERS_COL.doc(uid).set({ status: "active", createdAt: now, expiredAt: win.endMidnightWibTs }, { merge: true }).finally(() => {
-    busyMemberUids.delete(uid);
-    renderVipMembersList();
-  });
-}
-
-function blockVipMember(uid) {
-  if (!window.confirm("Blokir akses VIP member ini?")) return;
-  setVipMemberStatus(uid, "inactive");
 }
 
 const TAB_ID = "tab_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now();
@@ -1692,7 +1396,7 @@ function releaseEmailLock(email) {
 }
 
 setInterval(() => { if (currentLockedEmail && isAllowedAdminUser(firebase.auth().currentUser)) claimEmailLock(currentLockedEmail); }, 5000);
-window.addEventListener("beforeunload", () => { releaseEmailLock(currentLockedEmail); detachAdminVipListeners(); });
+window.addEventListener("beforeunload", () => { releaseEmailLock(currentLockedEmail); detachAdminListeners(); });
 
 const JADWAL_PASARAN = [
   { key: "data-macau4d-pt6", dbKey: "data-macau4d", label: "MACAU 4D PT6", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 1, url: "https://tunggalpaito.online/bbfs2d-macau4d/" },
@@ -1782,12 +1486,6 @@ function updateMacauRoundBadge(marketKey, roundCount) {
   const maxRounds = getMaxRoundsForMarket(getMarketConfig(marketKey).dbKey);
   if (maxRounds > 1) { badge.style.display = "inline-block"; badge.textContent = `Putaran ${roundCount}/${maxRounds}`; }
   else badge.style.display = "none";
-}
-
-function syncVipPredictionMarket(marketKey) {
-  const cfg = getMarketConfig(marketKey);
-  const vipSelect = document.getElementById("vipPredMarketSelect");
-  if (vipSelect && cfg && vipSelect.value !== cfg.dbKey) { vipSelect.value = cfg.dbKey; loadVipPredictionPreview(); }
 }
 
 function selectMarketFromChecklist(marketKey) {
@@ -2125,74 +1823,6 @@ function isSafeHttpUrl(raw) {
   try { const u = new URL(String(raw || "").trim()); return u.protocol === "https:" || u.protocol === "http:"; } catch (_) { return false; }
 }
 
-function extractUniqueDigits(raw) {
-  const seen = new Set(), out = [];
-  (String(raw || "").match(/\d/g) || []).forEach((d) => { if (!seen.has(d)) { seen.add(d); out.push(d); } });
-  return out;
-}
-function formatAutoBbfs(raw) { return extractUniqueDigits(raw).join(""); }
-function formatAutoVersus2d(raw) {
-  const s = String(raw || "").trim();
-  if (!s) return "";
-  if (s.includes("*") && /\d{2}/.test(s)) return s.replace(/\s+/g, "");
-  const u = extractUniqueDigits(s);
-  const pairs = [];
-  for (let i = 0; i < u.length; i++) for (let j = i + 1; j < u.length; j++) { pairs.push(`${u[i]}${u[j]}`, `${u[j]}${u[i]}`); }
-  return pairs.join("*");
-}
-function formatAutoColokBebas(raw) { return extractUniqueDigits(raw).join(" / "); }
-function formatAutoAngkaTunggal(raw) {
-  const d = String(raw || "").match(/\d/g) || [];
-  return d.length === 1 ? d[0].repeat(4) : d.join("");
-}
-
-function updateVipFormatPreviews() {
-  const bbfs = formatAutoBbfs(document.getElementById("vipPredBbfs")?.value || "");
-  const line2d = formatAutoVersus2d(document.getElementById("vipPred2d")?.value || "");
-  const colokBebas = formatAutoColokBebas(document.getElementById("vipPredCb")?.value || "");
-  const angkaTunggal = formatAutoAngkaTunggal(document.getElementById("vipPredTunggal")?.value || "");
-  if (document.getElementById("previewVipBbfs")) document.getElementById("previewVipBbfs").textContent = bbfs || "-";
-  if (document.getElementById("previewVip2d")) document.getElementById("previewVip2d").textContent = line2d || "-";
-  if (document.getElementById("previewVipCb")) document.getElementById("previewVipCb").textContent = colokBebas || "-";
-  if (document.getElementById("previewVipTunggal")) document.getElementById("previewVipTunggal").textContent = angkaTunggal || "-";
-  return { bbfs, line2d, colokBebas, angkaTunggal };
-}
-
-function formatWibDateTimeNow() {
-  const p = {};
-  new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })
-    .formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; });
-  return `${p.day}-${p.month}-${p.year} ${p.hour}:${p.minute} WIB`;
-}
-
-function loadVipPredictionPreview() {
-  const statusEl = document.getElementById("vipPredStatus");
-  const marketKey = document.getElementById("vipPredMarketSelect")?.value;
-  if (!marketKey || !isAllowedAdminUser(firebase.auth().currentUser)) return;
-  const seq = ++vipPredLoadSeq;
-  VIP_PREDICTIONS_COL.doc(marketKey).get().then((doc) => {
-    if (seq !== vipPredLoadSeq) return;
-    const val = doc.exists ? (doc.data() || {}) : {};
-    if (document.getElementById("vipPredBbfs")) document.getElementById("vipPredBbfs").value = val.bbfs || "";
-    if (document.getElementById("vipPred2d")) document.getElementById("vipPred2d").value = val.line2d || "";
-    if (document.getElementById("vipPredCb")) document.getElementById("vipPredCb").value = val.colokBebas || "";
-    if (document.getElementById("vipPredTunggal")) document.getElementById("vipPredTunggal").value = val.angkaTunggal || "";
-    updateVipFormatPreviews();
-    if (statusEl) statusEl.textContent = val.updatedAtStr ? `Terakhir diupdate: ${val.updatedAtStr}` : "Belum ada prediksi tersimpan.";
-  });
-}
-
-function saveVipPrediction() {
-  const statusEl = document.getElementById("vipPredStatus");
-  if (!isAllowedAdminUser(firebase.auth().currentUser)) return;
-  const marketKey = document.getElementById("vipPredMarketSelect")?.value || "";
-  const formatted = updateVipFormatPreviews();
-  const updatedAtStr = formatWibDateTimeNow();
-  VIP_PREDICTIONS_COL.doc(marketKey).set({ ...formatted, updatedAt: Date.now(), updatedAtStr }).then(() => {
-    if (statusEl) { statusEl.style.color = "#6ee7b7"; statusEl.textContent = `Prediksi VIP tersimpan (${updatedAtStr}).`; }
-  });
-}
-
 function getStoredAdminQrisUrls() {
   const base = { ...DEFAULT_ADMIN_QRIS_URLS };
   try {
@@ -2333,7 +1963,7 @@ function loginAdmin() {
 
 function logoutAdmin() {
   releaseEmailLock(currentLockedEmail);
-  detachAdminVipListeners();
+  detachAdminListeners();
   closeMissedMarketModal();
   firebase.auth().signOut();
 }
@@ -2384,7 +2014,6 @@ function saveDataPaito() {
     updateResultInputPreview();
     showLatestDataPaito(marketKey);
     updateMacauRoundBadge(marketKey, roundCount);
-    syncVipPredictionMarket(marketKey);
     focusToInputNumbers(true);
     shownMissedPopupSignature = "";
     checkMissedScheduledMarkets(true);
@@ -2397,10 +2026,10 @@ function saveDataPaito() {
 document.addEventListener("DOMContentLoaded", () => {
   applyInitialMarketByTime();
   refreshAllFormPreviews();
-  updateVipFormatPreviews();
   initQrisUrlsListener();
   renderCustomNavPreview();
   updatePersistentUndoUI();
+  focusUpdateResultInput(false);
 
   const inputNumbersEl = document.getElementById("inputNumbers");
   inputNumbersEl?.addEventListener("input", () => {
@@ -2480,7 +2109,7 @@ document.addEventListener("DOMContentLoaded", () => {
         attachAdminRealtimeDataOnce(user);
       } else {
         releaseEmailLock(currentLockedEmail);
-        detachAdminVipListeners();
+        detachAdminListeners();
         updatePersistentUndoUI();
         if (overlay) overlay.style.display = "flex";
         if (statusBadge) { statusBadge.className = "auth-status-badge status-logged-out"; statusBadge.innerHTML = "🔴 Status : <b>LOGOUT</b>"; }
