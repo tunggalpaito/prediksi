@@ -114,11 +114,11 @@
       font-weight: 800;
       letter-spacing: 0.7px;
       text-transform: uppercase;
-      color: #a3e635;
+      color: #4ade80;
     }
 
     .ak-countdown-status.is-closed {
-      color: #f87171;
+      color: #ef4444;
     }
 
     .ak-countdown-timer {
@@ -327,7 +327,7 @@
     (function () {
       const MARKET_NAME = "CAMBODIA";
       const MARKET_SLUG = "cambodia";
-      const FIREBASE_URL = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-cambodia.json";
+      const FIREBASE_URL = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-camboda.json";
       const AD_LINK_URL = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
 
       const DIGITS = 4;
@@ -349,6 +349,8 @@
       const btnDownload = document.getElementById("btnDownloadPrediksi");
 
       let latestRenderPayload = null;
+      let latestResultDateKey = null;
+      let lockedClosedAfterClose = false;
       let countdownIntervalId = null;
 
       const INDEX_MAP = { 0: 5, 1: 6, 2: 7, 3: 8, 4: 9, 5: 0, 6: 1, 7: 2, 8: 3, 9: 4 };
@@ -441,19 +443,26 @@
         const nowSec = now.hour * 3600 + now.minute * 60 + now.second;
         const closeSec = CLOSE_HOUR_WIB * 3600 + CLOSE_MINUTE_WIB * 60;
 
-        let targetSec;
-        if (nowSec < closeSec) {
-          targetSec = closeSec;
-          countdownStatusEl.textContent = "BUKA";
-          countdownStatusEl.classList.remove("is-closed");
-        } else {
-          targetSec = closeSec + 86400;
-          countdownStatusEl.textContent = "BUKA";
-          countdownStatusEl.classList.add("is-closed");
+        if (nowSec >= closeSec) {
+          lockedClosedAfterClose = true;
         }
+
+        const hasNewDateResult = typeof latestResultDateKey === "number" && latestResultDateKey >= now.todayKey;
+        const isClosedForever = lockedClosedAfterClose && !hasNewDateResult;
 
         countdownCloseEl.textContent = "TUTUP 11:30 WIB";
 
+        if (isClosedForever) {
+          countdownStatusEl.textContent = "TUTUP";
+          countdownStatusEl.classList.add("is-closed");
+          countdownTimerEl.textContent = "00:00:00";
+          return;
+        }
+
+        countdownStatusEl.textContent = "BUKA";
+        countdownStatusEl.classList.remove("is-closed");
+
+        const targetSec = nowSec < closeSec ? closeSec : closeSec + 86400;
         const diff = Math.max(0, targetSec - nowSec);
         const hh = Math.floor(diff / 3600);
         const mm = Math.floor((diff % 3600) / 60);
@@ -566,16 +575,6 @@
           }
         }
         return parsed;
-      }
-
-      function resolvePutaranLabel(records) {
-        if (!records.length) return "PUTARAN 1";
-        const lastRec = records[records.length - 1];
-        const sameDay = lastRec.dateKey !== null
-          ? records.filter((r) => r.dateKey === lastRec.dateKey)
-          : [lastRec];
-        const count = sameDay.length || lastRec.batchCount || 1;
-        return count >= 2 ? "PUTARAN 2" : "PUTARAN 1";
       }
 
       function getFocusDigit(res4d, focusMode) {
@@ -785,7 +784,8 @@
         const todayKey = getTodayKeyJakarta();
 
         if (!records.length) {
-          dateHeaderEl.textContent = `${formatTanggalIndoFromKey(todayKey)} - PUTARAN 1`;
+          latestResultDateKey = null;
+          dateHeaderEl.textContent = formatTanggalIndoFromKey(todayKey);
           trekListEl.innerHTML = `<div class="ak-loading">Data belum tersedia.</div>`;
           statusTextEl.textContent = "Menunggu Data";
           if (btnDownload) btnDownload.disabled = true;
@@ -794,8 +794,8 @@
         }
 
         const targetDateKey = resolveTargetDateKey(records, todayKey);
-        const putaranLabel = resolvePutaranLabel(records);
-        const dateLabel = `${formatTanggalIndoFromKey(targetDateKey)} - ${putaranLabel}`;
+        latestResultDateKey = targetDateKey;
+        const dateLabel = formatTanggalIndoFromKey(targetDateKey);
         dateHeaderEl.textContent = dateLabel;
 
         const pool8 = records.slice(-SOURCE_POOL_LIMIT);
@@ -939,7 +939,8 @@
         .catch(() => {
           clearTimeout(timeoutId);
           const todayKey = getTodayKeyJakarta();
-          dateHeaderEl.textContent = `${formatTanggalIndoFromKey(todayKey)} - PUTARAN 1`;
+          latestResultDateKey = null;
+          dateHeaderEl.textContent = formatTanggalIndoFromKey(todayKey);
           statusTextEl.textContent = "Koneksi Gagal";
           trekListEl.innerHTML = `<div class="ak-loading">Gagal memuat data.</div>`;
           startCountdownLoop();
