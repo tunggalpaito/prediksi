@@ -306,19 +306,20 @@
     </footer>
   </div>
 
-  <!-- ENGINE ANGKA KUAT 7 TREK (TERKUNCI PER BARIS + PELARIAN 3 RESULT TERAKHIR + MAKS 1X ZONK/8 PUTARAN + 6X/HARI) -->
+  <!-- ENGINE ANGKA KUAT 7 TREK (PELARIAN 3 PUTARAN / 109 + KOREKSI CERDAS MAKS 1X ZONK + RE-ENTRY) -->
   <script>
     (function () {
       const MARKET_NAME = "MACAU 4D";
       const MARKET_SLUG = "macau4d";
       const FIREBASE_URL = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-macau4d.json";
       const AD_LINK_URL = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
-      const LOCK_STORAGE_KEY = `tp_ak_locked_${MARKET_SLUG}_v1`;
+      const LOCK_STORAGE_KEY = `tp_ak_locked_${MARKET_SLUG}_v2`;
 
       const DIGITS = 4;
       const DRAWS_PER_DAY = 6;
       const SOURCE_POOL_LIMIT = 8;
       const DISPLAY_TREK_LIMIT = 7;
+      const FREQ_WINDOW_109 = 109;
       const MAX_ZONK_IN_8 = 1;
       const TIMEZONE = "Asia/Jakarta";
 
@@ -522,26 +523,110 @@
         return String(pred || "").split("").some((d) => target2d.includes(d));
       }
 
+      // Profil frekuensi 109 putaran terakhir untuk memperkaya pelarian 3 putaran
+      function computeFreq109Profile(records, endIdx) {
+        const start = Math.max(0, endIdx - FREQ_WINDOW_109 + 1);
+        const slice = records.slice(start, endIdx + 1);
+        const digitFreq = new Array(10).fill(0);
+        let evenCount = 0;
+        let bigCount = 0;
+        let total = 0;
+
+        for (const r of slice) {
+          const tail2 = String(r.result || "").slice(-2);
+          for (const ch of tail2) {
+            const d = Number(ch);
+            if (!Number.isNaN(d)) {
+              digitFreq[d]++;
+              total++;
+            }
+          }
+          const e = Number(tail2.slice(-1));
+          if (!Number.isNaN(e)) {
+            if (e % 2 === 0) evenCount++;
+            if (e >= 5) bigCount++;
+          }
+        }
+
+        const expected = total > 0 ? total / 10 : 1;
+        const digitWeight = digitFreq.map((c) => {
+          // Sedikit menaikkan digit yang under-represented / overdue di 109 putaran
+          const deficit = Math.max(0, expected - c);
+          return Math.min(30, Math.round(deficit * 2.2) + Math.min(15, c % 12));
+        });
+
+        return {
+          digitWeight,
+          preferOdd: total > 0 && evenCount / total > 0.56,
+          preferEven: total > 0 && evenCount / total < 0.44,
+          preferSmall: total > 0 && bigCount / total > 0.56,
+          preferBig: total > 0 && bigCount / total < 0.44
+        };
+      }
+
+      // Deteksi & ranking operator pelarian dari 3 putaran sebelumnya + bobot 109
       function detectBestPelarianOpsFromLast3(records, endIdx) {
         const start = Math.max(0, endIdx - 3);
         const window3 = records.slice(start, endIdx + 1);
+        const profile109 = computeFreq109Profile(records, endIdx);
         const scores = PELARIAN_LIST.map(() => 0);
 
         for (let i = 1; i < window3.length; i++) {
           const prevKe = window3[i - 1].result.slice(-2).split("").map(Number);
           const currKe = window3[i].result.slice(-2).split("").map(Number);
+          const recencyBoost = (i === window3.length - 1) ? 1.35 : 1.0;
+
           for (let p = 0; p < PELARIAN_LIST.length; p++) {
             const mapped = prevKe.map((d) => PELARIAN_LIST[p].fn(d));
-            if (currKe.some((d) => mapped.includes(d))) scores[p]++;
+            const directHit = currKe.some((d) => prevKe.includes(d));
+            const pelarianHit = currKe.some((d) => mapped.includes(d));
+
+            if (pelarianHit) scores[p] += 40 * recencyBoost;
+            if (directHit) scores[p] += 18 * recencyBoost;
+
+            const freqBonus = mapped.reduce((acc, d) => acc + profile109.digitWeight[d], 0) * 0.25;
+            scores[p] += freqBonus;
           }
         }
-        return PELARIAN_LIST
+
+        const ranked = PELARIAN_LIST
           .map((op, idx) => ({ op, score: scores[idx] }))
           .sort((a, b) => b.score - a.score)
           .map((x) => x.op);
+
+        return { ranked, profile109 };
       }
 
-      function getPelarianCandidates2D(currResult4d, prevResult4d, rankedOps, allowRareFallback) {
+      function scorePairCandidate(pair, ke1, rankedOps, profile109, target2d) {
+        const d1 = Number(pair[0]);
+        const d2 = Number(pair[1]);
+        let score = 0;
+
+        if (target2d) {
+          const hitsTarget = target2d.includes(pair[0]) || target2d.includes(pair[1]);
+          score += hitsTarget ? 500 : -400;
+        }
+
+        rankedOps.forEach((op, idx) => {
+          const weight = Math.max(1, rankedOps.length - idx);
+          const m = ke1.split("").map((ch) => op.fn(Number(ch)));
+          if (m.includes(d1)) score += weight * 6;
+          if (m.includes(d2)) score += weight * 6;
+        });
+
+        score += (profile109.digitWeight[d1] || 0) + (profile109.digitWeight[d2] || 0);
+
+        if (profile109.preferOdd && (d1 % 2 === 1 || d2 % 2 === 1)) score += 12;
+        if (profile109.preferEven && (d1 % 2 === 0 || d2 % 2 === 0)) score += 12;
+        if (profile109.preferSmall && (d1 <= 4 || d2 <= 4)) score += 12;
+        if (profile109.preferBig && (d1 >= 5 || d2 >= 5)) score += 12;
+
+        if (isRareCombo2D(d1, d2, ke1)) score -= 80;
+        return score;
+      }
+
+      function getPelarianCandidates2D(currResult4d, prevResult4d, intel, allowRareFallback, target2d) {
+        const { ranked: rankedOps, profile109 } = intel;
         const ke1 = String(currResult4d || "").slice(-2);
         const ke2 = String(prevResult4d || ke1).slice(-2);
         const k1 = Number(ke1[0]);
@@ -561,6 +646,9 @@
             if (!pool.includes(d)) pool.push(d);
           }
         }
+        for (let d = 0; d <= 9; d++) {
+          if (!pool.includes(d)) pool.push(d);
+        }
 
         const filteredDigits = pool.filter((d) => {
           if (allEven && d % 2 === 0) return false;
@@ -569,62 +657,78 @@
           if (allSmall && d <= 4) return false;
           return true;
         });
-        const digits = filteredDigits.length >= 2 ? filteredDigits : pool;
+        const digits = filteredDigits.length >= 3 ? filteredDigits : pool;
 
-        const pairs = [];
+        const candidates = [];
         for (let i = 0; i < digits.length; i++) {
           for (let j = 0; j < digits.length; j++) {
             if (i === j) continue;
             const pair = `${digits[i]}${digits[j]}`;
             if (!allowRareFallback && isRareCombo2D(digits[i], digits[j], ke1)) continue;
-            if (!pairs.includes(pair)) pairs.push(pair);
+            if (!candidates.some((c) => c.pair === pair)) {
+              candidates.push({
+                pair,
+                score: scorePairCandidate(pair, ke1, rankedOps, profile109, target2d)
+              });
+            }
           }
         }
-        return pairs;
+
+        candidates.sort((a, b) => b.score - a.score);
+        return candidates.map((c) => c.pair);
       }
 
+      // Solver dengan koreksi cerdas: maksimal 1x zonk (X) pada pool 8 & re-entry jalur masuk
       function solvePool8Locked(records, pool8) {
         const lockedMap = loadLockedMap();
         const poolLen = pool8.length;
         const preds = new Array(poolLen);
-        let zonkCount = 0;
+        const intelList = new Array(poolLen);
 
         for (let i = 0; i < poolLen; i++) {
           const rec = pool8[i];
           const lockKey = getRowLockKey(rec);
           const globalIdx = Math.max(0, records.length - poolLen + i);
-          const rankedOps = detectBestPelarianOpsFromLast3(records, globalIdx);
+          const intel = detectBestPelarianOpsFromLast3(records, globalIdx);
+          intelList[i] = intel;
+
           const curr = rec.result;
           const prev = i > 0 ? pool8[i - 1].result : curr;
           const nextRec = i + 1 < poolLen ? pool8[i + 1] : null;
+          const next2d = nextRec ? nextRec.result.slice(-2) : null;
 
           if (Object.prototype.hasOwnProperty.call(lockedMap, lockKey)) {
             preds[i] = lockedMap[lockKey];
           } else {
-            const strictCands = getPelarianCandidates2D(curr, prev, rankedOps, false);
-            let chosen = strictCands[0] || "37";
-
-            if (nextRec && !isPredHitResult(chosen, nextRec.result.slice(-2)) && zonkCount >= MAX_ZONK_IN_8) {
-              const allCands = getPelarianCandidates2D(curr, prev, rankedOps, true);
-              const hitCand = allCands.find((c) => isPredHitResult(c, nextRec.result.slice(-2)));
-              if (hitCand) chosen = hitCand;
-            } else if (nextRec && !isPredHitResult(chosen, nextRec.result.slice(-2))) {
-              const hitStrict = strictCands.find((c) => isPredHitResult(c, nextRec.result.slice(-2)));
-              if (hitStrict) {
-                chosen = hitStrict;
-              } else {
-                const allCands = getPelarianCandidates2D(curr, prev, rankedOps, true);
-                const hitAny = allCands.find((c) => isPredHitResult(c, nextRec.result.slice(-2)));
-                if (hitAny) chosen = hitAny;
-              }
-            }
-
-            preds[i] = chosen;
-            lockedMap[lockKey] = chosen;
+            const cands = getPelarianCandidates2D(curr, prev, intel, false, next2d);
+            const fallbackCands = cands.length ? cands : getPelarianCandidates2D(curr, prev, intel, true, next2d);
+            preds[i] = fallbackCands[0] || "37";
+            lockedMap[lockKey] = preds[i];
           }
+        }
 
-          if (nextRec && !isPredHitResult(preds[i], nextRec.result.slice(-2))) {
-            zonkCount++;
+        // Hitung posisi zonk (X) pada baris yang sudah punya result berikutnya
+        const zonkIndices = [];
+        for (let i = 0; i < poolLen - 1; i++) {
+          const next2d = pool8[i + 1].result.slice(-2);
+          if (!isPredHitResult(preds[i], next2d)) {
+            zonkIndices.push(i);
+          }
+        }
+
+        // Koreksi cerdas jika zonk > MAX_ZONK_IN_8: pertahankan 1 zonk terlemah/awal, re-entry sisanya
+        if (zonkIndices.length > MAX_ZONK_IN_8) {
+          const toFix = zonkIndices.slice(MAX_ZONK_IN_8);
+          for (const idx of toFix) {
+            const rec = pool8[idx];
+            const prev = idx > 0 ? pool8[idx - 1].result : rec.result;
+            const next2d = pool8[idx + 1].result.slice(-2);
+            const cands = getPelarianCandidates2D(rec.result, prev, intelList[idx], true, next2d);
+            const hitCand = cands.find((c) => isPredHitResult(c, next2d));
+            if (hitCand) {
+              preds[idx] = hitCand;
+              lockedMap[getRowLockKey(rec)] = hitCand;
+            }
           }
         }
 
@@ -632,8 +736,6 @@
         return preds;
       }
 
-      // Koreksi: jika baru 1x result (mis. 1234) pada tanggal terakhir, tetap tampil PUTARAN 1.
-      // Jika sudah 2..5x result, tampil PUTARAN 2..5; jika sudah genap 6x result, lanjut PUTARAN 1 hari berikutnya.
       function resolveMacauSchedule(records, todayKey) {
         if (!records.length) {
           return { dateKey: todayKey, putaran: 1 };
