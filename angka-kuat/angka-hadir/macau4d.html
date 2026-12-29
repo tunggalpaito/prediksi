@@ -495,18 +495,52 @@
         return PUTARAN_SCHEDULES.find((s) => s.putaran === p) || PUTARAN_SCHEDULES[0];
       }
 
-      function getActivePutaranFromClock(now) {
-        const nowSec = now.hour * 3600 + now.minute * 60 + now.second;
-        for (const s of PUTARAN_SCHEDULES) {
-          const closeSec = s.hour * 3600 + s.minute * 60;
-          if (nowSec < closeSec) return s.putaran;
+      function getLatestPopulatedPutaranFromRecords(records, todayKey) {
+        if (!Array.isArray(records) || !records.length) return null;
+        let targetRecords = records;
+        const todayRecords = records.filter((r) => r.dateKey === todayKey);
+        if (todayRecords.length) {
+          targetRecords = todayRecords;
+        } else {
+          const lastKey = records[records.length - 1]?.dateKey;
+          if (typeof lastKey === "number") {
+            targetRecords = records.filter((r) => r.dateKey === lastKey);
+          }
         }
-        return 1;
+        const lastRec = targetRecords[targetRecords.length - 1];
+        return lastRec ? lastRec.putaran : null;
       }
 
-      function getEffectivePutaran(now) {
+      function getActivePutaranFromClock(now, records) {
+        const nowSec = now.hour * 3600 + now.minute * 60 + now.second;
+        let clockPutaran = 1;
+        let found = false;
+        for (const s of PUTARAN_SCHEDULES) {
+          const closeSec = s.hour * 3600 + s.minute * 60;
+          if (nowSec < closeSec) {
+            clockPutaran = s.putaran;
+            found = true;
+            break;
+          }
+        }
+
+        const latestPopulated = getLatestPopulatedPutaranFromRecords(records, now.todayKey);
+        if (typeof latestPopulated === "number" && latestPopulated >= 1 && latestPopulated <= PUTARAN_SCHEDULES.length) {
+          // Result baru pada hari yang sama hanya menandakan putaran yang sudah terisi,
+          // jangan melompat ke putaran berikutnya sebelum jadwal tutup putaran berikutnya terlewati.
+          const populatedSched = getScheduleByPutaran(latestPopulated);
+          const populatedCloseSec = populatedSched.hour * 3600 + populatedSched.minute * 60;
+          if (nowSec <= populatedCloseSec + 1800) {
+            return latestPopulated;
+          }
+        }
+
+        return found ? clockPutaran : 1;
+      }
+
+      function getEffectivePutaran(now, records) {
         if (typeof selectedPutaran === "number") return selectedPutaran;
-        return getActivePutaranFromClock(now);
+        return getActivePutaranFromClock(now, records);
       }
 
       function syncPutaranButtons(activeP) {
@@ -521,7 +555,7 @@
         if (!countdownTimerEl || !countdownStatusEl || !countdownCloseEl) return;
 
         const now = getNowJakartaParts();
-        const activeP = getEffectivePutaran(now);
+        const activeP = getEffectivePutaran(now, allRecords);
         const sched = getScheduleByPutaran(activeP);
         syncPutaranButtons(activeP);
 
@@ -872,16 +906,14 @@
           }
         }
         if (latestKey === null) return todayKey;
-        if (latestKey >= todayKey) {
-          return latestKey + DAY_MS;
-        }
+        if (latestKey > todayKey) return latestKey;
         return todayKey;
       }
 
       function renderApp(records) {
         const now = getNowJakartaParts();
         const todayKey = now.todayKey;
-        const activeP = getEffectivePutaran(now);
+        const activeP = getEffectivePutaran(now, records);
         const sched = getScheduleByPutaran(activeP);
 
         if (titleHeaderEl) {
