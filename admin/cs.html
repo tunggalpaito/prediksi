@@ -254,17 +254,6 @@
     contain: layout style;
     overflow-anchor: none;
   }
-  .numpad-top-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-bottom: 4px;
-    font-size: 11px;
-    color: #fde68a;
-    font-weight: 700;
-  }
   .numpad-grid {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -439,10 +428,7 @@
     <div id="quickActionCluster" class="quick-action-cluster">
       <textarea id="inputNumbers" inputmode="numeric" autofocus placeholder="Contoh 5D: 12345 atau 12345,67890 | Contoh 4D: 1234,5678"></textarea>
 
-      <div id="resultKeypadPanel" class="numpad-panel" aria-label="Keypad Angka Update Result">
-        <div class="numpad-top-bar">
-          <span id="numpadTargetInfo">Keypad 0-9 Aktif</span>
-        </div>
+      <div id="resultKeypadPanel" class="numpad-panel">
         <div class="numpad-grid">
           <button type="button" class="numpad-btn" data-digit="1" onclick="pressResultKeypad('1')">1</button>
           <button type="button" class="numpad-btn" data-digit="2" onclick="pressResultKeypad('2')">2</button>
@@ -753,14 +739,7 @@ function enforceMaxDigitsPerSegment(raw, maxDigits) {
   return endsWithComma ? `${segments.join(",")},` : segments.join(",");
 }
 
-function updateNumpadInfo() {
-  const infoEl = document.getElementById("numpadTargetInfo");
-  const marketKey = document.getElementById("marketSelect")?.value;
-  if (!infoEl || !marketKey) return;
-  const cfg = getMarketConfig(marketKey);
-  const expectedDigits = getExpectedDigitsForMarket(cfg.dbKey);
-  infoEl.textContent = `Keypad 0-9 Aktif • ${cfg.label} (Maks ${expectedDigits} Digit)`;
-}
+function updateNumpadInfo() {}
 
 function maybeAutoSaveIfDigitComplete() {
   const chk = document.getElementById("chkAutoSaveOnDigitComplete");
