@@ -683,7 +683,6 @@ let isSavingPaito = false;
 let initializedAdminSessionKey = "";
 let isLoggingInAdmin = false;
 
-/* ================= FOKUS AWAL KE CLUSTER INPUT + KEYPAD + UPDATE + INPUTC + UNDO ================= */
 function focusUpdateResultInput(scrollIntoView = true) {
   const overlay = document.getElementById("adminLoginOverlay");
   if (overlay && overlay.style.display !== "none") return;
@@ -696,7 +695,6 @@ function focusUpdateResultInput(scrollIntoView = true) {
   try { el.focus({ preventScroll: scrollIntoView }); } catch (_) { el.focus(); }
 }
 
-/* ================= JAM TEPAT TERAKHIR UPDATE ================= */
 function formatExactWibTimeNow(ts = Date.now()) {
   return new Date(Number(ts || Date.now())).toLocaleTimeString("id-ID", {
     timeZone: "Asia/Jakarta",
@@ -730,7 +728,6 @@ function getLastUpdateTimeText(dbKey) {
   return ts > 0 ? formatExactWibTimeNow(ts) : "-";
 }
 
-/* ================= KEYPAD ANGKA 0-9 ================= */
 function flashKeypadButton(selector) {
   const btn = document.querySelector(selector);
   if (!btn) return;
@@ -846,7 +843,6 @@ function clearResultKeypad() {
   focusUpdateResultInput(false);
 }
 
-/* ================= RIWAYAT UNDO PERMANEN ================= */
 function getUndoStorageKey() {
   const email = normalizeEmail(firebase.auth().currentUser?.email || "guest");
   return `${UNDO_HISTORY_STORAGE_KEY}:${email}`;
@@ -992,7 +988,6 @@ function undoLastSavedResult() {
   undoSavedResultAt(0);
 }
 
-/* ================= FORM NAV BARU MULTI-GRUP ================= */
 function buildDomainNavUrl(rawPathOrUrl) {
   const trimmed = String(rawPathOrUrl || "").trim();
   if (!trimmed) return "";
@@ -1845,22 +1840,33 @@ function resetToAutoMarket() { isManualMarketSelection = false; applyInitialMark
 
 function parseDdMmYyyyToTimestamp(dateKey) {
   const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(String(dateKey || "").trim());
-  if (!m) return -Infinity;
+  if (!m) return NaN;
   const day = Number(m[1]);
-  const month = Number(m[2]) - 1;
+  const month = Number(m[2]);
   const year = Number(m[3]);
-  return Date.UTC(year, month, day);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return NaN;
+  const utcDate = new Date(Date.UTC(year, month - 1, day));
+  if (
+    utcDate.getUTCFullYear() !== year ||
+    utcDate.getUTCMonth() !== month - 1 ||
+    utcDate.getUTCDate() !== day
+  ) {
+    return NaN;
+  }
+  return utcDate.getTime();
 }
 
 function getLatestEntryFromObject(obj) {
   if (!obj || typeof obj !== "object") return { date: "", data: String(obj || "") };
-  const keys = Object.keys(obj).sort((a, b) => {
-    const ta = parseDdMmYyyyToTimestamp(a);
-    const tb = parseDdMmYyyyToTimestamp(b);
-    if (ta !== tb) return ta - tb;
-    return a.localeCompare(b);
-  });
-  const latestKey = keys[keys.length - 1] || "";
+  const validEntries = Object.keys(obj)
+    .map((key) => ({ key, ts: parseDdMmYyyyToTimestamp(key) }))
+    .filter((entry) => Number.isFinite(entry.ts));
+
+  const sortedEntries = validEntries.length
+    ? validEntries.sort((a, b) => (a.ts - b.ts) || a.key.localeCompare(b.key))
+    : Object.keys(obj).sort((a, b) => a.localeCompare(b)).map((key) => ({ key, ts: -Infinity }));
+
+  const latestKey = sortedEntries[sortedEntries.length - 1]?.key || "";
   const raw = obj[latestKey];
   const data = Array.isArray(raw) ? raw.join(",") : (raw && typeof raw === "object" ? Object.values(raw).join(",") : String(raw || ""));
   return { date: latestKey, data };
@@ -1872,9 +1878,10 @@ function showLatestDataPaito(marketKey) {
   const cfg = getMarketConfig(marketKey);
   const todayDbKey = getWIBTimeInfo().dbDateKey;
   const lastUpdateClock = getLastUpdateTimeText(cfg.dbKey);
+  const baseRef = database.ref(`live/${cfg.dbKey}`);
 
-  database.ref(`live/${cfg.dbKey}`).once("value").then((snap) => {
-    if (!snap.exists()) {
+  const renderFromSnapshot = (snap) => {
+    if (!snap || !snap.exists()) {
       updateMacauRoundBadge(marketKey, 0);
       barEl.innerHTML = `📌 <b>${escapeHtmlAdmin(cfg.label)}</b>: belum ada data • 🕒 <b>${escapeHtmlAdmin(lastUpdateClock)}</b>`;
       return;
@@ -1885,7 +1892,12 @@ function showLatestDataPaito(marketKey) {
     const items = parsePaitoItems(latest.data);
     const lastValue = items.length ? items[items.length - 1] : latest.data;
     barEl.innerHTML = `📌 <b>${escapeHtmlAdmin(cfg.label)}:</b> <span style="color:#fde68a;font-weight:800;">${escapeHtmlAdmin(lastValue)}</span> • <b>${escapeHtmlAdmin(latest.date)}</b> • 🕒 <b>${escapeHtmlAdmin(lastUpdateClock)}</b> <button type="button" class="copy-last-btn" onclick="copyLastResultText(this, '${escapeHtmlAdmin(`${cfg.label}: ${lastValue}`)}')">📋 Copy</button>`;
-  }).catch(() => {});
+  };
+
+  baseRef.orderByKey().limitToLast(90).once("value")
+    .then(renderFromSnapshot)
+    .catch(() => baseRef.once("value").then(renderFromSnapshot))
+    .catch(() => {});
 }
 
 function isSafeHttpUrl(raw) {
