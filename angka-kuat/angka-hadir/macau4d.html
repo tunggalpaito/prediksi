@@ -495,6 +495,12 @@
         return PUTARAN_SCHEDULES.find((s) => s.putaran === p) || PUTARAN_SCHEDULES[0];
       }
 
+      function stepPutaranBack(p) {
+        // Mundur 1x dari putaran 6 ke 1, lalu seterusnya 2, 3, 4, 5
+        if (p === 6) return 1;
+        return p <= 1 ? PUTARAN_SCHEDULES.length : p - 1;
+      }
+
       function getLatestPopulatedPutaranFromRecords(records, todayKey) {
         if (!Array.isArray(records) || !records.length) return null;
         let targetRecords = records;
@@ -535,7 +541,8 @@
           }
         }
 
-        return found ? clockPutaran : 1;
+        const basePutaran = found ? clockPutaran : 1;
+        return stepPutaranBack(basePutaran);
       }
 
       function getEffectivePutaran(now, records) {
