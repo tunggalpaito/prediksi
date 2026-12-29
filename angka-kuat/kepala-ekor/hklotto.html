@@ -102,24 +102,24 @@
       flex-direction: column;
       gap: 10px;
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       margin: 0 auto;
     }
 
     .ak-trek-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 10px;
       width: 100%;
       box-sizing: border-box;
       background: rgba(43, 5, 13, 0.85);
       border: 1px solid rgba(163, 230, 53, 0.35);
       border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 18px;
+      padding: 13px 16px;
+      font-size: 22px;
       font-weight: 900;
-      letter-spacing: 1px;
+      letter-spacing: 1.2px;
       color: #ffffff;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
@@ -132,51 +132,31 @@
     }
 
     .ak-trek-text {
-      flex: 1 1 auto;
-      text-align: left;
+      text-align: center;
       white-space: nowrap;
     }
 
-    /* Ukuran kolom nilai disamakan untuk JP, K, E, X, dan ? */
-    .ak-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex: 0 0 50px;
-      width: 50px;
-      height: 34px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.4px;
-      font-family: Arial, sans-serif;
-      box-sizing: border-box;
-    }
-
-    .ak-badge.jp {
-      background: rgba(34, 197, 94, 0.24);
-      color: #4ade80;
-      border: 1px solid #4ade80;
-    }
-
-    .ak-badge.k,
-    .ak-badge.e {
-      background: rgba(56, 189, 248, 0.2);
-      color: #7dd3fc;
-      border: 1px solid #38bdf8;
-    }
-
-    .ak-badge.zonk {
-      background: rgba(239, 68, 68, 0.22);
+    .ak-result {
       color: #f87171;
-      border: 1px solid #f87171;
+      font-weight: 900;
     }
 
-    .ak-badge.pending {
-      background: rgba(250, 204, 21, 0.16);
+    .ak-sep {
       color: #fde047;
-      border: 1px solid rgba(250, 204, 21, 0.65);
-      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .ak-side {
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .ak-vs {
+      color: #000000;
+      font-weight: 900;
+      font-size: 17px;
+      font-family: Arial, sans-serif;
+      letter-spacing: 0.4px;
     }
 
     .ak-download-wrap {
@@ -314,7 +294,7 @@
 
       const DIGITS = 4;
       const SOURCE_POOL_LIMIT = 8;
-      const DISPLAY_TREK_LIMIT = 7;
+      const DISPLAY_TREK_LIMIT = 1;
       const MAX_ZONK_IN_8 = 1;
       const TIMEZONE = "Asia/Jakarta";
 
@@ -699,6 +679,7 @@
         const dateLabel = formatTanggalIndoFromKey(targetDateKey);
         dateHeaderEl.textContent = dateLabel;
 
+        // Perhitungan historis tetap berjalan di belakang layar
         const pool8 = records.slice(-SOURCE_POOL_LIMIT);
         const kepalaPreds = solveKepalaPool8Deterministic(records, pool8);
         const ekorPreds = solveEkorPool8Deterministic(records, pool8);
@@ -715,18 +696,21 @@
           };
         });
 
-        const displayRows = trekRows.slice(-DISPLAY_TREK_LIMIT);
+        // Tampilkan hanya 1 baris aktif ber-`?` (baris paling bawah), tanpa badge `?`
+        const pendingRow = trekRows.find((r) => r.nilai === "?") || trekRows[trekRows.length - 1];
+        const displayRows = pendingRow ? [pendingRow].slice(-DISPLAY_TREK_LIMIT) : [];
 
-        const rowsHtml = displayRows.map((row) => {
-          let badgeClass = "pending";
-          if (row.nilai === "JP") badgeClass = "jp";
-          else if (row.nilai === "K") badgeClass = "k";
-          else if (row.nilai === "E") badgeClass = "e";
-          else if (row.nilai === "X") badgeClass = "zonk";
-
-          const cls = row.isBottom ? "ak-trek-row ak-today" : "ak-trek-row";
-          return `<div class="${cls}"><span class="ak-trek-text">${row.result} : ${row.kepala} vs ${row.ekor}</span><span class="ak-badge ${badgeClass}">${row.nilai}</span></div>`;
-        });
+        const rowsHtml = displayRows.map((row) => (
+          `<div class="ak-trek-row ak-today">` +
+            `<span class="ak-trek-text">` +
+              `<span class="ak-result">${row.result}</span>` +
+              `<span class="ak-sep"> : </span>` +
+              `<span class="ak-side">${row.kepala}</span>` +
+              ` <span class="ak-vs">vs</span> ` +
+              `<span class="ak-side">${row.ekor}</span>` +
+            `</span>` +
+          `</div>`
+        ));
 
         trekListEl.innerHTML = rowsHtml.join("");
         statusTextEl.textContent = "Online";
@@ -738,7 +722,7 @@
       function generatePredictionImage(payload) {
         const rows = payload.rows;
         const width = 760;
-        const height = 220 + rows.length * 76 + 70;
+        const height = 220 + rows.length * 84 + 70;
         const canvas = document.createElement("canvas");
         canvas.width = width;
         canvas.height = height;
@@ -768,32 +752,56 @@
         ctx.fillText(payload.dateLabel, width / 2, 160);
 
         rows.forEach((row, idx) => {
-          const y = 195 + idx * 76;
-          ctx.fillStyle = row.isBottom ? "rgba(163, 230, 53, 0.22)" : "rgba(43, 5, 13, 0.9)";
-          ctx.strokeStyle = row.isBottom ? "#a3e635" : "rgba(163, 230, 53, 0.45)";
-          ctx.lineWidth = row.isBottom ? 3 : 2;
-          ctx.fillRect(60, y, width - 120, 58);
-          ctx.strokeRect(60, y, width - 120, 58);
+          const y = 195 + idx * 84;
+          const boxH = 66;
+          ctx.fillStyle = "rgba(163, 230, 53, 0.22)";
+          ctx.strokeStyle = "#a3e635";
+          ctx.lineWidth = 3;
+          ctx.fillRect(60, y, width - 120, boxH);
+          ctx.strokeRect(60, y, width - 120, boxH);
+
+          const resStr = String(row.result);
+          const sepStr = " : ";
+          const kepStr = String(row.kepala);
+          const vsStr = "vs";
+          const ekorStr = String(row.ekor);
+
+          ctx.font = "900 34px monospace";
+          const resW = ctx.measureText(resStr).width;
+          const sepW = ctx.measureText(sepStr).width;
+          const kepW = ctx.measureText(kepStr).width;
+          const ekorW = ctx.measureText(ekorStr).width;
+
+          ctx.font = "900 24px Arial, sans-serif";
+          const vsW = ctx.measureText(vsStr).width;
+
+          const gap = 12;
+          const totalW = resW + sepW + kepW + gap + vsW + gap + ekorW;
+          let curX = (width - totalW) / 2;
+          const textY = y + 45;
 
           ctx.textAlign = "left";
-          ctx.fillStyle = row.isBottom ? "#fde047" : "#ffffff";
-          ctx.font = "900 27px monospace";
-          ctx.fillText(`${row.result} : ${row.kepala} vs ${row.ekor}`, 92, y + 39);
+          ctx.font = "900 34px monospace";
+          ctx.fillStyle = "#f87171";
+          ctx.fillText(resStr, curX, textY);
+          curX += resW;
 
-          const boxW = 92;
-          const boxH = 42;
-          const boxX = width - 92 - boxW;
-          const boxY = y + 8;
-          ctx.fillStyle = "rgba(0,0,0,0.35)";
-          ctx.fillRect(boxX, boxY, boxW, boxH);
-          ctx.strokeStyle = row.nilai === "JP" ? "#4ade80" : (row.nilai === "X" ? "#f87171" : "#fde047");
-          ctx.lineWidth = 2;
-          ctx.strokeRect(boxX, boxY, boxW, boxH);
+          ctx.fillStyle = "#fde047";
+          ctx.fillText(sepStr, curX, textY);
+          curX += sepW;
 
-          ctx.textAlign = "center";
-          ctx.fillStyle = row.nilai === "JP" ? "#4ade80" : (row.nilai === "X" ? "#f87171" : "#fde047");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(kepStr, curX, textY);
+          curX += kepW + gap;
+
+          ctx.fillStyle = "#000000";
           ctx.font = "900 24px Arial, sans-serif";
-          ctx.fillText(row.nilai, boxX + boxW / 2, y + 38);
+          ctx.fillText(vsStr, curX, y + 42);
+          curX += vsW + gap;
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 34px monospace";
+          ctx.fillText(ekorStr, curX, textY);
         });
 
         ctx.textAlign = "center";
