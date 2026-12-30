@@ -421,7 +421,7 @@
 
       function hitungTargetJadwalMacau5D(days, fallbackDate) {
         if (!days.length) {
-          return { date: fallbackDate, putaran: 1 };
+          return { date: fallbackDate, putaran: 2 };
         }
         const lastDay = days[days.length - 1];
         const count = lastDay.codes.length;
@@ -431,14 +431,14 @@
         if (count <= 1) {
           return {
             date: localBase,
-            putaran: 1
+            putaran: 2
           };
         }
 
         const nextDate = new Date(Date.UTC(lastDay.year, lastDay.month - 1, lastDay.day + 1));
         return {
           date: new Date(nextDate.getUTCFullYear(), nextDate.getUTCMonth(), nextDate.getUTCDate()),
-          putaran: 1
+          putaran: 2
         };
       }
 
