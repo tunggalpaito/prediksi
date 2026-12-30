@@ -219,18 +219,13 @@
 
       const FIREBASE_DB_URL = 'https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app';
       const FALLBACK_SDYLOTTO = {
-        '20-12-2026': '1234',
-        '21-12-2026': '5678',
-        '22-12-2026': '9012',
-        '23-12-2026': '3456',
-        '24-12-2026': '7890',
         '25-12-2026': '2468',
         '26-12-2026': '1357'
       };
 
       const TABEL_KONVERSI = {
         index:      { 0:5, 1:6, 2:7, 3:8, 4:9, 5:0, 6:1, 7:2, 8:3, 9:4 },
-        mistikLama: { 0:1, 1:0, 2:6, 3:8, 4:5, 5:4, 6:2, 7:9, 8:3, 9:7 },
+        mistikLama: { 0:1, 1:0, 2:5, 3:8, 4:7, 5:2, 6:9, 7:4, 8:3, 9:6 },
         mistikBaru: { 0:8, 1:7, 2:6, 3:9, 4:5, 5:4, 6:2, 7:1, 8:0, 9:3 },
         taysen:     { 0:7, 1:4, 2:6, 3:2, 4:1, 5:8, 6:2, 7:0, 8:5, 9:3 }
       };
@@ -334,137 +329,107 @@
 
       function mod10(n) { return ((n % 10) + 10) % 10; }
 
-      function getPelarianDigit(d) {
-        const n = Number(d);
-        return {
-          naik1: mod10(n + 1),
-          naik2: mod10(n + 2),
-          turun1: mod10(n - 1),
-          turun2: mod10(n - 2),
-          index: TABEL_KONVERSI.index[n],
-          mistikBaru: TABEL_KONVERSI.mistikBaru[n],
-          mistikLama: TABEL_KONVERSI.mistikLama[n],
-          taysen: TABEL_KONVERSI.taysen[n]
-        };
-      }
+      // ============================================================
+      // LOGIKA BARU:
+      // - Baca transisi dari 2 result sebelumnya (prev2 -> prev1)
+      // - Penalti angka yang baru result di 2D terakhir (prev1.d2)
+      // - Penalti angka yang sudah muncul >= 2x di 2 putaran sebelumnya
+      // ============================================================
+      function hitungPrediksiTransisi2Result(riwayatEntries) {
+        const duaTerakhir = riwayatEntries.slice(-2);
+        const prev1 = duaTerakhir[duaTerakhir.length - 1];
+        const prev2 = duaTerakhir.length >= 2 ? duaTerakhir[0] : prev1;
 
-      function isMonoton(digits) {
-        let asc = true, desc = true;
-        for (let i = 1; i < digits.length; i++) {
-          if (digits[i] !== mod10(digits[i - 1] + 1)) asc = false;
-          if (digits[i] !== mod10(digits[i - 1] - 1)) desc = false;
+        const skorDigit = Array(10).fill(5.0);
+
+        const freq2Putaran = Array(10).fill(0);
+        const gabungan = (prev2 ? prev2.code : '') + (prev1 ? prev1.code : '');
+        for (let i = 0; i < gabungan.length; i++) {
+          freq2Putaran[Number(gabungan[i])]++;
         }
-        return asc || desc;
-      }
 
-      function isPalindrome(str) {
-        return str === str.split('').reverse().join('');
-      }
+        // Penalti angka yang sudah muncul >= 2x dalam 2 putaran sebelumnya
+        for (let d = 0; d <= 9; d++) {
+          if (freq2Putaran[d] >= 2) {
+            skorDigit[d] -= (freq2Putaran[d] - 1) * 4.0;
+          }
+        }
 
-      function hitungSkorPelarian2D(pair, tigaTerakhir) {
-        const a = Number(pair[0]);
-        const b = Number(pair[1]);
-        const bobotPosisi = [1.0, 1.35, 1.8];
-        let skor = 0;
+        // Penalti angka yang baru result di 2D terakhir
+        const d2LastA = prev1 ? Number(prev1.d2[0]) : -1;
+        const d2LastB = prev1 ? Number(prev1.d2[1]) : -1;
+        if (d2LastA >= 0) skorDigit[d2LastA] -= 3.5;
+        if (d2LastB >= 0) skorDigit[d2LastB] -= 3.5;
 
-        tigaTerakhir.forEach(function(item, idx) {
-          const w = bobotPosisi[idx] || 1;
-          const d2Prev = item.d2;
-          const pA = getPelarianDigit(d2Prev[0]);
-          const pB = getPelarianDigit(d2Prev[1]);
+        const bonusPasangan = {};
+        if (prev1 && prev2) {
+          for (let i = 0; i < 4; i++) {
+            const a = Number(prev2.code[i]);
+            const b = Number(prev1.code[i]);
+            const diff = mod10(b - a);
+            const nextVal = mod10(b + diff);
+            skorDigit[nextVal] += 2.2;
+          }
 
-          const checks = [
-            ['naik1',      '' + pA.naik1 + pB.naik1,           3.0],
-            ['naik2',      '' + pA.naik2 + pB.naik2,           2.6],
-            ['turun1',     '' + pA.turun1 + pB.turun1,         2.8],
-            ['turun2',     '' + pA.turun2 + pB.turun2,         2.4],
-            ['index',      '' + pA.index + pB.index,           3.2],
-            ['mistikBaru', '' + pA.mistikBaru + pB.mistikBaru, 3.1],
-            ['mistikLama', '' + pA.mistikLama + pB.mistikLama, 2.9],
-            ['taysen',     '' + pA.taysen + pB.taysen,         3.3]
+          const pA = [
+            TABEL_KONVERSI.index[d2LastA],
+            TABEL_KONVERSI.mistikLama[d2LastA],
+            TABEL_KONVERSI.mistikBaru[d2LastA],
+            TABEL_KONVERSI.taysen[d2LastA]
+          ];
+          const pB = [
+            TABEL_KONVERSI.index[d2LastB],
+            TABEL_KONVERSI.mistikLama[d2LastB],
+            TABEL_KONVERSI.mistikBaru[d2LastB],
+            TABEL_KONVERSI.taysen[d2LastB]
           ];
 
-          checks.forEach(function(c) {
-            if (pair === c[1]) skor += c[2] * w;
-          });
+          pA.forEach(function(d) { skorDigit[d] += 1.4; });
+          pB.forEach(function(d) { skorDigit[d] += 1.4; });
 
-          ['naik1','naik2','turun1','turun2','index','mistikBaru','mistikLama','taysen'].forEach(function(nama) {
-            if (pA[nama] === a || pB[nama] === a) skor += 0.85 * w;
-            if (pA[nama] === b || pB[nama] === b) skor += 0.85 * w;
-          });
-        });
-
-        return skor;
-      }
-
-      function lolosFilterJarang(pair, riwayatSeminggu) {
-        const a = Number(pair[0]);
-        const b = Number(pair[1]);
-        const last = riwayatSeminggu[riwayatSeminggu.length - 1];
-        const prev = riwayatSeminggu[riwayatSeminggu.length - 2];
-
-        if (a === b) return false;
-        if (last && pair === last.d2) return false;
-        if (last && pair === (last.d2[1] + last.d2[0])) return false;
-        if (isMonoton([a, b])) return false;
-        if (isPalindrome(pair)) return false;
-        const sum = a + b;
-        if (sum <= 1 || sum >= 17) return false;
-
-        let freqWeek = 0;
-        for (let i = 0; i < riwayatSeminggu.length; i++) {
-          if (riwayatSeminggu[i].d2 === pair) freqWeek++;
+          for (let k = 0; k < 4; k++) {
+            const pairKey = '' + pA[k] + pB[k];
+            bonusPasangan[pairKey] = (bonusPasangan[pairKey] || 0) + 4.5;
+          }
         }
-        if (freqWeek >= 3) return false;
-        if (last && prev && last.d2 === pair && prev.d2 === pair) return false;
-        if (last && pair === (last.code[3] + last.code[2])) return false;
 
-        return true;
-      }
+        const rankDigit = [0,1,2,3,4,5,6,7,8,9].sort(function(a, b) {
+          if (skorDigit[b] !== skorDigit[a]) return skorDigit[b] - skorDigit[a];
+          return a - b;
+        });
+        const bbfs = rankDigit.slice(0, 6).sort(function(a, b) { return a - b; });
+        const cb1 = rankDigit[0];
+        const cb2 = rankDigit[1];
 
-      function hitungPrediksiDariRiwayat(riwayatEntries) {
-        const seminggu = riwayatEntries.slice(-7);
-        const tigaTerakhir = seminggu.slice(-3);
+        const kandidat2D = [];
+        const d2LastStr = prev1 ? prev1.d2 : '';
+        const d2LastRev = prev1 ? (prev1.d2[1] + prev1.d2[0]) : '';
 
-        const kandidat = [];
         for (let n = 0; n < 100; n++) {
           const pair = String(n).padStart(2, '0');
-          if (!lolosFilterJarang(pair, seminggu)) continue;
-          kandidat.push({ pair: pair, skor: hitungSkorPelarian2D(pair, tigaTerakhir) });
+          const a = Number(pair[0]);
+          const b = Number(pair[1]);
+
+          if (a === b) continue;
+
+          let skor = skorDigit[a] + skorDigit[b];
+          if (bbfs.indexOf(a) !== -1 && bbfs.indexOf(b) !== -1) skor += 2.5;
+          if (bonusPasangan[pair]) skor += bonusPasangan[pair];
+          if (pair === d2LastStr || pair === d2LastRev) skor -= 12.0;
+          if ((a % 2) !== (b % 2)) skor += 0.6;
+
+          kandidat2D.push({ pair: pair, skor: skor });
         }
 
-        const pool = kandidat.length >= 10 ? kandidat : (function(){
-          const arr = [];
-          for (let n = 0; n < 100; n++) {
-            const pair = String(n).padStart(2, '0');
-            if (pair[0] === pair[1]) continue;
-            arr.push({ pair: pair, skor: hitungSkorPelarian2D(pair, tigaTerakhir) });
-          }
-          return arr;
-        })();
-
-        pool.sort(function(x, y) {
+        kandidat2D.sort(function(x, y) {
           if (y.skor !== x.skor) return y.skor - x.skor;
           return x.pair.localeCompare(y.pair);
         });
 
-        const sepuluhLine2D = pool.slice(0, 10).map(function(x) { return x.pair; });
-
-        const bbfsSet = new Set();
-        for (let i = 0; i < pool.length && bbfsSet.size < 6; i++) {
-          bbfsSet.add(Number(pool[i].pair[0]));
-          if (bbfsSet.size < 6) bbfsSet.add(Number(pool[i].pair[1]));
-        }
-        for (let d = 0; d <= 9 && bbfsSet.size < 6; d++) {
-          bbfsSet.add(d);
-        }
-        const bbfs = Array.from(bbfsSet).slice(0, 6).sort(function(a, b) { return a - b; });
-
-        const topPair = sepuluhLine2D[0] || '01';
         return {
           bbfs: bbfs.join(' '),
-          tunggal: topPair[0] + ' * ' + topPair[1],
-          line2d: sepuluhLine2D
+          tunggal: cb1 + ' * ' + cb2,
+          line2d: kandidat2D.slice(0, 10).map(function(x) { return x.pair; })
         };
       }
 
@@ -497,7 +462,7 @@
         elTanggal.textContent = teksTanggal;
         sinkronkanJudulHari(teksTanggal);
 
-        const hasil = hitungPrediksiDariRiwayat(entries);
+        const hasil = hitungPrediksiTransisi2Result(entries);
 
         elBbfs.textContent = hasil.bbfs;
         elTunggal.textContent = hasil.tunggal;
