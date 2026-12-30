@@ -348,8 +348,9 @@
         });
       }
 
-      // Jika result terakhir hanya 1 putaran (mis. "1234"), putaran tetap 1 di tanggal terakhir.
-      // Jika sudah >= 6 putaran, maju +1 hari ke Putaran 1.
+      // Putaran dimundurkan 1 langkah:
+      // - Jika sudah >= 6 putaran, tetap di tanggal terakhir pada Putaran 6.
+      // - Jika belum lengkap, mundur 1 langkah dari (count + 1) menjadi count (minimal Putaran 1).
       function hitungTargetJadwalMacau4D(days, fallbackDate) {
         if (!days.length) {
           return { date: fallbackDate, putaran: 1, lengkap6x: false };
@@ -360,18 +361,17 @@
         const localBase = new Date(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), baseDate.getUTCDate());
 
         if (count >= 6) {
-          const nextDate = new Date(Date.UTC(lastDay.year, lastDay.month - 1, lastDay.day + 1));
           return {
-            date: new Date(nextDate.getUTCFullYear(), nextDate.getUTCMonth(), nextDate.getUTCDate()),
-            putaran: 1,
+            date: localBase,
+            putaran: 6,
             lengkap6x: true
           };
         }
 
-        const putaranAktif = count <= 1 ? 1 : (count + 1);
+        const putaranMundur = count <= 1 ? 1 : count;
         return {
           date: localBase,
-          putaran: putaranAktif,
+          putaran: putaranMundur,
           lengkap6x: false
         };
       }
