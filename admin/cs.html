@@ -1477,28 +1477,28 @@ setInterval(() => { if (currentLockedEmail && isAllowedAdminUser(firebase.auth()
 window.addEventListener("beforeunload", () => { releaseEmailLock(currentLockedEmail); detachAdminListeners(); });
 
 const JADWAL_PASARAN = [
-  { key: "data-macau4d-pt6", dbKey: "data-macau4d", slug: "macau-4d", label: "MACAU 4D PT6", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 1 },
-  { key: "data-indiana-midday", dbKey: "data-indiana-midday", slug: "indiana-midday", label: "INDIANA MIDDAY", checkLabel: "INDIANA MIDDAY", checkUrl: "https://indo200-live.com/togel?q=indiana+midday&sortBy=orderIndex", startMinute: 20 },
-  { key: "data-kentucky-midday", dbKey: "data-kentucky-midday", slug: "kentucky-midday", label: "KENTUCKY MIDDAY", checkLabel: "KENTUCKY MIDDAY", checkUrl: "https://indo200-live.com/togel?q=kentucky+midday&sortBy=orderIndex", startMinute: 20 },
-  { key: "data-florida-midday", dbKey: "data-florida-midday", slug: "florida-midday", label: "FLORIDA MIDDAY", checkLabel: "FLORIDA MIDDAY", checkUrl: "https://indo200-live.com/togel?q=florida+midday&sortBy=orderIndex", startMinute: 30 },
-  { key: "data-cambodia", dbKey: "data-cambodia", slug: "cambodia", label: "CAMBODIA", checkLabel: "CAMBODIA", checkUrl: "https://indo200-live.com/togel?q=cambodia&sortBy=orderIndex", startMinute: 11 * 60 + 45 },
-  { key: "data-bullseye", dbKey: "data-bullseye", slug: "bullseye", label: "BULLSEYE", checkLabel: "BULLSEYE", checkUrl: "https://indo200-live.com/togel?q=bullseye&sortBy=orderIndex", startMinute: 12 * 60 + 15 },
-  { key: "data-macau4d-pt1", dbKey: "data-macau4d", slug: "macau-4d", label: "MACAU 4D PT1", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 13 * 60 },
-  { key: "data-sdy", dbKey: "data-sdy", slug: "sdy", label: "SDYPOL", checkLabel: "SYDNEY", checkUrl: "https://indo200-live.com/togel?q=sydney&sortBy=orderIndex", startMinute: 13 * 60 + 45 },
-  { key: "data-sdylotto", dbKey: "data-sdylotto", slug: "sydney-lotto", label: "SDYLOT", checkLabel: "SYDNEY LOTTO", checkUrl: "https://indo200-live.com/togel?q=sydney+lotto&sortBy=orderIndex", startMinute: 14 * 60 },
-  { key: "data-macau5d-pt1", dbKey: "data-macau5d", slug: "macau-5d", label: "MACAU 5D PT1", checkLabel: "MACAU 5D", checkUrl: "https://macauprize.dev/", startMinute: 15 * 60 },
-  { key: "data-china", dbKey: "data-china", slug: "china", label: "CHINA", checkLabel: "CHINA", checkUrl: "https://indo200-live.com/togel?q=china&sortBy=orderIndex", startMinute: 15 * 60 + 30 },
-  { key: "data-macau4d-pt2", dbKey: "data-macau4d", slug: "macau-4d", label: "MACAU 4D PT2", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 16 * 60 },
-  { key: "data-japan", dbKey: "data-japan", slug: "japan", label: "JAPAN", checkLabel: "JAPAN", checkUrl: "https://indo200-live.com/togel?q=japan&sortBy=orderIndex", startMinute: 17 * 60 + 25 },
-  { key: "data-sgp", dbKey: "data-sgp", slug: "sgp", label: "SGP", checkLabel: "SINGAPORE", checkUrl: "https://indo200-live.com/togel?q=singapore&sortBy=orderIndex", startMinute: 17 * 60 + 45, closedDays: [2, 5] },
-  { key: "data-macau4d-pt3", dbKey: "data-macau4d", slug: "macau-4d", label: "MACAU 4D PT3", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 19 * 60 },
-  { key: "data-pcso", dbKey: "data-pcso", slug: "pcso", label: "PCSO", checkLabel: "PCSO", checkUrl: "https://indo200-live.com/togel?q=pcso&sortBy=orderIndex", startMinute: 20 * 60 + 10, closedDays: [0] },
-  { key: "data-taiwan", dbKey: "data-taiwan", slug: "taiwan", label: "TAIWAN", checkLabel: "TAIWAN", checkUrl: "https://indo200-live.com/togel?q=taiwan&sortBy=orderIndex", startMinute: 20 * 60 + 45 },
-  { key: "data-macau5d-pt2", dbKey: "data-macau5d", slug: "macau-5d", label: "MACAU 5D PT2", checkLabel: "MACAU 5D", checkUrl: "https://macauprize.dev/", startMinute: 21 * 60 },
-  { key: "data-macau4d-pt4", dbKey: "data-macau4d", slug: "macau-4d", label: "MACAU 4D PT4", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 22 * 60 },
-  { key: "data-hk", dbKey: "data-hk", slug: "hk", label: "HKPOL", checkLabel: "HONGKONG", checkUrl: "https://indo200-live.com/togel?q=hongkong&sortBy=orderIndex", startMinute: 23 * 60 },
-  { key: "data-macau4d-pt5", dbKey: "data-macau4d", slug: "macau-4d", label: "MACAU 4D PT5", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 23 * 60 + 10 },
-  { key: "data-hklotto", dbKey: "data-hklotto", slug: "hongkong-lotto", label: "HK LOT", checkLabel: "HONGKONG LOTTO", checkUrl: "https://indo200-live.com/togel?q=hongkong+lotto&sortBy=orderIndex", startMinute: 23 * 60 + 20 }
+  { key: "data-macau4d-pt6", dbKey: "data-macau4d", slug: "macau-4d", angkaKuatSlug: "macau4d", label: "MACAU 4D PT6", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 1 },
+  { key: "data-indiana-midday", dbKey: "data-indiana-midday", slug: "indiana-midday", angkaKuatSlug: "indiana-midday", label: "INDIANA MIDDAY", checkLabel: "INDIANA MIDDAY", checkUrl: "https://indo200-live.com/togel?q=indiana+midday&sortBy=orderIndex", startMinute: 20 },
+  { key: "data-kentucky-midday", dbKey: "data-kentucky-midday", slug: "kentucky-midday", angkaKuatSlug: "kentucky-midday", label: "KENTUCKY MIDDAY", checkLabel: "KENTUCKY MIDDAY", checkUrl: "https://indo200-live.com/togel?q=kentucky+midday&sortBy=orderIndex", startMinute: 20 },
+  { key: "data-florida-midday", dbKey: "data-florida-midday", slug: "florida-midday", angkaKuatSlug: "florida-midday", label: "FLORIDA MIDDAY", checkLabel: "FLORIDA MIDDAY", checkUrl: "https://indo200-live.com/togel?q=florida+midday&sortBy=orderIndex", startMinute: 30 },
+  { key: "data-cambodia", dbKey: "data-cambodia", slug: "cambodia", angkaKuatSlug: "cambodia", label: "CAMBODIA", checkLabel: "CAMBODIA", checkUrl: "https://indo200-live.com/togel?q=cambodia&sortBy=orderIndex", startMinute: 11 * 60 + 45 },
+  { key: "data-bullseye", dbKey: "data-bullseye", slug: "bullseye", angkaKuatSlug: "bullseye", label: "BULLSEYE", checkLabel: "BULLSEYE", checkUrl: "https://indo200-live.com/togel?q=bullseye&sortBy=orderIndex", startMinute: 12 * 60 + 15 },
+  { key: "data-macau4d-pt1", dbKey: "data-macau4d", slug: "macau-4d", angkaKuatSlug: "macau4d", label: "MACAU 4D PT1", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 13 * 60 },
+  { key: "data-sdy", dbKey: "data-sdy", slug: "sdy", angkaKuatSlug: "sdy", label: "SDYPOL", checkLabel: "SYDNEY", checkUrl: "https://indo200-live.com/togel?q=sydney&sortBy=orderIndex", startMinute: 13 * 60 + 45 },
+  { key: "data-sdylotto", dbKey: "data-sdylotto", slug: "sydney-lotto", angkaKuatSlug: "sdylotto", label: "SDYLOT", checkLabel: "SYDNEY LOTTO", checkUrl: "https://indo200-live.com/togel?q=sydney+lotto&sortBy=orderIndex", startMinute: 14 * 60 },
+  { key: "data-macau5d-pt1", dbKey: "data-macau5d", slug: "macau-5d", angkaKuatSlug: "macau5d", label: "MACAU 5D PT1", checkLabel: "MACAU 5D", checkUrl: "https://macauprize.dev/", startMinute: 15 * 60 },
+  { key: "data-china", dbKey: "data-china", slug: "china", angkaKuatSlug: "china", label: "CHINA", checkLabel: "CHINA", checkUrl: "https://indo200-live.com/togel?q=china&sortBy=orderIndex", startMinute: 15 * 60 + 30 },
+  { key: "data-macau4d-pt2", dbKey: "data-macau4d", slug: "macau-4d", angkaKuatSlug: "macau4d", label: "MACAU 4D PT2", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 16 * 60 },
+  { key: "data-japan", dbKey: "data-japan", slug: "japan", angkaKuatSlug: "japan", label: "JAPAN", checkLabel: "JAPAN", checkUrl: "https://indo200-live.com/togel?q=japan&sortBy=orderIndex", startMinute: 17 * 60 + 25 },
+  { key: "data-sgp", dbKey: "data-sgp", slug: "sgp", angkaKuatSlug: "sgp", label: "SGP", checkLabel: "SINGAPORE", checkUrl: "https://indo200-live.com/togel?q=singapore&sortBy=orderIndex", startMinute: 17 * 60 + 45, closedDays: [2, 5] },
+  { key: "data-macau4d-pt3", dbKey: "data-macau4d", slug: "macau-4d", angkaKuatSlug: "macau4d", label: "MACAU 4D PT3", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 19 * 60 },
+  { key: "data-pcso", dbKey: "data-pcso", slug: "pcso", angkaKuatSlug: "pcso", label: "PCSO", checkLabel: "PCSO", checkUrl: "https://indo200-live.com/togel?q=pcso&sortBy=orderIndex", startMinute: 20 * 60 + 10, closedDays: [0] },
+  { key: "data-taiwan", dbKey: "data-taiwan", slug: "taiwan", angkaKuatSlug: "taiwan", label: "TAIWAN", checkLabel: "TAIWAN", checkUrl: "https://indo200-live.com/togel?q=taiwan&sortBy=orderIndex", startMinute: 20 * 60 + 45 },
+  { key: "data-macau5d-pt2", dbKey: "data-macau5d", slug: "macau-5d", angkaKuatSlug: "macau5d", label: "MACAU 5D PT2", checkLabel: "MACAU 5D", checkUrl: "https://macauprize.dev/", startMinute: 21 * 60 },
+  { key: "data-macau4d-pt4", dbKey: "data-macau4d", slug: "macau-4d", angkaKuatSlug: "macau4d", label: "MACAU 4D PT4", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 22 * 60 },
+  { key: "data-hk", dbKey: "data-hk", slug: "hk", angkaKuatSlug: "hk", label: "HKPOL", checkLabel: "HONGKONG", checkUrl: "https://indo200-live.com/togel?q=hongkong&sortBy=orderIndex", startMinute: 23 * 60 },
+  { key: "data-macau4d-pt5", dbKey: "data-macau4d", slug: "macau-4d", angkaKuatSlug: "macau4d", label: "MACAU 4D PT5", checkLabel: "MACAU 4D", checkUrl: "https://indo200-live.com/togel?q=macau&sortBy=orderIndex", startMinute: 23 * 60 + 10 },
+  { key: "data-hklotto", dbKey: "data-hklotto", slug: "hongkong-lotto", angkaKuatSlug: "hklotto", label: "HK LOT", checkLabel: "HONGKONG LOTTO", checkUrl: "https://indo200-live.com/togel?q=hongkong+lotto&sortBy=orderIndex", startMinute: 23 * 60 + 20 }
 ];
 
 let isManualMarketSelection = true;
@@ -1808,10 +1808,11 @@ function checkMissedScheduledMarkets(autoOpenNextOnSuccess = false) {
 
 function buildPrediksiLinksForMarket(item) {
   const slug = item?.slug || "sdy";
+  const angkaKuatSlug = item?.angkaKuatSlug || slug.replace(/-/g, "");
   return [
     { label: "Hari Ini", url: `${SITE_ORIGIN}/angka/${slug}-hari-ini` },
-    { label: "Angka Kuat", url: `${SITE_ORIGIN}/angka-kuat/${slug}` },
-    { label: "Angka Hadir", url: `${SITE_ORIGIN}/angka-kuat/angka-hadir/${slug}` }
+    { label: "Angka Kuat", url: `${SITE_ORIGIN}/angka-kuat/${angkaKuatSlug}` },
+    { label: "Angka Hadir", url: `${SITE_ORIGIN}/angka-kuat/angka-hadir/${angkaKuatSlug}` }
   ];
 }
 
@@ -1824,7 +1825,8 @@ function renderPrediksiButtons(selectedKey) {
   for (let i = startIndex; i < JADWAL_PASARAN.length; i++) {
     const item = JADWAL_PASARAN[i];
     if (isMarketClosedOnDay(item, dayOfWeek)) continue;
-    if (!used.has(item.slug)) { used.add(item.slug); picked.push(item); }
+    const dedupKey = item.angkaKuatSlug || item.slug;
+    if (!used.has(dedupKey)) { used.add(dedupKey); picked.push(item); }
     if (picked.length === 2 || item.key === "data-hklotto") break;
   }
   if (!picked.length) picked.push(getMarketConfig(selectedKey));
