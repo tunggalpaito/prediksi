@@ -63,7 +63,7 @@
   .custom-nav-saved-list {
     margin-top: 12px;
     display: grid;
-    gap: 6px;
+    gap: 8px;
   }
   .custom-nav-saved-item {
     display: flex;
@@ -105,7 +105,52 @@
     color: #fecdd3;
   }
 
-  /* ================= CLUSTER AKSI 1 FOKUS (INPUT + KEYPAD + UPDATE + CLEAR + UNDO) ================= */
+  /* ================= MANAJER BANNER BO GLOBAL ================= */
+  .bo-banner-form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  @media (min-width: 720px) {
+    .bo-banner-form-grid--2 {
+      grid-template-columns: 1fr 1fr;
+    }
+    .bo-banner-form-grid--3 {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+  }
+  .bo-banner-flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .bo-banner-thumb-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .bo-banner-thumb {
+    width: 180px;
+    max-width: 100%;
+    height: 46px;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid rgba(163, 230, 53, 0.35);
+    background: rgba(0, 0, 0, 0.35);
+  }
+  .bo-banner-meta {
+    flex: 1 1 220px;
+    min-width: 0;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: #f3dce2;
+    word-break: break-all;
+  }
+
+  /* ================= CLUSTER AKSI 1 FOKUS ================= */
   .quick-action-cluster {
     margin-top: 4px;
     padding: 7px;
@@ -184,7 +229,7 @@
     white-space: nowrap;
   }
 
-  /* ================= BINGKAI UPDATE RESULT TERKUNCI (ANTI GESER) ================= */
+  /* ================= BINGKAI UPDATE RESULT TERKUNCI ================= */
   .update-result-locked {
     contain: layout style;
     overflow-anchor: none;
@@ -277,7 +322,7 @@
     padding: 0 3px;
   }
 
-  /* ================= KEYPAD ANGKA 0-9 DI ATAS UPDATE RESULT ================= */
+  /* ================= KEYPAD ANGKA 0-9 ================= */
   .numpad-panel {
     margin-top: 0;
     padding: 6px;
@@ -456,7 +501,6 @@
 
     <label for="inputNumbers" style="margin-bottom:2px;">Angka Mingguan (koma / keypad 0-9)</label>
 
-    <!-- CLUSTER 1 FOKUS: INPUT + KEYPAD 0-9 + UPDATE RESULT + INPUTC + UNDO -->
     <div id="quickActionCluster" class="quick-action-cluster">
       <textarea id="inputNumbers" inputmode="numeric" autofocus placeholder="Contoh 5D: 12345 atau 12345,67890 | Contoh 4D: 1234,5678"></textarea>
 
@@ -495,7 +539,6 @@
       </div>
     </div>
 
-    <!-- GABUNGAN FORMAT DIGIT + TOGGLE IKON + DATA TERAKHIR (COPY) + CEK RESULT -->
     <div class="result-helper-row">
       <span id="resultInputPreview" class="result-preview-badge">Menunggu input angka...</span>
       <label class="icon-toggle-btn" title="Auto-Update saat Paste" aria-label="Auto-Update saat Paste">
@@ -535,7 +578,7 @@
     </div>
   </div>
 
-  <!-- FORM NAV BARU MULTI-GRUP (SEMUA JUDUL ENABLED TAMPIL SEKALIGUS) -->
+  <!-- FORM NAV BARU MULTI-GRUP -->
   <div class="section-title">🧭 Kirim Nav Baru</div>
   <div class="input-result-box">
     <label for="customNavTarget">Halaman Target</label>
@@ -628,7 +671,7 @@
     </div>
   </div>
 
-  <!-- WHATSAPP & BANNER -->
+  <!-- WHATSAPP -->
   <div class="section-title">📱 Nomor WhatsApp Aktif</div>
   <div class="input-result-box">
     <label for="inputWaNumber">Nomor WhatsApp Admin / CS (08... / 628...)</label>
@@ -640,16 +683,67 @@
     <div id="waNumberStatus" class="status-firebase"></div>
   </div>
 
-  <div class="section-title">🔗 Link Iklan Banner</div>
+  <!-- MANAJER BANNER BO GLOBAL (TAK TERBATAS + GANTI/TIMPA LINK & GAMBAR) -->
+  <div id="boBannerManagerSection" class="section-title">🖼️ Daftar Banner BO Global (Tak Terbatas • Sinkron banners/global)</div>
   <div class="input-result-box">
-    <label for="inputBoBannerLink">Teks Link Banner (pisah spasi / koma)</label>
-    <input type="text" id="inputBoBannerLink" placeholder="https://link1.com https://link2.com" autocomplete="off">
-    <div class="bo-btn-row">
-      <button type="button" id="btnSaveBoLink" class="btn-kirim" style="flex:1;min-width:130px" onclick="saveBoBannerLink('append')">➕ Sambung Link</button>
-      <button type="button" id="btnDeleteBoLink" class="btn-kirim btn-hapus-link" onclick="deleteBoBannerLinkByInput()">🗑️ Hapus Link</button>
-      <button type="button" id="btnOverwriteBoLink" class="btn-kirim btn-timpa" onclick="saveBoBannerLink('overwrite')">♻️ Timpa</button>
+    <div class="bo-banner-form-grid bo-banner-form-grid--2">
+      <div>
+        <label for="boBannerSlotId">ID Slot (kosongkan = tambah baru, isi = timpa slot)</label>
+        <input type="text" id="boBannerSlotId" placeholder="Contoh: banner_1 (otomatis jika kosong)" autocomplete="off">
+      </div>
+      <div>
+        <label for="boBannerAlt">Nama / Alt Banner</label>
+        <input type="text" id="boBannerAlt" placeholder="Contoh: BO Resmi 1" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="bo-banner-form-grid bo-banner-form-grid--2" style="margin-top:8px">
+      <div>
+        <label for="boBannerLinkBo">Link BO (Tujuan Klik)</label>
+        <input type="url" id="boBannerLinkBo" placeholder="https://link-bo-anda.com/daftar" autocomplete="off">
+      </div>
+      <div>
+        <label for="boBannerLinkImg">Link Gambar Banner (PNG / JPG / WEBP / GIF)</label>
+        <input type="url" id="boBannerLinkImg" placeholder="https://cdn.domain.com/banner-bo.gif" autocomplete="off" oninput="updateBoBannerFormPreview()">
+      </div>
+    </div>
+
+    <div class="bo-banner-form-grid bo-banner-form-grid--2" style="margin-top:8px">
+      <div>
+        <label for="boBannerOrder">Urutan Tampil (Angka)</label>
+        <input type="number" id="boBannerOrder" value="1" step="1">
+      </div>
+      <div>
+        <label for="boBannerFit">Mode Ukuran Gambar</label>
+        <select id="boBannerFit">
+          <option value="contain">contain (aman teks/promo tidak kepotong)</option>
+          <option value="crop">crop (penuh kotak rasio 4:1)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="bo-banner-flags">
+      <label class="custom-nav-toggle" style="margin-top:0">
+        <input type="checkbox" id="boBannerEnabled" checked>
+        <span>Aktifkan banner</span>
+      </label>
+      <label class="custom-nav-toggle" style="margin-top:0">
+        <input type="checkbox" id="boBannerShowFab" checked>
+        <span>Ikut rotasi di samping APK</span>
+      </label>
+    </div>
+
+    <div class="custom-nav-preview-box" style="margin-top:8px">
+      <img id="boBannerFormPreviewImg" class="bo-banner-thumb" alt="Preview Banner" style="display:none;">
+      <div id="boBannerFormPreviewText" class="bo-banner-meta">Preview gambar banner akan muncul di sini.</div>
+    </div>
+
+    <div class="bo-btn-row" style="margin-top:10px">
+      <button type="button" id="btnSaveGlobalBanner" class="btn-kirim" style="flex:1;min-width:150px" onclick="saveGlobalBannerItem()">🚀 Kirim / Timpa Banner Global</button>
+      <button type="button" id="btnClearBannerForm" class="btn-kirim btn-timpa" onclick="clearGlobalBannerForm()">🧹 Bersihkan Form</button>
     </div>
     <div id="boLinkStatus" class="status-firebase"></div>
+    <div id="boBannerSavedList" class="custom-nav-saved-list"></div>
   </div>
 </div>
 
@@ -689,9 +783,11 @@ const LAST_UPDATE_TIME_STORAGE_KEY = "tp_admin_last_update_time_v1";
 const MAX_UNDO_HISTORY = 20;
 const MISSED_LOOKBACK_DAYS = 3;
 const CUSTOM_NAV_GROUPS_DB_PATH = "nav_custom_groups";
+const GLOBAL_BANNERS_DB_PATH = "banners/global";
 const SITE_ORIGIN = "https://tunggalpaito.online";
 
 let customNavListUnsub = null;
+let globalBannersUnsub = null;
 let activeEditingNavGroupId = "";
 let lastAlertedScheduleKey = "";
 let initialPageFocused = false;
@@ -701,7 +797,7 @@ let isSavingPaito = false;
 let initializedAdminSessionKey = "";
 let isLoggingInAdmin = false;
 
-/* ================= FOKUS AWAL KE CLUSTER INPUT + KEYPAD + UPDATE + INPUTC + UNDO ================= */
+/* ================= FOKUS AWAL KE CLUSTER INPUT ================= */
 function focusUpdateResultInput(scrollIntoView = true) {
   const overlay = document.getElementById("adminLoginOverlay");
   if (overlay && overlay.style.display !== "none") return;
@@ -1377,13 +1473,14 @@ function getNextScheduledMarketKey(currentKey) {
   return currentKey;
 }
 
-const BO_BANNER_DB_PATH = "live/bo-rekomendasi";
 const WA_NUMBER_DB_PATH = "live/wa";
 const DEFAULT_WA_NUMBER = "6288970383950";
 
 function detachAdminListeners() {
   if (typeof customNavListUnsub === "function") { try { customNavListUnsub(); } catch (_) {} }
+  if (typeof globalBannersUnsub === "function") { try { globalBannersUnsub(); } catch (_) {} }
   customNavListUnsub = null;
+  globalBannersUnsub = null;
   initializedAdminSessionKey = "";
 }
 
@@ -1394,6 +1491,7 @@ function attachAdminRealtimeDataOnce(user) {
   if (initializedAdminSessionKey === sessionKey) {
     initQrisUrlsListener();
     initCustomNavListListener();
+    initGlobalBannersListener();
     showLatestDataPaito(document.getElementById("marketSelect")?.value);
     return;
   }
@@ -1408,7 +1506,9 @@ function attachAdminRealtimeDataOnce(user) {
   renderDailyStatusChecklist();
   initQrisUrlsListener();
   initCustomNavListListener();
+  initGlobalBannersListener();
   renderCustomNavPreview();
+  updateBoBannerFormPreview();
   showLatestDataPaito(document.getElementById("marketSelect")?.value);
 
   if (!initialPageFocused) {
@@ -1920,6 +2020,13 @@ function isSafeHttpUrl(raw) {
   try { const u = new URL(String(raw || "").trim()); return u.protocol === "https:" || u.protocol === "http:"; } catch (_) { return false; }
 }
 
+function normalizeHttpUrlStrict(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  const full = /^https?:\/\//i.test(s) ? s : `https://${s}`;
+  return isSafeHttpUrl(full) ? full : "";
+}
+
 function getStoredAdminQrisUrls() {
   const base = { ...DEFAULT_ADMIN_QRIS_URLS };
   try {
@@ -1995,40 +2102,218 @@ function resetDefaultWaNumber() {
   });
 }
 
-function normalizeBoLinks(raw) {
-  return String(raw || "").split(/[\s,]+/).map((s) => s.trim()).filter(Boolean).map((u) => (/^https?:\/\//i.test(u) ? u : `https://${u}`));
+/* ================= MANAJER BANNER BO GLOBAL (TAK TERBATAS + GANTI/TIMPA) ================= */
+function sanitizeBannerSlotId(raw) {
+  return String(raw || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 64);
 }
 
-function extractExistingBoLinks(val) {
-  const out = [];
-  const add = (r) => { if (typeof r === "string") out.push(...normalizeBoLinks(r)); else if (r?.url) out.push(...normalizeBoLinks(r.url)); };
-  if (Array.isArray(val)) val.forEach(add); else if (val && typeof val === "object") Object.values(val).forEach(add); else add(val);
-  return Array.from(new Set(out));
+function updateBoBannerFormPreview() {
+  const imgUrl = normalizeHttpUrlStrict(document.getElementById("boBannerLinkImg")?.value);
+  const prevImg = document.getElementById("boBannerFormPreviewImg");
+  const prevTxt = document.getElementById("boBannerFormPreviewText");
+  if (!prevImg || !prevTxt) return;
+  if (imgUrl) {
+    prevImg.src = imgUrl;
+    prevImg.style.display = "block";
+    prevTxt.textContent = `Preview aktif: ${imgUrl}`;
+  } else {
+    prevImg.removeAttribute("src");
+    prevImg.style.display = "none";
+    prevTxt.textContent = "Preview gambar banner akan muncul di sini.";
+  }
 }
 
-function saveBoBannerLink(mode) {
-  const inp = document.getElementById("inputBoBannerLink");
+function clearGlobalBannerForm() {
+  const slotEl = document.getElementById("boBannerSlotId");
+  const altEl = document.getElementById("boBannerAlt");
+  const boEl = document.getElementById("boBannerLinkBo");
+  const imgEl = document.getElementById("boBannerLinkImg");
+  const orderEl = document.getElementById("boBannerOrder");
+  const fitEl = document.getElementById("boBannerFit");
+  const enabledEl = document.getElementById("boBannerEnabled");
+  const fabEl = document.getElementById("boBannerShowFab");
+  if (slotEl) slotEl.value = "";
+  if (altEl) altEl.value = "";
+  if (boEl) boEl.value = "";
+  if (imgEl) imgEl.value = "";
+  if (orderEl) orderEl.value = "1";
+  if (fitEl) fitEl.value = "contain";
+  if (enabledEl) enabledEl.checked = true;
+  if (fabEl) fabEl.checked = true;
+  updateBoBannerFormPreview();
+}
+
+function fillGlobalBannerForm(slotId, cfg) {
+  document.getElementById("boBannerSlotId").value = slotId || "";
+  document.getElementById("boBannerAlt").value = cfg?.alt || cfg?.title || "";
+  document.getElementById("boBannerLinkBo").value = cfg?.linkBo || cfg?.url || "";
+  document.getElementById("boBannerLinkImg").value = cfg?.linkBanner || cfg?.image || "";
+  document.getElementById("boBannerOrder").value = String(cfg?.order ?? 1);
+  document.getElementById("boBannerFit").value = cfg?.fit === "crop" ? "crop" : "contain";
+  document.getElementById("boBannerEnabled").checked = cfg?.enabled !== false;
+  document.getElementById("boBannerShowFab").checked = cfg?.showFab !== false;
+  updateBoBannerFormPreview();
   const st = document.getElementById("boLinkStatus");
-  const links = normalizeBoLinks(inp?.value);
-  if (!links.length) return;
-  const ref = database.ref(BO_BANNER_DB_PATH);
-  const task = mode === "overwrite" ? Promise.resolve(links) : ref.once("value").then((s) => Array.from(new Set([...extractExistingBoLinks(s.val()), ...links])));
-  task.then((merged) => ref.set(merged.length === 1 ? merged[0] : merged)).then(() => {
-    if (inp) inp.value = "";
-    if (st) { st.style.color = "#6ee7b7"; st.textContent = "Link banner tersimpan."; }
+  if (st) {
+    st.style.color = "#fde68a";
+    st.textContent = `Mode timpa slot "${slotId}" — ubah link BO / gambar lalu klik Kirim / Timpa Banner Global.`;
+  }
+  document.getElementById("boBannerLinkBo")?.focus();
+}
+
+function saveGlobalBannerItem() {
+  const st = document.getElementById("boLinkStatus");
+  if (!isAllowedAdminUser(firebase.auth().currentUser)) {
+    if (st) { st.style.color = "#fda4af"; st.textContent = "Login admin dulu."; }
+    return;
+  }
+
+  const rawSlot = sanitizeBannerSlotId(document.getElementById("boBannerSlotId")?.value);
+  const alt = (document.getElementById("boBannerAlt")?.value || "").trim() || "Banner Sponsor";
+  const linkBo = normalizeHttpUrlStrict(document.getElementById("boBannerLinkBo")?.value);
+  const linkBanner = normalizeHttpUrlStrict(document.getElementById("boBannerLinkImg")?.value);
+  const order = Number(document.getElementById("boBannerOrder")?.value || 1);
+  const fit = document.getElementById("boBannerFit")?.value === "crop" ? "crop" : "contain";
+  const enabled = Boolean(document.getElementById("boBannerEnabled")?.checked);
+  const showFab = Boolean(document.getElementById("boBannerShowFab")?.checked);
+
+  if (!linkBo || !linkBanner) {
+    if (st) { st.style.color = "#fda4af"; st.textContent = "Link BO dan Link Gambar Banner wajib diisi (http/https)."; }
+    return;
+  }
+
+  const now = Date.now();
+  const slotId = rawSlot || `banner_${now.toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
+  const payload = {
+    alt,
+    linkBo,
+    linkBanner,
+    order: Number.isFinite(order) ? order : 1,
+    fit,
+    enabled,
+    showFab,
+    updatedAt: now
+  };
+
+  database.ref(`${GLOBAL_BANNERS_DB_PATH}/${slotId}`).set(payload)
+    .then(() => {
+      if (st) {
+        st.style.color = "#6ee7b7";
+        st.textContent = `✅ Banner "${slotId}" tersimpan/tertimpa di ${GLOBAL_BANNERS_DB_PATH}.`;
+      }
+      clearGlobalBannerForm();
+    })
+    .catch((err) => {
+      if (st) { st.style.color = "#fda4af"; st.textContent = "Gagal simpan banner: " + err.message; }
+    });
+}
+
+function toggleGlobalBannerEnabled(slotId, nextEnabled) {
+  if (!isAllowedAdminUser(firebase.auth().currentUser) || !slotId) return;
+  database.ref(`${GLOBAL_BANNERS_DB_PATH}/${slotId}`).update({
+    enabled: Boolean(nextEnabled),
+    updatedAt: Date.now()
   });
 }
 
-function deleteBoBannerLinkByInput() {
-  const inp = document.getElementById("inputBoBannerLink");
+function deleteGlobalBannerItem(slotId) {
   const st = document.getElementById("boLinkStatus");
-  const targets = new Set(normalizeBoLinks(inp?.value).map((u) => u.toLowerCase()));
-  if (!targets.size) return;
-  const ref = database.ref(BO_BANNER_DB_PATH);
-  ref.once("value").then((s) => {
-    const rem = extractExistingBoLinks(s.val()).filter((u) => !targets.has(u.toLowerCase()));
-    return rem.length ? ref.set(rem.length === 1 ? rem[0] : rem) : ref.remove();
-  }).then(() => { if (inp) inp.value = ""; if (st) st.textContent = "Link dihapus."; });
+  if (!isAllowedAdminUser(firebase.auth().currentUser) || !slotId) return;
+  database.ref(`${GLOBAL_BANNERS_DB_PATH}/${slotId}`).remove()
+    .then(() => {
+      if (document.getElementById("boBannerSlotId")?.value === slotId) clearGlobalBannerForm();
+      if (st) { st.style.color = "#fde68a"; st.textContent = `🗑️ Banner "${slotId}" dihapus.`; }
+    });
+}
+
+function initGlobalBannersListener() {
+  if (!isAllowedAdminUser(firebase.auth().currentUser) || globalBannersUnsub) return;
+  const listEl = document.getElementById("boBannerSavedList");
+  const ref = database.ref(GLOBAL_BANNERS_DB_PATH);
+
+  const onValueCb = (snap) => {
+    if (!listEl) return;
+    const raw = snap.val();
+    const entries = [];
+    if (raw && typeof raw === "object") {
+      Object.entries(raw).forEach(([slotId, cfg]) => {
+        if (!cfg || typeof cfg !== "object") return;
+        entries.push({ slotId, cfg });
+      });
+    }
+    entries.sort((a, b) => Number(a.cfg.order ?? 0) - Number(b.cfg.order ?? 0));
+
+    if (!entries.length) {
+      listEl.innerHTML = `<div style="color:#9c7a82;font-size:12px;">Belum ada banner global tersimpan.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = "";
+    entries.forEach(({ slotId, cfg }) => {
+      const enabled = cfg.enabled !== false;
+      const linkBo = normalizeHttpUrlStrict(cfg.linkBo || cfg.url || "");
+      const linkBanner = normalizeHttpUrlStrict(cfg.linkBanner || cfg.image || "");
+
+      const row = document.createElement("div");
+      row.className = "custom-nav-saved-item";
+
+      const thumbWrap = document.createElement("div");
+      thumbWrap.className = "bo-banner-thumb-wrap";
+
+      if (linkBanner) {
+        const img = document.createElement("img");
+        img.className = "bo-banner-thumb";
+        img.src = linkBanner;
+        img.alt = cfg.alt || slotId;
+        img.loading = "lazy";
+        thumbWrap.appendChild(img);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "bo-banner-meta";
+      const statusTxt = enabled ? `<span style="color:#6ee7b7;font-weight:700;">TAYANG</span>` : `<span style="color:#9c7a82;">NONAKTIF</span>`;
+      const fabTxt = cfg.showFab !== false ? "APK:ON" : "APK:OFF";
+      meta.innerHTML = `<b>${escapeHtmlAdmin(slotId)}</b> • order:${escapeHtmlAdmin(cfg.order ?? 1)} • ${escapeHtmlAdmin(cfg.fit || "contain")} • ${fabTxt} • ${statusTxt}<br>BO: ${escapeHtmlAdmin(linkBo || "-")}<br>IMG: ${escapeHtmlAdmin(linkBanner || "-")}`;
+      thumbWrap.appendChild(meta);
+
+      const actions = document.createElement("div");
+      actions.className = "custom-nav-actions";
+
+      const btnEdit = document.createElement("button");
+      btnEdit.type = "button";
+      btnEdit.className = "nav-btn-edit";
+      btnEdit.textContent = "Ganti / Timpa";
+      btnEdit.addEventListener("click", () => fillGlobalBannerForm(slotId, cfg));
+
+      const btnToggle = document.createElement("button");
+      btnToggle.type = "button";
+      btnToggle.className = "undo-row-btn";
+      btnToggle.textContent = enabled ? "Matikan" : "Aktifkan";
+      btnToggle.addEventListener("click", () => toggleGlobalBannerEnabled(slotId, !enabled));
+
+      const btnDel = document.createElement("button");
+      btnDel.type = "button";
+      btnDel.className = "nav-btn-delete";
+      btnDel.textContent = "Hapus";
+      btnDel.addEventListener("click", () => deleteGlobalBannerItem(slotId));
+
+      actions.appendChild(btnEdit);
+      actions.appendChild(btnToggle);
+      actions.appendChild(btnDel);
+
+      row.appendChild(thumbWrap);
+      row.appendChild(actions);
+      listEl.appendChild(row);
+    });
+  };
+
+  ref.on("value", onValueCb);
+  globalBannersUnsub = () => ref.off("value", onValueCb);
 }
 
 function refreshAllFormPreviews() {
@@ -2125,6 +2410,7 @@ document.addEventListener("DOMContentLoaded", () => {
   refreshAllFormPreviews();
   initQrisUrlsListener();
   renderCustomNavPreview();
+  updateBoBannerFormPreview();
   updatePersistentUndoUI();
   focusUpdateResultInput(false);
 
