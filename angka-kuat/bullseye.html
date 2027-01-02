@@ -175,7 +175,9 @@
     .ak-download-wrap {
       margin-top: 16px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
+      gap: 8px;
     }
 
     .ak-btn-download {
@@ -204,10 +206,336 @@
       cursor: not-allowed;
     }
 
+    .ak-copy-wrap {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .ak-btn-copy {
+      appearance: none;
+      border: 1px solid rgba(253, 224, 71, 0.8);
+      background: rgba(43, 5, 13, 0.92);
+      color: #fde047;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .ak-btn-copy:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: rgba(253, 224, 71, 0.16);
+    }
+
+    .ak-btn-copy:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .ak-text-box {
+      margin: 14px auto 0;
+      width: 100%;
+      max-width: 360px;
+      box-sizing: border-box;
+      padding: 14px 14px;
+      border-radius: 12px;
+      background: rgba(24, 4, 9, 0.9);
+      border: 1px solid rgba(253, 224, 71, 0.4);
+      color: #fff5f7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      text-align: center;
+      white-space: pre-line;
+      user-select: all;
+      box-shadow: inset 0 0 0 1px rgba(163, 230, 53, 0.14);
+    }
+
     .ak-loading {
       font-size: 14px;
       color: #e5e7eb;
       padding: 18px 0;
+    }
+
+    /* DAFTAR BANNER BO TAK TERBATAS & RESPONSIF */
+    .bo-banner-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 18px 0 14px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    @media (min-width: 768px) {
+      .bo-banner-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    .bo-banner-item {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(163, 230, 53, 0.35);
+      background: rgba(43, 5, 13, 0.85);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .bo-banner-item:hover {
+      transform: translateY(-1px);
+      border-color: #fde047;
+    }
+
+    .bo-banner-item img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      max-height: 160px;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+
+    .bo-banner-item.is-crop img {
+      aspect-ratio: 4 / 1;
+      height: 100%;
+      max-height: none;
+      object-fit: cover;
+    }
+
+    /* MINI BANNER FLOATING DI SAMPING TOMBOL APK */
+    .apk-banner-fab {
+      position: fixed;
+      right: 98px;
+      bottom: 20px;
+      z-index: 9997;
+      display: none;
+      align-items: center;
+      width: min(230px, calc(100vw - 126px));
+      height: 44px;
+      padding: 2px 26px 2px 4px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(253, 224, 71, 0.85);
+      background: rgba(43, 5, 13, 0.94);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+
+    .apk-banner-fab.show {
+      display: flex;
+    }
+
+    .apk-banner-fab a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      text-decoration: none;
+    }
+
+    .apk-banner-fab img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .apk-banner-close {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fde047;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    /* TOMBOL FLOATING APK & POPUP */
+    .apk-fab-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 9998;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1.5px solid #fde047;
+      background: linear-gradient(135deg, #a3e635, #4d7c0f);
+      color: #2b050d;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 12px rgba(163, 230, 53, 0.45);
+      animation: apkPulse 2.2s infinite;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    @media (max-width: 420px) {
+      .apk-fab-btn {
+        right: 10px;
+        bottom: 14px;
+        padding: 8px 11px;
+        font-size: 11px;
+      }
+
+      .apk-banner-fab {
+        right: 82px;
+        bottom: 14px;
+        height: 38px;
+        width: min(175px, calc(100vw - 102px));
+      }
+    }
+
+    .apk-fab-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 18px rgba(163, 230, 53, 0.7);
+    }
+
+    .apk-fab-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: #2b050d;
+      flex-shrink: 0;
+    }
+
+    @keyframes apkPulse {
+      0%, 100% {
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(163, 230, 53, 0.55);
+      }
+      50% {
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 0 8px rgba(163, 230, 53, 0);
+      }
+    }
+
+    .apk-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 2, 6, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .apk-modal-overlay.show {
+      display: flex;
+      animation: apkFadeIn 0.2s ease;
+    }
+
+    @keyframes apkFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .apk-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 300px;
+      padding: 22px 18px 18px;
+      border-radius: 16px;
+      text-align: center;
+      background: linear-gradient(180deg, #4a0a18, #2b050d);
+      border: 1.5px solid #a3e635;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(163, 230, 53, 0.2);
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+    }
+
+    .apk-modal-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .apk-modal-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(163, 230, 53, 0.16);
+      border: 1px solid rgba(163, 230, 53, 0.45);
+    }
+
+    .apk-modal-icon svg {
+      width: 26px;
+      height: 26px;
+      fill: #a3e635;
+    }
+
+    .apk-modal-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fde047;
+      letter-spacing: 0.5px;
+    }
+
+    .apk-modal-desc {
+      margin: 0 0 16px;
+      font-size: 12px;
+      color: #e5e7eb;
+      line-height: 1.45;
+    }
+
+    .apk-modal-download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #a3e635, #65a30d);
+      color: #2b050d;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(163, 230, 53, 0.3);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .apk-modal-download:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
     }
   </style>
 </head>
@@ -276,6 +604,14 @@
           Download Gambar Prediksi
         </button>
       </div>
+
+      <div class="ak-text-box" id="akCopyBox">Memuat teks prediksi...</div>
+
+      <div class="ak-copy-wrap">
+        <button type="button" class="ak-btn-copy" id="btnCopyPrediksi" disabled>
+          Salin Teks Prediksi
+        </button>
+      </div>
     </section>
 
     <!-- NAVIGASI COLOK BEBAS -->
@@ -300,16 +636,74 @@
     <!-- SEMUA GRUP NAV BARU DARI ADMIN CS -->
     <div id="customNavGroupsContainer" class="custom-nav-groups-stack" style="display:none;"></div>
 
+    <!-- DAFTAR BANNER BO DARI ADMIN CS (TAK TERBATAS) -->
+    <div id="boBannersContainer" class="bo-banner-list" aria-label="Daftar Banner Rekomendasi" style="display:none;"></div>
+
     <!-- FOOTER -->
     <footer>
       &copy; <span id="yearAuto"></span> <span>TUNGGAL PAITO</span>
     </footer>
   </div>
 
+  <!-- MINI BANNER ROTATING DI SAMPING TOMBOL APK -->
+  <div class="apk-banner-fab" id="apkBannerFab" aria-label="Banner Rekomendasi Berjalan">
+    <button type="button" class="apk-banner-close" id="closeApkBannerFab" aria-label="Tutup banner">&times;</button>
+    <a id="apkBannerFabLink" href="#" target="_blank" rel="noopener noreferrer sponsored">
+      <img id="apkBannerFabImg" src="" alt="Banner Sponsor" decoding="async" />
+    </a>
+  </div>
+
+  <!-- TOMBOL FLOATING APK -->
+  <button type="button" class="apk-fab-btn" id="openApkModal" aria-label="Download APK">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/>
+    </svg>
+    <span>APK</span>
+  </button>
+
+  <!-- POPUP DOWNLOAD APK -->
+  <div class="apk-modal-overlay" id="apkModalOverlay" role="dialog" aria-modal="true" aria-labelledby="apkModalTitle">
+    <div class="apk-modal-card">
+      <button type="button" class="apk-modal-close" id="closeApkModal" aria-label="Tutup">&times;</button>
+      <div class="apk-modal-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.46 11.46 0 00-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C3.58 11.12 1.66 13.94 1.5 17.25h21c-.16-3.31-2.08-6.13-4.9-7.77zM8.5 14.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm7 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/>
+        </svg>
+      </div>
+      <h3 class="apk-modal-title" id="apkModalTitle">TUNGGAL PAITO APK</h3>
+      <p class="apk-modal-desc">Akses lebih cepat &amp; ringan langsung dari HP Android kamu.</p>
+      <a href="https://drive.google.com/file/d/1hEgIzYIn3nZxuqM2EmWjpE_RNjgw-pfF/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="apk-modal-download">
+        Download APK
+      </a>
+    </div>
+  </div>
+
+  <!-- SCRIPT POPUP APK -->
+  <script>
+    (function () {
+      const openBtn = document.getElementById("openApkModal");
+      const closeBtn = document.getElementById("closeApkModal");
+      const overlay = document.getElementById("apkModalOverlay");
+
+      if (openBtn && overlay) {
+        openBtn.addEventListener("click", () => overlay.classList.add("show"));
+      }
+      if (closeBtn && overlay) {
+        closeBtn.addEventListener("click", () => overlay.classList.remove("show"));
+      }
+      if (overlay) {
+        overlay.addEventListener("click", (e) => {
+          if (e.target === overlay) overlay.classList.remove("show");
+        });
+      }
+    })();
+  </script>
+
   <!-- ENGINE ANGKA KUAT 7 TREK (TERKUNCI PER BARIS + PELARIAN 3 RESULT TERAKHIR + MAKS 1X ZONK/8 PUTARAN) -->
   <script>
     (function () {
       const MARKET_NAME = "BULLSEYE";
+      const MARKET_FLAG = "🎯";
       const MARKET_SLUG = "bullseye";
       const FIREBASE_URL = "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/live/data-bullseye.json";
       const AD_LINK_URL = "https://crypotential.com/mgccvrvt?key=b52217ccca9c3fd4b13e5d26673bceec";
@@ -326,8 +720,11 @@
       const trekListEl = document.getElementById("akTrekList");
       const yearAutoEl = document.getElementById("yearAuto");
       const btnDownload = document.getElementById("btnDownloadPrediksi");
+      const btnCopy = document.getElementById("btnCopyPrediksi");
+      const copyBoxEl = document.getElementById("akCopyBox");
 
       let latestRenderPayload = null;
+      let latestShareText = "";
 
       const INDEX_MAP = { 0: 5, 1: 6, 2: 7, 3: 8, 4: 9, 5: 0, 6: 1, 7: 2, 8: 3, 9: 4 };
       const MB_MAP    = { 0: 8, 1: 7, 2: 6, 3: 9, 4: 5, 5: 4, 6: 2, 7: 1, 8: 0, 9: 3 };
@@ -448,6 +845,14 @@
       function formatTanggalIndoFromKey(utcMs) {
         const d = new Date(utcMs);
         return `${HARI_ID[d.getUTCDay()]} ${d.getUTCDate()} ${BULAN_ID[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+      }
+
+      function formatTanggalAngkaIndoFromKey(utcMs) {
+        const d = new Date(utcMs);
+        const day = String(d.getUTCDate()).padStart(2, "0");
+        const month = BULAN_ID[d.getUTCMonth()];
+        const year = d.getUTCFullYear();
+        return `${day} ${month} ${year}`;
       }
 
       function extractFourDigitTokens(rawValue) {
@@ -628,6 +1033,116 @@
         return addDaysKey(todayKey, 1);
       }
 
+      function buildPredictionShareText(records, displayRows, dateAngkaLabel) {
+        const lastIdx = records.length - 1;
+        const rankedOps = detectBestPelarianOpsFromLast3(records, lastIdx);
+        const lastRec = records[lastIdx];
+        const lastRow = displayRows[displayRows.length - 1] || { result: lastRec.result, pred: "37" };
+
+        const freq = new Map();
+        const addScore = (d, pts) => {
+          const key = String(d);
+          freq.set(key, (freq.get(key) || 0) + pts);
+        };
+
+        String(lastRow.pred || "").split("").forEach((d) => addScore(d, 5));
+        displayRows.slice(-3).forEach((r, idx) => {
+          const w = idx + 1;
+          String(r.pred || "").split("").forEach((d) => addScore(d, w));
+        });
+
+        const ke1 = String(lastRec.result || "").slice(-2).split("").map(Number);
+        rankedOps.slice(0, 3).forEach((op, rank) => {
+          const w = 3 - rank;
+          ke1.forEach((d) => addScore(op.fn(d), w));
+        });
+
+        const rankedDigits = Array.from(freq.entries())
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .map(([d]) => d);
+
+        for (let d = 0; d <= 9 && rankedDigits.length < 6; d++) {
+          const s = String(d);
+          if (!rankedDigits.includes(s)) rankedDigits.push(s);
+        }
+
+        const bbfs = rankedDigits.slice(0, 6).join("");
+        const tunggalDigit = rankedDigits[0] || "5";
+        const tunggal = tunggalDigit.repeat(4);
+        const twin = tunggalDigit.repeat(2);
+
+        const bbfsDigits = bbfs.split("");
+        const bbfsSet = new Set(bbfsDigits);
+
+        const keLast = String(lastRec.result || "").slice(-2).split("").map(Number);
+        const pelarian2dSet = new Set();
+        rankedOps.forEach((op) => {
+          const d0 = op.fn(keLast[0]);
+          const d1 = op.fn(keLast[1]);
+          if (d0 !== d1) pelarian2dSet.add(`${d0}${d1}`);
+          pelarian2dSet.add(`${keLast[0]}${d1}`);
+          pelarian2dSet.add(`${d0}${keLast[1]}`);
+        });
+
+        const scoredPairs = [];
+        for (let i = 0; i < bbfsDigits.length; i++) {
+          for (let j = 0; j < bbfsDigits.length; j++) {
+            if (i === j) continue;
+            const a = bbfsDigits[i];
+            const b = bbfsDigits[j];
+            const pair = `${a}${b}`;
+            let score = 0;
+            if (pelarian2dSet.has(pair)) score += 6;
+            if (a === tunggalDigit || b === tunggalDigit) score += 4;
+            if (String(lastRow.pred || "").includes(a) || String(lastRow.pred || "").includes(b)) score += 2;
+            if (!isRareCombo2D(a, b, lastRec.result.slice(-2))) score += 1;
+            scoredPairs.push({ pair, score, i, j });
+          }
+        }
+        scoredPairs.sort((x, y) => y.score - x.score || x.i - y.i || x.j - y.j);
+
+        const shot2dList = [];
+        const usedReversed = new Set();
+        const pushUniqueNonBb = (pair) => {
+          if (shot2dList.length >= 5) return;
+          const clean = String(pair || "").replace(/\D/g, "");
+          if (clean.length !== 2 || clean[0] === clean[1]) return;
+          if (!bbfsSet.has(clean[0]) || !bbfsSet.has(clean[1])) return;
+          const rev = clean[1] + clean[0];
+          if (shot2dList.includes(clean) || usedReversed.has(clean) || usedReversed.has(rev)) return;
+          shot2dList.push(clean);
+          usedReversed.add(rev);
+        };
+
+        pushUniqueNonBb(lastRow.pred);
+        scoredPairs.forEach((item) => pushUniqueNonBb(item.pair));
+
+        for (let i = 0; i < bbfsDigits.length && shot2dList.length < 5; i++) {
+          for (let j = i + 1; j < bbfsDigits.length && shot2dList.length < 5; j++) {
+            pushUniqueNonBb(`${bbfsDigits[i]}${bbfsDigits[j]}`);
+          }
+        }
+
+        const shot2d = shot2dList.slice(0, 5).join(" ") + " BB";
+
+        return [
+          `${MARKET_FLAG} ${MARKET_NAME} ${MARKET_FLAG}`,
+          dateAngkaLabel,
+          "",
+          "BBFS // POLTAR",
+          `🔥${bbfs}🔥`,
+          "",
+          `TUNGGAL : ${tunggal}`,
+          "",
+          "SHOT 2D BUM 👇",
+          shot2d,
+          "",
+          `TWIN : ${twin}`,
+          "",
+          "UPSSS ☕☕☕☕"
+        ].join("\n");
+      }
+
       function renderApp(records) {
         const todayKey = getTodayKeyJakarta();
 
@@ -636,11 +1151,14 @@
           trekListEl.innerHTML = `<div class="ak-loading">Data ${MARKET_NAME} belum tersedia.</div>`;
           statusTextEl.textContent = "Menunggu Data";
           if (btnDownload) btnDownload.disabled = true;
+          if (btnCopy) btnCopy.disabled = true;
+          if (copyBoxEl) copyBoxEl.textContent = "Data prediksi belum tersedia.";
           return;
         }
 
         const targetDateKey = resolveTargetDateKey(records, todayKey);
         const dateLabel = formatTanggalIndoFromKey(targetDateKey);
+        const dateAngkaLabel = formatTanggalAngkaIndoFromKey(targetDateKey);
         dateHeaderEl.textContent = dateLabel;
 
         const pool8 = records.slice(-SOURCE_POOL_LIMIT);
@@ -673,8 +1191,38 @@
         trekListEl.innerHTML = rowsHtml.join("");
         statusTextEl.textContent = "Online";
 
+        latestShareText = buildPredictionShareText(records, displayRows, dateAngkaLabel);
+        if (copyBoxEl) copyBoxEl.textContent = latestShareText;
+
         latestRenderPayload = { title: `ANGKA KUAT ${MARKET_NAME}`, dateLabel, rows: displayRows };
         if (btnDownload) btnDownload.disabled = false;
+        if (btnCopy) btnCopy.disabled = false;
+      }
+
+      function copyShareText(btn) {
+        if (!latestShareText) return;
+        const done = () => {
+          if (!btn) return;
+          const orig = btn.textContent;
+          btn.textContent = "Tersalin!";
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(latestShareText).then(done).catch(() => {});
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = latestShareText;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); } catch (_) {}
+          ta.remove();
+        }
+      }
+
+      if (btnCopy) {
+        btnCopy.addEventListener("click", function () {
+          copyShareText(btnCopy);
+        });
       }
 
       function generatePredictionImage(payload) {
@@ -777,11 +1325,12 @@
           dateHeaderEl.textContent = formatTanggalIndoFromKey(tomorrowKey);
           statusTextEl.textContent = "Koneksi Gagal";
           trekListEl.innerHTML = `<div class="ak-loading">Gagal memuat data dari server.</div>`;
+          if (copyBoxEl) copyBoxEl.textContent = "Gagal memuat teks prediksi.";
         });
     })();
   </script>
 
-  <!-- CUSTOM NAV GROUPS FIREBASE -->
+  <!-- CUSTOM NAV GROUPS & DAFTAR BANNER BO FIREBASE -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
@@ -792,6 +1341,8 @@
       databaseURL: "https://komentar-web-f9e2e-default-rtdb.asia-southeast1.firebasedatabase.app/"
     });
     const db = getDatabase(app);
+
+    /* --- CUSTOM NAV GROUPS --- */
     const container = document.getElementById("customNavGroupsContainer");
 
     function normalizeNavUrl(raw) {
@@ -885,6 +1436,130 @@
     onValue(ref(db, `nav_custom_groups/${SLUG}`), (s) => {
       marketGroups = collectEnabledGroups(s.exists() ? s.val() : null);
       renderNav();
+    });
+
+    /* --- DAFTAR BANNER BO TAK TERBATAS + MINI BANNER ROTATING --- */
+    const bannerContainer = document.getElementById("boBannersContainer");
+    const fabWrap = document.getElementById("apkBannerFab");
+    const fabLink = document.getElementById("apkBannerFabLink");
+    const fabImg = document.getElementById("apkBannerFabImg");
+    const fabClose = document.getElementById("closeApkBannerFab");
+
+    let fabDismissed = false;
+    let fabIndex = 0;
+    let fabTimer = null;
+    let latestBannerList = [];
+    let globalBanners = [];
+    let marketBanners = [];
+
+    function normalizeExternalUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      try {
+        const parsed = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`);
+        return (parsed.protocol === "https:" || parsed.protocol === "http:") ? parsed.href : "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function collectEnabledBanners(targetMap) {
+      if (!targetMap || typeof targetMap !== "object") return [];
+      const out = [];
+      Object.entries(targetMap).forEach(([id, cfg]) => {
+        if (!cfg || typeof cfg !== "object" || cfg.enabled === false) return;
+        const linkBo = normalizeExternalUrl(cfg.linkBo || cfg.url || cfg.href);
+        const linkBanner = normalizeExternalUrl(cfg.linkBanner || cfg.image || cfg.img);
+        if (!linkBo || !linkBanner) return;
+        out.push({
+          id,
+          linkBo,
+          linkBanner,
+          alt: String(cfg.alt || cfg.title || "Banner Sponsor").trim(),
+          fit: cfg.fit === "crop" ? "crop" : "contain",
+          showFab: cfg.showFab !== false,
+          order: Number(cfg.order ?? cfg.updatedAt ?? cfg.createdAt ?? 0)
+        });
+      });
+      return out;
+    }
+
+    function updateFabSlide() {
+      const fabPool = latestBannerList.filter((b) => b.showFab);
+      if (!fabWrap || !fabLink || !fabImg || fabDismissed || !fabPool.length) {
+        fabWrap?.classList.remove("show");
+        return;
+      }
+      const current = fabPool[fabIndex % fabPool.length];
+      fabLink.href = current.linkBo;
+      fabImg.src = current.linkBanner;
+      fabImg.alt = current.alt;
+      fabWrap.classList.add("show");
+      fabIndex = (fabIndex + 1) % fabPool.length;
+    }
+
+    function syncFabRotation(list) {
+      latestBannerList = list;
+      if (fabTimer) clearInterval(fabTimer);
+      const fabPool = list.filter((b) => b.showFab);
+      if (!fabPool.length || fabDismissed) {
+        fabWrap?.classList.remove("show");
+        return;
+      }
+      fabIndex = 0;
+      updateFabSlide();
+      if (fabPool.length > 1) {
+        fabTimer = setInterval(updateFabSlide, 4000);
+      }
+    }
+
+    if (fabClose && fabWrap) {
+      fabClose.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        fabDismissed = true;
+        fabWrap.classList.remove("show");
+        if (fabTimer) clearInterval(fabTimer);
+      });
+    }
+
+    function renderBanners() {
+      if (!bannerContainer) return;
+      const list = [...globalBanners, ...marketBanners].sort((a, b) => a.order - b.order);
+      bannerContainer.replaceChildren();
+      if (!list.length) {
+        bannerContainer.style.display = "none";
+        syncFabRotation([]);
+        return;
+      }
+      list.forEach((b) => {
+        const a = document.createElement("a");
+        a.className = b.fit === "crop" ? "bo-banner-item is-crop" : "bo-banner-item";
+        a.href = b.linkBo;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer sponsored";
+
+        const img = document.createElement("img");
+        img.src = b.linkBanner;
+        img.alt = b.alt;
+        img.loading = "lazy";
+        img.decoding = "async";
+
+        a.appendChild(img);
+        bannerContainer.appendChild(a);
+      });
+      bannerContainer.style.display = "";
+      syncFabRotation(list);
+    }
+
+    onValue(ref(db, "banners/global"), (s) => {
+      globalBanners = collectEnabledBanners(s.exists() ? s.val() : null);
+      renderBanners();
+    });
+
+    onValue(ref(db, `banners/${SLUG}`), (s) => {
+      marketBanners = collectEnabledBanners(s.exists() ? s.val() : null);
+      renderBanners();
     });
   </script>
 </body>
