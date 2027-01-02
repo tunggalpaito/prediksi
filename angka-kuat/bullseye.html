@@ -1067,7 +1067,16 @@
         }
 
         const bbfs = rankedDigits.slice(0, 6).join("");
-        const tunggalDigit = rankedDigits[0] || "5";
+
+        // Rotasi angka tunggal non-monoton dari 4 kandidat teratas
+        const topCandidates = rankedDigits.slice(0, 4);
+        const dateDayNum = Math.floor(
+          resolveTargetDateKey(records, getTodayKeyJakarta()) / 86400000
+        );
+        const tailNum = Number(String(lastRec.result || "0").slice(-2)) || 0;
+        const pickIdx = (dateDayNum + tailNum + String(lastRow.pred || "0").charCodeAt(0)) % topCandidates.length;
+        const tunggalDigit = topCandidates[pickIdx] || rankedDigits[0] || "5";
+
         const tunggal = tunggalDigit.repeat(4);
         const twin = tunggalDigit.repeat(2);
 
